@@ -1715,7 +1715,7 @@ Expected: 181 passed, 1 skipped; `p02-scan: clean`.
 - Modify: `engine/src/cli.ts`, `engine/test/cli.test.ts`
 - Create: `engine/test/render-cli.test.ts`
 
-- [ ] **Step 1: Give the existing CLI tests the two new dependencies**
+- [x] **Step 1: Give the existing CLI tests the two new dependencies**
 
 **In `engine/test/cli.test.ts`, replace:**
 
@@ -1739,7 +1739,7 @@ Expected: 181 passed, 1 skipped; `p02-scan: clean`.
     ...over,
 ```
 
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 **Create `engine/test/render-cli.test.ts`:**
 
@@ -2055,7 +2055,7 @@ describe("engine export", () => {
 });
 ```
 
-- [ ] **Step 3: Run them to see them fail**
+- [x] **Step 3: Run them to see them fail**
 
 ```bash
 cd engine && npx vitest run test/render-cli.test.ts; cd ..
@@ -2063,7 +2063,7 @@ cd engine && npx vitest run test/render-cli.test.ts; cd ..
 
 Expected: FAIL, 21 of 22: `render`, `eval` and `export` are unknown commands yet, so `main` prints the usage and exits 2.
 
-- [ ] **Step 4: Imports.** Each block below replaces one exact passage of `engine/src/cli.ts`.
+- [x] **Step 4: Imports.** Each block below replaces one exact passage of `engine/src/cli.ts`.
 
 **In `engine/src/cli.ts`, replace:**
 
@@ -2153,7 +2153,7 @@ import { DEFAULT_GENESIS, TRUNK, newWorld } from "./world-core.ts";
 import { DEFAULT_GENESIS, TRUNK, newWorld, serializeWorld } from "./world-core.ts";
 ```
 
-- [ ] **Step 5: Exit 4, the two new dependencies and the usage text**
+- [x] **Step 5: Exit 4, the two new dependencies and the usage text**
 
 **In `engine/src/cli.ts`, replace:**
 
@@ -2221,7 +2221,7 @@ export const EXIT = { ok: 0, failed: 1, usage: 2, refused: 3, pending: 4 } as co
     The paid commands (and export) refuse to run without it (env var naming the file, kept outside the repo).`;
 ```
 
-- [ ] **Step 6: The three commands**
+- [x] **Step 6: The three commands**
 
 **In `engine/src/cli.ts`, insert before the line `export async function main(argv: string[], deps: CliDeps): Promise<number> {`:**
 
@@ -2551,7 +2551,7 @@ async function cmdExport(args: string[], deps: CliDeps, banned: RegExp[]): Promi
 }
 ```
 
-- [ ] **Step 7: Dispatch, the banned list for the new commands, and the real dependencies**
+- [x] **Step 7: Dispatch, the banned list for the new commands, and the real dependencies**
 
 **In `engine/src/cli.ts`, replace:**
 
@@ -2604,7 +2604,7 @@ async function cmdExport(args: string[], deps: CliDeps, banned: RegExp[]): Promi
   }).then(
 ```
 
-- [ ] **Step 8: Run them to see them pass**
+- [x] **Step 8: Run them to see them pass**
 
 ```bash
 cd engine && npx vitest run test/render-cli.test.ts test/cli.test.ts; cd ..
@@ -2621,7 +2621,7 @@ env -u RUNWAYML_API_SECRET OWD_BANNED_FILE=engine/test/fixtures/banned.txt npm r
 
 Expected: the first prints `eval (one 2 s gen4.5 probe on the genesis frame): estimate ~24 credits (≈ $0.24)`, then the studio's `Refusing to spend without --yes. …`, and `exit 3`; the second prints `no world at world/world.json` and `exit 1` (world.json does not exist until Task 4's command runs in Phase 4).
 
-- [ ] **Step 10: The gate**, then commit
+- [x] **Step 10: The gate**, then commit
 
 ```bash
 npm test && npm run check && npm run lint && "$P02_SCAN" .
