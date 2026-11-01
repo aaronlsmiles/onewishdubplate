@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LEDGER_RULES, ledger } from "../src/ledger.ts";
 import type { ArbiterOut, Clip, World } from "../src/schema.ts";
 import { apply } from "../src/apply.ts";
-import { DEFAULT_GENESIS, newWorld } from "../src/world.ts";
+import { DEFAULT_GENESIS, newWorld } from "../src/world-core.ts";
 import { outWith, stampsAt } from "./build.ts";
 import { wish } from "./fixtures.ts";
 

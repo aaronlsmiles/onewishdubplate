@@ -9,7 +9,7 @@ import type { ArbiterClient, ArbiterResponse } from "../src/arbiter.ts";
 import { loadBannedFromEnv } from "../src/banned-node.ts";
 import { WitnessClosed, askTake, main } from "../src/cli.ts";
 import type { CliDeps } from "../src/cli.ts";
-import { parseWorld } from "../src/world.ts";
+import { parseWorld } from "../src/world-core.ts";
 import type { Decision } from "../src/witness.ts";
 import { echoClient, fakeClient, userText } from "./fake-client.ts";
 import { BANNED, clock, fixture, rawFixture, wish } from "./fixtures.ts";

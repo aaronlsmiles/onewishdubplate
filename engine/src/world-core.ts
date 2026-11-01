@@ -1,4 +1,4 @@
-import { readFile, rename, writeFile } from "node:fs/promises";
+/** The world contract, pure (no node:*, no process): ids, stamps, a new world, stable bytes. */
 import { World, ZERO_TOTALS } from "./schema.ts";
 import type { Genesis } from "./schema.ts";
 
@@ -45,16 +45,6 @@ export function serializeWorld(world: World): string {
 
 export function parseWorld(text: string): World {
   return World.parse(JSON.parse(text));
-}
-
-export async function loadWorld(path: string): Promise<World> {
-  return parseWorld(await readFile(path, "utf8"));
-}
-
-export async function saveWorld(path: string, world: World): Promise<void> {
-  const tmp = `${path}.tmp`;
-  await writeFile(tmp, serializeWorld(world), "utf8");
-  await rename(tmp, path);
 }
 
 export function nextNodeId(world: World): string {

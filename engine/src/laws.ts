@@ -1,7 +1,4 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-
-export const LAWS_PATH = fileURLToPath(new URL("../../laws.md", import.meta.url));
+/** Laws and house rules, pure (no node:*, no process). laws-node.ts reads laws.md for the CLI. */
 
 /** The genesis frame in one line (round 0 is text only; sub-plan B may describe later frames). */
 export const GENESIS_FRAME_LINE =
@@ -19,10 +16,6 @@ export const HOUSE_RULES = [
   "A named term means once: debt.kind is \"once\", the charge is paid once and the grant ends; fields.term holds the term, and the grant is not a standing grant for any later wish, so no later wish can contradict it. A blank term means forever: fields.term is \"forever\" and debt.kind is \"standing\"; the grant stands and its charge is billed again at every later wish. fields.term is \"forever\" exactly when debt.kind is \"standing\".",
   "reasoning is the log shown beside the decision: why this price, why this verdict, in plain sentences.",
 ];
-
-export function loadLaws(path: string = LAWS_PATH): string {
-  return readFileSync(path, "utf8");
-}
 
 export function systemText(laws: string): string {
   return `${laws.trimEnd()}\n\nHouse rules\n${HOUSE_RULES.map((r) => `- ${r}`).join("\n")}\n`;

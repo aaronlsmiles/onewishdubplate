@@ -1,8 +1,9 @@
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_GENESIS, loadWorld, newWorld, nextBranchId, nextNodeId, parseWorld, saveWorld, serializeWorld } from "../src/world.ts";
+import { DEFAULT_GENESIS, newWorld, nextBranchId, nextNodeId, parseWorld, serializeWorld } from "../src/world-core.ts";
+import { loadWorld, saveWorld } from "../src/world-store.ts";
 
 const golden = () => readFileSync(new URL("./fixtures/world/three-wishes.json", import.meta.url), "utf8");
 
@@ -40,6 +41,7 @@ describe("world.json bytes", () => {
     await saveWorld(path, parseWorld(golden()));
     expect(readFileSync(path, "utf8")).toBe(golden());
     expect(serializeWorld(await loadWorld(path))).toBe(golden());
+    expect(readdirSync(dir)).toEqual(["world.json"]); // the temp file was renamed away
   });
 
   it("refuses a world that breaks the contract", () => {

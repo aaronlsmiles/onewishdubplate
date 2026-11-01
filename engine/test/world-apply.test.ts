@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { apply, standingGrants } from "../src/apply.ts";
 import { ledger } from "../src/ledger.ts";
-import { DEFAULT_GENESIS, newWorld, serializeWorld } from "../src/world.ts";
+import { DEFAULT_GENESIS, newWorld, serializeWorld } from "../src/world-core.ts";
 import { stampsAt, threeWishes } from "./build.ts";
 import { fixture, wish } from "./fixtures.ts";
 

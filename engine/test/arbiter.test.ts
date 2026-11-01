@@ -12,7 +12,8 @@ import {
   validate,
 } from "../src/arbiter.ts";
 import type { ArbiterResponse, CallRow } from "../src/arbiter.ts";
-import { GENESIS_FRAME_LINE, loadLaws, systemText } from "../src/laws.ts";
+import { GENESIS_FRAME_LINE, systemText } from "../src/laws.ts";
+import { loadLaws } from "../src/laws-node.ts";
 import { ARBITER_JSON_SCHEMA } from "../src/strict-schema.ts";
 import type { StandingGrant } from "../src/apply.ts";
 import { fakeClient, request, textResponse, userText } from "./fake-client.ts";

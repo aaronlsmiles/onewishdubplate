@@ -1,5 +1,5 @@
 import type { ArbiterOut, Wish, WitnessMode } from "./schema.ts";
-import type { Stamps } from "./world.ts";
+import type { Stamps } from "./world-core.ts";
 
 /** t_grant = witnessed_at; t_price = witnessed_at + price.at_seconds. */
 export function stamp(out: ArbiterOut, at: Date): Stamps {

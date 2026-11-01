@@ -1,7 +1,7 @@
 import type { ArbiterOut, World } from "../src/schema.ts";
 import { apply } from "../src/apply.ts";
-import { DEFAULT_GENESIS, newWorld } from "../src/world.ts";
-import type { Stamps } from "../src/world.ts";
+import { DEFAULT_GENESIS, newWorld } from "../src/world-core.ts";
+import type { Stamps } from "../src/world-core.ts";
 import { T0, fixture, wish } from "./fixtures.ts";
 
 export function stampsAt(seconds: number, atSeconds = 2): Stamps {

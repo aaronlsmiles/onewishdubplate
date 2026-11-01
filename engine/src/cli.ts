@@ -17,7 +17,8 @@ import type { ArbiterClient, ArbiterRequest } from "./arbiter.ts";
 import { BannedListError } from "./banned.ts";
 import { loadBannedFromEnv } from "./banned-node.ts";
 import { ownNodes } from "./graph.ts";
-import { GENESIS_FRAME_LINE, loadLaws } from "./laws.ts";
+import { GENESIS_FRAME_LINE } from "./laws.ts";
+import { loadLaws } from "./laws-node.ts";
 import { ledger } from "./ledger.ts";
 import { appendJsonl } from "./log.ts";
 import { WitnessMode } from "./schema.ts";
@@ -28,7 +29,8 @@ import type { Entry } from "./transcript.ts";
 import { MAX_REWORDS, readbackText, witness } from "./witness.ts";
 import type { Decision } from "./witness.ts";
 import { apply, standingGrants } from "./apply.ts";
-import { DEFAULT_GENESIS, TRUNK, loadWorld, newWorld, saveWorld } from "./world.ts";
+import { DEFAULT_GENESIS, TRUNK, newWorld } from "./world-core.ts";
+import { loadWorld, saveWorld } from "./world-store.ts";
 
 export const EXIT = { ok: 0, failed: 1, usage: 2, refused: 3 } as const;
 const COST_PER_CALL_USD = 0.05; // D11: about 5 cents a wish

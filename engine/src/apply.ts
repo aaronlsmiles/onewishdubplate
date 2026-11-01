@@ -1,8 +1,8 @@
 import { branchOf, head, history } from "./graph.ts";
 import { ledger } from "./ledger.ts";
 import type { ArbiterOut, Branch, Node, Wish, World } from "./schema.ts";
-import { nextBranchId, nextNodeId } from "./world.ts";
-import type { Stamps } from "./world.ts";
+import { nextBranchId, nextNodeId } from "./world-core.ts";
+import type { Stamps } from "./world-core.ts";
 
 export interface StandingGrant {
   id: string;

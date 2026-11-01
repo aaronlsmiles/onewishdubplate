@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { HOUSE_RULES, loadLaws, systemBlock, systemText } from "../src/laws.ts";
+import { HOUSE_RULES, systemBlock, systemText } from "../src/laws.ts";
+import { loadLaws } from "../src/laws-node.ts";
 
 describe("laws", () => {
   it("reads laws.md from the repo root", () => {
