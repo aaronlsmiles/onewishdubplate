@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { PassThrough } from "node:stream";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,7 +11,7 @@ import { WitnessClosed, askTake, main } from "../src/cli.ts";
 import type { CliDeps } from "../src/cli.ts";
 import { parseWorld } from "../src/world-core.ts";
 import type { Decision } from "../src/witness.ts";
-import { echoClient, fakeClient, responseFixture, userText } from "./fake-client.ts";
+import { echoClient, fakeClient, responseFixture, textResponse, userText } from "./fake-client.ts";
 import { BANNED, clock, fixture, wish } from "./fixtures.ts";
 
 const SEEDS = fileURLToPath(new URL("../../seeds.yaml", import.meta.url));
@@ -143,6 +143,33 @@ describe("engine seeds run --dry", () => {
     expect(t).toMatch(/## s02[^\n]*\n\nRole: [^\n]*\n\n\*\*No grant\.\*\* Claude API error: Connection error\./);
     expect(t).toContain("**No grant.** TypeError: socket hang up");
     expect(t).toContain("| trunk | - | 8 |");
+  });
+
+  it("never stores a banned word in the answers file, the transcript or the calls log", async () => {
+    const echo = echoClient();
+    let n = 0;
+    const bad = textResponse({ ...fixture("accrete-rain"), reasoning: "A Zebrafoo pays, and a quuxbar too." });
+    const client: ArbiterClient = { create: async (p) => (++n <= 2 ? bad : echo.create(p)) };
+    const { deps, cwd } = setup(client);
+    writeFileSync(
+      join(cwd, "few.yaml"),
+      [
+        "version: 1",
+        "seeds:",
+        '  - { id: s01, text: "Let it rain.", paid_by: null, term: null, role: "rejected twice", expect: accrete }',
+        '  - { id: s02, text: "Bring a zebrafoo.", paid_by: null, term: null, role: "banned wish", expect: accrete }',
+        '  - { id: s03, text: "Bring the birds back.", paid_by: null, term: null, role: plain, expect: accrete }',
+      ].join("\n"),
+    );
+    expect(await main(["seeds", "run", "few.yaml", "--witness", "silent", "--dry", "--yes"], deps)).toBe(0);
+    const answers = readFileSync(join(cwd, "runs/round0-answers.jsonl"), "utf8");
+    expect(answers.split("\n").filter(Boolean)).toHaveLength(3);
+    expect(answers).toContain('"reasoning":"A [withheld] pays, and a [withheld] too."');
+    const transcript = readFileSync(join(cwd, "runs/round0-silent.md"), "utf8");
+    expect(transcript).toContain('## s02 · "Bring a [withheld]."');
+    for (const f of [answers, transcript, readFileSync(join(cwd, "runs/arbiter-calls.jsonl"), "utf8")]) {
+      expect(f).not.toMatch(/zebrafoo|quux(bar|baz)/i);
+    }
   });
 
   it("runs readback without a terminal (the take is automatic)", async () => {

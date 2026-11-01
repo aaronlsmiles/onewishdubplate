@@ -15,7 +15,7 @@ import {
   wishIsBanned,
 } from "./arbiter.ts";
 import type { ArbiterClient, ArbiterRequest } from "./arbiter.ts";
-import { BannedListError } from "./banned.ts";
+import { BannedListError, maskBanned, maskDeep } from "./banned.ts";
 import { loadBannedFromEnv } from "./banned-node.ts";
 import { ownNodes } from "./graph.ts";
 import { GENESIS_FRAME_LINE } from "./laws.ts";
@@ -184,7 +184,7 @@ async function cmdWish(args: string[], deps: CliDeps, banned: RegExp[]): Promise
         callArbiter(client, request(world, values.branch, wish, mode), {
           laws,
           banned,
-          onCall: (row) => appendJsonl(callsPath, { label: "wish", ...row }),
+          onCall: (row) => appendJsonl(callsPath, maskDeep({ label: "wish", ...row }, banned)),
         }),
       { now: deps.now, confirm: (out) => deps.confirm(wish, out) },
     );
@@ -281,10 +281,14 @@ async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Pro
                 banned,
                 onCall: (row) => {
                   made += 1;
-                  appendJsonl(callsPath, { label: `round0:${mode}:${seed.id}`, ...row });
+                  appendJsonl(callsPath, maskDeep({ label: `round0:${mode}:${seed.id}`, ...row }, banned));
                 },
+                // Masked before it is written: a rejected answer never stores a banned word.
                 onAnswer: (answer, attempt, violations) =>
-                  appendJsonl(answersPath, { seed: seed.id, mode, attempt, violations: violations.map((v) => v.field), answer }),
+                  appendJsonl(
+                    answersPath,
+                    maskDeep({ seed: seed.id, mode, attempt, violations: violations.map((v) => v.field), answer }, banned),
+                  ),
               }),
             { now: deps.now, confirm: async () => "take" },
           );
@@ -297,7 +301,7 @@ async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Pro
       }
     } finally {
       // Written even if the round dies part-way, so what was paid for is kept.
-      writeFileSync(path, renderTranscript(mode, entries, world, made, deps.now()), "utf8");
+      writeFileSync(path, maskBanned(renderTranscript(mode, entries, world, made, deps.now()), banned), "utf8");
       deps.out(`wrote ${path} (${ownNodes(world, TRUNK).length} on the trunk, ${world.branches.length - 1} forks)`);
     }
   }

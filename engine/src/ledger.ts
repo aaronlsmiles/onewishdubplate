@@ -26,7 +26,9 @@ export const LEDGER_RULES: LedgerRules = { contradictedCharge: "stop" };
 
 /**
  * Pure, and computed live over the branch's whole history (its ancestors up to each fork
- * point, then its own nodes). `wishes` = wishes taken; `standing` = standing charges made;
+ * point, then its own nodes). `wishes` = wishes taken; `standing` = standing charges still billing
+ * (under "stop", a charge a fork in the history contradicted no longer counts; under "continue",
+ * every standing charge made counts);
  * `charge_wishes` = for each standing charge, the later wishes it ticks for; `credits` = clip
  * credits, so a clip rendered on an ancestor node after the fork still counts on the branch.
  * A branch's `inherited` is the snapshot at the fork, for display only: it is never added here.
@@ -45,8 +47,9 @@ export function ledger(world: World, branchId: string, rules: LedgerRules = LEDG
   let standing = 0;
   hist.forEach((n, i) => {
     if (n.arbiter.debt.kind !== "standing") return;
-    standing += 1;
-    const end = stopAt.get(n.id) ?? hist.length;
+    const stopped = stopAt.get(n.id);
+    if (stopped === undefined) standing += 1;
+    const end = stopped ?? hist.length;
     chargeWishes += Math.max(0, end - i - 1);
   });
   return {

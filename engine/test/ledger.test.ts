@@ -69,7 +69,7 @@ describe("ledger", () => {
     expect(b1?.inherited).toEqual(owed);
     // The fork wish itself is one more wish. Reading B (default): n001, which it contradicts,
     // does not tick for it. Reading A ("continue"): n001 still ticks on the branch.
-    expect(ledger(w, "b1")).toEqual({ wishes: 3, standing: 1, charge_wishes: 1, credits: 0 });
+    expect(ledger(w, "b1")).toEqual({ wishes: 3, standing: 0, charge_wishes: 1, credits: 0 });
     expect(ledger(w, "b1", { contradictedCharge: "continue" })).toEqual({ wishes: 3, standing: 1, charge_wishes: 2, credits: 0 });
   });
 
@@ -80,10 +80,10 @@ describe("ledger", () => {
     w = add(w, "b1", outWith("once")); // n003 on b1
     const A = { contradictedCharge: "continue" } as const;
     expect(ledger(w, "b1", A)).toEqual({ wishes: 3, standing: 1, charge_wishes: 2, credits: 0 });
-    expect(ledger(w, "b1")).toEqual({ wishes: 3, standing: 1, charge_wishes: 0, credits: 0 });
+    expect(ledger(w, "b1")).toEqual({ wishes: 3, standing: 0, charge_wishes: 0, credits: 0 });
     w = add(w, "trunk", outWith("once")); // n004 on the trunk
     expect(ledger(w, "b1", A)).toEqual({ wishes: 3, standing: 1, charge_wishes: 2, credits: 0 });
-    expect(ledger(w, "b1")).toEqual({ wishes: 3, standing: 1, charge_wishes: 0, credits: 0 });
+    expect(ledger(w, "b1")).toEqual({ wishes: 3, standing: 0, charge_wishes: 0, credits: 0 });
     expect(ledger(w, "trunk")).toEqual({ wishes: 2, standing: 1, charge_wishes: 1, credits: 0 });
   });
 
@@ -112,6 +112,9 @@ describe("ledger", () => {
     expect(ledger(w, "trunk", { contradictedCharge: "continue" })).toEqual(trunk);
     expect(ledger(w, "b1").charge_wishes).toBe(3);
     expect(ledger(w, "b1", { contradictedCharge: "continue" }).charge_wishes).toBe(5);
+    // standing: the charges still billing in that world. Under stop, n001 no longer bills on b1.
+    expect(ledger(w, "b1").standing).toBe(1);
+    expect(ledger(w, "b1", { contradictedCharge: "continue" }).standing).toBe(2);
   });
 
   it("nested forks: each fork stops the charge it contradicts; uncontradicted ancestors keep ticking", () => {
@@ -124,10 +127,10 @@ describe("ledger", () => {
     w = add(w, "b2", outWith("once")); // n006
     const A = { contradictedCharge: "continue" } as const;
     // b1: n001 ticks n002 only; n002 (not contradicted on b1) ticks n003 and n004.
-    expect(ledger(w, "b1")).toEqual({ wishes: 4, standing: 2, charge_wishes: 3, credits: 0 });
+    expect(ledger(w, "b1")).toEqual({ wishes: 4, standing: 1, charge_wishes: 3, credits: 0 });
     expect(ledger(w, "b1", A)).toEqual({ wishes: 4, standing: 2, charge_wishes: 5, credits: 0 });
     // b2: n001 stopped at n003, n002 stopped at n005.
-    expect(ledger(w, "b2")).toEqual({ wishes: 6, standing: 2, charge_wishes: 3, credits: 0 });
+    expect(ledger(w, "b2")).toEqual({ wishes: 6, standing: 0, charge_wishes: 3, credits: 0 });
     expect(ledger(w, "b2", A)).toEqual({ wishes: 6, standing: 2, charge_wishes: 9, credits: 0 });
   });
 

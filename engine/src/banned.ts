@@ -35,3 +35,25 @@ export function bannedHits(text: string, patterns: readonly RegExp[]): string[] 
   }
   return hits;
 }
+
+export const WITHHELD = "[withheld]";
+
+/** Every hit of every pattern replaced by [withheld]. Empty matches are left alone. */
+export function maskBanned(text: string, patterns: readonly RegExp[]): string {
+  let out = text;
+  for (const rx of patterns) {
+    const all = new RegExp(rx.source, rx.flags.includes("g") ? rx.flags : `${rx.flags}g`);
+    out = out.replace(all, (m) => (m === "" ? m : WITHHELD));
+  }
+  return out;
+}
+
+/** maskBanned applied to every string inside a JSON-like value (keys are left as they are). */
+export function maskDeep<T>(value: T, patterns: readonly RegExp[]): T {
+  if (typeof value === "string") return maskBanned(value, patterns) as T;
+  if (Array.isArray(value)) return value.map((v) => maskDeep(v, patterns)) as T;
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, maskDeep(v, patterns)])) as T;
+  }
+  return value;
+}

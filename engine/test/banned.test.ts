@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BannedListError, bannedHits, compileBanned } from "../src/banned.ts";
+import { BannedListError, bannedHits, compileBanned, maskBanned, maskDeep } from "../src/banned.ts";
 import { loadBannedFromEnv } from "../src/banned-node.ts";
 import { BANNED_FIXTURE } from "./fixtures.ts";
 
@@ -26,6 +26,20 @@ describe("compileBanned + bannedHits (pure)", () => {
     })();
     expect(err).toBeInstanceOf(BannedListError);
     expect((err as Error).message).toBe("OWD_BANNED_FILE line 3 is not a valid regular expression.");
+  });
+});
+
+describe("maskBanned + maskDeep (pure)", () => {
+  const rx = compileBanned("zebrafoo\nquux(bar|baz)\nx*\n");
+
+  it("replaces every hit of every pattern with [withheld]", () => {
+    expect(maskBanned("a Zebrafoo and quuxBAZ, then zebrafoo again", rx)).toBe("a [withheld] and [withheld], then [withheld] again");
+    expect(maskBanned("rain over the yard", rx)).toBe("rain over the yard"); // the empty-matching x* masks nothing
+  });
+
+  it("masks every string inside objects and arrays, keys and other values untouched", () => {
+    const row = { seed: "s01", attempt: 2, ok: null, answer: { reasoning: "zebrafoo", list: ["quuxbar", 3] } };
+    expect(maskDeep(row, rx)).toEqual({ seed: "s01", attempt: 2, ok: null, answer: { reasoning: "[withheld]", list: ["[withheld]", 3] } });
   });
 });
 
