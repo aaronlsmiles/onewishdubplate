@@ -50,7 +50,7 @@ npm run engine -- wish "Let it rain." --witness readback --yes
 npm run engine -- ledger
 ```
 
-Every paid command prints what it will spend (typical and worst case) and refuses without `--yes`. The paid commands also need `OWD_BANNED_FILE`: a file of words the wishes and the arbiter's answers must never contain, one regex per line, kept outside the repo. Without it they exit 3. Readback needs a terminal; elsewhere use `--witness silent`.
+Every paid command prints what it will spend (typical and worst case) and refuses without `--yes`. The paid commands also need `OWD_BANNED_FILE`: a file of regexes to keep out of prompts and outputs; an empty file is fine. One regex per line, kept outside the repo; without the variable they exit 3, and so does a pattern that matches the empty string. Readback needs a terminal; elsewhere use `--witness silent`.
 
 ## Status
 

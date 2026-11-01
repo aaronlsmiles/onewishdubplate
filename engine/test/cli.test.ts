@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { PassThrough } from "node:stream";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -126,14 +126,13 @@ describe("engine seeds run --dry", () => {
     }
   });
 
-  it("records an SDK error as that seed's entry, carries on, and still writes the transcript", async () => {
+  it("records a connection error as that seed's entry, carries on, and still writes the transcript", async () => {
     const echo = echoClient();
     let n = 0;
     const client: ArbiterClient = {
       create: async (p) => {
         n += 1;
         if (n === 2) throw new Anthropic.APIConnectionError({ message: "Connection error." });
-        if (n === 3) throw new TypeError("socket hang up");
         return echo.create(p);
       },
     };
@@ -141,8 +140,7 @@ describe("engine seeds run --dry", () => {
     expect(await main(["seeds", "run", "seeds.yaml", "--witness", "silent", "--dry", "--yes"], deps)).toBe(0);
     const t = readFileSync(join(cwd, "runs/round0-silent.md"), "utf8");
     expect(t).toMatch(/## s02[^\n]*\n\nRole: [^\n]*\n\n\*\*No grant\.\*\* Claude API error: Connection error\./);
-    expect(t).toContain("**No grant.** TypeError: socket hang up");
-    expect(t).toContain("| trunk | - | 8 |");
+    expect(t).toContain("| trunk | - | 9 |");
   });
 
   it("never stores a banned word in the answers file, the transcript or the calls log", async () => {
@@ -172,15 +170,105 @@ describe("engine seeds run --dry", () => {
     }
   });
 
+  it("a 401 stops the round after one seed; the transcript is still written", async () => {
+    let n = 0;
+    const client: ArbiterClient = {
+      create: async () => {
+        n += 1;
+        throw Anthropic.APIError.generate(401, { type: "error", error: { type: "authentication_error", message: "invalid key" } }, undefined, new Headers());
+      },
+    };
+    const { deps, cwd, err } = setup(client);
+    expect(await main(["seeds", "run", "seeds.yaml", "--witness", "both", "--dry", "--yes"], deps)).toBe(1);
+    expect(n).toBe(1);
+    expect(err.join("\n")).toContain("round stopped at s01 (readback): Claude API error: 401");
+    const t = readFileSync(join(cwd, "runs/round0-readback.md"), "utf8");
+    expect(t.match(/^## s\d\d · /gm)).toHaveLength(1);
+    expect(t).toContain("**No grant.** Claude API error: 401");
+    expect(existsSync(join(cwd, "runs/round0-silent.md"))).toBe(false); // the second mode never started
+  });
+
+  it("a 529 is recorded for that seed and the round carries on", async () => {
+    const echo = echoClient();
+    let n = 0;
+    const client: ArbiterClient = {
+      create: async (p) => {
+        n += 1;
+        if (n === 1) throw Anthropic.APIError.generate(529, { type: "error", error: { type: "overloaded_error", message: "Overloaded" } }, undefined, new Headers());
+        return echo.create(p);
+      },
+    };
+    const { deps, cwd } = setup(client);
+    expect(await main(["seeds", "run", "seeds.yaml", "--witness", "silent", "--dry", "--yes"], deps)).toBe(0);
+    const t = readFileSync(join(cwd, "runs/round0-silent.md"), "utf8");
+    expect(t.match(/^## s\d\d · /gm)).toHaveLength(10);
+    expect(t).toContain("**No grant.** Claude API error: 529");
+    expect(t).toContain("| trunk | - | 9 |");
+  });
+
+  it("any other error (a bug) stops the round at once", async () => {
+    const echo = echoClient();
+    let n = 0;
+    const client: ArbiterClient = {
+      create: async (p) => {
+        n += 1;
+        if (n === 3) throw new RangeError("a bug");
+        return echo.create(p);
+      },
+    };
+    const { deps, cwd, err } = setup(client);
+    expect(await main(["seeds", "run", "seeds.yaml", "--witness", "silent", "--dry", "--yes"], deps)).toBe(1);
+    expect(n).toBe(3);
+    expect(err.join("\n")).toContain("round stopped at s03 (silent): RangeError: a bug");
+    expect(readFileSync(join(cwd, "runs/round0-silent.md"), "utf8").match(/^## s\d\d · /gm)).toHaveLength(3);
+  });
+
+  it("reports both errors when the transcript write fails after a stop", async () => {
+    const client: ArbiterClient = {
+      create: async () => {
+        throw Anthropic.APIError.generate(403, { type: "error", error: { type: "permission_error", message: "no" } }, undefined, new Headers());
+      },
+    };
+    const { deps, cwd, err } = setup(client);
+    mkdirSync(join(cwd, "runs/round0-silent.md"), { recursive: true }); // a directory where the transcript goes
+    expect(await main(["seeds", "run", "seeds.yaml", "--witness", "silent", "--dry", "--yes"], deps)).toBe(1);
+    const e = err.join("\n");
+    expect(e).toContain("round stopped at s01 (silent): Claude API error: 403");
+    expect(e).toContain("transcript not written");
+    expect(e).toContain("EISDIR");
+  });
+
+  it("fails before any client call when the out dir cannot be written", async () => {
+    let made = 0;
+    const echo = echoClient();
+    const { deps, cwd, err } = setup(echo, undefined, {
+      client: () => {
+        made += 1;
+        return echo;
+      },
+    });
+    writeFileSync(join(cwd, "blocked"), "a file, not a directory");
+    expect(await main(["seeds", "run", "seeds.yaml", "--witness", "silent", "--dry", "--out", "blocked", "--yes"], deps)).toBe(1);
+    expect(made).toBe(0);
+    expect(echo.calls).toHaveLength(0);
+    expect(err.join("\n")).toMatch(/^cannot write the run logs in blocked \((EEXIST|ENOTDIR)\)$/m);
+  });
+
   it("runs readback without a terminal (the take is automatic)", async () => {
     const { deps } = setup(echoClient(), undefined, { interactive: false });
     expect(await main(["seeds", "run", "seeds.yaml", "--witness", "readback", "--dry", "--yes"], deps)).toBe(0);
   });
 
-  it("help says --dry still makes paid Claude calls", async () => {
+  it("help says --dry still makes paid Claude calls, and an empty banned list is fine", async () => {
     const { deps, err } = setup(echoClient());
     expect(await main(["help"], deps)).toBe(2);
     expect(err.join("\n")).toContain("--dry  text only: no Runway call, but it makes paid Claude calls");
+    expect(err.join("\n")).toContain("OWD_BANNED_FILE: a file of regexes to keep out of prompts and outputs; an empty file is fine");
+  });
+
+  it("runs with an empty banned list", async () => {
+    const { deps } = setup(echoClient(), undefined, { loadBanned: () => [] });
+    expect(await main(["seeds", "run", "seeds.yaml", "--witness", "silent", "--dry", "--yes"], deps)).toBe(0);
   });
 
   it("never sends a seed's role or expect to the arbiter", async () => {

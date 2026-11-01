@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { pathToFileURL } from "node:url";
@@ -59,7 +59,8 @@ const USAGE = `usage:
 
   --dry  text only: no Runway call, but it makes paid Claude calls
   --yes  required for any command that makes paid calls; without it the cost is printed and nothing runs
-  OWD_BANNED_FILE (env) names the banned list; the paid commands refuse to run without it`;
+  OWD_BANNED_FILE: a file of regexes to keep out of prompts and outputs; an empty file is fine.
+    The paid commands refuse to run without it (env var naming the file, kept outside the repo).`;
 
 /** The wish form closed before an answer: nothing is stamped. */
 export class WitnessClosed extends Error {
@@ -101,6 +102,31 @@ function request(world: World, branch: string, wish: Wish, mode: WitnessMode): A
 function totalsLine(world: World, branchId: string): string {
   const t = ledger(world, branchId);
   return `${branchId}: wishes ${t.wishes} · standing ${t.standing} · charge-wishes ${t.charge_wishes} · credits ${t.credits}`;
+}
+
+/** Make the directory and open each log for append once, so an unwritable path fails while it costs nothing. */
+function openForAppend(dir: string, files: string[]): void {
+  mkdirSync(dir, { recursive: true });
+  for (const f of files) closeSync(openSync(f, "a"));
+}
+
+function errnoCode(e: unknown): string {
+  return String((e as NodeJS.ErrnoException).code ?? (e instanceof Error ? e.name : "error"));
+}
+
+/**
+ * Errors that cost one seed and let the round go on: the arbiter's own declines and invalid
+ * answers, a banned wish, and transient API trouble (408, 409, 429, 5xx, connection). Anything
+ * else (400/401/403/404, a failed log write, a bug) stops the round at once.
+ */
+function seedCanFail(e: unknown): boolean {
+  if (e instanceof ArbiterDeclined || e instanceof ArbiterInvalid || e instanceof WishBanned) return true;
+  if (e instanceof Anthropic.APIConnectionError) return true;
+  if (e instanceof Anthropic.APIError) {
+    const s = e.status;
+    return s === 408 || s === 409 || s === 429 || (typeof s === "number" && s >= 500);
+  }
+  return false;
 }
 
 /** One line for a seed's error entry. Declines and invalid answers carry their own (masked) text. */
@@ -177,6 +203,12 @@ async function cmdWish(args: string[], deps: CliDeps, banned: RegExp[]): Promise
   const laws = loadLaws();
   const client = deps.client();
   const callsPath = resolve(deps.cwd, "runs/arbiter-calls.jsonl");
+  try {
+    openForAppend(resolve(deps.cwd, "runs"), [callsPath]);
+  } catch (e) {
+    deps.err(`cannot write the run log in runs (${errnoCode(e)})`);
+    return EXIT.failed;
+  }
   try {
     const w = await witness(
       mode,
@@ -259,16 +291,22 @@ async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Pro
   const worldPath = resolve(deps.cwd, values.world);
   const genesis = existsSync(worldPath) ? (await loadWorld(worldPath)).genesis : DEFAULT_GENESIS;
   const laws = loadLaws();
-  const client = deps.client();
   const outDir = resolve(deps.cwd, values.out);
   const callsPath = resolve(outDir, "arbiter-calls.jsonl");
   const answersPath = resolve(outDir, "round0-answers.jsonl");
-  mkdirSync(outDir, { recursive: true });
+  try {
+    openForAppend(outDir, [callsPath, answersPath]);
+  } catch (e) {
+    deps.err(`cannot write the run logs in ${values.out} (${errnoCode(e)})`);
+    return EXIT.failed;
+  }
+  const client = deps.client();
   for (const mode of modes) {
     let world = newWorld({ ...genesis, mode });
     const entries: Entry[] = [];
     let made = 0;
     const path = resolve(outDir, `round0-${mode}.md`);
+    let stop: { seed: string; error: unknown } | null = null;
     try {
       for (const seed of seeds) {
         const wish = seedWish(seed);
@@ -297,13 +335,27 @@ async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Pro
           entries.push({ seed, rewords: w.rewords, node: applied.node });
         } catch (e) {
           entries.push({ seed, rewords: 0, error: errorLine(e) });
+          if (!seedCanFail(e)) {
+            stop = { seed: seed.id, error: e };
+            break;
+          }
         }
       }
-    } finally {
-      // Written even if the round dies part-way, so what was paid for is kept.
+    } catch (e) {
+      stop = { seed: "?", error: e };
+    }
+    // Written even if the round stops part-way, so what was paid for is kept. A failed write
+    // never hides the error that stopped the round: both are reported.
+    let writeError: unknown = null;
+    try {
       writeFileSync(path, maskBanned(renderTranscript(mode, entries, world, made, deps.now()), banned), "utf8");
       deps.out(`wrote ${path} (${ownNodes(world, TRUNK).length} on the trunk, ${world.branches.length - 1} forks)`);
+    } catch (e) {
+      writeError = e;
     }
+    if (stop) deps.err(maskBanned(`round stopped at ${stop.seed} (${mode}): ${errorLine(stop.error)}`, banned));
+    if (writeError) deps.err(`transcript not written (${errnoCode(writeError)}): ${path}`);
+    if (stop || writeError) return EXIT.failed;
   }
   return EXIT.ok;
 }

@@ -29,12 +29,26 @@ describe("compileBanned + bannedHits (pure)", () => {
   });
 });
 
+describe("compileBanned: empty matches and empty lists", () => {
+  it("refuses a pattern that matches the empty string, naming its line", () => {
+    for (const [text, line] of [["zebrafoo\nx*\n", 2], ["# c\n\n(a|)\n", 3], ["^\n", 1]] as const) {
+      expect(() => compileBanned(text)).toThrow(BannedListError);
+      expect(() => compileBanned(text)).toThrow(`OWD_BANNED_FILE line ${line} matches the empty string`);
+    }
+  });
+
+  it("allows an empty list (comments only): the bring-your-own path", () => {
+    expect(compileBanned("# nothing kept out yet\n\n")).toEqual([]);
+    expect(compileBanned("")).toEqual([]);
+  });
+});
+
 describe("maskBanned + maskDeep (pure)", () => {
-  const rx = compileBanned("zebrafoo\nquux(bar|baz)\nx*\n");
+  const rx = [...compileBanned("zebrafoo\nquux(bar|baz)\n"), /x*/i];
 
   it("replaces every hit of every pattern with [withheld]", () => {
     expect(maskBanned("a Zebrafoo and quuxBAZ, then zebrafoo again", rx)).toBe("a [withheld] and [withheld], then [withheld] again");
-    expect(maskBanned("rain over the yard", rx)).toBe("rain over the yard"); // the empty-matching x* masks nothing
+    expect(maskBanned("rain over the yard", rx)).toBe("rain over the yard"); // an empty-matching pattern masks nothing
   });
 
   it("masks every string inside objects and arrays, keys and other values untouched", () => {

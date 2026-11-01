@@ -11,17 +11,26 @@ export class BannedListError extends Error {
   }
 }
 
-/** Compile the list. A bad line throws BannedListError naming the line number, never its text. */
+/**
+ * Compile the list. A bad regex, or one that matches the empty string (it would match every
+ * text), throws BannedListError naming the line number, never its text. An empty list (comments
+ * only) is allowed: it is the bring-your-own path.
+ */
 export function compileBanned(text: string): RegExp[] {
   const out: RegExp[] = [];
   text.split("\n").forEach((raw, i) => {
     const line = raw.trim();
     if (line === "" || line.startsWith("#")) return;
+    let rx: RegExp;
     try {
-      out.push(new RegExp(line, "i"));
+      rx = new RegExp(line, "i");
     } catch {
       throw new BannedListError(`OWD_BANNED_FILE line ${i + 1} is not a valid regular expression.`);
     }
+    if (rx.test("")) {
+      throw new BannedListError(`OWD_BANNED_FILE line ${i + 1} matches the empty string; every pattern must match at least one character.`);
+    }
+    out.push(rx);
   });
   return out;
 }
