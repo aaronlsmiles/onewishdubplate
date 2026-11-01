@@ -1,5 +1,5 @@
-import { closeSync, existsSync, mkdirSync, openSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -15,24 +15,50 @@ import {
   wishIsBanned,
 } from "./arbiter.ts";
 import type { ArbiterClient, ArbiterRequest } from "./arbiter.ts";
-import { BannedListError, maskBanned, maskDeep } from "./banned.ts";
+import { BannedListError, bannedHits, maskBanned, maskDeep } from "./banned.ts";
 import { loadBannedFromEnv } from "./banned-node.ts";
-import { ownNodes } from "./graph.ts";
+import { LANES, PlanError, RENDER_MODEL, SECONDS, planRender, recordRender } from "./chain.ts";
+import type { Kind, LaneName, RenderPlan } from "./chain.ts";
+import { FrameError, firstFrame, lastFrame } from "./frames.ts";
+import { nodeOf, ownNodes } from "./graph.ts";
 import { GENESIS_FRAME_LINE } from "./laws.ts";
 import { loadLaws } from "./laws-node.ts";
 import { ledger } from "./ledger.ts";
 import { appendJsonl } from "./log.ts";
-import { WISH_MAX_CHARS, Wish as WishSchema, WitnessMode, stripControls } from "./schema.ts";
+import {
+  DEFAULT_MAX_CREDITS,
+  HARD_STOP_CREDITS,
+  RequestError,
+  SpendLogError,
+  SpendRefused,
+  imageToVideoBody,
+  requireYes,
+  spentCredits,
+  videoCredits,
+} from "./runway.ts";
+import type { ImageToVideoBody, RunwayClient } from "./runway.ts";
+import {
+  CallStopped,
+  SPEND_LOG,
+  downloadTo,
+  fileSha256,
+  paidImageToVideo,
+  pngDataUri,
+  readSpendLog,
+  runwaySdk,
+  spentSoFar,
+} from "./runway-node.ts";
+import { WISH_MAX_CHARS, Wish as WishSchema, World as WorldSchema, WitnessMode, stripControls } from "./schema.ts";
 import type { ArbiterOut, Wish, World } from "./schema.ts";
 import { loadSeeds, seedWish } from "./seeds.ts";
 import { renderTranscript } from "./transcript.ts";
 import type { Entry } from "./transcript.ts";
 import { readbackText, witness } from "./witness.ts";
 import { apply, standingGrants } from "./apply.ts";
-import { DEFAULT_GENESIS, TRUNK, newWorld } from "./world-core.ts";
+import { DEFAULT_GENESIS, TRUNK, newWorld, serializeWorld } from "./world-core.ts";
 import { loadWorld, saveWorld } from "./world-store.ts";
 
-export const EXIT = { ok: 0, failed: 1, usage: 2, refused: 3 } as const;
+export const EXIT = { ok: 0, failed: 1, usage: 2, refused: 3, pending: 4 } as const;
 const COST_PER_CALL_USD = 0.05; // D11: about 5 cents a wish
 /** The answer may be re-called once when it breaks a rule; nothing else makes a second call. */
 const CALLS_PER_ANSWER_WORST = 2;
@@ -49,19 +75,31 @@ export interface CliDeps {
   loadBanned: () => RegExp[];
   /** stdin is a terminal (readback needs one). */
   interactive: boolean;
+  /** The Runway client; built only after a paid command's --yes. */
+  runway: () => RunwayClient;
+  /** Fetch an output URL to a file (outputs expire in 24-48 h, so at once). */
+  download: (url: string, dest: string) => Promise<void>;
 }
 
 const USAGE = `usage:
   engine wish "<text>" [--paid-by X] [--term Y] [--witness readback|silent] [--branch ID] [--world PATH] --yes
   engine seeds run <seeds.yaml> --witness readback|silent|both --dry [--out DIR] --yes
   engine ledger [--branch ID] [--world PATH]
+  engine render <node> --probe|--final [--lane wished|billed|both] [--regen] [--reason "..."] [--world PATH] [--max-credits N] --yes
+  engine eval [--world PATH] [--max-credits N] --yes
+  engine export [--world PATH] [--out DIR]
 
   --witness  readback is the project's mode and the default: you read the reading, then type take to stamp it
              (one wish: it can't be changed once read). silent stamps at call completion and is kept for comparison.
   --dry  text only: no Runway call, but it makes paid Claude calls
   --yes  required for any command that makes paid calls; without it the cost is printed and nothing runs
+  render  Gen-4.5 from each lane's current frame: --probe 2 s, --final 5 s, 12 credits a second; both lanes
+          by default. --regen needs --reason, and so does repeating a call the spend log already has.
+  eval    one 2 s Gen-4.5 probe on the genesis frame (24 credits); world.json is not touched
+  --max-credits  refuse any paid Runway command whose estimate is above N (default ${DEFAULT_MAX_CREDITS})
+  Hard stop: no Runway call runs once the credits in ${SPEND_LOG} plus its estimate would pass ${HARD_STOP_CREDITS}.
   OWD_BANNED_FILE: a file of regexes to keep out of prompts and outputs; an empty file is fine.
-    The paid commands refuse to run without it (env var naming the file, kept outside the repo).`;
+    The paid commands (and export) refuse to run without it (env var naming the file, kept outside the repo).`;
 
 /** The wish form closed before an answer: nothing is stamped. */
 export class WitnessClosed extends Error {
@@ -387,11 +425,337 @@ async function cmdLedger(args: string[], deps: CliDeps): Promise<number> {
   return EXIT.ok;
 }
 
+/** 2026-11-02T10:00:00.000Z -> 20261102T100000Z, for file names. */
+function fileStamp(at: Date): string {
+  return at.toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+}
+
+/** --max-credits N: a positive number; DEFAULT_MAX_CREDITS when absent. Null when it is not a number. */
+function maxCreditsArg(v: string | undefined): number | null {
+  if (v === undefined) return DEFAULT_MAX_CREDITS;
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/** The credits already logged, or null after printing why the log cannot be counted. */
+function spentOrNull(deps: CliDeps): number | null {
+  try {
+    return spentSoFar(resolve(deps.cwd, SPEND_LOG)).credits;
+  } catch (e) {
+    if (!(e instanceof SpendLogError)) throw e;
+    deps.err(`${e.message} The hard stop cannot be checked, so nothing runs.`);
+    return null;
+  }
+}
+
+/** The neutral eval prompt: no wish, no names, the house rules' ending. */
+export const EVAL_PROMPT = "The ink drawing holds still while a light breeze moves the overhead wires a little; the camera holds still. No text on screen.";
+export const EVAL_SEED = 1;
+
+interface Prepared {
+  plan: RenderPlan;
+  body: ImageToVideoBody;
+  est: number;
+  inputSha: string;
+}
+
+async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {
+  const { values, positionals } = parse({
+    args,
+    allowPositionals: true,
+    options: {
+      probe: { type: "boolean", default: false },
+      final: { type: "boolean", default: false },
+      lane: { type: "string", default: "both" },
+      regen: { type: "boolean", default: false },
+      reason: { type: "string" },
+      world: { type: "string", default: "world/world.json" },
+      "max-credits": { type: "string" },
+      yes: { type: "boolean", default: false },
+    },
+  });
+  const nodeId = positionals[0];
+  if (nodeId === undefined || positionals.length > 1) {
+    deps.err(USAGE);
+    return EXIT.usage;
+  }
+  if (values.probe === values.final) {
+    deps.err("render needs one of --probe or --final");
+    return EXIT.usage;
+  }
+  const kind: Kind = values.probe ? "probe" : "final";
+  const lanes: LaneName[] | null =
+    values.lane === "both" ? [...LANES] : values.lane === "wished" || values.lane === "billed" ? [values.lane] : null;
+  if (lanes === null) {
+    deps.err("--lane must be wished, billed or both");
+    return EXIT.usage;
+  }
+  const reason = stripControls(values.reason ?? "").trim();
+  if (values.regen && reason === "") {
+    deps.err('--regen needs --reason "..." (the reason goes into the spend log)');
+    return EXIT.usage;
+  }
+  const maxCredits = maxCreditsArg(values["max-credits"]);
+  if (maxCredits === null) {
+    deps.err("--max-credits must be a positive number");
+    return EXIT.usage;
+  }
+  const worldPath = resolve(deps.cwd, values.world);
+  if (!existsSync(worldPath)) {
+    deps.err(`no world at ${values.world}`);
+    return EXIT.failed;
+  }
+  let world = await loadWorld(worldPath);
+  if (!world.nodes.some((n) => n.id === nodeId)) {
+    deps.err(`no node "${nodeId}"`);
+    return EXIT.usage;
+  }
+  let plans: RenderPlan[];
+  try {
+    plans = lanes.map((l) => planRender(world, nodeId, l, kind, values.regen));
+  } catch (e) {
+    if (!(e instanceof PlanError)) throw e;
+    deps.err(e.message);
+    return EXIT.usage;
+  }
+  // The banned list on the render path: every prompt is scanned before any call; the word is never printed.
+  for (const p of plans) {
+    if (bannedHits(p.promptText, banned).length > 0) {
+      deps.err(`the ${p.lane} prompt for ${nodeId} uses a word the project keeps out; no call was made`);
+      return EXIT.refused;
+    }
+  }
+  for (const p of plans) {
+    if (!existsSync(resolve(deps.cwd, p.frameIn))) {
+      deps.err(`the ${p.lane} lane's first frame is missing: ${p.frameIn}`);
+      return EXIT.failed;
+    }
+  }
+  let rows: Record<string, unknown>[];
+  let spent: number;
+  try {
+    rows = readSpendLog(resolve(deps.cwd, SPEND_LOG));
+    spent = spentCredits(rows).credits;
+  } catch (e) {
+    if (!(e instanceof SpendLogError)) throw e;
+    deps.err(`${e.message} The hard stop cannot be checked, so nothing runs.`);
+    return EXIT.refused;
+  }
+  // A slot already sent once (failed, timed out or lost on download) is a new paid call: it needs a reason.
+  for (const p of plans) {
+    const earlier = rows.find((r) => {
+      const m = r.meta as Record<string, unknown> | undefined;
+      return r.event === "pre" && m?.node === p.node && m.lane === p.lane && m.kind === p.kind && m.regen === p.regen;
+    });
+    if (earlier && reason === "") {
+      deps.err(
+        `${p.node} ${p.lane} ${p.kind} ${p.regen} was already sent once (call ${String(earlier.call_id)}); sending it again is a new paid call and needs --reason "..."`,
+      );
+      return EXIT.usage;
+    }
+  }
+  let prepared: Prepared[];
+  try {
+    prepared = plans.map((plan) => {
+      const input = resolve(deps.cwd, plan.frameIn);
+      return {
+        plan,
+        body: imageToVideoBody({
+          model: plan.model,
+          promptImage: pngDataUri(input),
+          promptText: plan.promptText,
+          duration: plan.seconds,
+          seed: plan.seed,
+        }),
+        est: videoCredits(plan.model, plan.seconds),
+        inputSha: fileSha256(input),
+      };
+    });
+  } catch (e) {
+    if (!(e instanceof RequestError)) throw e;
+    deps.err(e.message);
+    return EXIT.usage;
+  }
+  const total = prepared.reduce((s, p) => s + p.est, 0);
+  try {
+    requireYes(
+      { yes: values.yes, maxCredits, spent, hardStop: HARD_STOP_CREDITS },
+      total,
+      `render ${nodeId} ${kind} (${lanes.join(" + ")}: ${lanes.length} × ${SECONDS[kind]} s ${RENDER_MODEL})`,
+      deps.err,
+    );
+  } catch (e) {
+    if (e instanceof SpendRefused) return EXIT.refused;
+    throw e;
+  }
+  const runway = deps.runway();
+  const callDeps = { runway, log: resolve(deps.cwd, SPEND_LOG), cwd: deps.cwd, err: deps.err, download: deps.download };
+  for (const { plan, body, est, inputSha } of prepared) {
+    const meta: Record<string, unknown> = {
+      node: plan.node,
+      lane: plan.lane,
+      kind: plan.kind,
+      regen: plan.regen,
+      frame_in: plan.frameIn,
+      ...(reason === "" ? {} : { reason }),
+    };
+    let result;
+    try {
+      result = await paidImageToVideo(callDeps, {
+        label: `render:${plan.node}:${plan.lane}:${plan.kind}:${plan.regen}`,
+        body,
+        est,
+        inputSha,
+        out: plan.clip,
+        meta,
+      });
+    } catch (e) {
+      if (e instanceof CallStopped) {
+        deps.err(`${plan.node} ${plan.lane} ${plan.kind}: ${e.message}; the slot stays as it was in world.json.`);
+        return e.code;
+      }
+      throw e;
+    }
+    try {
+      await lastFrame(resolve(deps.cwd, plan.clip), resolve(deps.cwd, plan.frameOut));
+    } catch (e) {
+      if (!(e instanceof FrameError)) throw e;
+      deps.err(`${e.message}. The clip is saved at ${plan.clip} (task ${result.task_id}) but world.json is unchanged.`);
+      return EXIT.failed;
+    }
+    world = recordRender(world, plan, { task_id: result.task_id, credits: result.cost_credits ?? est });
+    await saveWorld(worldPath, world);
+    deps.out(
+      `${plan.node} ${plan.lane} ${plan.kind} ${plan.regen}: ${plan.clip} (${result.cost_credits ?? `~${est}`} credits); last frame ${plan.frameOut}`,
+    );
+  }
+  const node = nodeOf(world, nodeId);
+  deps.out(`${nodeId}: ${node.status}`);
+  deps.out(totalsLine(world, node.branch));
+  return EXIT.ok;
+}
+
+async function cmdEval(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {
+  const { values } = parse({
+    args,
+    options: {
+      world: { type: "string", default: "world/world.json" },
+      "max-credits": { type: "string" },
+      yes: { type: "boolean", default: false },
+    },
+  });
+  const maxCredits = maxCreditsArg(values["max-credits"]);
+  if (maxCredits === null) {
+    deps.err("--max-credits must be a positive number");
+    return EXIT.usage;
+  }
+  const worldPath = resolve(deps.cwd, values.world);
+  // Read only: eval never writes world.json.
+  const frame = existsSync(worldPath) ? (await loadWorld(worldPath)).genesis.frame : DEFAULT_GENESIS.frame;
+  const input = resolve(deps.cwd, frame);
+  if (!existsSync(input)) {
+    deps.err(`the genesis frame is missing: ${frame}`);
+    return EXIT.failed;
+  }
+  if (bannedHits(EVAL_PROMPT, banned).length > 0) {
+    deps.err("the eval prompt uses a word the project keeps out; no call was made");
+    return EXIT.refused;
+  }
+  const body = imageToVideoBody({ model: RENDER_MODEL, promptImage: pngDataUri(input), promptText: EVAL_PROMPT, duration: SECONDS.probe, seed: EVAL_SEED });
+  const est = videoCredits(RENDER_MODEL, SECONDS.probe);
+  const spent = spentOrNull(deps);
+  if (spent === null) return EXIT.refused;
+  try {
+    requireYes({ yes: values.yes, maxCredits, spent, hardStop: HARD_STOP_CREDITS }, est, `eval (one ${SECONDS.probe} s ${RENDER_MODEL} probe on the genesis frame)`, deps.err);
+  } catch (e) {
+    if (e instanceof SpendRefused) return EXIT.refused;
+    throw e;
+  }
+  const stamp = fileStamp(deps.now());
+  const out = `world/clips/eval-${stamp}.mp4`;
+  const last = `world/clips/eval-${stamp}-last.png`;
+  let result;
+  try {
+    result = await paidImageToVideo(
+      { runway: deps.runway(), log: resolve(deps.cwd, SPEND_LOG), cwd: deps.cwd, err: deps.err, download: deps.download },
+      { label: "eval", body, est, inputSha: fileSha256(input), out, meta: { kind: "eval", frame_in: frame }, },
+    );
+  } catch (e) {
+    if (e instanceof CallStopped) return e.code;
+    throw e;
+  }
+  try {
+    await lastFrame(resolve(deps.cwd, out), resolve(deps.cwd, last));
+  } catch (e) {
+    if (!(e instanceof FrameError)) throw e;
+    deps.err(`${e.message}. The clip is saved at ${out}.`);
+    return EXIT.failed;
+  }
+  deps.out(`eval: task ${result.task_id}, ${result.cost_credits ?? `~${est}`} credits; clip ${out}, last frame ${last}. world.json not touched.`);
+  deps.out("The key, the tier, the download and ffmpeg work. Log the cost in STATUS.md.");
+  return EXIT.ok;
+}
+
+async function cmdExport(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {
+  const { values } = parse({
+    args,
+    options: {
+      world: { type: "string", default: "world/world.json" },
+      out: { type: "string", default: "web/public/world" },
+    },
+  });
+  const worldPath = resolve(deps.cwd, values.world);
+  if (!existsSync(worldPath)) {
+    deps.err(`no world at ${values.world}`);
+    return EXIT.failed;
+  }
+  const world = await loadWorld(worldPath); // parses against World
+  const text = serializeWorld(world);
+  if (bannedHits(text, banned).length > 0) {
+    deps.err(`${values.world} uses a word the project keeps out; nothing was exported`);
+    return EXIT.refused;
+  }
+  const clips: string[] = [];
+  const frames = new Set<string>([world.genesis.frame]);
+  for (const n of world.nodes) {
+    for (const l of LANES) {
+      const lane = n.lanes[l];
+      for (const c of [lane.probe, lane.final]) if (c) clips.push(c.path);
+      // A lane's frame_in is provisional until it renders (apply.ts); only rendered lanes' frames ship.
+      if (lane.probe || lane.final) frames.add(lane.frame_in);
+      if (lane.frame_out !== undefined) frames.add(lane.frame_out);
+    }
+  }
+  const missing = [...clips, ...frames].filter((p) => !existsSync(resolve(deps.cwd, p)));
+  if (missing.length > 0) {
+    deps.err(`missing (clips are gitignored: fetch them from the media host first): ${missing.join(", ")}`);
+    return EXIT.failed;
+  }
+  const outDir = resolve(deps.cwd, values.out);
+  mkdirSync(resolve(outDir, "frames"), { recursive: true });
+  mkdirSync(resolve(outDir, "posters"), { recursive: true });
+  for (const f of frames) copyFileSync(resolve(deps.cwd, f), resolve(outDir, "frames", basename(f)));
+  try {
+    for (const c of clips) await firstFrame(resolve(deps.cwd, c), resolve(outDir, "posters", `${basename(c, ".mp4")}.png`));
+  } catch (e) {
+    if (!(e instanceof FrameError)) throw e;
+    deps.err(e.message);
+    return EXIT.failed;
+  }
+  const target = resolve(outDir, "world.json");
+  writeFileSync(target, text, "utf8");
+  WorldSchema.parse(JSON.parse(readFileSync(target, "utf8"))); // what was written validates against World
+  deps.out(`exported ${values.out}/world.json (${world.nodes.length} nodes, ${world.branches.length} branches), ${clips.length} posters, ${frames.size} frames`);
+  return EXIT.ok;
+}
+
 export async function main(argv: string[], deps: CliDeps): Promise<number> {
   const [cmd, ...rest] = argv;
-  const paid = cmd === "wish" || (cmd === "seeds" && rest[0] === "run");
+  // The paid commands, and export (the public copy of the world), need the banned list.
+  const needsList =
+    cmd === "wish" || (cmd === "seeds" && rest[0] === "run") || cmd === "render" || cmd === "eval" || cmd === "export";
   let banned: RegExp[] = [];
-  if (paid) {
+  if (needsList) {
     // Loaded once, before the --yes check: no paid command runs without the list.
     try {
       banned = deps.loadBanned();
@@ -405,6 +769,9 @@ export async function main(argv: string[], deps: CliDeps): Promise<number> {
     if (cmd === "wish") return await cmdWish(rest, deps, banned);
     if (cmd === "seeds" && rest[0] === "run") return await cmdSeedsRun(rest.slice(1), deps, banned);
     if (cmd === "ledger") return await cmdLedger(rest, deps);
+    if (cmd === "render") return await cmdRender(rest, deps, banned);
+    if (cmd === "eval") return await cmdEval(rest, deps, banned);
+    if (cmd === "export") return await cmdExport(rest, deps, banned);
   } catch (e) {
     if (!(e instanceof UsageError)) throw e;
     deps.err(e.message);
@@ -448,6 +815,8 @@ if (entry !== undefined && import.meta.url === pathToFileURL(entry).href) {
     confirm: (wish, out) => askTake(wish, out),
     loadBanned: () => loadBannedFromEnv(),
     interactive: process.stdin.isTTY === true,
+    runway: () => runwaySdk(),
+    download: (url, dest) => downloadTo(url, dest),
   }).then(
     (code) => {
       process.exitCode = code;

@@ -29,6 +29,12 @@ function setup(client: ArbiterClient, confirm: () => Promise<void> = async () =>
     confirm,
     loadBanned: () => BANNED,
     interactive: true,
+    runway: () => {
+      throw new Error("no Runway call in these tests");
+    },
+    download: async () => {
+      throw new Error("no download in these tests");
+    },
     ...over,
   };
   return { cwd, out, err, deps };
