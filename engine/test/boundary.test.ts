@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 // The modules a Cloudflare Worker will import. They (and everything they import from src/)
 // must not import node:* (or a bare builtin) and must not touch `process`.
-const WORKER_BOUND = ["schema", "ledger", "apply", "arbiter", "laws", "banned", "world-core"];
+const WORKER_BOUND = ["schema", "ledger", "apply", "arbiter", "laws", "banned", "world-core", "runway"];
 const SRC = fileURLToPath(new URL("../src/", import.meta.url));
 const BUILTINS = new Set(builtinModules);
 
