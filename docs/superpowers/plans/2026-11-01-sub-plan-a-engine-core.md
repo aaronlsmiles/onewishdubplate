@@ -38,6 +38,17 @@ Made while writing this sub-plan (the 1.5 reviewer checks these):
 17. **Imports use `.ts` extensions** so Node runs the CLI without a build (`allowImportingTsExtensions`, `erasableSyntaxOnly`: no enums, no parameter properties). Root `engines` moves to `>=24` to match `.nvmrc`.
 18. **Frame line:** one constant for the genesis frame (`GENESIS_FRAME_LINE` in `laws.ts`). Lane `frame_in` written by `apply()` is provisional; sub-plan B's `chain.ts` sets it at render time.
 
+Made after the two reviews of the engine core (1 Nov). These supersede decision 14's ticking rule and decision 2's "unset: warn and skip":
+
+19. **Fork reading B, with A one switch away.** `ledger(world, branch, rules = LEDGER_RULES)`; `LEDGER_RULES = { contradictedCharge: "stop" }` (type `"stop" | "continue"`). `"stop"` (reading B, the default): on a branch, a standing grant that the branch's fork wish, or any fork on that branch's ancestry, contradicted does not tick from that fork wish onward, the fork wish included; ancestor grants nobody contradicted still tick on the branch. `"continue"` is reading A (the contradicted grant keeps ticking: the branch owes the trunk). No field is added to `world.json`. Worked example: trunk n001 standing, n002 and n003 once; n004 forks contradicting n001 and is itself standing; n005 on the trunk, n006 on the branch: the branch's charge-wishes are 3 under `"stop"` and 5 under `"continue"`, and the trunk reads 4 wishes, 1 standing, 3 charge-wishes either way. `standing` counts standing charges made in the history; the rule changes only `charge_wishes`.
+20. **The ledger is computed live over the branch's history** (its ancestors up to each fork point, recursively, then its own nodes), so the rule switch applies consistently to nested forks. `Branch.inherited` stays in the record as the snapshot at the fork, for display only; `ledger()` never adds it.
+21. **Credits are live.** A branch's `credits` sum the clips on every node in its history, so a clip rendered on a trunk node before the fork point, after the fork was made, counts on both the trunk and the branch; a clip on a trunk node after the fork point counts on the trunk only.
+22. **A term means once, and a termed grant ends.** `fields.term === "forever"` exactly when `debt.kind === "standing"`; a mismatch is a violation (one re-call). A once grant leaves `standingGrants()` for every wish after the one that made it, so it is never sent as standing and can never be contradicted (cannot force a fork). The house rule says so plainly.
+23. **The Worker boundary.** `schema`, `ledger`, `apply`, `arbiter`, `laws`, `banned` and `world-core` (and everything they import from `src/`) import no `node:*` and never touch `process`; a test walks the import graph to hold this. The node side is `world-store.ts` (load; save fsyncs a pid-named temp file before the rename; single writer, no lock), `laws-node.ts` (`loadLaws`) and `banned-node.ts` (`loadBannedFromEnv`).
+24. **The banned list is required for paid commands.** The CLI compiles `OWD_BANNED_FILE` once at start, before the `--yes` check; unset, unreadable or a bad regex exits 3 without printing the list. The compiled patterns go into `callArbiter`, which scans the wish before any call (exit 2, never echoing the word), scans every string field of the answer (including `fields.paid_by`, `fields.term` and `price.taken_from`), and never repeats a banned word in the re-call.
+25. **The frame line is always the genesis line** until sub-plan B gives lanes their current frames; every request in this sub-plan sends `GENESIS_FRAME_LINE`.
+26. **`seeds run` applies every seed to the trunk in round 0.** Seeds are wished one after another on `trunk`; a fork verdict opens a branch, but the next seed still goes to the trunk. Each parsed answer is appended to `round0-answers.jsonl` as soon as it parses, every per-seed error becomes an error entry, and the transcript is written even if the round dies part-way.
+
 ## The Anthropic call, and where each part comes from
 
 Paths are inside the `claude-api` skill.
@@ -66,12 +77,15 @@ engine/package.json              + dependencies (exact pins)
 engine/tsconfig.json             + allowImportingTsExtensions, erasableSyntaxOnly
 engine/src/schema.ts             zod: ArbiterOut, World, Node, Lane, Clip, Totals, Wish, Branch, Genesis
 engine/src/strict-schema.ts      ArbiterOut -> JSON schema for output_config.format
-engine/src/world.ts              newWorld, serialize/parse/load/save (sorted keys), ids, Stamps
+engine/src/world-core.ts         newWorld, serialize/parse (sorted keys), ids, Stamps (pure)
+engine/src/world-store.ts        load/save (fsync, atomic rename)
 engine/src/graph.ts              branchOf, nodeOf, ownNodes, history, head
 engine/src/ledger.ts             ledger(world, branch): Totals (pure), nodeCredits
 engine/src/apply.ts              apply() (pure accrete/fork), standingGrants()
-engine/src/laws.ts               laws.md, house rules, frame line, cached system block
-engine/src/banned.ts             bannedHits() from OWD_BANNED_FILE
+engine/src/laws.ts               house rules, frame line, cached system block (pure)
+engine/src/laws-node.ts          loadLaws(): laws.md
+engine/src/banned.ts             compileBanned(), bannedHits() (pure)
+engine/src/banned-node.ts        loadBannedFromEnv(): OWD_BANNED_FILE
 engine/src/arbiter.ts            request, params, validate, callArbiter, errors, real client
 engine/src/witness.ts            stamp(), witness() readback|silent, readbackText()
 engine/src/seeds.ts              seeds.yaml loader, seedWish()
