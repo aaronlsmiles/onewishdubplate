@@ -2032,7 +2032,7 @@ D4 and D10: `readback` shows the reading and fields first, "take" stamps `witnes
 **Files:**
 - Create: `engine/src/witness.ts`, `engine/test/witness.test.ts`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 **`engine/test/witness.test.ts`**
 
@@ -2098,12 +2098,12 @@ describe("readbackText", () => {
 });
 ```
 
-- [ ] **Step 2: Run it to see it fail**
+- [x] **Step 2: Run it to see it fail**
 
 Run: `cd engine && npx vitest run test/witness.test.ts`
 Expected: FAIL, `../src/witness.ts` cannot be found.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 **`engine/src/witness.ts`**
 
@@ -2167,12 +2167,12 @@ export function readbackText(wish: Wish, out: ArbiterOut): string {
 }
 ```
 
-- [ ] **Step 4: Run it to see it pass**
+- [x] **Step 4: Run it to see it pass**
 
 Run: `cd engine && npx vitest run test/witness.test.ts`
 Expected: PASS, 5 tests.
 
-- [ ] **Step 5: The gate**, then commit
+- [x] **Step 5: The gate**, then commit
 
 ```bash
 npm test && npm run check && npm run lint && "$P02_SCAN" .
@@ -2200,7 +2200,7 @@ Exit codes: 0 ok, 1 failed (declined, invalid, missing world), 2 usage, 3 refuse
 - Create: `engine/src/seeds.ts`, `engine/src/transcript.ts`, `engine/src/log.ts`, `engine/src/cli.ts`
 - Create: `engine/test/seeds.test.ts`, `engine/test/cli.test.ts`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 **`engine/test/seeds.test.ts`**
 
@@ -2380,12 +2380,12 @@ describe("engine ledger", () => {
 });
 ```
 
-- [ ] **Step 2: Run them to see them fail**
+- [x] **Step 2: Run them to see them fail**
 
 Run: `cd engine && npx vitest run test/seeds.test.ts test/cli.test.ts`
 Expected: FAIL, `../src/seeds.ts` and `../src/cli.ts` cannot be found.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 **`engine/src/seeds.ts`**
 
@@ -2767,12 +2767,12 @@ if (entry !== undefined && import.meta.url === pathToFileURL(entry).href) {
 }
 ```
 
-- [ ] **Step 4: Run them to see them pass**
+- [x] **Step 4: Run them to see them pass**
 
 Run: `cd engine && npx vitest run test/seeds.test.ts test/cli.test.ts`
 Expected: PASS, 12 tests.
 
-- [ ] **Step 5: Smoke the real entry point (free; no call is made)**
+- [x] **Step 5: Smoke the real entry point (free; no call is made)**
 
 ```bash
 npm run --silent engine -- seeds run seeds.yaml --witness both --dry; echo "exit=$?"
@@ -2788,7 +2788,7 @@ exit=3
 
 Do not add `--yes`: the paid round 0 is master plan task 2.1.
 
-- [ ] **Step 6: The gate**, then commit
+- [x] **Step 6: The gate**, then commit
 
 ```bash
 npm test && npm run check && npm run lint && "$P02_SCAN" .
@@ -2805,7 +2805,7 @@ git commit -m "Engine: CLI wish, seeds run --dry (round-0 transcripts) and ledge
 **Files:**
 - Modify: `README.md` (the "Run it with your own keys" section), `STATUS.md` (Next)
 
-- [ ] **Step 1: Replace the README's run section** (from `## Run it with your own keys` up to `## Status`) with:
+- [x] **Step 1: Replace the README's run section** (from `## Run it with your own keys` up to `## Status`) with:
 
 ````markdown
 ## Run it with your own keys
@@ -2822,9 +2822,9 @@ npm run engine -- ledger
 Every paid command prints what it will spend and refuses without `--yes`. `OWD_BANNED_FILE` may name a file of words the arbiter's prompts must never contain, one regex per line.
 ````
 
-- [ ] **Step 2: STATUS.md "Next"** becomes: `Phase 2: round 0 (text only, about 20 arbiter calls), then Gates W and S.`
+- [x] **Step 2: STATUS.md "Next"** becomes: `Phase 2: round 0 (text only, about 20 arbiter calls), then Gates W and S.`
 
-- [ ] **Step 3: The gate**, then commit
+- [x] **Step 3: The gate**, then commit
 
 ```bash
 npm test && npm run check && npm run lint && "$P02_SCAN" .
