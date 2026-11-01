@@ -1,0 +1,19 @@
+{
+  "reading": "Stop the rain. The rain was granted with no term and still stands, so this wish cannot be true beside it.",
+  "fields": { "paid_by": "nearest", "term": "forever" },
+  "verdict": "fork",
+  "contradicts": "n001",
+  "grant": {
+    "text": "The rain stops and the yard dries.",
+    "prompt": "The ink rain thins and stops; puddles on the track shrink to dry hatching; the camera holds still on the yard.",
+    "at_seconds": 0
+  },
+  "price": {
+    "text": "The branch owes the trunk, and the dried rain leaves the track cracked.",
+    "taken_from": "rain",
+    "prompt": "Fine cracks open along the dry sleepers and spread between the rails as the last of the rain dries; the camera holds still.",
+    "at_seconds": 3
+  },
+  "debt": { "kind": "standing" },
+  "reasoning": "Standing grant n001 says rain falls with no end, so this wish forks. Its price is the trunk, which the new branch owes."
+}

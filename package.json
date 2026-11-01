@@ -6,12 +6,13 @@
     "web"
   ],
   "engines": {
-    "node": ">=22.6"
+    "node": ">=24"
   },
   "scripts": {
     "test": "npm run test --workspaces --if-present",
     "check": "npm run check --workspaces --if-present",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "engine": "node engine/src/cli.ts"
   },
   "type": "module"
 }

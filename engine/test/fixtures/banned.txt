@@ -1,0 +1,4 @@
+# Dummy list for tests only. The real list never enters this repo.
+zebrafoo
+
+quux(bar|baz)
