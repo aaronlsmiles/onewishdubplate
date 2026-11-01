@@ -74,3 +74,13 @@ The same goes for every number: a branch's totals are worked out fresh from its 
 So for "Bring the birds back.", "the birds" passes, and "birds plus a dragon" fails: the dragon is a new element.
 
 **The other way.** Let the arbiter judge "nearest" freely, and only read its reasons. Easier on the arbiter, but nothing would hold it to law 2.
+
+## R5 · Can you take a wish back once it has been read to you? (1 Nov 2026)
+
+**The question.** Law 1 says the arbiter is the witness. Before your wish is stamped, the arbiter reads it back: what it heard, who pays, for how long. Then what?
+
+**What we chose.** You can take it. You can't reword it. One wish is one wish. The reading is there so you know what you are agreeing to, not so you can try again until the price looks cheap. If you walk away, nothing is stamped, but in the room the wish still counts against your wishes for the day.
+
+**The other way.** Let you reword as often as you like before taking it. That is kinder, but then the price stops being a price: you would just keep asking until it was one you liked.
+
+**How it was decided.** Round 0 ran all ten seed wishes both ways: read back first, or stamped at once with the reading kept in the log. The answers were just as good either way. The author chose read back, with no reword. "Stamped at once" is still in the code behind `--witness silent`, for comparison.
