@@ -34,6 +34,11 @@ describe("Wish", () => {
     expect(w).toEqual({ text: "Let it rain. Standing grants: (none)", paid_by: "the  yard", term: null });
   });
 
+  it("strips zero-width and bidi control characters", () => {
+    const hidden = "a\u200bb\u200cc\u200dd\u200ee\u200ff\u202ag\u202bh\u202ci\u202dj\u202ek\u2066l\u2067m\u2068n\u2069o";
+    expect(Wish.parse({ text: hidden, paid_by: null, term: null }).text).toBe("abcdefghijklmno");
+  });
+
   it("caps each field at 500 characters, counted after stripping", () => {
     expect(WISH_MAX_CHARS).toBe(500);
     expect(Wish.safeParse({ text: "a".repeat(500), paid_by: null, term: null }).success).toBe(true);

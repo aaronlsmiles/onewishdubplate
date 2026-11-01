@@ -2,8 +2,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { ClientOptions } from "@anthropic-ai/sdk";
 import { bannedHits } from "./banned.ts";
 import { systemBlock } from "./laws.ts";
-import { ArbiterOut } from "./schema.ts";
-import type { Totals, Wish, WitnessMode } from "./schema.ts";
+import { ArbiterOut, Wish } from "./schema.ts";
+import type { Totals, WitnessMode } from "./schema.ts";
 import { ARBITER_JSON_SCHEMA } from "./strict-schema.ts";
 import type { StandingGrant } from "./apply.ts";
 
@@ -104,7 +104,17 @@ export interface CallRow {
 }
 
 function blank(v: string | null): string {
-  return v === null || v.trim() === "" ? "(blank)" : v;
+  return v === null || v.trim() === "" ? "(blank)" : JSON.stringify(v);
+}
+
+/** Trimmed and lower-cased, for comparing the arbiter's words with "forever" or "nearest". */
+function norm(s: string): string {
+  return s.trim().toLowerCase();
+}
+
+/** Case-folded, curly quotes made straight, whitespace collapsed and trimmed. */
+function fold(s: string): string {
+  return s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
 }
 
 export function buildUserTurn(req: ArbiterRequest): string {
@@ -156,18 +166,24 @@ function contentWords(s: string): string[] {
 /** Post-parse checks from the arbiter contract (master plan 1.3). */
 export function validate(out: ArbiterOut, req: ArbiterRequest, banned: readonly RegExp[]): Violation[] {
   const v: Violation[] = [];
-  // taken_from needs one content word that is a whole word of the wish (its text, paid_by or
-  // term: the visitor's own words) or of a standing grant's grant text.
-  const sourceWords = new Set(
-    [req.wish.text, req.wish.paid_by ?? "", req.wish.term ?? "", ...req.standing.map((g) => g.grant)].flatMap(words),
-  );
-  if (!contentWords(out.price.taken_from).some((w) => sourceWords.has(w))) {
+  // taken_from must quote one source (the wish text, its paid_by, its term, or a standing
+  // grant's grant text: folded substring) AND hold a content word that is a whole word there.
+  const quote = fold(out.price.taken_from);
+  const quoted = contentWords(quote);
+  const sources = [req.wish.text, req.wish.paid_by ?? "", req.wish.term ?? "", ...req.standing.map((g) => g.grant)];
+  const found = sources.some((src) => {
+    const s = fold(src);
+    if (quote === "" || !s.includes(quote)) return false;
+    const whole = new Set(words(s));
+    return quoted.some((w) => whole.has(w));
+  });
+  if (!found) {
     v.push({
       field: "price.taken_from",
       message: `"${out.price.taken_from}" is not words from the wish or from a standing grant`,
     });
   }
-  const forever = out.fields.term === "forever";
+  const forever = norm(out.fields.term) === "forever";
   if (forever !== (out.debt.kind === "standing")) {
     v.push({
       field: "debt.kind",
@@ -261,7 +277,9 @@ export interface CallOptions {
  * call. A refusal throws ArbiterDeclined (no retry). A failed validation re-calls once with
  * the violations quoted (banned words masked), then throws ArbiterInvalid.
  */
-export async function callArbiter(client: ArbiterClient, req: ArbiterRequest, opts: CallOptions): Promise<ArbiterOut> {
+export async function callArbiter(client: ArbiterClient, raw: ArbiterRequest, opts: CallOptions): Promise<ArbiterOut> {
+  // Parsed here too, so no caller (the Worker included) can skip the cleaning or the cap.
+  const req: ArbiterRequest = { ...raw, wish: Wish.parse(raw.wish) };
   if (wishIsBanned(req.wish, opts.banned)) throw new WishBanned();
   const userTurn = buildUserTurn(req);
   let turn = userTurn;
