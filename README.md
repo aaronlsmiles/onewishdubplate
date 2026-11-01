@@ -46,11 +46,11 @@ You need Node 24, `ANTHROPIC_API_KEY` for the arbiter and, from the render phase
 ```
 npm install
 npm test
-npm run engine -- wish "Let it rain." --witness readback --yes
+npm run engine -- wish "Let it rain." --yes
 npm run engine -- ledger
 ```
 
-Every paid command prints what it will spend (typical and worst case) and refuses without `--yes`. The paid commands also need `OWD_BANNED_FILE`: a file of regexes to keep out of prompts and outputs; an empty file is fine. One regex per line, kept outside the repo; without the variable they exit 3, and so does a pattern that matches the empty string. Readback needs a terminal; elsewhere use `--witness silent`.
+Every paid command prints what it will spend (typical and worst case) and refuses without `--yes`. The paid commands also need `OWD_BANNED_FILE`: a file of regexes to keep out of prompts and outputs; an empty file is fine. One regex per line, kept outside the repo; without the variable they exit 3, and so does a pattern that matches the empty string. Readback is the project's mode and the default: the CLI shows you the reading and the two fields (who pays, for how long), and only typing `take` stamps the wish. One wish is one wish, so a wish cannot be reworded once it has been read back; closing the input stamps nothing. Readback needs a terminal. `--witness silent` (stamp at call completion, reading to the log only) is still built, for comparison.
 
 ## Status
 

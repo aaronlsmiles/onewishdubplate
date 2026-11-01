@@ -10,13 +10,12 @@ import { loadBannedFromEnv } from "../src/banned-node.ts";
 import { WitnessClosed, askTake, main } from "../src/cli.ts";
 import type { CliDeps } from "../src/cli.ts";
 import { parseWorld } from "../src/world-core.ts";
-import type { Decision } from "../src/witness.ts";
 import { echoClient, fakeClient, responseFixture, textResponse, userText } from "./fake-client.ts";
 import { BANNED, clock, fixture, wish } from "./fixtures.ts";
 
 const SEEDS = fileURLToPath(new URL("../../seeds.yaml", import.meta.url));
 
-function setup(client: ArbiterClient, confirm: () => Promise<Decision> = async () => "take", over: Partial<CliDeps> = {}) {
+function setup(client: ArbiterClient, confirm: () => Promise<void> = async () => {}, over: Partial<CliDeps> = {}) {
   const cwd = mkdtempSync(join(tmpdir(), "owd-cli-"));
   copyFileSync(SEEDS, join(cwd, "seeds.yaml"));
   const out: string[] = [];
@@ -317,13 +316,30 @@ describe("engine wish", () => {
     expect(out).toEqual(["trunk: wishes 1 · standing 1 · charge-wishes 0 · credits 0"]);
   });
 
-  it("readback: reword re-calls, take stamps", async () => {
+  it("readback: one arbiter call, one confirmation, then the stamp", async () => {
     const client = echoClient();
-    const confirm = vi.fn<() => Promise<Decision>>().mockResolvedValueOnce("reword").mockResolvedValueOnce("take");
-    const { deps } = setup(client, confirm);
+    const confirm = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+    const { deps, cwd } = setup(client, confirm);
     expect(await main(["wish", "Let it rain.", "--witness", "readback", "--yes"], deps)).toBe(0);
-    expect(client.calls).toHaveLength(2);
-    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(client.calls).toHaveLength(1);
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(parseWorld(readFileSync(join(cwd, "world/world.json"), "utf8")).genesis.mode).toBe("readback");
+  });
+
+  it("readback is the default witness mode", async () => {
+    const client = echoClient();
+    const confirm = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+    const { deps } = setup(client, confirm);
+    expect(await main(["wish", "Let it rain.", "--yes"], deps)).toBe(0);
+    expect(confirm).toHaveBeenCalledTimes(1);
+  });
+
+  it("help says readback is the project's mode and there is no reword", async () => {
+    const { deps, err } = setup(echoClient());
+    expect(await main([], deps)).toBe(2);
+    const u = err.join("\n");
+    expect(u).toContain("readback is the project's mode");
+    expect(u).not.toMatch(/reword/i);
   });
 
   it("prints the worst case before refusing", async () => {
@@ -332,7 +348,8 @@ describe("engine wish", () => {
     expect(out.join("\n")).toContain("worst case 2 calls, about $0.10");
     out.length = 0;
     expect(await main(["wish", "Let it rain.", "--witness", "readback"], deps)).toBe(3);
-    expect(out.join("\n")).toContain("worst case 8 calls, about $0.40");
+    expect(out.join("\n")).toContain("worst case 2 calls, about $0.10");
+    expect(out.join("\n")).not.toMatch(/reword/i);
   });
 
   it("exits 2 when the wish uses a banned word, before any call and without echoing it", async () => {
@@ -355,12 +372,12 @@ describe("engine wish", () => {
     }
   });
 
-  it("exits 1 when the terminal closes before take or reword, and stamps nothing", async () => {
+  it("exits 1 when the terminal closes before take, and stamps nothing", async () => {
     const { deps, err, cwd } = setup(echoClient(), async () => {
       throw new WitnessClosed();
     });
     expect(await main(["wish", "Let it rain.", "--witness", "readback", "--yes"], deps)).toBe(1);
-    expect(err.join("\n")).toContain("input closed before take or reword; nothing was stamped");
+    expect(err.join("\n")).toContain("input closed before take; nothing was stamped");
     expect(existsSync(join(cwd, "world/world.json"))).toBe(false);
   });
 
@@ -392,15 +409,6 @@ describe("engine wish", () => {
     }
   });
 
-  it("exits 2 with one line past the reword cap, stamping nothing", async () => {
-    const client = echoClient();
-    const { deps, err, cwd } = setup(client, async () => "reword");
-    expect(await main(["wish", "Let it rain.", "--witness", "readback", "--yes"], deps)).toBe(2);
-    expect(client.calls).toHaveLength(4);
-    expect(err).toEqual(["reworded 3 times; stopping. Nothing was stamped."]);
-    expect(existsSync(join(cwd, "world/world.json"))).toBe(false);
-  });
-
   it("exits 1 on a refusal and writes nothing", async () => {
     const { deps, cwd, err } = setup(fakeClient([responseFixture("response-refusal")]));
     expect(await main(["wish", "Let it rain.", "--witness", "silent", "--yes"], deps)).toBe(1);
@@ -417,11 +425,30 @@ describe("askTake", () => {
     return { input, output };
   }
 
-  it("resolves take or reword from the answer", async () => {
+  it("resolves only on take", async () => {
     const s = io();
     const p = askTake(wish("Let it rain."), fixture("accrete-rain"), s);
-    s.input.write("r\n");
-    await expect(p).resolves.toBe("reword");
+    s.input.write("take\n");
+    await expect(p).resolves.toBeUndefined();
+  });
+
+  it("any other text re-prompts, and shows the reading once", async () => {
+    const s = io();
+    const shown: string[] = [];
+    s.output.on("data", (b: Buffer) => shown.push(b.toString()));
+    const p = askTake(wish("Let it rain."), fixture("accrete-rain"), s);
+    let done = false;
+    void p.then(() => (done = true));
+    for (const t of ["r", "reword", "t", "yes", ""]) {
+      s.input.write(`${t}\n`);
+      await new Promise((r) => setTimeout(r, 5));
+      expect(done).toBe(false);
+    }
+    s.input.write("take\n");
+    await p;
+    const text = shown.join("");
+    expect(text.match(/type take to stamp it \(one wish: it can't be reworded\)/g)?.length).toBe(5);
+    expect(text.match(/Reading:/g)?.length).toBe(1);
   });
 
   it("rejects when the input closes before an answer", async () => {

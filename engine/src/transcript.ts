@@ -3,7 +3,7 @@ import { ledger } from "./ledger.ts";
 import type { Node, World, WitnessMode } from "./schema.ts";
 import type { Seed } from "./seeds.ts";
 
-export type Entry = { seed: Seed; rewords: number } & ({ node: Node } | { error: string });
+export type Entry = { seed: Seed } & ({ node: Node } | { error: string });
 
 function q(s: string): string {
   return s.replace(/\n/g, " ");

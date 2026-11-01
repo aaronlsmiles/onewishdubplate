@@ -27,15 +27,14 @@ import type { ArbiterOut, Wish, World } from "./schema.ts";
 import { loadSeeds, seedWish } from "./seeds.ts";
 import { renderTranscript } from "./transcript.ts";
 import type { Entry } from "./transcript.ts";
-import { MAX_REWORDS, RewordCap, readbackText, witness } from "./witness.ts";
-import type { Decision } from "./witness.ts";
+import { readbackText, witness } from "./witness.ts";
 import { apply, standingGrants } from "./apply.ts";
 import { DEFAULT_GENESIS, TRUNK, newWorld } from "./world-core.ts";
 import { loadWorld, saveWorld } from "./world-store.ts";
 
 export const EXIT = { ok: 0, failed: 1, usage: 2, refused: 3 } as const;
 const COST_PER_CALL_USD = 0.05; // D11: about 5 cents a wish
-/** Each answer may be re-called once when it breaks a rule. */
+/** The answer may be re-called once when it breaks a rule; nothing else makes a second call. */
 const CALLS_PER_ANSWER_WORST = 2;
 
 export interface CliDeps {
@@ -44,8 +43,8 @@ export interface CliDeps {
   now: () => Date;
   out: (line: string) => void;
   err: (line: string) => void;
-  /** Readback at a terminal: show the reading, answer take or reword. */
-  confirm: (wish: Wish, out: ArbiterOut) => Promise<Decision>;
+  /** Readback at a terminal: show the reading; resolves on take, rejects if the input closes first. */
+  confirm: (wish: Wish, out: ArbiterOut) => Promise<void>;
   /** The compiled banned list; throws BannedListError when it cannot be had. */
   loadBanned: () => RegExp[];
   /** stdin is a terminal (readback needs one). */
@@ -57,6 +56,8 @@ const USAGE = `usage:
   engine seeds run <seeds.yaml> --witness readback|silent|both --dry [--out DIR] --yes
   engine ledger [--branch ID] [--world PATH]
 
+  --witness  readback is the project's mode and the default: you read the reading, then type take to stamp it
+             (one wish: it can't be changed once read). silent stamps at call completion and is kept for comparison.
   --dry  text only: no Runway call, but it makes paid Claude calls
   --yes  required for any command that makes paid calls; without it the cost is printed and nothing runs
   OWD_BANNED_FILE: a file of regexes to keep out of prompts and outputs; an empty file is fine.
@@ -65,7 +66,7 @@ const USAGE = `usage:
 /** The wish form closed before an answer: nothing is stamped. */
 export class WitnessClosed extends Error {
   constructor() {
-    super("input closed before take or reword; nothing was stamped");
+    super("input closed before take; nothing was stamped");
     this.name = "WitnessClosed";
   }
 }
@@ -178,10 +179,9 @@ async function cmdWish(args: string[], deps: CliDeps, banned: RegExp[]): Promise
     deps.err(new WishBanned().message);
     return EXIT.usage;
   }
-  const answersWorst = modeArg?.data === "silent" ? 1 : 1 + MAX_REWORDS;
-  const worst = answersWorst * CALLS_PER_ANSWER_WORST;
+  const worst = CALLS_PER_ANSWER_WORST;
   deps.out(
-    `engine wish: one paid arbiter call (${ARBITER_MODEL}) per take or reword, about ${usd(1)} each; worst case ${worst} calls, about ${usd(worst)}.`,
+    `engine wish: one paid arbiter call (${ARBITER_MODEL}), about ${usd(1)}; worst case ${worst} calls, about ${usd(worst)} (the second only if the first answer breaks a rule).`,
   );
   if (!values.yes) {
     deps.err("Refusing without --yes.");
@@ -243,7 +243,7 @@ async function cmdWish(args: string[], deps: CliDeps, banned: RegExp[]): Promise
       deps.err(e.message);
       return EXIT.failed;
     }
-    if (e instanceof WishBanned || e instanceof RewordCap) {
+    if (e instanceof WishBanned) {
       deps.err(e.message);
       return EXIT.usage;
     }
@@ -328,13 +328,13 @@ async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Pro
                     maskDeep({ seed: seed.id, mode, attempt, violations: violations.map((v) => v.field), answer }, banned),
                   ),
               }),
-            { now: deps.now, confirm: async () => "take" },
+            { now: deps.now, confirm: async () => {} },
           );
           const applied = apply(world, { branch: TRUNK, wish, arbiter: w.out, stamps: w.stamps, source: "seed" });
           world = applied.world;
-          entries.push({ seed, rewords: w.rewords, node: applied.node });
+          entries.push({ seed, node: applied.node });
         } catch (e) {
-          entries.push({ seed, rewords: 0, error: errorLine(e) });
+          entries.push({ seed, error: errorLine(e) });
           if (!seedCanFail(e)) {
             stop = { seed: seed.id, error: e };
             break;
@@ -419,17 +419,18 @@ export interface TakeIO {
   output: NodeJS.WritableStream;
 }
 
-/** Readback at the terminal. Rejects with WitnessClosed if the input closes before an answer. */
-export async function askTake(wish: Wish, out: ArbiterOut, io: TakeIO = { input: process.stdin, output: process.stdout }): Promise<Decision> {
+/** Readback at the terminal: only typing "take" stamps. Rejects with WitnessClosed if the input closes first. */
+export async function askTake(wish: Wish, out: ArbiterOut, io: TakeIO = { input: process.stdin, output: process.stdout }): Promise<void> {
   io.output.write(`${readbackText(wish, out)}\n`);
   const rl = createInterface({ input: io.input, output: io.output });
   const closed = new Promise<never>((_, reject) => rl.once("close", () => reject(new WitnessClosed())));
   closed.catch(() => {}); // handled by the race below; also fires when we close it ourselves
   try {
+    let prompt = "type take to stamp it: ";
     for (;;) {
-      const a = (await Promise.race([rl.question("take or reword? [t/r] "), closed])).trim().toLowerCase();
-      if (a === "t" || a === "take") return "take";
-      if (a === "r" || a === "reword") return "reword";
+      const a = (await Promise.race([rl.question(prompt), closed])).trim().toLowerCase();
+      if (a === "take") return;
+      prompt = "type take to stamp it (one wish: it can't be reworded): ";
     }
   } finally {
     rl.close();

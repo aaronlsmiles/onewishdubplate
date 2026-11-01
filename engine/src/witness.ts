@@ -11,34 +11,20 @@ export function stamp(out: ArbiterOut, at: Date): Stamps {
   };
 }
 
-export type Decision = "take" | "reword";
-
-/** Rewords allowed after the first answer in readback (so at most 1 + MAX_REWORDS answers). */
-export const MAX_REWORDS = 3;
-
-/** Readback went past the reword cap; nothing was stamped. */
-export class RewordCap extends Error {
-  constructor(max: number) {
-    super(`reworded ${max} times; stopping. Nothing was stamped.`);
-    this.name = "RewordCap";
-  }
-}
-
 export interface WitnessDeps {
   now: () => Date;
-  /** Readback only: shown the reading and fields, answers take or reword. */
-  confirm: (out: ArbiterOut) => Promise<Decision>;
-  maxRewords?: number;
+  /** Readback only: shown the reading and fields; resolves when the wisher takes it, rejects if they never do. */
+  confirm: (out: ArbiterOut) => Promise<void>;
 }
 
 export interface Witnessed {
   out: ArbiterOut;
   stamps: Stamps;
-  rewords: number;
 }
 
 /**
- * readback: the reading is shown first; "take" stamps witnessed_at, "reword" discards and re-calls.
+ * readback: the reading is shown first; only "take" stamps witnessed_at. One wish is one wish:
+ * there is no reword and no second call. If the answer never comes, nothing is stamped.
  * silent: witnessed_at is the call's completion time; the reading goes to the log only.
  */
 export async function witness(
@@ -46,16 +32,9 @@ export async function witness(
   call: () => Promise<ArbiterOut>,
   deps: WitnessDeps,
 ): Promise<Witnessed> {
-  const maxRewords = deps.maxRewords ?? MAX_REWORDS;
-  let rewords = 0;
-  for (;;) {
-    const out = await call();
-    if (mode === "silent") return { out, stamps: stamp(out, deps.now()), rewords };
-    const decision = await deps.confirm(out);
-    if (decision === "take") return { out, stamps: stamp(out, deps.now()), rewords };
-    rewords += 1;
-    if (rewords > maxRewords) throw new RewordCap(maxRewords);
-  }
+  const out = await call();
+  if (mode === "readback") await deps.confirm(out);
+  return { out, stamps: stamp(out, deps.now()) };
 }
 
 export function readbackText(wish: Wish, out: ArbiterOut): string {
