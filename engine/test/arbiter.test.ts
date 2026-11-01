@@ -1,20 +1,22 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import Anthropic from "@anthropic-ai/sdk";
+import { describe, expect, it } from "vitest";
 import {
   ArbiterDeclined,
   ArbiterInvalid,
+  WishBanned,
   anthropicClient,
   buildParams,
   buildUserTurn,
   callArbiter,
+  newSdk,
   validate,
 } from "../src/arbiter.ts";
 import type { ArbiterResponse, CallRow } from "../src/arbiter.ts";
-import { resetBannedForTests } from "../src/banned.ts";
 import { GENESIS_FRAME_LINE, loadLaws, systemText } from "../src/laws.ts";
 import { ARBITER_JSON_SCHEMA } from "../src/strict-schema.ts";
 import type { StandingGrant } from "../src/apply.ts";
 import { fakeClient, request, textResponse, userText } from "./fake-client.ts";
-import { BANNED_FIXTURE, fixture, rawFixture, wish } from "./fixtures.ts";
+import { BANNED, fixture, rawFixture, wish } from "./fixtures.ts";
 
 const laws = loadLaws();
 const RAIN: StandingGrant = {
@@ -24,15 +26,6 @@ const RAIN: StandingGrant = {
   term: "forever",
   wish: "Let it rain.",
 };
-
-beforeEach(() => {
-  vi.stubEnv("OWD_BANNED_FILE", BANNED_FIXTURE);
-});
-
-afterEach(() => {
-  vi.unstubAllEnvs();
-  resetBannedForTests();
-});
 
 describe("buildParams", () => {
   it("is the documented call shape", () => {
@@ -81,27 +74,27 @@ describe("buildUserTurn", () => {
 
 describe("validate", () => {
   it("accepts the accrete and fork fixtures", () => {
-    expect(validate(fixture("accrete-rain"), request())).toEqual([]);
-    expect(validate(fixture("fork-rain-stops"), request({ wish: wish("Let the rain stop."), standing: [RAIN] }))).toEqual([]);
+    expect(validate(fixture("accrete-rain"), request(), BANNED)).toEqual([]);
+    expect(validate(fixture("fork-rain-stops"), request({ wish: wish("Let the rain stop."), standing: [RAIN] }), BANNED)).toEqual([]);
   });
 
   it("matches taken_from case-folded, with curly apostrophes, in the wish or a standing grant", () => {
     const out = fixture("accrete-lamps");
     const req = request({ wish: wish("Light the trains' lamps, for one night.") });
-    expect(validate({ ...out, price: { ...out.price, taken_from: "THE TRAINS’ LAMPS" } }, req)).toEqual([]);
+    expect(validate({ ...out, price: { ...out.price, taken_from: "THE TRAINS’ LAMPS" } }, req, BANNED)).toEqual([]);
     const fromGrant = { ...out, price: { ...out.price, taken_from: "bare paper" } };
-    expect(validate(fromGrant, request({ wish: wish("Bring the birds back."), standing: [RAIN] }))).toEqual([]);
+    expect(validate(fromGrant, request({ wish: wish("Bring the birds back."), standing: [RAIN] }), BANNED)).toEqual([]);
   });
 
   it("rejects a price taken from words that are not there", () => {
-    const v = validate(fixture("invalid-taken-from"), request());
+    const v = validate(fixture("invalid-taken-from"), request(), BANNED);
     expect(v).toEqual([{ field: "price.taken_from", message: '"the lighthouse" is not words from the wish or from a standing grant' }]);
   });
 
   it("rejects at_seconds outside 1..4 or not whole", () => {
     const out = fixture("accrete-rain");
     for (const at of [0, 5, 2.5]) {
-      const v = validate({ ...out, price: { ...out.price, at_seconds: at } }, request());
+      const v = validate({ ...out, price: { ...out.price, at_seconds: at } }, request(), BANNED);
       expect(v.map((x) => x.field)).toEqual(["price.at_seconds"]);
     }
   });
@@ -109,29 +102,37 @@ describe("validate", () => {
   it("requires contradicts iff fork, naming a standing grant", () => {
     const fork = fixture("fork-rain-stops");
     const req = request({ wish: wish("Let the rain stop."), standing: [RAIN] });
-    expect(validate({ ...fork, contradicts: null }, req).map((x) => x.field)).toEqual(["contradicts"]);
-    expect(validate({ ...fork, contradicts: "n999" }, req).map((x) => x.field)).toEqual(["contradicts"]);
-    expect(validate({ ...fixture("accrete-rain"), contradicts: "n001" }, req).map((x) => x.field)).toEqual(["contradicts"]);
+    expect(validate({ ...fork, contradicts: null }, req, BANNED).map((x) => x.field)).toEqual(["contradicts"]);
+    expect(validate({ ...fork, contradicts: "n999" }, req, BANNED).map((x) => x.field)).toEqual(["contradicts"]);
+    expect(validate({ ...fixture("accrete-rain"), contradicts: "n001" }, req, BANNED).map((x) => x.field)).toEqual(["contradicts"]);
   });
 
   it("requires fields.term \"forever\" exactly when debt.kind is \"standing\"", () => {
     const rain = fixture("accrete-rain"); // forever, standing
     const lamps = fixture("accrete-lamps"); // one night, once
     const req = request({ wish: wish("Light the trains' lamps, for one night.") });
-    expect(validate(lamps, req)).toEqual([]);
-    expect(validate({ ...rain, debt: { kind: "once" } }, request()).map((x) => x.field)).toEqual(["debt.kind"]);
-    expect(validate({ ...lamps, debt: { kind: "standing" } }, req).map((x) => x.field)).toEqual(["debt.kind"]);
+    expect(validate(lamps, req, BANNED)).toEqual([]);
+    expect(validate({ ...rain, debt: { kind: "once" } }, request(), BANNED).map((x) => x.field)).toEqual(["debt.kind"]);
+    expect(validate({ ...lamps, debt: { kind: "standing" } }, req, BANNED).map((x) => x.field)).toEqual(["debt.kind"]);
   });
 
   it("keeps each video prompt under 900 characters", () => {
     const out = fixture("accrete-rain");
-    expect(validate({ ...out, grant: { ...out.grant, prompt: "x".repeat(899) } }, request())).toEqual([]);
-    expect(validate({ ...out, price: { ...out.price, prompt: "x".repeat(900) } }, request()).map((x) => x.field)).toEqual(["price.prompt"]);
+    expect(validate({ ...out, grant: { ...out.grant, prompt: "x".repeat(899) } }, request(), BANNED)).toEqual([]);
+    expect(validate({ ...out, price: { ...out.price, prompt: "x".repeat(900) } }, request(), BANNED).map((x) => x.field)).toEqual(["price.prompt"]);
+  });
+
+  it("scans fields.paid_by, fields.term and price.taken_from too", () => {
+    const out = fixture("accrete-rain");
+    const req = request({ wish: wish("Let it rain on the zebrafoo.") });
+    const bad = { ...out, fields: { paid_by: "the zebrafoo", term: "zebrafoo" }, price: { ...out.price, taken_from: "zebrafoo" } };
+    const v = validate(bad, req, BANNED).filter((x) => x.secret);
+    expect(v.map((x) => x.field)).toEqual(["fields.paid_by", "fields.term", "price.taken_from"]);
   });
 
   it("flags banned words as secret violations", () => {
     const out = fixture("accrete-rain");
-    const v = validate({ ...out, price: { ...out.price, prompt: "a zebrafoo crosses the track" } }, request());
+    const v = validate({ ...out, price: { ...out.price, prompt: "a zebrafoo crosses the track" } }, request(), BANNED);
     expect(v).toEqual([{ field: "price.prompt", message: 'uses "zebrafoo", which may not appear; reword without it', secret: true }]);
   });
 });
@@ -140,7 +141,7 @@ describe("callArbiter", () => {
   it("returns the parsed accrete and logs the call's usage", async () => {
     const client = fakeClient([textResponse(fixture("accrete-rain"))]);
     const rows: CallRow[] = [];
-    const out = await callArbiter(client, request(), { laws, onCall: (r) => rows.push(r) });
+    const out = await callArbiter(client, request(), { laws, banned: BANNED, onCall: (r) => rows.push(r) });
     expect(out).toEqual(fixture("accrete-rain"));
     expect(client.calls).toHaveLength(1);
     expect(rows).toEqual([
@@ -159,7 +160,7 @@ describe("callArbiter", () => {
 
   it("returns a fork that names the grant it contradicts", async () => {
     const client = fakeClient([textResponse(fixture("fork-rain-stops"))]);
-    const out = await callArbiter(client, request({ wish: wish("Let the rain stop."), standing: [RAIN] }), { laws });
+    const out = await callArbiter(client, request({ wish: wish("Let the rain stop."), standing: [RAIN] }), { laws, banned: BANNED });
     expect(out.verdict).toBe("fork");
     expect(out.contradicts).toBe("n001");
   });
@@ -169,13 +170,13 @@ describe("callArbiter", () => {
       model: "claude-opus-5",
       content: [{ type: "fallback" }, { type: "text", text: JSON.stringify(rawFixture("accrete-rain")) }],
     });
-    const out = await callArbiter(fakeClient([res]), request(), { laws });
+    const out = await callArbiter(fakeClient([res]), request(), { laws, banned: BANNED });
     expect(out.price.taken_from).toBe("rain");
   });
 
   it("re-calls once with the violation quoted, then accepts a valid answer", async () => {
     const client = fakeClient([textResponse(fixture("invalid-taken-from")), textResponse(fixture("accrete-rain"))]);
-    const out = await callArbiter(client, request(), { laws });
+    const out = await callArbiter(client, request(), { laws, banned: BANNED });
     expect(out.price.taken_from).toBe("rain");
     expect(client.calls).toHaveLength(2);
     const second = userText(client.calls[1]!);
@@ -186,35 +187,76 @@ describe("callArbiter", () => {
   it("throws ArbiterInvalid after the one re-call fails", async () => {
     const bad = textResponse(fixture("invalid-taken-from"));
     const client = fakeClient([bad, bad]);
-    const err = await callArbiter(client, request(), { laws }).catch((e: unknown) => e);
+    const err = await callArbiter(client, request(), { laws, banned: BANNED }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ArbiterInvalid);
     expect((err as ArbiterInvalid).violations.map((v) => v.field)).toEqual(["price.taken_from"]);
     expect(client.calls).toHaveLength(2);
   });
 
-  it("masks banned words in the error message but quotes them to the arbiter", async () => {
+  it("masks banned words in the error message and never repeats them to the arbiter", async () => {
     const out = fixture("accrete-rain");
     const bad = textResponse({ ...out, reasoning: "zebrafoo" });
     const client = fakeClient([bad, bad]);
-    const err = (await callArbiter(client, request(), { laws }).catch((e: unknown) => e)) as Error;
+    const err = (await callArbiter(client, request(), { laws, banned: BANNED }).catch((e: unknown) => e)) as Error;
     expect(err.message).toContain("reasoning: contains a banned word (masked)");
     expect(err.message).not.toContain("zebrafoo");
-    expect(userText(client.calls[1]!)).toContain('uses "zebrafoo"');
+    const retry = userText(client.calls[1]!);
+    expect(retry).toContain("- reasoning: contains a word that may not appear; reword that field");
+    expect(retry.toLowerCase()).not.toContain("zebrafoo");
+  });
+
+  it("scans the wish before any call and refuses it without echoing the word", async () => {
+    for (const w of [wish("Let a zebrafoo cross."), wish("Let it rain.", "the QUUXBAR"), wish("Let it rain.", null, "zebrafoo time")]) {
+      const client = fakeClient([textResponse(fixture("accrete-rain"))]);
+      const err = (await callArbiter(client, request({ wish: w }), { laws, banned: BANNED }).catch((e: unknown) => e)) as Error;
+      expect(err).toBeInstanceOf(WishBanned);
+      expect(err.message).toBe("this wish uses a word the project keeps out; reword it");
+      expect(client.calls).toHaveLength(0);
+    }
+  });
+
+  it("re-calls once when the answer is not JSON", async () => {
+    const junk = textResponse({}, { content: [{ type: "text", text: "Here is my answer: rain." }] });
+    const client = fakeClient([junk, textResponse(fixture("accrete-rain"))]);
+    await expect(callArbiter(client, request(), { laws, banned: BANNED })).resolves.toMatchObject({ verdict: "accrete" });
+    expect(userText(client.calls[1]!)).toContain("- response: not valid JSON");
+  });
+
+  it("hands every parsed answer to onAnswer as soon as it is parsed, valid or not", async () => {
+    const client = fakeClient([textResponse(fixture("invalid-taken-from")), textResponse(fixture("accrete-rain"))]);
+    const seen: Array<[string, number, string[]]> = [];
+    await callArbiter(client, request(), {
+      laws,
+      banned: BANNED,
+      onAnswer: (a, attempt, v) => seen.push([a.price.taken_from, attempt, v.map((x) => x.field)]),
+    });
+    expect(seen).toEqual([
+      ["the lighthouse", 1, ["price.taken_from"]],
+      ["rain", 2, []],
+    ]);
   });
 
   it("treats a max_tokens cut-off as a violation", async () => {
     const cut = textResponse({}, { stop_reason: "max_tokens", content: [{ type: "text", text: '{"reading": "Let' }] });
     const client = fakeClient([cut, textResponse(fixture("accrete-rain"))]);
-    await expect(callArbiter(client, request(), { laws })).resolves.toMatchObject({ verdict: "accrete" });
+    await expect(callArbiter(client, request(), { laws, banned: BANNED })).resolves.toMatchObject({ verdict: "accrete" });
     expect(userText(client.calls[1]!)).toContain("cut off at max_tokens");
   });
 
   it("turns a refusal into ArbiterDeclined with its category, without retrying", async () => {
     const client = fakeClient([rawFixture("response-refusal") as ArbiterResponse]);
-    const err = await callArbiter(client, request(), { laws }).catch((e: unknown) => e);
+    const err = await callArbiter(client, request(), { laws, banned: BANNED }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ArbiterDeclined);
     expect((err as ArbiterDeclined).category).toBe("general_harms");
     expect(client.calls).toHaveLength(1);
+  });
+});
+
+describe("newSdk", () => {
+  it("sets maxRetries explicitly to 2", () => {
+    const sdk = newSdk({ apiKey: "test-only-not-a-key" });
+    expect(sdk).toBeInstanceOf(Anthropic);
+    expect(sdk.maxRetries).toBe(2);
   });
 });
 
@@ -222,7 +264,7 @@ const live = process.env.OWD_LIVE === "1" && Boolean(process.env.ANTHROPIC_API_K
 
 describe.skipIf(!live)("live smoke (OWD_LIVE=1, paid: one call)", () => {
   it("grants a blank-fields wish against the real API", async () => {
-    const out = await callArbiter(anthropicClient(), request({ frameLine: GENESIS_FRAME_LINE }), { laws });
+    const out = await callArbiter(anthropicClient(), request({ frameLine: GENESIS_FRAME_LINE }), { laws, banned: BANNED });
     expect(out.verdict).toBe("accrete");
     expect(out.price.at_seconds).toBeGreaterThanOrEqual(1);
   }, 180_000);

@@ -13,6 +13,9 @@ export function stamp(out: ArbiterOut, at: Date): Stamps {
 
 export type Decision = "take" | "reword";
 
+/** Rewords allowed after the first answer in readback (so at most 1 + MAX_REWORDS answers). */
+export const MAX_REWORDS = 3;
+
 export interface WitnessDeps {
   now: () => Date;
   /** Readback only: shown the reading and fields, answers take or reword. */
@@ -35,7 +38,7 @@ export async function witness(
   call: () => Promise<ArbiterOut>,
   deps: WitnessDeps,
 ): Promise<Witnessed> {
-  const maxRewords = deps.maxRewords ?? 3;
+  const maxRewords = deps.maxRewords ?? MAX_REWORDS;
   let rewords = 0;
   for (;;) {
     const out = await call();

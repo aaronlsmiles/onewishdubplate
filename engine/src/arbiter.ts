@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import type { ClientOptions } from "@anthropic-ai/sdk";
 import { bannedHits } from "./banned.ts";
 import { systemBlock } from "./laws.ts";
 import { ArbiterOut } from "./schema.ts";
@@ -30,7 +31,14 @@ export interface ArbiterClient {
   create(params: ArbiterParams): Promise<ArbiterResponse>;
 }
 
-export function anthropicClient(sdk: Anthropic = new Anthropic()): ArbiterClient {
+/** SDK retries on connection errors, 408/409/429 and 5xx; set explicitly so the worst case is known. */
+export const SDK_MAX_RETRIES = 2;
+
+export function newSdk(opts: ClientOptions = {}): Anthropic {
+  return new Anthropic({ maxRetries: SDK_MAX_RETRIES, ...opts });
+}
+
+export function anthropicClient(sdk: Anthropic = newSdk()): ArbiterClient {
   return { create: (params) => sdk.beta.messages.create(params) };
 }
 
@@ -49,6 +57,19 @@ export class ArbiterDeclined extends Error {
     this.name = "ArbiterDeclined";
     this.category = category;
   }
+}
+
+/** The wish itself uses a banned word; no call was made. The message never echoes the word. */
+export class WishBanned extends Error {
+  constructor() {
+    super("this wish uses a word the project keeps out; reword it");
+    this.name = "WishBanned";
+  }
+}
+
+/** True when the wish's text, paid_by or term hits the banned list. */
+export function wishIsBanned(wish: Wish, banned: readonly RegExp[]): boolean {
+  return [wish.text, wish.paid_by ?? "", wish.term ?? ""].some((t) => bannedHits(t, banned).length > 0);
 }
 
 export interface Violation {
@@ -120,7 +141,7 @@ function fold(s: string): string {
 }
 
 /** Post-parse checks from the arbiter contract (master plan 1.3). */
-export function validate(out: ArbiterOut, req: ArbiterRequest): Violation[] {
+export function validate(out: ArbiterOut, req: ArbiterRequest, banned: readonly RegExp[]): Violation[] {
   const v: Violation[] = [];
   const taken = fold(out.price.taken_from);
   const sources = [
@@ -161,21 +182,28 @@ export function validate(out: ArbiterOut, req: ArbiterRequest): Violation[] {
   }
   const strings: Array<[string, string]> = [
     ["reading", out.reading],
+    ["fields.paid_by", out.fields.paid_by],
+    ["fields.term", out.fields.term],
     ["grant.text", out.grant.text],
     ["grant.prompt", out.grant.prompt],
     ["price.text", out.price.text],
+    ["price.taken_from", out.price.taken_from],
     ["price.prompt", out.price.prompt],
     ["reasoning", out.reasoning],
   ];
   for (const [field, text] of strings) {
-    for (const hit of bannedHits(text)) {
+    for (const hit of bannedHits(text, banned)) {
       v.push({ field, message: `uses "${hit}", which may not appear; reword without it`, secret: true });
     }
   }
   return v;
 }
 
-function parseResponse(res: ArbiterResponse, req: ArbiterRequest): { out?: ArbiterOut; violations: Violation[] } {
+function parseResponse(
+  res: ArbiterResponse,
+  req: ArbiterRequest,
+  banned: readonly RegExp[],
+): { out?: ArbiterOut; violations: Violation[] } {
   if (res.stop_reason === "refusal") {
     throw new ArbiterDeclined(res.stop_details?.category ?? null, res.stop_details?.explanation ?? null);
   }
@@ -195,25 +223,35 @@ function parseResponse(res: ArbiterResponse, req: ArbiterRequest): { out?: Arbit
       violations: parsed.error.issues.map((i) => ({ field: i.path.join(".") || "response", message: i.message })),
     };
   }
-  return { out: parsed.data, violations: validate(parsed.data, req) };
+  return { out: parsed.data, violations: validate(parsed.data, req, banned) };
+}
+
+/** The re-call quotes each violation, except that a banned word is never repeated back. */
+function retryLine(x: Violation): string {
+  return x.secret ? `- ${x.field}: contains a word that may not appear; reword that field` : `- ${x.field}: ${x.message}`;
 }
 
 function retryTurn(userTurn: string, violations: Violation[]): string {
-  return `${userTurn}\n\nYour previous answer broke these rules:\n${violations
-    .map((x) => `- ${x.field}: ${x.message}`)
-    .join("\n")}\nAnswer again, fixing every one.`;
+  const lines = [...new Set(violations.map(retryLine))];
+  return `${userTurn}\n\nYour previous answer broke these rules:\n${lines.join("\n")}\nAnswer again, fixing every one.`;
 }
 
 export interface CallOptions {
   laws: string;
+  /** The compiled banned list (required: the paid path never runs without it). */
+  banned: readonly RegExp[];
   onCall?: (row: CallRow) => void;
+  /** Every answer that parses, as soon as it parses (before validation decides on a re-call). */
+  onAnswer?: (answer: ArbiterOut, attempt: number, violations: Violation[]) => void;
 }
 
 /**
- * One wish -> one ArbiterOut. A refusal throws ArbiterDeclined (no retry). A failed
- * validation re-calls once with the violations quoted, then throws ArbiterInvalid.
+ * One wish -> one ArbiterOut. A wish that hits the banned list throws WishBanned before any
+ * call. A refusal throws ArbiterDeclined (no retry). A failed validation re-calls once with
+ * the violations quoted (banned words masked), then throws ArbiterInvalid.
  */
 export async function callArbiter(client: ArbiterClient, req: ArbiterRequest, opts: CallOptions): Promise<ArbiterOut> {
+  if (wishIsBanned(req.wish, opts.banned)) throw new WishBanned();
   const userTurn = buildUserTurn(req);
   let turn = userTurn;
   let last: Violation[] = [];
@@ -230,7 +268,8 @@ export async function callArbiter(client: ArbiterClient, req: ArbiterRequest, op
       cache_creation_input_tokens: res.usage.cache_creation_input_tokens,
       cache_read_input_tokens: res.usage.cache_read_input_tokens,
     });
-    const { out, violations } = parseResponse(res, req);
+    const { out, violations } = parseResponse(res, req, opts.banned);
+    if (out) opts.onAnswer?.(out, attempt, violations);
     if (out && violations.length === 0) return out;
     last = violations;
     turn = retryTurn(userTurn, violations);

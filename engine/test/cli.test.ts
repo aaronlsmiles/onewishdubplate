@@ -1,20 +1,22 @@
 import { copyFileSync, existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { PassThrough } from "node:stream";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import Anthropic from "@anthropic-ai/sdk";
+import { describe, expect, it, vi } from "vitest";
 import type { ArbiterClient, ArbiterResponse } from "../src/arbiter.ts";
-import { resetBannedForTests } from "../src/banned.ts";
-import { main } from "../src/cli.ts";
+import { loadBannedFromEnv } from "../src/banned-node.ts";
+import { WitnessClosed, askTake, main } from "../src/cli.ts";
 import type { CliDeps } from "../src/cli.ts";
 import { parseWorld } from "../src/world.ts";
 import type { Decision } from "../src/witness.ts";
 import { echoClient, fakeClient, userText } from "./fake-client.ts";
-import { BANNED_FIXTURE, clock, rawFixture } from "./fixtures.ts";
+import { BANNED, clock, fixture, rawFixture, wish } from "./fixtures.ts";
 
 const SEEDS = fileURLToPath(new URL("../../seeds.yaml", import.meta.url));
 
-function setup(client: ArbiterClient, confirm: () => Promise<Decision> = async () => "take") {
+function setup(client: ArbiterClient, confirm: () => Promise<Decision> = async () => "take", over: Partial<CliDeps> = {}) {
   const cwd = mkdtempSync(join(tmpdir(), "owd-cli-"));
   copyFileSync(SEEDS, join(cwd, "seeds.yaml"));
   const out: string[] = [];
@@ -26,17 +28,36 @@ function setup(client: ArbiterClient, confirm: () => Promise<Decision> = async (
     out: (l) => out.push(l),
     err: (l) => err.push(l),
     confirm,
+    loadBanned: () => BANNED,
+    interactive: true,
+    ...over,
   };
   return { cwd, out, err, deps };
 }
 
-beforeEach(() => {
-  vi.stubEnv("OWD_BANNED_FILE", BANNED_FIXTURE);
-});
+const NO_LIST = { loadBanned: () => loadBannedFromEnv({}) };
 
-afterEach(() => {
-  vi.unstubAllEnvs();
-  resetBannedForTests();
+describe("the banned list is required for paid commands", () => {
+  it("exits 3 before the --yes check when OWD_BANNED_FILE is unset", async () => {
+    for (const argv of [
+      ["wish", "Let it rain."],
+      ["wish", "Let it rain.", "--yes"],
+      ["seeds", "run", "seeds.yaml", "--dry"],
+      ["seeds", "run", "seeds.yaml", "--dry", "--yes"],
+    ]) {
+      const client = echoClient();
+      const { deps, err } = setup(client, undefined, NO_LIST);
+      expect(await main(argv, deps)).toBe(3);
+      expect(err.join("\n")).toContain("OWD_BANNED_FILE is not set");
+      expect(err.join("\n")).not.toContain("Refusing without --yes.");
+      expect(client.calls).toHaveLength(0);
+    }
+  });
+
+  it("does not need the list to read the ledger", async () => {
+    const { deps } = setup(echoClient(), undefined, NO_LIST);
+    expect(await main(["ledger"], deps)).toBe(1); // no world, but no list error either
+  });
 });
 
 describe("engine seeds run --dry", () => {
@@ -45,6 +66,8 @@ describe("engine seeds run --dry", () => {
     const { deps, out, err } = setup(client);
     expect(await main(["seeds", "run", "seeds.yaml", "--witness", "both", "--dry"], deps)).toBe(3);
     expect(out.join("\n")).toContain("20 arbiter calls");
+    expect(out.join("\n")).toContain("about $1.00; worst case 40 calls (one re-call each), about $2.00");
+    expect(out.join("\n")).toContain("no Runway call, but it makes paid Claude calls");
     expect(err.join("\n")).toContain("Refusing without --yes.");
     expect(client.calls).toHaveLength(0);
   });
@@ -81,6 +104,56 @@ describe("engine seeds run --dry", () => {
     ]);
     expect(rows[0].label).toBe("round0:readback:s01");
     expect(rows[0].time).toMatch(/^\d{4}-\d\d-\d\dT.*Z$/);
+  });
+
+  it("appends every parsed answer to runs/round0-answers.jsonl", async () => {
+    const { deps, cwd } = setup(echoClient());
+    expect(await main(["seeds", "run", "seeds.yaml", "--witness", "both", "--dry", "--yes"], deps)).toBe(0);
+    const rows = readFileSync(join(cwd, "runs/round0-answers.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    expect(rows).toHaveLength(20);
+    expect(Object.keys(rows[0])).toEqual(["time", "seed", "mode", "attempt", "violations", "answer"]);
+    expect(rows[0]).toMatchObject({ seed: "s01", mode: "readback", attempt: 1, violations: [] });
+    expect(rows[19]).toMatchObject({ seed: "s10", mode: "silent" });
+    expect(rows[0].answer.price.taken_from).toBe("Let it rain.");
+  });
+
+  it("puts the calls log and the answers file under --out", async () => {
+    const { deps, cwd } = setup(echoClient());
+    expect(await main(["seeds", "run", "seeds.yaml", "--witness", "silent", "--dry", "--out", "round0", "--yes"], deps)).toBe(0);
+    for (const f of ["arbiter-calls.jsonl", "round0-answers.jsonl", "round0-silent.md"]) {
+      expect(existsSync(join(cwd, "round0", f))).toBe(true);
+      expect(existsSync(join(cwd, "runs", f))).toBe(false);
+    }
+  });
+
+  it("records an SDK error as that seed's entry, carries on, and still writes the transcript", async () => {
+    const echo = echoClient();
+    let n = 0;
+    const client: ArbiterClient = {
+      create: async (p) => {
+        n += 1;
+        if (n === 2) throw new Anthropic.APIConnectionError({ message: "Connection error." });
+        if (n === 3) throw new TypeError("socket hang up");
+        return echo.create(p);
+      },
+    };
+    const { deps, cwd } = setup(client);
+    expect(await main(["seeds", "run", "seeds.yaml", "--witness", "silent", "--dry", "--yes"], deps)).toBe(0);
+    const t = readFileSync(join(cwd, "runs/round0-silent.md"), "utf8");
+    expect(t).toMatch(/## s02[^\n]*\n\nRole: [^\n]*\n\n\*\*No grant\.\*\* Claude API error: Connection error\./);
+    expect(t).toContain("**No grant.** TypeError: socket hang up");
+    expect(t).toContain("| trunk | - | 8 |");
+  });
+
+  it("runs readback without a terminal (the take is automatic)", async () => {
+    const { deps } = setup(echoClient(), undefined, { interactive: false });
+    expect(await main(["seeds", "run", "seeds.yaml", "--witness", "readback", "--dry", "--yes"], deps)).toBe(0);
+  });
+
+  it("help says --dry still makes paid Claude calls", async () => {
+    const { deps, err } = setup(echoClient());
+    expect(await main(["help"], deps)).toBe(2);
+    expect(err.join("\n")).toContain("--dry  text only: no Runway call, but it makes paid Claude calls");
   });
 
   it("never sends a seed's role or expect to the arbiter", async () => {
@@ -133,11 +206,72 @@ describe("engine wish", () => {
     expect(confirm).toHaveBeenCalledTimes(2);
   });
 
+  it("prints the worst case before refusing", async () => {
+    const { deps, out } = setup(echoClient());
+    expect(await main(["wish", "Let it rain.", "--witness", "silent"], deps)).toBe(3);
+    expect(out.join("\n")).toContain("worst case 2 calls, about $0.10");
+    out.length = 0;
+    expect(await main(["wish", "Let it rain.", "--witness", "readback"], deps)).toBe(3);
+    expect(out.join("\n")).toContain("worst case 8 calls, about $0.40");
+  });
+
+  it("exits 2 when the wish uses a banned word, before any call and without echoing it", async () => {
+    const client = echoClient();
+    const { deps, err, out, cwd } = setup(client);
+    expect(await main(["wish", "Bring a Zebrafoo to the yard.", "--witness", "silent", "--yes"], deps)).toBe(2);
+    expect(err).toEqual(["this wish uses a word the project keeps out; reword it"]);
+    expect([...err, ...out].join("\n").toLowerCase()).not.toContain("zebrafoo");
+    expect(client.calls).toHaveLength(0);
+    expect(existsSync(join(cwd, "world/world.json"))).toBe(false);
+  });
+
+  it("exits 2 for readback without a terminal, before any call", async () => {
+    for (const argv of [["wish", "Let it rain.", "--witness", "readback", "--yes"], ["wish", "Let it rain.", "--yes"]]) {
+      const client = echoClient();
+      const { deps, err } = setup(client, undefined, { interactive: false });
+      expect(await main(argv, deps)).toBe(2);
+      expect(err).toContain("readback needs a terminal; use --witness silent");
+      expect(client.calls).toHaveLength(0);
+    }
+  });
+
+  it("exits 1 when the terminal closes before take or reword, and stamps nothing", async () => {
+    const { deps, err, cwd } = setup(echoClient(), async () => {
+      throw new WitnessClosed();
+    });
+    expect(await main(["wish", "Let it rain.", "--witness", "readback", "--yes"], deps)).toBe(1);
+    expect(err.join("\n")).toContain("input closed before take or reword; nothing was stamped");
+    expect(existsSync(join(cwd, "world/world.json"))).toBe(false);
+  });
+
   it("exits 1 on a refusal and writes nothing", async () => {
     const { deps, cwd, err } = setup(fakeClient([rawFixture("response-refusal") as ArbiterResponse]));
     expect(await main(["wish", "Let it rain.", "--witness", "silent", "--yes"], deps)).toBe(1);
     expect(err.join("\n")).toContain("arbiter declined");
     expect(existsSync(join(cwd, "world/world.json"))).toBe(false);
+  });
+});
+
+describe("askTake", () => {
+  function io() {
+    const input = new PassThrough();
+    const output = new PassThrough();
+    output.resume();
+    return { input, output };
+  }
+
+  it("resolves take or reword from the answer", async () => {
+    const s = io();
+    const p = askTake(wish("Let it rain."), fixture("accrete-rain"), s);
+    s.input.write("r\n");
+    await expect(p).resolves.toBe("reword");
+  });
+
+  it("rejects when the input closes before an answer", async () => {
+    const s = io();
+    const p = askTake(wish("Let it rain."), fixture("accrete-rain"), s);
+    s.input.end();
+    await expect(p).rejects.toBeInstanceOf(WitnessClosed);
   });
 });
 

@@ -3,8 +3,19 @@ import { resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { ARBITER_MODEL, ArbiterDeclined, ArbiterInvalid, anthropicClient, callArbiter } from "./arbiter.ts";
+import Anthropic from "@anthropic-ai/sdk";
+import {
+  ARBITER_MODEL,
+  ArbiterDeclined,
+  ArbiterInvalid,
+  WishBanned,
+  anthropicClient,
+  callArbiter,
+  wishIsBanned,
+} from "./arbiter.ts";
 import type { ArbiterClient, ArbiterRequest } from "./arbiter.ts";
+import { BannedListError } from "./banned.ts";
+import { loadBannedFromEnv } from "./banned-node.ts";
 import { ownNodes } from "./graph.ts";
 import { GENESIS_FRAME_LINE, loadLaws } from "./laws.ts";
 import { ledger } from "./ledger.ts";
@@ -14,13 +25,15 @@ import type { ArbiterOut, Wish, World } from "./schema.ts";
 import { loadSeeds, seedWish } from "./seeds.ts";
 import { renderTranscript } from "./transcript.ts";
 import type { Entry } from "./transcript.ts";
-import { readbackText, witness } from "./witness.ts";
+import { MAX_REWORDS, readbackText, witness } from "./witness.ts";
 import type { Decision } from "./witness.ts";
 import { apply, standingGrants } from "./apply.ts";
 import { DEFAULT_GENESIS, TRUNK, loadWorld, newWorld, saveWorld } from "./world.ts";
 
 export const EXIT = { ok: 0, failed: 1, usage: 2, refused: 3 } as const;
 const COST_PER_CALL_USD = 0.05; // D11: about 5 cents a wish
+/** Each answer may be re-called once when it breaks a rule. */
+const CALLS_PER_ANSWER_WORST = 2;
 
 export interface CliDeps {
   cwd: string;
@@ -30,12 +43,32 @@ export interface CliDeps {
   err: (line: string) => void;
   /** Readback at a terminal: show the reading, answer take or reword. */
   confirm: (wish: Wish, out: ArbiterOut) => Promise<Decision>;
+  /** The compiled banned list; throws BannedListError when it cannot be had. */
+  loadBanned: () => RegExp[];
+  /** stdin is a terminal (readback needs one). */
+  interactive: boolean;
 }
 
 const USAGE = `usage:
   engine wish "<text>" [--paid-by X] [--term Y] [--witness readback|silent] [--branch ID] [--world PATH] --yes
   engine seeds run <seeds.yaml> --witness readback|silent|both --dry [--out DIR] --yes
-  engine ledger [--branch ID] [--world PATH]`;
+  engine ledger [--branch ID] [--world PATH]
+
+  --dry  text only: no Runway call, but it makes paid Claude calls
+  --yes  required for any command that makes paid calls; without it the cost is printed and nothing runs
+  OWD_BANNED_FILE (env) names the banned list; the paid commands refuse to run without it`;
+
+/** The wish form closed before an answer: nothing is stamped. */
+export class WitnessClosed extends Error {
+  constructor() {
+    super("input closed before take or reword; nothing was stamped");
+    this.name = "WitnessClosed";
+  }
+}
+
+function usd(n: number): string {
+  return `$${(n * COST_PER_CALL_USD).toFixed(2)}`;
+}
 
 function request(world: World, branch: string, wish: Wish, mode: WitnessMode): ArbiterRequest {
   return { wish, mode, standing: standingGrants(world, branch), frameLine: GENESIS_FRAME_LINE, totals: ledger(world, branch) };
@@ -46,7 +79,15 @@ function totalsLine(world: World, branchId: string): string {
   return `${branchId}: wishes ${t.wishes} · standing ${t.standing} · charge-wishes ${t.charge_wishes} · credits ${t.credits}`;
 }
 
-async function cmdWish(args: string[], deps: CliDeps): Promise<number> {
+/** One line for a seed's error entry. Declines and invalid answers carry their own (masked) text. */
+function errorLine(e: unknown): string {
+  if (e instanceof ArbiterDeclined || e instanceof ArbiterInvalid || e instanceof WishBanned) return e.message;
+  if (e instanceof Anthropic.APIError) return `Claude API error: ${e.message}`;
+  if (e instanceof Error) return `${e.name}: ${e.message}`;
+  return String(e);
+}
+
+async function cmdWish(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -69,7 +110,16 @@ async function cmdWish(args: string[], deps: CliDeps): Promise<number> {
     deps.err("--witness must be readback or silent");
     return EXIT.usage;
   }
-  deps.out(`engine wish: one paid arbiter call (${ARBITER_MODEL}) per take or reword, about $${COST_PER_CALL_USD.toFixed(2)} each.`);
+  const wish: Wish = { text, paid_by: values["paid-by"] ?? null, term: values.term ?? null };
+  if (wishIsBanned(wish, banned)) {
+    deps.err(new WishBanned().message);
+    return EXIT.usage;
+  }
+  const answersWorst = modeArg?.data === "silent" ? 1 : 1 + MAX_REWORDS;
+  const worst = answersWorst * CALLS_PER_ANSWER_WORST;
+  deps.out(
+    `engine wish: one paid arbiter call (${ARBITER_MODEL}) per take or reword, about ${usd(1)} each; worst case ${worst} calls, about ${usd(worst)}.`,
+  );
   if (!values.yes) {
     deps.err("Refusing without --yes.");
     return EXIT.refused;
@@ -79,7 +129,10 @@ async function cmdWish(args: string[], deps: CliDeps): Promise<number> {
     ? await loadWorld(worldPath)
     : newWorld({ ...DEFAULT_GENESIS, mode: modeArg?.data ?? DEFAULT_GENESIS.mode });
   const mode = modeArg?.data ?? world.genesis.mode;
-  const wish: Wish = { text, paid_by: values["paid-by"] ?? null, term: values.term ?? null };
+  if (mode === "readback" && !deps.interactive) {
+    deps.err("readback needs a terminal; use --witness silent");
+    return EXIT.usage;
+  }
   const laws = loadLaws();
   const client = deps.client();
   const callsPath = resolve(deps.cwd, "runs/arbiter-calls.jsonl");
@@ -89,6 +142,7 @@ async function cmdWish(args: string[], deps: CliDeps): Promise<number> {
       () =>
         callArbiter(client, request(world, values.branch, wish, mode), {
           laws,
+          banned,
           onCall: (row) => appendJsonl(callsPath, { label: "wish", ...row }),
         }),
       { now: deps.now, confirm: (out) => deps.confirm(wish, out) },
@@ -106,15 +160,19 @@ async function cmdWish(args: string[], deps: CliDeps): Promise<number> {
     deps.out(totalsLine(world, applied.branch.id));
     return EXIT.ok;
   } catch (e) {
-    if (e instanceof ArbiterDeclined || e instanceof ArbiterInvalid) {
+    if (e instanceof ArbiterDeclined || e instanceof ArbiterInvalid || e instanceof WitnessClosed) {
       deps.err(e.message);
       return EXIT.failed;
+    }
+    if (e instanceof WishBanned) {
+      deps.err(e.message);
+      return EXIT.usage;
     }
     throw e;
   }
 }
 
-async function cmdSeedsRun(args: string[], deps: CliDeps): Promise<number> {
+async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -143,8 +201,9 @@ async function cmdSeedsRun(args: string[], deps: CliDeps): Promise<number> {
   }
   const seeds = loadSeeds(resolve(deps.cwd, file));
   const calls = seeds.length * modes.length;
+  const worst = calls * CALLS_PER_ANSWER_WORST;
   deps.out(
-    `seeds run --dry: ${calls} arbiter calls (${ARBITER_MODEL}; up to ${calls * 2} with re-calls), about $${(calls * COST_PER_CALL_USD).toFixed(2)}. No Runway call; world/world.json is not touched.`,
+    `seeds run --dry: ${calls} arbiter calls (${ARBITER_MODEL}), about ${usd(calls)}; worst case ${worst} calls (one re-call each), about ${usd(worst)}. Text only: no Runway call, but it makes paid Claude calls; world/world.json is not touched.`,
   );
   if (!values.yes) {
     deps.err("Refusing without --yes.");
@@ -154,39 +213,46 @@ async function cmdSeedsRun(args: string[], deps: CliDeps): Promise<number> {
   const genesis = existsSync(worldPath) ? (await loadWorld(worldPath)).genesis : DEFAULT_GENESIS;
   const laws = loadLaws();
   const client = deps.client();
-  const callsPath = resolve(deps.cwd, "runs/arbiter-calls.jsonl");
   const outDir = resolve(deps.cwd, values.out);
+  const callsPath = resolve(outDir, "arbiter-calls.jsonl");
+  const answersPath = resolve(outDir, "round0-answers.jsonl");
   mkdirSync(outDir, { recursive: true });
   for (const mode of modes) {
     let world = newWorld({ ...genesis, mode });
     const entries: Entry[] = [];
     let made = 0;
-    for (const seed of seeds) {
-      const wish = seedWish(seed);
-      try {
-        const w = await witness(
-          mode,
-          () =>
-            callArbiter(client, request(world, TRUNK, wish, mode), {
-              laws,
-              onCall: (row) => {
-                made += 1;
-                appendJsonl(callsPath, { label: `round0:${mode}:${seed.id}`, ...row });
-              },
-            }),
-          { now: deps.now, confirm: async () => "take" },
-        );
-        const applied = apply(world, { branch: TRUNK, wish, arbiter: w.out, stamps: w.stamps, source: "seed" });
-        world = applied.world;
-        entries.push({ seed, rewords: w.rewords, node: applied.node });
-      } catch (e) {
-        if (!(e instanceof ArbiterDeclined || e instanceof ArbiterInvalid)) throw e;
-        entries.push({ seed, rewords: 0, error: e.message });
-      }
-    }
     const path = resolve(outDir, `round0-${mode}.md`);
-    writeFileSync(path, renderTranscript(mode, entries, world, made, deps.now()), "utf8");
-    deps.out(`wrote ${path} (${ownNodes(world, TRUNK).length} on the trunk, ${world.branches.length - 1} forks)`);
+    try {
+      for (const seed of seeds) {
+        const wish = seedWish(seed);
+        try {
+          const w = await witness(
+            mode,
+            () =>
+              callArbiter(client, request(world, TRUNK, wish, mode), {
+                laws,
+                banned,
+                onCall: (row) => {
+                  made += 1;
+                  appendJsonl(callsPath, { label: `round0:${mode}:${seed.id}`, ...row });
+                },
+                onAnswer: (answer, attempt, violations) =>
+                  appendJsonl(answersPath, { seed: seed.id, mode, attempt, violations: violations.map((v) => v.field), answer }),
+              }),
+            { now: deps.now, confirm: async () => "take" },
+          );
+          const applied = apply(world, { branch: TRUNK, wish, arbiter: w.out, stamps: w.stamps, source: "seed" });
+          world = applied.world;
+          entries.push({ seed, rewords: w.rewords, node: applied.node });
+        } catch (e) {
+          entries.push({ seed, rewords: 0, error: errorLine(e) });
+        }
+      }
+    } finally {
+      // Written even if the round dies part-way, so what was paid for is kept.
+      writeFileSync(path, renderTranscript(mode, entries, world, made, deps.now()), "utf8");
+      deps.out(`wrote ${path} (${ownNodes(world, TRUNK).length} on the trunk, ${world.branches.length - 1} forks)`);
+    }
   }
   return EXIT.ok;
 }
@@ -220,19 +286,39 @@ async function cmdLedger(args: string[], deps: CliDeps): Promise<number> {
 
 export async function main(argv: string[], deps: CliDeps): Promise<number> {
   const [cmd, ...rest] = argv;
-  if (cmd === "wish") return cmdWish(rest, deps);
-  if (cmd === "seeds" && rest[0] === "run") return cmdSeedsRun(rest.slice(1), deps);
+  const paid = cmd === "wish" || (cmd === "seeds" && rest[0] === "run");
+  let banned: RegExp[] = [];
+  if (paid) {
+    // Loaded once, before the --yes check: no paid command runs without the list.
+    try {
+      banned = deps.loadBanned();
+    } catch (e) {
+      if (!(e instanceof BannedListError)) throw e;
+      deps.err(e.message);
+      return EXIT.refused;
+    }
+  }
+  if (cmd === "wish") return cmdWish(rest, deps, banned);
+  if (cmd === "seeds" && rest[0] === "run") return cmdSeedsRun(rest.slice(1), deps, banned);
   if (cmd === "ledger") return cmdLedger(rest, deps);
   deps.err(USAGE);
   return EXIT.usage;
 }
 
-async function askTake(wish: Wish, out: ArbiterOut): Promise<Decision> {
-  process.stdout.write(`${readbackText(wish, out)}\n`);
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
+export interface TakeIO {
+  input: NodeJS.ReadableStream;
+  output: NodeJS.WritableStream;
+}
+
+/** Readback at the terminal. Rejects with WitnessClosed if the input closes before an answer. */
+export async function askTake(wish: Wish, out: ArbiterOut, io: TakeIO = { input: process.stdin, output: process.stdout }): Promise<Decision> {
+  io.output.write(`${readbackText(wish, out)}\n`);
+  const rl = createInterface({ input: io.input, output: io.output });
+  const closed = new Promise<never>((_, reject) => rl.once("close", () => reject(new WitnessClosed())));
+  closed.catch(() => {}); // handled by the race below; also fires when we close it ourselves
   try {
     for (;;) {
-      const a = (await rl.question("take or reword? [t/r] ")).trim().toLowerCase();
+      const a = (await Promise.race([rl.question("take or reword? [t/r] "), closed])).trim().toLowerCase();
       if (a === "t" || a === "take") return "take";
       if (a === "r" || a === "reword") return "reword";
     }
@@ -249,7 +335,9 @@ if (entry !== undefined && import.meta.url === pathToFileURL(entry).href) {
     now: () => new Date(),
     out: (l) => process.stdout.write(`${l}\n`),
     err: (l) => process.stderr.write(`${l}\n`),
-    confirm: askTake,
+    confirm: (wish, out) => askTake(wish, out),
+    loadBanned: () => loadBannedFromEnv(),
+    interactive: process.stdin.isTTY === true,
   }).then(
     (code) => {
       process.exitCode = code;

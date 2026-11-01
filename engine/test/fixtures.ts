@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { compileBanned } from "../src/banned.ts";
 import { ArbiterOut } from "../src/schema.ts";
 import type { Wish } from "../src/schema.ts";
 
@@ -25,3 +26,6 @@ export function wish(text: string, paid_by: string | null = null, term: string |
 
 /** Dummy banned list (no real terms) for the banned-word tests. */
 export const BANNED_FIXTURE = fileURLToPath(new URL("./fixtures/banned.txt", import.meta.url));
+
+/** The dummy list, compiled: what the CLI would pass to callArbiter. */
+export const BANNED: RegExp[] = compileBanned(readFileSync(BANNED_FIXTURE, "utf8"));

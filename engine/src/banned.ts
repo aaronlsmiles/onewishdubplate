@@ -1,44 +1,37 @@
-import { readFileSync } from "node:fs";
+/**
+ * The banned list, pure (no node:*, no process): safe for the Worker. The list itself lives
+ * outside the repo; banned-node.ts reads it from OWD_BANNED_FILE for the CLI.
+ * Format: one case-insensitive regex per line; # comments and blank lines ignored.
+ */
 
-const cache = new Map<string, RegExp[]>();
-let warned = false;
-
-function load(path: string): RegExp[] {
-  const hit = cache.get(path);
-  if (hit) return hit;
-  const rx = readFileSync(path, "utf8")
-    .split("\n")
-    .map((l) => l.trim())
-    .filter((l) => l !== "" && !l.startsWith("#"))
-    .map((l) => new RegExp(l, "i"));
-  cache.set(path, rx);
-  return rx;
+export class BannedListError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "BannedListError";
+  }
 }
 
-/**
- * Matches of the banned list in `text`. The list lives outside the repo: OWD_BANNED_FILE
- * names a file of case-insensitive regexes, one per line (# comments, blanks ignored).
- * Unset: returns [] and warns once on stderr.
- */
-export function bannedHits(text: string): string[] {
-  const path = process.env.OWD_BANNED_FILE;
-  if (!path) {
-    if (!warned) {
-      process.stderr.write("owd: OWD_BANNED_FILE is not set; banned-word check skipped\n");
-      warned = true;
+/** Compile the list. A bad line throws BannedListError naming the line number, never its text. */
+export function compileBanned(text: string): RegExp[] {
+  const out: RegExp[] = [];
+  text.split("\n").forEach((raw, i) => {
+    const line = raw.trim();
+    if (line === "" || line.startsWith("#")) return;
+    try {
+      out.push(new RegExp(line, "i"));
+    } catch {
+      throw new BannedListError(`OWD_BANNED_FILE line ${i + 1} is not a valid regular expression.`);
     }
-    return [];
-  }
+  });
+  return out;
+}
+
+/** The matched text of every pattern that hits `text`, in list order. */
+export function bannedHits(text: string, patterns: readonly RegExp[]): string[] {
   const hits: string[] = [];
-  for (const rx of load(path)) {
+  for (const rx of patterns) {
     const m = rx.exec(text);
     if (m) hits.push(m[0]);
   }
   return hits;
-}
-
-/** Test hook. */
-export function resetBannedForTests(): void {
-  cache.clear();
-  warned = false;
 }
