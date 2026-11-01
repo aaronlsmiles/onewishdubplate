@@ -1,0 +1,69 @@
+# Readings: our own ledger
+
+The four laws (`laws.md`) are short. Short laws leave gaps. Each time the code had to fill a gap, we made a choice. This file keeps those choices, the way the world keeps its wishes: what we chose, what we didn't, and how to go back.
+
+Newest last. Nothing here changes `laws.md`.
+
+## First, how the ledger counts
+
+Every world keeps four numbers.
+
+- **Wishes taken.** How many wishes this world holds.
+- **Charges standing.** How many prices are still being paid. A price with no end date keeps going.
+- **Charge-wishes.** Every time a new wish is made, each standing charge is billed once more. This number adds those bills up.
+- **Credits spent.** What the video renders really cost, in Runway credits.
+
+A small example on the trunk:
+
+| Wish | What it is | Charge-wishes after it |
+|---|---|---|
+| 1. "Let it rain." | No end date, so its charge stands | 0 (a charge never bills on its own wish) |
+| 2. "Bring the birds back." | Paid once | 1 (the rain bills once) |
+| 3. "Let me stay." | Paid once | 2 (the rain bills again) |
+
+## R1 · When a wish breaks the world, does the old price follow it? (1 Nov 2026)
+
+**The question.** Law 3 says a wish that contradicts the world starts a new branch, and that branch "owes the trunk". Say the trunk has "Let it rain", forever. Then someone wishes "Let the rain stop". That can't be true next to the rain, so it starts a branch where the rain has stopped. Should the rain's charge keep billing on that branch?
+
+**What we chose: no.** The branch starts by owing everything the trunk had run up so far. That is its debt. After that, a charge only bills in a world where its wish is still true. On the branch the rain has stopped, so the rain stops billing there, and the branch no longer counts it among its standing charges. Other wishes from the trunk that are still true on the branch keep billing.
+
+**The other way.** The rain keeps billing on the branch, even though it stopped raining there. The branch would pay for the rain twice: once in what it inherited, and again with every new wish.
+
+Continuing the example. Wish 4, "Let the rain stop", starts a branch. Its price has no end date. Then one more wish is made on the branch.
+
+| | What we chose | The other way |
+|---|---|---|
+| Owed from the trunk | 2 | 2 |
+| The rain, billing on the branch | 0 | 2 |
+| Wish 4's own charge, on the next wish | 1 | 1 |
+| **Charge-wishes on the branch** | **3** | **5** |
+
+**How to switch back.** One rule in `engine/src/ledger.ts`: `LEDGER_RULES.contradictedCharge`. `"stop"` is what we chose; `"continue"` is the other way. Tests cover both.
+
+## R2 · What does a time limit mean? (1 Nov 2026)
+
+**The question.** Law 2 says that if a wish names a term, the charge ends. "Light the trains' lamps, for one night." When does it end, and is the wish still true afterwards?
+
+**What we chose.** A wish with a time limit is paid once. It also ends at the next wish: the night is over, and the lamps go out. Because it has ended, a later wish can't contradict it, so it can never start a branch.
+
+**The other way.** Give each term a length ("for three wishes") and bill it that many times. That would add a field to the world's record, so we left it for now.
+
+**What the arbiter must keep straight.** "Forever" goes with a charge that stands. Any other term goes with a charge paid once. If the two don't match, the arbiter is asked once more.
+
+## R3 · Do a branch's credits keep counting after it splits off? (1 Nov 2026)
+
+**The question.** The words come first and the videos come later. A branch made today, before any video exists, would show 0 credits for ever if we froze its numbers at the split.
+
+**What we chose.** Credits are counted live. A branch counts the real cost of every video in its own history: its own wishes, plus the trunk's wishes up to the split. A video made later for an early trunk wish shows on both. A trunk wish made after the split shows only on the trunk.
+
+The same goes for every number: a branch's totals are worked out fresh from its history each time, so a choice like R1 can be switched and every branch follows.
+
+**The other way.** Freeze the numbers at the split. The snapshot is still kept, for showing what the branch "opened owing".
+
+## R4 · Where may a price come from? (1 Nov 2026)
+
+**The question.** Law 2 says the price is taken from what the wish holds nearest, "never a new element". How do we check that?
+
+**What we chose.** The arbiter must quote the words it took the price from. The quote has to contain at least one real word (three letters or more, not "the" or "and"). That word must appear, whole, in the wish itself (its words, or who it says pays, or how long), or in what a standing wish was granted. "rain" inside "trains" does not count.
+
+**The other way.** Let the arbiter judge "nearest" freely, and only read its reasons. Easier on the arbiter, but nothing would hold it to law 2.
