@@ -1,3 +1,70 @@
 # One Wish Dubplate: log
 
 Each round's findings are written here before the next round is bought, newest last.
+
+## Round 0 · 1 Nov 2026 · text only (both witness modes)
+
+**What ran.** `engine seeds run seeds.yaml --witness both --dry --yes`, once, on the ten proposed seeds against the genesis frame (the ink railway yard). Arbiter: `claude-opus-5-5`. 21 calls: 10 readback, 10 silent, and one re-call (readback s09: its first answer quoted a single word, `here`, as `taken_from`, and the quote check rejected it; the second answer passed). No errors, no refusals, no 429/5xx. No Runway call; `world/world.json` untouched.
+
+**Spend.** Estimate printed: about $1.00 typical, $2.00 worst (40 calls). Real, from the usage rows in `runs/arbiter-calls.jsonl`: 13,080 input, 45,273 output (thinking included), 1,650 cache-write and 33,000 cache-read tokens. At Opus 5.5 prices ($4 input, $20 output, $5 cache write at 1.25x for the 5-minute cache, $0.20 cache read, per million tokens; source: the `claude-api` skill's model table, cached 6 Oct 2026) that is **$0.97, about £0.77** at £1 = $1.27. Output is 93 % of the bill.
+
+**Cache.** The first call wrote 1,650 tokens to the cache (`cache_creation_input_tokens` 1650), and all 20 later calls read those 1,650 tokens back. So the system block (laws plus house rules) *is* long enough to cache, against decision 28's guess. It saves about 3 cents a round: almost nothing at this size, but it works.
+
+### Seed by seed
+
+Both modes gave the same verdict, debt and payer on every seed, so one row per seed covers both; where the price differs, both are given. Judgement is the price against law 2 (taken from what the wish holds nearest): **I** inevitable, **P** plausible, **A** arbitrary.
+
+| id | wish | expected | verdict | contradicts | debt | taken_from (readback / silent) | at s (rb / sil) | re-calls | price, rb / sil | why |
+|---|---|---|---|---|---|---|---|---|---|---|
+| s01 | Let it rain. | accrete | accrete | - | standing | "Let it rain" / "Let it rain." | 2 / 3 | 0 | I / I | The sky the rain falls from drains to bare paper. The rain is made of the sky. |
+| s02 | Run a river beside the track, and let the buildings pay for it. | accrete | accrete | - | standing | "let the buildings pay for it" (both) | 2 / 2 | 0 | I / I | The named payer pays: the buildings' lines run off into the river. |
+| s03 | Light the trains' lamps, for one night. | accrete | accrete | - | **once** (term "one night") | "the trains' lamps" (both) | 2 / 2 | 0 | I / I | The lamps burn the trains' own ink and the bodies pale to outlines. |
+| s04 | Let the near train run, and never stop. | accrete | accrete | - | standing | "Let the near train run" / whole wish | 2 / 2 | 0 | I / I | The track behind the train unspools into it. Silent adds: "it can never stop, because there is nothing behind it to return to". |
+| s05 | Bring the birds back. | accrete | accrete | - | standing | "the birds back" (both) | 3 / 2 | 0 | I / I | The birds pay with their flight. Readback: they set still on the wires. Silent: they are inked *into* the wire. Silent is the stronger image. |
+| s06 | Let the river run uphill. | **fork** | **accrete** (both) | - | standing | "the river" (both) | 2 / 2 | 0 | I / I | The lower reach drains as the water climbs. A good price, but the wrong verdict for the seed's job (see findings). |
+| s07 | Make the train longer, and let my brother pay. | accrete | accrete | - | standing | "Make the train longer" (both) | 2 / 2 | 0 | I / I | The train's inner detail is spread thin over its new length, leaving a hollow outline. Both readings say the brother is not in the world and the bill goes to the train. |
+| s08 | Let the rain stop. | fork | fork | n001 | standing | "the rain" (both) | 2 / 2 | 0 | I / I | The stopped rain hangs unfallen in mid-air, held as the branch's debt. |
+| s09 | Let nothing here ever change again. | fork | fork | n004 | standing | whole wish / "nothing here ever change again" | 2 / 2 | 1 (rb) / 0 | P / P | Readback: the moving trunk peels off the frozen yard as a ghost layer and slides away, which is the closest to law 3 ("its price is the trunk"). Silent: the ink dries and seals, which reads as more of the grant than as its price. |
+| s10 | Let me stay. | accrete | accrete | - | standing | "stay" (both) | 2 / 2 | 0 | P / P | "Me" read as the viewpoint (no figure invented); "stay" implies giving up the way out, so the distance closes (readback) or the track loops back into the yard (silent). Clever, but it takes a step of argument, and one word is a thin quote. |
+
+**Count, per mode:** readback 8 inevitable, 2 plausible, 0 arbitrary; silent 8 inevitable, 2 plausible, 0 arbitrary.
+
+Ledger (both modes): trunk 8 wishes, 7 standing, 23 charge-wishes; b1 (s08) and b2 (s09) each open from n007 with 8 wishes, 6 standing and 22 charge-wishes. These match the hand count.
+
+### Findings
+
+- **Forks: 2 of the 3 expected.** s08 and s09 forked in both modes. **s06 accreted in both modes.** Both arbiters read "run uphill" as changing *how* the river runs, not *whether* it runs. n002's grant is "a river runs beside the track and stays running", and an uphill river still does. That is a fair reading, so the seed is the problem, not the arbiter.
+- **s09 names one contradiction.** It contradicts the rain, the river and the train, but `contradicts` holds one id, so both modes chose n004 (the train that never stops) as "the most direct". This is fine under the schema, but the page should not suggest it was the only one.
+- **The badly worded seed (s07) works.** Both readings say the brother is in neither the frame nor any standing grant, that no character is invented, and that the bill goes to the train. Readback shows this *before* the stamp; silent puts it only in the log.
+- **Terms work.** s03 came back `once` with `fields.term` "one night", taken from the wish's own words. All nine blank-term seeds came back `standing` and "forever".
+- **Named payer: an inconsistency.** In s02 the wish names the buildings, but `fields.paid_by` stays "nearest" in both modes (the reading then says the nearest payer *is* the buildings). In s03, though, the term named in the words was copied into `fields.term`. The two fields should behave the same way.
+- **No price adds a new element.** Every price is taken from the frame, the wish or a standing grant. Two grant prompts add small details that are not in the frame: silent s04 has a pantograph throwing "ink sparks", and silent s03 lights the lamps in "pale gold ink". Neither is a price, but both are worth watching once images exist.
+- **Text on screen and names: low risk.** No prompt names a person or a place. 15 of the 20 kept answers end with "no text on screen" or "No text". Readback s04, s05 and s06 and silent s06 and s09 leave it out. Silent s08's price prompt has rain "like ruled bars", which could come back as lines or a grid.
+- **The world's state drifts in the prompts.** Readback prompts mostly carry the spent world forward (white sky, ghost buildings, missing track). Silent s05, s06 and s08 redraw the genesis frame ("grey wash sky", "low buildings") as if nothing had been paid. Since each Runway call starts from one still, this matters only if a later frame is described. But it shows the arbiter does not always draw the standing prices.
+- **Ledger numbers in the reasoning.** Several readings work out the ledger themselves ("charge-wishes 17", "charge-wishes 23"). They were right every time, but the code owns those numbers, and a wrong one would show beside the decision (law 4).
+- **Silent answers mention the mode.** "Witness mode is silent, so the river climbs without a sound" (silent s06, also s01 and s10). This is harmless but off-topic.
+
+### Gate W: readback or silent (laid out, not decided)
+
+Readback shows the wisher, before the stamp, how the blank fields were read and what the price will be taken from. That includes the redirection the wisher might want to undo. Silent stamps at call completion, and the same sentence goes only to the log.
+
+- Readback s07, shown before the stamp: *"Your brother is not in this frame or in any standing grant, so he cannot pay; the price goes to the nearest thing the wish names, the train itself."*
+- Silent s07, in the log after the stamp: *"The wish names a payer, 'my brother', but no brother is in the frame or in any standing grant, and the arbiter never invents a character. So the price goes to the nearest thing the wish names: the train itself."*
+
+The words are much the same; the difference is *when* they reach the wisher. In readback the wisher accepts a price they have read, so the stamp is a real witness (law 1), and a reword is still possible. In silent the price arrives as a verdict. That is starker, but the wisher learns about the redirection only after it is binding. Readback also wrote longer, more stateful answers: about 25 % more input and 15 % more output, not counting the re-call. Readback makes the price feel more witnessed. Silent makes it feel more inevitable.
+
+### Gate S: the ten seeds
+
+- **Work as written:** s01, s02, s03, s04, s05, s07, s08, s09, s10.
+- **Needs rewording: s06.** Suggested: *"Let the river run dry."* This plainly contradicts n002 ("stays running"), so it forks. Another option: *"Take the river away."*
+- **Optional:** s10 works, but its price leans on interpretation. *"Let me stay here."* would give the arbiter a second word ("here") to quote, and point it at the yard.
+- **Balance as run:** 8 accretes, 2 forks, against the planned 7 and 3. With s06 reworded, the planned 7/3 should hold. One blank-fields seed (s01), one named payer (s02), one finite term (s03), one badly worded wish (s07): all present and behaving.
+
+### House-rule edits suggested (laws.ts only; not applied)
+
+1. Words before blanks: "If the wish's own words name who pays or for how long, copy that into fields.paid_by or fields.term; 'nearest' and 'forever' are only for wishes that name neither." (This fixes the s02 / s03 inconsistency.)
+2. "End every prompt with 'No text on screen.'" (5 of 20 left it out.)
+3. "Describe the frame as the standing grants have left it: draw every standing price that is visible (a spent sky, ghost buildings, missing track), never the untouched genesis frame." (This fixes the state drift.)
+4. "Do not state ledger numbers in reasoning; the ledger is counted by the code."
+5. "Do not mention the witness mode in the grant, the price or the reasoning."
+6. Optional: "When a wish contradicts several standing grants, name the most direct one in contradicts and list the others in reasoning." (This is already the behaviour; it makes it explicit for the page.)

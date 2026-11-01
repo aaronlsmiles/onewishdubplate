@@ -14,13 +14,14 @@ Card: P02 · Started: 1 Nov 2026 · Public slug: onewishdubplate (cleared 1 Nov 
 ## Rounds
 | # | Date | What was tried | Result | Kept? | £ |
 |---|---|---|---|---|---|
+| 0 | 1 Nov 2026 | Ten seeds, text only, both witness modes (21 Opus calls) | 2 of 3 forks (s06 accreted in both modes; reword); prices 8 inevitable / 2 plausible / 0 arbitrary per mode; one re-call, no errors; cache works | n/a | £0.77 |
 ## Run log
 | Date | Task | From | To | Why |
 |---|---|---|---|---|
 | 1 Nov | Controller (0.1, wave-1 dispatch) | Opus 5.5 · high | Sonnet 5.5 | The session opened on Sonnet; tasks still ran at their own Run lines. Back on Opus 5.5 before the genesis pick. |
 | 1 Nov | 0.2 scaffold | Sonnet 5.5 · medium | as planned | npm workspaces instead of pnpm (not installed); three small deviations accepted. |
 | 1 Nov | 0.3 laws + seeds, 0.5 genesis crop | Haiku 5.5 · low | as planned | One agent ran both in sequence (two commits) to avoid two writers in one repo. |
-## Spend: £0 of £40 · £ per keeper: n/a
+## Spend: £0.77 of £40 · £ per keeper: n/a
 ## Links: demo · film · thesis · repo
 _None yet._
 ## Next
