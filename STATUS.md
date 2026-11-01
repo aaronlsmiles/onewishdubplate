@@ -21,8 +21,25 @@ Card: P02 · Started: 1 Nov 2026 · Public slug: onewishdubplate (cleared 1 Nov 
 | 1 Nov | Controller (0.1, wave-1 dispatch) | Opus 5.5 · high | Sonnet 5.5 | The session opened on Sonnet; tasks still ran at their own Run lines. Back on Opus 5.5 before the genesis pick. |
 | 1 Nov | 0.2 scaffold | Sonnet 5.5 · medium | as planned | npm workspaces instead of pnpm (not installed); three small deviations accepted. |
 | 1 Nov | 0.3 laws + seeds, 0.5 genesis crop | Haiku 5.5 · low | as planned | One agent ran both in sequence (two commits) to avoid two writers in one repo. |
+| 1 Nov | 1.1 sub-plan A; 1.2, 1.3 | Opus 5.5 · high | as planned | |
+| 1 Nov | 1.4 witness, seeds, CLI | Sonnet 5.5 · high | as planned | |
+| 1 Nov | 1.5 review | Opus 5.5 · high | as planned, consolidated | One spec and one quality review over the whole core instead of two per task (the code was replay-verified); two fix rounds and a re-review, all Opus 5.5 · high. |
+| 1 Nov | 2.1 round 0 | Opus 5.5 · medium | as planned | |
+| 1 Nov | Gate W change + house rules | Sonnet 5.5 · high | as planned (1.4's line) | |
+## Decided after the freeze
+These add to the criteria above; they don't change them.
+- **The room's monthly ceiling: 2,000 credits** (about £16, 40 visitor wishes), a D1 month counter beside the daily caps; past it the room says so and makes no call. One var, `OWD_MONTHLY_CREDITS`.
+- **Readback, take only (Gate W).** The wisher sees the reading and can take it, never reword it. In the room an arbiter call counts against the day's wishes whether or not it is taken.
+- **The readings ledger** (`docs/readings.md`): every choice the laws left open, in plain words, with the way back. Fork reading B is the default; reading A is one switch away (`LEDGER_RULES`).
+## Gates
+| Gate | Date | Result |
+|---|---|---|
+| N | 1 Nov | Recorded: One Wish Dubplate, `onewishdubplate` |
+| C | 1 Nov | Criteria frozen |
+| W | 1 Nov | Readback, take only (no reword) |
+| S | 1 Nov | Seeds approved with s06 "Let the river run dry." and s10 "Let me stay here."; genesis panel est-line-2 |
 ## Spend: £0.77 of £40 · £ per keeper: n/a
 ## Links: demo · film · thesis · repo
 _None yet._
 ## Next
-Phase 2: round 0 (text only, about 20 arbiter calls), then Gates W and S.
+Phase 3: sub-plan B, the render client (Runway SDK, spend log, the 7,000-credit hard stop, frames, chain, `render`, `eval`, `export`), tests first. Then Gate T (credits and tier) before the 24-credit `engine eval`.

@@ -68,3 +68,9 @@ The words are much the same; the difference is *when* they reach the wisher. In 
 4. "Do not state ledger numbers in reasoning; the ledger is counted by the code."
 5. "Do not mention the witness mode in the grant, the price or the reasoning."
 6. Optional: "When a wish contradicts several standing grants, name the most direct one in contradicts and list the others in reasoning." (This is already the behaviour; it makes it explicit for the page.)
+
+## Gates W and S · 1 Nov 2026
+- **Gate W: readback, take only.** The author chose readback and ruled out rewording: the reading is shown so the wisher knows what they agree to, and the only step forward is "take". One wish is one wish. Silent stays in the code for comparison. (`docs/readings.md`, R5.)
+- **Gate S: the ten seeds approved** with two edits from round 0: s06 "Let the river run uphill." → "Let the river run dry." (the uphill river still ran beside the track, so it never contradicted s02), and s10 "Let me stay." → "Let me stay here." (a firmer word for the price to be taken from). Genesis panel est-line-2 confirmed.
+- **House rules tuned from round 0** (the laws unchanged): named payer or term copied into the fields; both prompts end "No text on screen." (checked); the world drawn as the standing prices left it; no ledger numbers in the reasoning; the witness mode never mentioned; the most direct contradicted grant named.
+- The approved seeds run for real (into the canonical world) at the start of Phase 4, so s06's new wording gets its first test there.
