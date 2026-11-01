@@ -1,0 +1,232 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { bannedHits } from "./banned.ts";
+import { systemBlock } from "./laws.ts";
+import { ArbiterOut } from "./schema.ts";
+import type { Totals, Wish, WitnessMode } from "./schema.ts";
+import { ARBITER_JSON_SCHEMA } from "./strict-schema.ts";
+import type { StandingGrant } from "./apply.ts";
+
+export const ARBITER_MODEL = "claude-opus-5-5";
+export const FALLBACK_BETA = "server-side-fallback-2026-07-01";
+export const MAX_PROMPT_CHARS = 900;
+
+export type ArbiterParams = Anthropic.Beta.Messages.MessageCreateParamsNonStreaming;
+
+/** The slice of a Messages response the arbiter reads. The SDK's BetaMessage satisfies it. */
+export interface ArbiterResponse {
+  model: string;
+  stop_reason: string | null;
+  stop_details: { category: string | null; explanation?: string | null } | null;
+  content: ReadonlyArray<{ type: string; text?: string }>;
+  usage: {
+    input_tokens: number;
+    output_tokens: number;
+    cache_creation_input_tokens: number | null;
+    cache_read_input_tokens: number | null;
+  };
+}
+
+export interface ArbiterClient {
+  create(params: ArbiterParams): Promise<ArbiterResponse>;
+}
+
+export function anthropicClient(sdk: Anthropic = new Anthropic()): ArbiterClient {
+  return { create: (params) => sdk.beta.messages.create(params) };
+}
+
+export interface ArbiterRequest {
+  wish: Wish;
+  mode: WitnessMode;
+  standing: StandingGrant[];
+  frameLine: string;
+  totals: Totals;
+}
+
+export class ArbiterDeclined extends Error {
+  readonly category: string | null;
+  constructor(category: string | null, explanation: string | null) {
+    super(`arbiter declined (category: ${category ?? "none"})${explanation ? `: ${explanation}` : ""}`);
+    this.name = "ArbiterDeclined";
+    this.category = category;
+  }
+}
+
+export interface Violation {
+  field: string;
+  message: string;
+  /** Banned-word hits are never printed to logs or transcripts. */
+  secret?: boolean;
+}
+
+export class ArbiterInvalid extends Error {
+  readonly violations: Violation[];
+  constructor(violations: Violation[]) {
+    super(`arbiter output invalid after one re-call: ${violations.map(publicText).join("; ")}`);
+    this.name = "ArbiterInvalid";
+    this.violations = violations;
+  }
+}
+
+export function publicText(v: Violation): string {
+  return v.secret ? `${v.field}: contains a banned word (masked)` : `${v.field}: ${v.message}`;
+}
+
+export interface CallRow {
+  model: string;
+  requested_model: string;
+  stop_reason: string | null;
+  attempt: number;
+  input_tokens: number;
+  output_tokens: number;
+  cache_creation_input_tokens: number | null;
+  cache_read_input_tokens: number | null;
+}
+
+function blank(v: string | null): string {
+  return v === null || v.trim() === "" ? "(blank)" : v;
+}
+
+export function buildUserTurn(req: ArbiterRequest): string {
+  const grants = req.standing.length
+    ? req.standing.map((g) => `- ${g.id} | grant: ${g.grant} | price: ${g.price} | term: ${g.term}`).join("\n")
+    : "(none)";
+  const t = req.totals;
+  return [
+    `Wish: "${req.wish.text}"`,
+    `Paid by: ${blank(req.wish.paid_by)}`,
+    `Term: ${blank(req.wish.term)}`,
+    `Witness mode: ${req.mode}`,
+    `Frame: ${req.frameLine}`,
+    `Standing grants:\n${grants}`,
+    `Ledger: wishes ${t.wishes}, standing charges ${t.standing}, charge-wishes ${t.charge_wishes}, credits ${t.credits}`,
+  ].join("\n");
+}
+
+export function buildParams(laws: string, userTurn: string): ArbiterParams {
+  return {
+    model: ARBITER_MODEL,
+    max_tokens: 16000,
+    betas: [FALLBACK_BETA],
+    fallbacks: "default",
+    thinking: { type: "adaptive" },
+    output_config: { effort: "high", format: { type: "json_schema", schema: ARBITER_JSON_SCHEMA } },
+    system: systemBlock(laws),
+    messages: [{ role: "user", content: userTurn }],
+  };
+}
+
+function fold(s: string): string {
+  return s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
+}
+
+/** Post-parse checks from the arbiter contract (master plan 1.3). */
+export function validate(out: ArbiterOut, req: ArbiterRequest): Violation[] {
+  const v: Violation[] = [];
+  const taken = fold(out.price.taken_from);
+  const sources = [
+    req.wish.text,
+    req.wish.paid_by ?? "",
+    req.wish.term ?? "",
+    ...req.standing.flatMap((g) => [g.wish, g.grant, g.price]),
+  ].map(fold);
+  if (taken === "" || !sources.some((s) => s.includes(taken))) {
+    v.push({
+      field: "price.taken_from",
+      message: `"${out.price.taken_from}" is not words from the wish or from a standing grant`,
+    });
+  }
+  const at = out.price.at_seconds;
+  if (!Number.isInteger(at) || at < 1 || at > 4) {
+    v.push({ field: "price.at_seconds", message: `${at} is not a whole number from 1 to 4` });
+  }
+  const ids = new Set(req.standing.map((g) => g.id));
+  if (out.verdict === "fork") {
+    if (out.contradicts === null || !ids.has(out.contradicts)) {
+      v.push({ field: "contradicts", message: `a fork must name a standing grant id (got ${out.contradicts ?? "null"})` });
+    }
+  } else if (out.contradicts !== null) {
+    v.push({ field: "contradicts", message: `an accrete must have contradicts null (got ${out.contradicts})` });
+  }
+  for (const [field, text] of [["grant.prompt", out.grant.prompt], ["price.prompt", out.price.prompt]] as const) {
+    if (text.length >= MAX_PROMPT_CHARS) {
+      v.push({ field, message: `${text.length} characters; must be under ${MAX_PROMPT_CHARS}` });
+    }
+  }
+  const strings: Array<[string, string]> = [
+    ["reading", out.reading],
+    ["grant.text", out.grant.text],
+    ["grant.prompt", out.grant.prompt],
+    ["price.text", out.price.text],
+    ["price.prompt", out.price.prompt],
+    ["reasoning", out.reasoning],
+  ];
+  for (const [field, text] of strings) {
+    for (const hit of bannedHits(text)) {
+      v.push({ field, message: `uses "${hit}", which may not appear; reword without it`, secret: true });
+    }
+  }
+  return v;
+}
+
+function parseResponse(res: ArbiterResponse, req: ArbiterRequest): { out?: ArbiterOut; violations: Violation[] } {
+  if (res.stop_reason === "refusal") {
+    throw new ArbiterDeclined(res.stop_details?.category ?? null, res.stop_details?.explanation ?? null);
+  }
+  if (res.stop_reason === "max_tokens") {
+    return { violations: [{ field: "response", message: "output was cut off at max_tokens; answer more briefly" }] };
+  }
+  const text = res.content.filter((b) => b.type === "text").map((b) => b.text ?? "").join("");
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    return { violations: [{ field: "response", message: "not valid JSON" }] };
+  }
+  const parsed = ArbiterOut.safeParse(json);
+  if (!parsed.success) {
+    return {
+      violations: parsed.error.issues.map((i) => ({ field: i.path.join(".") || "response", message: i.message })),
+    };
+  }
+  return { out: parsed.data, violations: validate(parsed.data, req) };
+}
+
+function retryTurn(userTurn: string, violations: Violation[]): string {
+  return `${userTurn}\n\nYour previous answer broke these rules:\n${violations
+    .map((x) => `- ${x.field}: ${x.message}`)
+    .join("\n")}\nAnswer again, fixing every one.`;
+}
+
+export interface CallOptions {
+  laws: string;
+  onCall?: (row: CallRow) => void;
+}
+
+/**
+ * One wish -> one ArbiterOut. A refusal throws ArbiterDeclined (no retry). A failed
+ * validation re-calls once with the violations quoted, then throws ArbiterInvalid.
+ */
+export async function callArbiter(client: ArbiterClient, req: ArbiterRequest, opts: CallOptions): Promise<ArbiterOut> {
+  const userTurn = buildUserTurn(req);
+  let turn = userTurn;
+  let last: Violation[] = [];
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const params = buildParams(opts.laws, turn);
+    const res = await client.create(params);
+    opts.onCall?.({
+      model: res.model,
+      requested_model: ARBITER_MODEL,
+      stop_reason: res.stop_reason,
+      attempt,
+      input_tokens: res.usage.input_tokens,
+      output_tokens: res.usage.output_tokens,
+      cache_creation_input_tokens: res.usage.cache_creation_input_tokens,
+      cache_read_input_tokens: res.usage.cache_read_input_tokens,
+    });
+    const { out, violations } = parseResponse(res, req);
+    if (out && violations.length === 0) return out;
+    last = violations;
+    turn = retryTurn(userTurn, violations);
+  }
+  throw new ArbiterInvalid(last);
+}
