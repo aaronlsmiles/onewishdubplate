@@ -41,12 +41,12 @@
         },
         "grant": {
           "at_seconds": 0,
-          "prompt": "Fine ink rain begins to fall over the whole railway yard, thin diagonal strokes thickening from the grey sky down to the track; the camera holds still; the trains, wires and low buildings stay where they are.",
+          "prompt": "Fine ink rain begins to fall over the whole railway yard, thin diagonal strokes thickening from the grey sky down to the track; the camera holds still; the trains, wires and low buildings stay where they are. No text on screen.",
           "text": "Rain falls across the yard."
         },
         "price": {
           "at_seconds": 2,
-          "prompt": "The grey wash of the sky loosens and runs down in streaks with the rain, leaving pale bare paper above the wires; the yard below keeps its lines; the camera holds still.",
+          "prompt": "The grey wash of the sky loosens and runs down in streaks with the rain, leaving pale bare paper above the wires; the yard below keeps its lines; the camera holds still. No text on screen.",
           "taken_from": "rain",
           "text": "The rain washes the grey out of the sky, and the sky thins to bare paper."
         },
@@ -89,12 +89,12 @@
         },
         "grant": {
           "at_seconds": 0,
-          "prompt": "The headlamps and the carriage windows of both trains glow with soft ink light, small halos spreading on the wet track; the camera holds still.",
+          "prompt": "The headlamps and the carriage windows of both trains glow with soft ink light, small halos spreading on the wet track; the camera holds still. No text on screen.",
           "text": "The trains' lamps come on."
         },
         "price": {
           "at_seconds": 3,
-          "prompt": "The overhead wires slacken one span at a time and droop low between the poles as the lamps brighten; the camera holds still.",
+          "prompt": "The overhead wires slacken one span at a time and droop low between the poles as the lamps brighten; the camera holds still. No text on screen.",
           "taken_from": "the trains' lamps",
           "text": "The overhead wires give up their charge to the lamps and sag between the poles."
         },
@@ -137,12 +137,12 @@
         },
         "grant": {
           "at_seconds": 0,
-          "prompt": "The ink rain thins and stops; puddles on the track shrink to dry hatching; the camera holds still on the yard.",
+          "prompt": "The ink rain thins and stops; puddles on the track shrink to dry hatching; the camera holds still on the yard. No text on screen.",
           "text": "The rain stops and the yard dries."
         },
         "price": {
           "at_seconds": 3,
-          "prompt": "Fine cracks open along the dry sleepers and spread between the rails as the last of the rain dries; the camera holds still.",
+          "prompt": "Fine cracks open along the dry sleepers and spread between the rails as the last of the rain dries; the camera holds still. No text on screen.",
           "taken_from": "rain",
           "text": "The branch owes the trunk, and the dried rain leaves the track cracked."
         },

@@ -174,8 +174,30 @@ describe("validate", () => {
 
   it("keeps each video prompt under 900 characters", () => {
     const out = fixture("accrete-rain");
-    expect(validate({ ...out, grant: { ...out.grant, prompt: "x".repeat(899) } }, request(), BANNED)).toEqual([]);
-    expect(validate({ ...out, price: { ...out.price, prompt: "x".repeat(900) } }, request(), BANNED).map((x) => x.field)).toEqual(["price.prompt"]);
+    const end = " No text on screen.";
+    const ok = "x".repeat(899 - end.length) + end;
+    expect(validate({ ...out, grant: { ...out.grant, prompt: ok } }, request(), BANNED)).toEqual([]);
+    expect(validate({ ...out, price: { ...out.price, prompt: `x${ok}` } }, request(), BANNED).map((x) => x.field)).toEqual(["price.prompt"]);
+  });
+
+  it("requires both video prompts to end with 'No text on screen.' (case-insensitive, trailing whitespace ignored)", () => {
+    const out = fixture("accrete-rain");
+    const check = (grant: string, price: string) =>
+      validate({ ...out, grant: { ...out.grant, prompt: grant }, price: { ...out.price, prompt: price } }, request(), BANNED);
+    expect(check("The rain falls. No text on screen.", "The sky thins. no text on screen.  \n")).toEqual([]);
+    expect(check("The rain falls. NO TEXT ON SCREEN.", "The sky thins. No text on screen.")).toEqual([]);
+    expect(check("The rain falls.", "The sky thins. No text on screen.").map((x) => x.field)).toEqual(["grant.prompt"]);
+    expect(check("The rain falls. No text on screen.", "The sky thins.").map((x) => x.field)).toEqual(["price.prompt"]);
+    expect(check("No text on screen. The rain falls.", "The sky thins. No text on screen. More.").map((x) => x.field)).toEqual([
+      "grant.prompt",
+      "price.prompt",
+    ]);
+    expect(check("The rain falls. No text on screen", "The sky thins. No text on screen!").map((x) => x.field)).toEqual([
+      "grant.prompt",
+      "price.prompt",
+    ]);
+    const v = check("The rain falls.", "The sky thins. No text on screen.")[0];
+    expect(v?.message).toContain("No text on screen.");
   });
 
   it("scans fields.paid_by, fields.term and price.taken_from too", () => {
@@ -188,7 +210,7 @@ describe("validate", () => {
 
   it("flags banned words as secret violations", () => {
     const out = fixture("accrete-rain");
-    const v = validate({ ...out, price: { ...out.price, prompt: "a zebrafoo crosses the track" } }, request(), BANNED);
+    const v = validate({ ...out, price: { ...out.price, prompt: "a zebrafoo crosses the track. No text on screen." } }, request(), BANNED);
     expect(v).toEqual([{ field: "price.prompt", message: 'uses "zebrafoo", which may not appear; reword without it', secret: true }]);
   });
 });
@@ -238,6 +260,16 @@ describe("callArbiter", () => {
     const second = userText(client.calls[1]!);
     expect(second.startsWith(buildUserTurn(request()))).toBe(true);
     expect(second).toContain('- price.taken_from: "the lighthouse" is not words from the wish or from a standing grant');
+  });
+
+  it("re-calls once when a prompt misses its ending, quoting the rule, then accepts", async () => {
+    const good = fixture("accrete-rain");
+    const missing = { ...good, price: { ...good.price, prompt: "The sky thins to bare paper." } };
+    const client = fakeClient([textResponse(missing), textResponse(good)]);
+    const out = await callArbiter(client, request(), { laws, banned: BANNED });
+    expect(out.price.prompt.endsWith("No text on screen.")).toBe(true);
+    expect(client.calls).toHaveLength(2);
+    expect(userText(client.calls[1]!)).toContain("- price.prompt: must end with the sentence \"No text on screen.\"");
   });
 
   it("throws ArbiterInvalid after the one re-call fails", async () => {

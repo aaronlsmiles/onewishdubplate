@@ -163,6 +163,9 @@ function contentWords(s: string): string[] {
   return words(s).filter((w) => (w.match(/\p{L}/gu)?.length ?? 0) >= 3 && !STOPWORDS.has(w));
 }
 
+/** Both video prompts end with this sentence (house rule; checked case-insensitively, trailing whitespace ignored). */
+export const PROMPT_ENDING = "No text on screen.";
+
 /** Post-parse checks from the arbiter contract (master plan 1.3). */
 export function validate(out: ArbiterOut, req: ArbiterRequest, banned: readonly RegExp[]): Violation[] {
   const v: Violation[] = [];
@@ -205,6 +208,11 @@ export function validate(out: ArbiterOut, req: ArbiterRequest, banned: readonly 
   for (const [field, text] of [["grant.prompt", out.grant.prompt], ["price.prompt", out.price.prompt]] as const) {
     if (text.length >= MAX_PROMPT_CHARS) {
       v.push({ field, message: `${text.length} characters; must be under ${MAX_PROMPT_CHARS}` });
+    }
+  }
+  for (const [field, text] of [["grant.prompt", out.grant.prompt], ["price.prompt", out.price.prompt]] as const) {
+    if (!text.trimEnd().toLowerCase().endsWith(PROMPT_ENDING.toLowerCase())) {
+      v.push({ field, message: `must end with the sentence "${PROMPT_ENDING}"` });
     }
   }
   const strings: Array<[string, string]> = [

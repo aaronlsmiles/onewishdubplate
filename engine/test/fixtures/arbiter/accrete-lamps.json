@@ -5,13 +5,13 @@
   "contradicts": null,
   "grant": {
     "text": "The trains' lamps come on.",
-    "prompt": "The headlamps and the carriage windows of both trains glow with soft ink light, small halos spreading on the wet track; the camera holds still.",
+    "prompt": "The headlamps and the carriage windows of both trains glow with soft ink light, small halos spreading on the wet track; the camera holds still. No text on screen.",
     "at_seconds": 0
   },
   "price": {
     "text": "The overhead wires give up their charge to the lamps and sag between the poles.",
     "taken_from": "the trains' lamps",
-    "prompt": "The overhead wires slacken one span at a time and droop low between the poles as the lamps brighten; the camera holds still.",
+    "prompt": "The overhead wires slacken one span at a time and droop low between the poles as the lamps brighten; the camera holds still. No text on screen.",
     "at_seconds": 3
   },
   "debt": { "kind": "once" },

@@ -5,13 +5,13 @@
   "contradicts": "n001",
   "grant": {
     "text": "The rain stops and the yard dries.",
-    "prompt": "The ink rain thins and stops; puddles on the track shrink to dry hatching; the camera holds still on the yard.",
+    "prompt": "The ink rain thins and stops; puddles on the track shrink to dry hatching; the camera holds still on the yard. No text on screen.",
     "at_seconds": 0
   },
   "price": {
     "text": "The branch owes the trunk, and the dried rain leaves the track cracked.",
     "taken_from": "rain",
-    "prompt": "Fine cracks open along the dry sleepers and spread between the rails as the last of the rain dries; the camera holds still.",
+    "prompt": "Fine cracks open along the dry sleepers and spread between the rails as the last of the rain dries; the camera holds still. No text on screen.",
     "at_seconds": 3
   },
   "debt": { "kind": "standing" },

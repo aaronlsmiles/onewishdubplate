@@ -5,13 +5,13 @@
   "contradicts": null,
   "grant": {
     "text": "Rain falls across the yard.",
-    "prompt": "Fine ink rain begins to fall over the railway yard; the camera holds still.",
+    "prompt": "Fine ink rain begins to fall over the railway yard; the camera holds still. No text on screen.",
     "at_seconds": 0
   },
   "price": {
     "text": "A lighthouse on the hill goes dark.",
     "taken_from": "the lighthouse",
-    "prompt": "A distant light on a hill fades out; the camera holds still.",
+    "prompt": "A distant light on a hill fades out; the camera holds still. No text on screen.",
     "at_seconds": 2
   },
   "debt": { "kind": "standing" },

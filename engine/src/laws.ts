@@ -10,11 +10,17 @@ export const HOUSE_RULES = [
   "The price must be found in the wish's own words or in a standing grant. Copy the exact words you took it from into price.taken_from.",
   "Never invent a character. If the wish names a payer who is not in the frame or the standing grants, the price goes to the nearest thing instead, and the reading says so.",
   "grant.prompt and price.prompt each describe one continuous 5-second motion from the same still frame, under 900 characters, with no text on screen and no names.",
+  "End both video prompts with the sentence \"No text on screen.\"",
+  "Describe the world as the standing prices have left it (the lane's current state), not the untouched first frame.",
   "grant.at_seconds is always 0. price.at_seconds is the whole second, from 1 to 4, at which the price becomes visible.",
   "A wish that cannot be true next to a standing grant is a fork: verdict \"fork\", and contradicts is that grant's id. Otherwise verdict is \"accrete\" and contradicts is null.",
+  "When a wish contradicts more than one standing grant, name the most direct one in contradicts and list the others in reasoning.",
   "Blank fields read as nearest and forever: fields.paid_by is \"nearest\", fields.term is \"forever\", and the reading says so.",
+  "If the wish's own words name who pays or for how long, copy that into fields.paid_by / fields.term; only a wish that says neither reads as \"nearest\" / \"forever\".",
   "A named term means once: debt.kind is \"once\", the charge is paid once and the grant ends; fields.term holds the term, and the grant is not a standing grant for any later wish, so no later wish can contradict it. A blank term means forever: fields.term is \"forever\" and debt.kind is \"standing\"; the grant stands and its charge is billed again at every later wish. fields.term is \"forever\" exactly when debt.kind is \"standing\".",
   "reasoning is the log shown beside the decision: why this price, why this verdict, in plain sentences.",
+  "Do not state ledger numbers in reasoning; the code counts them.",
+  "Do not mention the witness mode in reading or anywhere else.",
 ];
 
 export function systemText(laws: string): string {

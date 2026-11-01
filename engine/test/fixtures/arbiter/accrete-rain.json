@@ -5,13 +5,13 @@
   "contradicts": null,
   "grant": {
     "text": "Rain falls across the yard.",
-    "prompt": "Fine ink rain begins to fall over the whole railway yard, thin diagonal strokes thickening from the grey sky down to the track; the camera holds still; the trains, wires and low buildings stay where they are.",
+    "prompt": "Fine ink rain begins to fall over the whole railway yard, thin diagonal strokes thickening from the grey sky down to the track; the camera holds still; the trains, wires and low buildings stay where they are. No text on screen.",
     "at_seconds": 0
   },
   "price": {
     "text": "The rain washes the grey out of the sky, and the sky thins to bare paper.",
     "taken_from": "rain",
-    "prompt": "The grey wash of the sky loosens and runs down in streaks with the rain, leaving pale bare paper above the wires; the yard below keeps its lines; the camera holds still.",
+    "prompt": "The grey wash of the sky loosens and runs down in streaks with the rain, leaving pale bare paper above the wires; the yard below keeps its lines; the camera holds still. No text on screen.",
     "at_seconds": 2
   },
   "debt": { "kind": "standing" },
