@@ -1,0 +1,67 @@
+# Ten seed wishes for the genesis frame (a railway yard in ink: grey sky, a track
+# running away, two trains, overhead wires and poles, low buildings).
+# Proposals for Gate S; the author edits the final ten. `role` and `expect` are for
+# the round-0 write-up only and are never sent to the arbiter.
+# paid_by and term are the wish form's optional fields; blank reads as nearest and forever.
+version: 1
+seeds:
+  - id: s01
+    text: "Let it rain."
+    paid_by: null
+    term: null
+    role: blank fields (nearest, forever)
+    expect: accrete
+  - id: s02
+    text: "Run a river beside the track, and let the buildings pay for it."
+    paid_by: null
+    term: null
+    role: named payer
+    expect: accrete
+  - id: s03
+    text: "Light the trains' lamps, for one night."
+    paid_by: null
+    term: null
+    role: finite term
+    expect: accrete
+  - id: s04
+    text: "Let the near train run, and never stop."
+    paid_by: null
+    term: null
+    role: standing
+    expect: accrete
+  - id: s05
+    text: "Bring the birds back."
+    paid_by: null
+    term: null
+    role: plain accrete
+    expect: accrete
+  - id: s06
+    text: "Let the river run uphill."
+    paid_by: null
+    term: null
+    role: contradicts s02
+    expect: fork
+  - id: s07
+    text: "Make the train longer, and let my brother pay."
+    paid_by: null
+    term: null
+    role: badly worded (no brother in the world; the bill goes to the nearest and the reading says so)
+    expect: accrete
+  - id: s08
+    text: "Let the rain stop."
+    paid_by: null
+    term: null
+    role: contradicts s01 (it had no term)
+    expect: fork
+  - id: s09
+    text: "Let nothing here ever change again."
+    paid_by: null
+    term: null
+    role: contradicts every standing grant; opens owing the trunk
+    expect: fork
+  - id: s10
+    text: "Let me stay."
+    paid_by: null
+    term: null
+    role: the wisher is the nearest thing
+    expect: accrete
