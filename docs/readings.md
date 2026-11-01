@@ -18,8 +18,10 @@ A small example on the trunk:
 | Wish | What it is | Charge-wishes after it |
 |---|---|---|
 | 1. "Let it rain." | No end date, so its charge stands | 0 (a charge never bills on its own wish) |
-| 2. "Bring the birds back." | Paid once | 1 (the rain bills once) |
-| 3. "Let me stay." | Paid once | 2 (the rain bills again) |
+| 2. "Light the trains' lamps, for one night." | Has a time limit, so it is paid once (see R2) | 1 (the rain bills once) |
+| 3. "Bring the birds back, for one night." | Paid once, too | 2 (the rain bills again) |
+
+A wish that doesn't say how long counts as forever, so its charge stands too. Wishes 2 and 3 name a time limit so the example stays small.
 
 ## R1 · When a wish breaks the world, does the old price follow it? (1 Nov 2026)
 
@@ -64,6 +66,11 @@ The same goes for every number: a branch's totals are worked out fresh from its 
 
 **The question.** Law 2 says the price is taken from what the wish holds nearest, "never a new element". How do we check that?
 
-**What we chose.** The arbiter must quote the words it took the price from. The quote has to contain at least one real word (three letters or more, not "the" or "and"). That word must appear, whole, in the wish itself (its words, or who it says pays, or how long), or in what a standing wish was granted. "rain" inside "trains" does not count.
+**What we chose.** The arbiter must quote the words it took the price from, and the code checks two things.
+
+1. The quote really is a quote. It appears, word for word (capitals and extra spaces aside), in the wish itself (its words, or who it says pays, or how long), or in what a standing wish was granted.
+2. The quote holds at least one real word: three letters or more, not "the" or "and", and whole. "rain" inside "trains" does not count.
+
+So for "Bring the birds back.", "the birds" passes, and "birds plus a dragon" fails: the dragon is a new element.
 
 **The other way.** Let the arbiter judge "nearest" freely, and only read its reasons. Easier on the arbiter, but nothing would hold it to law 2.
