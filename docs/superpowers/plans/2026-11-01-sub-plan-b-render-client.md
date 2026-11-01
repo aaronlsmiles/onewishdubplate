@@ -1156,7 +1156,7 @@ Expected: 161 passed, 1 skipped; `p02-scan: clean`.
 - Create: `engine/test/fixtures/clip-2s.mp4`, `engine/src/frames.ts`, `engine/test/frames.test.ts`, `engine/src/chain.ts`, `engine/test/chain.test.ts`
 - Modify: `engine/test/boundary.test.ts`
 
-- [ ] **Step 1: Make the fixture clip** (2 s, 128×72, 24 fps; about 10 KB)
+- [x] **Step 1: Make the fixture clip** (2 s, 128×72, 24 fps; about 10 KB)
 
 ```bash
 ffmpeg -v error -y -f lavfi -i testsrc=size=128x72:rate=24 -t 2 -pix_fmt yuv420p -c:v libx264 -g 12 -an -map_metadata -1 engine/test/fixtures/clip-2s.mp4
@@ -1165,7 +1165,7 @@ ls -l engine/test/fixtures/clip-2s.mp4
 
 Expected: a file of roughly 10,000 bytes (under 20,000).
 
-- [ ] **Step 2: Write the failing frames tests**
+- [x] **Step 2: Write the failing frames tests**
 
 **Create `engine/test/frames.test.ts`:**
 
@@ -1249,7 +1249,7 @@ describe("cropGenesis", () => {
 });
 ```
 
-- [ ] **Step 3: Run them to see them fail**
+- [x] **Step 3: Run them to see them fail**
 
 ```bash
 cd engine && npx vitest run test/frames.test.ts; cd ..
@@ -1257,7 +1257,7 @@ cd engine && npx vitest run test/frames.test.ts; cd ..
 
 Expected: FAIL, "Cannot find module '../src/frames.ts'".
 
-- [ ] **Step 4: The ffmpeg helpers**
+- [x] **Step 4: The ffmpeg helpers**
 
 **Create `engine/src/frames.ts`:**
 
@@ -1319,7 +1319,7 @@ export function firstFrame(clip: string, out: string): Promise<void> {
 }
 ```
 
-- [ ] **Step 5: Run them to see them pass**
+- [x] **Step 5: Run them to see them pass**
 
 ```bash
 cd engine && npx vitest run test/frames.test.ts; cd ..
@@ -1327,7 +1327,7 @@ cd engine && npx vitest run test/frames.test.ts; cd ..
 
 Expected: PASS, 6 tests (5 where the StillDrawn panel is absent: the byte test skips).
 
-- [ ] **Step 6: Write the failing chain tests**
+- [x] **Step 6: Write the failing chain tests**
 
 **Create `engine/test/chain.test.ts`:**
 
@@ -1489,7 +1489,7 @@ describe("seedFor", () => {
 });
 ```
 
-- [ ] **Step 7: Run them to see them fail**
+- [x] **Step 7: Run them to see them fail**
 
 ```bash
 cd engine && npx vitest run test/chain.test.ts; cd ..
@@ -1497,7 +1497,7 @@ cd engine && npx vitest run test/chain.test.ts; cd ..
 
 Expected: FAIL, "Cannot find module '../src/chain.ts'".
 
-- [ ] **Step 8: The chain planner**
+- [x] **Step 8: The chain planner**
 
 **Create `engine/src/chain.ts`:**
 
@@ -1673,7 +1673,7 @@ export function recordRender(world: World, plan: RenderPlan, done: Rendered): Wo
 }
 ```
 
-- [ ] **Step 9: Hold the Worker boundary for `chain.ts`**
+- [x] **Step 9: Hold the Worker boundary for `chain.ts`**
 
 **In `engine/test/boundary.test.ts`, replace:**
 
@@ -1687,7 +1687,7 @@ const WORKER_BOUND = ["schema", "ledger", "apply", "arbiter", "laws", "banned", 
 const WORKER_BOUND = ["schema", "ledger", "apply", "arbiter", "laws", "banned", "world-core", "runway", "chain"];
 ```
 
-- [ ] **Step 10: Run them to see them pass**
+- [x] **Step 10: Run them to see them pass**
 
 ```bash
 cd engine && npx vitest run test/chain.test.ts test/boundary.test.ts; cd ..
@@ -1695,7 +1695,7 @@ cd engine && npx vitest run test/chain.test.ts test/boundary.test.ts; cd ..
 
 Expected: PASS, 2 files, 16 tests.
 
-- [ ] **Step 11: The gate**, then commit
+- [x] **Step 11: The gate**, then commit
 
 ```bash
 npm test && npm run check && npm run lint && "$P02_SCAN" .
