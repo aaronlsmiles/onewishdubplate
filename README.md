@@ -41,14 +41,16 @@ The unit of interaction in generated story is the consequence, not the prompt.
 
 ## Run it with your own keys
 
-You need `ANTHROPIC_API_KEY` and `RUNWAYML_API_SECRET` in the environment.
+You need Node 24, `ANTHROPIC_API_KEY` for the arbiter and, from the render phase on, `RUNWAYML_API_SECRET`.
 
 ```
 npm install
 npm test
+npm run engine -- wish "Let it rain." --witness readback --yes
+npm run engine -- ledger
 ```
 
-The CLI arrives in Phase 1. This is work in progress.
+Every paid command prints what it will spend and refuses without `--yes`. `OWD_BANNED_FILE` may name a file of words the arbiter's prompts must never contain, one regex per line.
 
 ## Status
 

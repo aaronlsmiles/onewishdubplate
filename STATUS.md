@@ -24,4 +24,4 @@ Card: P02 · Started: 1 Nov 2026 · Public slug: onewishdubplate (cleared 1 Nov 
 ## Links: demo · film · thesis · repo
 _None yet._
 ## Next
-Phase 1: sub-plan A, the engine core, tests first.
+Phase 2: round 0 (text only, about 20 arbiter calls), then Gates W and S.
