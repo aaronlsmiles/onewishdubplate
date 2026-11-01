@@ -5,14 +5,14 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
-import type { ArbiterClient, ArbiterResponse } from "../src/arbiter.ts";
+import type { ArbiterClient } from "../src/arbiter.ts";
 import { loadBannedFromEnv } from "../src/banned-node.ts";
 import { WitnessClosed, askTake, main } from "../src/cli.ts";
 import type { CliDeps } from "../src/cli.ts";
 import { parseWorld } from "../src/world-core.ts";
 import type { Decision } from "../src/witness.ts";
-import { echoClient, fakeClient, userText } from "./fake-client.ts";
-import { BANNED, clock, fixture, rawFixture, wish } from "./fixtures.ts";
+import { echoClient, fakeClient, responseFixture, userText } from "./fake-client.ts";
+import { BANNED, clock, fixture, wish } from "./fixtures.ts";
 
 const SEEDS = fileURLToPath(new URL("../../seeds.yaml", import.meta.url));
 
@@ -167,7 +167,7 @@ describe("engine seeds run --dry", () => {
   });
 
   it("records a declined seed in the transcript and carries on", async () => {
-    const refusal = rawFixture("response-refusal") as ArbiterResponse;
+    const refusal = responseFixture("response-refusal");
     const echo = echoClient();
     let n = 0;
     const client: ArbiterClient = { create: async (p) => (n++ === 0 ? refusal : echo.create(p)) };
@@ -185,13 +185,18 @@ describe("engine wish", () => {
     expect(await main(["wish", "Let it rain."], deps)).toBe(3);
   });
 
-  it("silent: witnesses, applies and saves world.json; ledger reads it back", async () => {
+  it("silent: witnesses, applies and saves world.json; prints grant, price and stamp only; ledger reads it back", async () => {
     const { deps, cwd, out } = setup(echoClient());
     expect(await main(["wish", "Let it rain.", "--witness", "silent", "--yes"], deps)).toBe(0);
     const world = parseWorld(readFileSync(join(cwd, "world/world.json"), "utf8"));
     expect(world.genesis.mode).toBe("silent");
     expect(world.nodes.map((n) => [n.id, n.branch, n.wish.text])).toEqual([["n001", "trunk", "Let it rain."]]);
-    expect(out.join("\n")).toContain("Verdict: accrete -> node n001 on trunk");
+    expect(world.nodes[0]?.arbiter.reading).toBe("The witness reads: Let it rain."); // the reading goes to the log
+    expect(out.slice(1)).toEqual([
+      "Witnessed at 2026-11-02T10:00:00.000Z",
+      "Grant at 2026-11-02T10:00:00.000Z: Rain falls across the yard.",
+      "Price at 2026-11-02T10:00:02.000Z: The rain washes the grey out of the sky, and the sky thins to bare paper.",
+    ]);
     out.length = 0;
     expect(await main(["ledger"], deps)).toBe(0);
     expect(out).toEqual(["trunk: wishes 1 · standing 1 · charge-wishes 0 · credits 0"]);
@@ -244,8 +249,45 @@ describe("engine wish", () => {
     expect(existsSync(join(cwd, "world/world.json"))).toBe(false);
   });
 
+  it("strips control characters from the wish and exits 2 over 500 characters", async () => {
+    const client = echoClient();
+    const { deps, err, cwd } = setup(client);
+    expect(await main(["wish", "a".repeat(501), "--witness", "silent", "--yes"], deps)).toBe(2);
+    expect(err).toEqual(["the wish is 501 characters; the limit is 500"]);
+    expect(client.calls).toHaveLength(0);
+    expect(await main(["wish", "Let it\u0007 rain.\nTwice.", "--witness", "silent", "--yes"], deps)).toBe(0);
+    expect(parseWorld(readFileSync(join(cwd, "world/world.json"), "utf8")).nodes[0]?.wish.text).toBe("Let it rain. Twice.");
+  });
+
+  it("exits 2 with one line for an unknown --branch, before any call", async () => {
+    const client = echoClient();
+    const { deps, err } = setup(client);
+    expect(await main(["wish", "Let it rain.", "--witness", "silent", "--branch", "b9", "--yes"], deps)).toBe(2);
+    expect(err).toEqual(['no branch "b9"']);
+    expect(client.calls).toHaveLength(0);
+  });
+
+  it("exits 2 with one line for a bad option", async () => {
+    for (const argv of [["wish", "Let it rain.", "--bogus"], ["seeds", "run", "seeds.yaml", "--dyr"], ["ledger", "--branch"]]) {
+      const { deps, err } = setup(echoClient());
+      expect(await main(argv, deps)).toBe(2);
+      expect(err).toHaveLength(1);
+      expect(err[0]).not.toContain("\n");
+      expect(err[0]).not.toMatch(/at .*\.ts:\d+/);
+    }
+  });
+
+  it("exits 2 with one line past the reword cap, stamping nothing", async () => {
+    const client = echoClient();
+    const { deps, err, cwd } = setup(client, async () => "reword");
+    expect(await main(["wish", "Let it rain.", "--witness", "readback", "--yes"], deps)).toBe(2);
+    expect(client.calls).toHaveLength(4);
+    expect(err).toEqual(["reworded 3 times; stopping. Nothing was stamped."]);
+    expect(existsSync(join(cwd, "world/world.json"))).toBe(false);
+  });
+
   it("exits 1 on a refusal and writes nothing", async () => {
-    const { deps, cwd, err } = setup(fakeClient([rawFixture("response-refusal") as ArbiterResponse]));
+    const { deps, cwd, err } = setup(fakeClient([responseFixture("response-refusal")]));
     expect(await main(["wish", "Let it rain.", "--witness", "silent", "--yes"], deps)).toBe(1);
     expect(err.join("\n")).toContain("arbiter declined");
     expect(existsSync(join(cwd, "world/world.json"))).toBe(false);
@@ -279,5 +321,13 @@ describe("engine ledger", () => {
   it("exits 1 when there is no world", async () => {
     const { deps } = setup(echoClient());
     expect(await main(["ledger"], deps)).toBe(1);
+  });
+
+  it("exits 2 with one line for an unknown --branch", async () => {
+    const { deps, err } = setup(echoClient());
+    expect(await main(["wish", "Let it rain.", "--witness", "silent", "--yes"], deps)).toBe(0);
+    err.length = 0;
+    expect(await main(["ledger", "--branch", "b9"], deps)).toBe(2);
+    expect(err).toEqual(['no branch "b9"']);
   });
 });

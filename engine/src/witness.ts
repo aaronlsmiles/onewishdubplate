@@ -16,6 +16,14 @@ export type Decision = "take" | "reword";
 /** Rewords allowed after the first answer in readback (so at most 1 + MAX_REWORDS answers). */
 export const MAX_REWORDS = 3;
 
+/** Readback went past the reword cap; nothing was stamped. */
+export class RewordCap extends Error {
+  constructor(max: number) {
+    super(`reworded ${max} times; stopping. Nothing was stamped.`);
+    this.name = "RewordCap";
+  }
+}
+
 export interface WitnessDeps {
   now: () => Date;
   /** Readback only: shown the reading and fields, answers take or reword. */
@@ -46,7 +54,7 @@ export async function witness(
     const decision = await deps.confirm(out);
     if (decision === "take") return { out, stamps: stamp(out, deps.now()), rewords };
     rewords += 1;
-    if (rewords > maxRewords) throw new Error(`reworded ${maxRewords} times; stopping`);
+    if (rewords > maxRewords) throw new RewordCap(maxRewords);
   }
 }
 

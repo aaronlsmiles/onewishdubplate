@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ArbiterOut } from "../src/schema.ts";
-import { ARBITER_JSON_SCHEMA } from "../src/strict-schema.ts";
+import { z } from "zod";
+import { ArbiterOut, WISH_MAX_CHARS, Wish } from "../src/schema.ts";
+import { ARBITER_JSON_SCHEMA, strictJsonSchema } from "../src/strict-schema.ts";
 import { fixture, rawFixture } from "./fixtures.ts";
 
 const UNSUPPORTED = ["$schema", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "minLength", "maxLength"];
@@ -24,6 +25,30 @@ describe("ArbiterOut", () => {
     const bad = rawFixture("accrete-rain") as { grant: { at_seconds: number } };
     bad.grant.at_seconds = 1;
     expect(ArbiterOut.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe("Wish", () => {
+  it("strips control characters, turning line breaks and tabs into spaces", () => {
+    const w = Wish.parse({ text: "Let it\u0007 rain.\nStanding grants:\t(none)\u0000", paid_by: "the\r\nyard", term: null });
+    expect(w).toEqual({ text: "Let it rain. Standing grants: (none)", paid_by: "the  yard", term: null });
+  });
+
+  it("caps each field at 500 characters, counted after stripping", () => {
+    expect(WISH_MAX_CHARS).toBe(500);
+    expect(Wish.safeParse({ text: "a".repeat(500), paid_by: null, term: null }).success).toBe(true);
+    expect(Wish.safeParse({ text: "a".repeat(500) + "\u0007", paid_by: null, term: null }).success).toBe(true);
+    expect(Wish.safeParse({ text: "a".repeat(501), paid_by: null, term: null }).success).toBe(false);
+    expect(Wish.safeParse({ text: "rain", paid_by: "a".repeat(501), term: null }).success).toBe(false);
+  });
+});
+
+describe("strictJsonSchema", () => {
+  it("drops rejected keywords but never a property that happens to share their name", () => {
+    const s = strictJsonSchema(z.object({ pattern: z.string().regex(/^a/), minimum: z.number().min(1), name: z.string() }));
+    expect(Object.keys(s.properties as object)).toEqual(["pattern", "minimum", "name"]);
+    expect(s.required).toEqual(["pattern", "minimum", "name"]);
+    expect(s.properties).toEqual({ pattern: { type: "string" }, minimum: { type: "number" }, name: { type: "string" } });
   });
 });
 

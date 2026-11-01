@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import type { ParseArgsConfig } from "node:util";
 import Anthropic from "@anthropic-ai/sdk";
 import {
   ARBITER_MODEL,
@@ -21,12 +22,12 @@ import { GENESIS_FRAME_LINE } from "./laws.ts";
 import { loadLaws } from "./laws-node.ts";
 import { ledger } from "./ledger.ts";
 import { appendJsonl } from "./log.ts";
-import { WitnessMode } from "./schema.ts";
+import { WISH_MAX_CHARS, Wish as WishSchema, WitnessMode, stripControls } from "./schema.ts";
 import type { ArbiterOut, Wish, World } from "./schema.ts";
 import { loadSeeds, seedWish } from "./seeds.ts";
 import { renderTranscript } from "./transcript.ts";
 import type { Entry } from "./transcript.ts";
-import { MAX_REWORDS, readbackText, witness } from "./witness.ts";
+import { MAX_REWORDS, RewordCap, readbackText, witness } from "./witness.ts";
 import type { Decision } from "./witness.ts";
 import { apply, standingGrants } from "./apply.ts";
 import { DEFAULT_GENESIS, TRUNK, newWorld } from "./world-core.ts";
@@ -68,6 +69,27 @@ export class WitnessClosed extends Error {
   }
 }
 
+/** A usage error: one line to stderr, exit 2. */
+class UsageError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "UsageError";
+  }
+}
+
+/** parseArgs, with its errors turned into one-line usage errors. */
+function parse<const T extends ParseArgsConfig>(config: T): ReturnType<typeof parseArgs<T>> {
+  try {
+    return parseArgs(config);
+  } catch (e) {
+    const code = (e as { code?: unknown }).code;
+    if (typeof code === "string" && code.startsWith("ERR_PARSE_ARGS")) {
+      throw new UsageError((e as Error).message.split("\n")[0] ?? "bad arguments");
+    }
+    throw e;
+  }
+}
+
 function usd(n: number): string {
   return `$${(n * COST_PER_CALL_USD).toFixed(2)}`;
 }
@@ -90,7 +112,7 @@ function errorLine(e: unknown): string {
 }
 
 async function cmdWish(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {
-  const { values, positionals } = parseArgs({
+  const { values, positionals } = parse({
     args,
     allowPositionals: true,
     options: {
@@ -112,7 +134,20 @@ async function cmdWish(args: string[], deps: CliDeps, banned: RegExp[]): Promise
     deps.err("--witness must be readback or silent");
     return EXIT.usage;
   }
-  const wish: Wish = { text, paid_by: values["paid-by"] ?? null, term: values.term ?? null };
+  const parsed = WishSchema.safeParse({ text, paid_by: values["paid-by"] ?? null, term: values.term ?? null });
+  if (!parsed.success) {
+    const field = parsed.error.issues[0]?.path[0];
+    const name = field === "paid_by" ? "--paid-by" : field === "term" ? "--term" : "the wish";
+    const raw = field === "paid_by" ? values["paid-by"] : field === "term" ? values.term : text;
+    const n = stripControls(raw ?? "").length;
+    deps.err(`${name} is ${n} characters; the limit is ${WISH_MAX_CHARS}`);
+    return EXIT.usage;
+  }
+  const wish: Wish = parsed.data;
+  if (!wish.text.trim()) {
+    deps.err(USAGE);
+    return EXIT.usage;
+  }
   if (wishIsBanned(wish, banned)) {
     deps.err(new WishBanned().message);
     return EXIT.usage;
@@ -131,6 +166,10 @@ async function cmdWish(args: string[], deps: CliDeps, banned: RegExp[]): Promise
     ? await loadWorld(worldPath)
     : newWorld({ ...DEFAULT_GENESIS, mode: modeArg?.data ?? DEFAULT_GENESIS.mode });
   const mode = modeArg?.data ?? world.genesis.mode;
+  if (!world.branches.some((b) => b.id === values.branch)) {
+    deps.err(`no branch "${values.branch}"`);
+    return EXIT.usage;
+  }
   if (mode === "readback" && !deps.interactive) {
     deps.err("readback needs a terminal; use --witness silent");
     return EXIT.usage;
@@ -154,7 +193,13 @@ async function cmdWish(args: string[], deps: CliDeps, banned: RegExp[]): Promise
     mkdirSync(resolve(worldPath, ".."), { recursive: true });
     await saveWorld(worldPath, world);
     const a = w.out;
-    if (mode === "silent") deps.out(readbackText(wish, a));
+    if (mode === "silent") {
+      // Silent: the reading and fields are not shown; they go to the log (world.json).
+      deps.out(`Witnessed at ${w.stamps.witnessed_at}`);
+      deps.out(`Grant at ${w.stamps.t_grant}: ${a.grant.text}`);
+      deps.out(`Price at ${w.stamps.t_price}: ${a.price.text}`);
+      return EXIT.ok;
+    }
     deps.out(`Verdict: ${a.verdict}${a.contradicts ? ` (contradicts ${a.contradicts})` : ""} -> node ${applied.node.id} on ${applied.branch.id}`);
     deps.out(`Grant at ${w.stamps.t_grant}: ${a.grant.text}`);
     deps.out(`Price at ${w.stamps.t_price}: ${a.price.text} (taken from "${a.price.taken_from}", ${a.debt.kind})`);
@@ -166,7 +211,7 @@ async function cmdWish(args: string[], deps: CliDeps, banned: RegExp[]): Promise
       deps.err(e.message);
       return EXIT.failed;
     }
-    if (e instanceof WishBanned) {
+    if (e instanceof WishBanned || e instanceof RewordCap) {
       deps.err(e.message);
       return EXIT.usage;
     }
@@ -175,7 +220,7 @@ async function cmdWish(args: string[], deps: CliDeps, banned: RegExp[]): Promise
 }
 
 async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {
-  const { values, positionals } = parseArgs({
+  const { values, positionals } = parse({
     args,
     allowPositionals: true,
     options: {
@@ -260,7 +305,7 @@ async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Pro
 }
 
 async function cmdLedger(args: string[], deps: CliDeps): Promise<number> {
-  const { values } = parseArgs({
+  const { values } = parse({
     args,
     options: { branch: { type: "string" }, world: { type: "string", default: "world/world.json" } },
   });
@@ -275,7 +320,7 @@ async function cmdLedger(args: string[], deps: CliDeps): Promise<number> {
     const b = world.branches.find((x) => x.id === id);
     if (!b) {
       deps.err(`no branch "${id}"`);
-      return EXIT.failed;
+      return EXIT.usage;
     }
     deps.out(totalsLine(world, id));
     if (b.from_node) {
@@ -300,9 +345,15 @@ export async function main(argv: string[], deps: CliDeps): Promise<number> {
       return EXIT.refused;
     }
   }
-  if (cmd === "wish") return cmdWish(rest, deps, banned);
-  if (cmd === "seeds" && rest[0] === "run") return cmdSeedsRun(rest.slice(1), deps, banned);
-  if (cmd === "ledger") return cmdLedger(rest, deps);
+  try {
+    if (cmd === "wish") return await cmdWish(rest, deps, banned);
+    if (cmd === "seeds" && rest[0] === "run") return await cmdSeedsRun(rest.slice(1), deps, banned);
+    if (cmd === "ledger") return await cmdLedger(rest, deps);
+  } catch (e) {
+    if (!(e instanceof UsageError)) throw e;
+    deps.err(e.message);
+    return EXIT.usage;
+  }
   deps.err(USAGE);
   return EXIT.usage;
 }

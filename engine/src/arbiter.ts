@@ -113,7 +113,7 @@ export function buildUserTurn(req: ArbiterRequest): string {
     : "(none)";
   const t = req.totals;
   return [
-    `Wish: "${req.wish.text}"`,
+    `Wish: ${JSON.stringify(req.wish.text)}`,
     `Paid by: ${blank(req.wish.paid_by)}`,
     `Term: ${blank(req.wish.term)}`,
     `Witness mode: ${req.mode}`,
@@ -136,21 +136,32 @@ export function buildParams(laws: string, userTurn: string): ArbiterParams {
   };
 }
 
-function fold(s: string): string {
-  return s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
+/** Words too common to show where a price came from. */
+const STOPWORDS = new Set(
+  ("the and for with from that this these those its his her hers our ours your yours their theirs mine " +
+    "all any let are was were but not you she they them him into onto over then than there here have has had " +
+    "will would shall can may every each ever more most some such own one").split(" "),
+);
+
+/** Case-folded words (letters and digits); apostrophes and punctuation split words. */
+function words(s: string): string[] {
+  return s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w !== "");
+}
+
+/** Words of at least three letters that are not stopwords. */
+function contentWords(s: string): string[] {
+  return words(s).filter((w) => (w.match(/\p{L}/gu)?.length ?? 0) >= 3 && !STOPWORDS.has(w));
 }
 
 /** Post-parse checks from the arbiter contract (master plan 1.3). */
 export function validate(out: ArbiterOut, req: ArbiterRequest, banned: readonly RegExp[]): Violation[] {
   const v: Violation[] = [];
-  const taken = fold(out.price.taken_from);
-  const sources = [
-    req.wish.text,
-    req.wish.paid_by ?? "",
-    req.wish.term ?? "",
-    ...req.standing.flatMap((g) => [g.wish, g.grant, g.price]),
-  ].map(fold);
-  if (taken === "" || !sources.some((s) => s.includes(taken))) {
+  // taken_from needs one content word that is a whole word of the wish (its text, paid_by or
+  // term: the visitor's own words) or of a standing grant's grant text.
+  const sourceWords = new Set(
+    [req.wish.text, req.wish.paid_by ?? "", req.wish.term ?? "", ...req.standing.map((g) => g.grant)].flatMap(words),
+  );
+  if (!contentWords(out.price.taken_from).some((w) => sourceWords.has(w))) {
     v.push({
       field: "price.taken_from",
       message: `"${out.price.taken_from}" is not words from the wish or from a standing grant`,

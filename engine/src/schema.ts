@@ -48,10 +48,20 @@ export const Lane = z.object({
 });
 export type Lane = z.infer<typeof Lane>;
 
+/** Line breaks and tabs become spaces; every other control character (C0, DEL, C1) is removed. */
+export function stripControls(s: string): string {
+  return s.replace(/[\t\n\v\f\r\u2028\u2029]/g, " ").replace(/[\u0000-\u001f\u007f-\u009f]/g, "");
+}
+
+export const WISH_MAX_CHARS = 500;
+
+const WishField = z.string().transform(stripControls).pipe(z.string().max(WISH_MAX_CHARS));
+
+/** The wish form. Each field is stripped of control characters, then capped at 500 characters. */
 export const Wish = z.object({
-  text: z.string(),
-  paid_by: z.string().nullable(),
-  term: z.string().nullable(),
+  text: WishField,
+  paid_by: WishField.nullable(),
+  term: WishField.nullable(),
 });
 export type Wish = z.infer<typeof Wish>;
 

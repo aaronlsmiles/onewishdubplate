@@ -17,6 +17,11 @@ function strict(node: Json): Json {
   const out: { [k: string]: Json } = {};
   for (const [k, v] of Object.entries(node)) {
     if (DROP.has(k)) continue;
+    if (k === "properties" && v !== null && typeof v === "object" && !Array.isArray(v)) {
+      // Property names are data, not keywords: keep every one, clean each subschema.
+      out[k] = Object.fromEntries(Object.entries(v).map(([name, sub]) => [name, strict(sub)]));
+      continue;
+    }
     out[k] = strict(v);
   }
   // `type: ["string", "null"]` -> anyOf, the documented form for unions.

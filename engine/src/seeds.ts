@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { z } from "zod";
-import type { Wish } from "./schema.ts";
+import { Wish } from "./schema.ts";
 
 export const Seed = z.object({
   id: z.string(),
@@ -21,5 +21,5 @@ export function loadSeeds(path: string): Seed[] {
 
 /** Only the wish form's fields reach the arbiter; role and expect never do. */
 export function seedWish(s: Seed): Wish {
-  return { text: s.text, paid_by: s.paid_by, term: s.term };
+  return Wish.parse({ text: s.text, paid_by: s.paid_by, term: s.term });
 }
