@@ -108,7 +108,7 @@ Expected: vitest green, `tsc --noEmit` silent, eslint silent, and the last line 
 - Create: `engine/src/schema.ts`, `engine/src/strict-schema.ts`
 - Create: `engine/test/fixtures.ts`, `engine/test/schema.test.ts`, `engine/test/fixtures/arbiter/{accrete-rain,accrete-lamps,fork-rain-stops,invalid-taken-from,response-refusal}.json`, `engine/test/fixtures/banned.txt`
 
-- [ ] **Step 1: Install the pinned dependencies**
+- [x] **Step 1: Install the pinned dependencies**
 
 ```bash
 npm install -w @owd/engine --save-exact @anthropic-ai/sdk@1.3.0 zod@4.6.7 yaml@2.9.1
@@ -116,7 +116,7 @@ npm install -w @owd/engine --save-exact @anthropic-ai/sdk@1.3.0 zod@4.6.7 yaml@2
 
 Expected: `engine/package.json` gains `"dependencies": { "@anthropic-ai/sdk": "1.3.0", "yaml": "2.9.1", "zod": "4.6.7" }` and `package-lock.json` updates.
 
-- [ ] **Step 2: Root scripts and the engine tsconfig**
+- [x] **Step 2: Root scripts and the engine tsconfig**
 
 **`package.json`**
 
@@ -156,7 +156,7 @@ Expected: `engine/package.json` gains `"dependencies": { "@anthropic-ai/sdk": "1
 }
 ```
 
-- [ ] **Step 3: Write the fixtures** (neutral wording; the genesis frame is an ink railway yard)
+- [x] **Step 3: Write the fixtures** (neutral wording; the genesis frame is an ink railway yard)
 
 **`engine/test/fixtures/arbiter/accrete-rain.json`**
 
@@ -312,7 +312,7 @@ export function wish(text: string, paid_by: string | null = null, term: string |
 export const BANNED_FIXTURE = fileURLToPath(new URL("./fixtures/banned.txt", import.meta.url));
 ```
 
-- [ ] **Step 4: Write the failing test**
+- [x] **Step 4: Write the failing test**
 
 **`engine/test/schema.test.ts`**
 
@@ -371,12 +371,12 @@ describe("ARBITER_JSON_SCHEMA (strict, for output_config.format)", () => {
 });
 ```
 
-- [ ] **Step 5: Run it to see it fail**
+- [x] **Step 5: Run it to see it fail**
 
 Run: `cd engine && npx vitest run test/schema.test.ts`
 Expected: FAIL, the modules `../src/schema.ts` and `../src/strict-schema.ts` cannot be found.
 
-- [ ] **Step 6: Implement**
+- [x] **Step 6: Implement**
 
 **`engine/src/schema.ts`**
 
@@ -522,12 +522,12 @@ export function strictJsonSchema(schema: z.ZodType): Record<string, unknown> {
 export const ARBITER_JSON_SCHEMA = strictJsonSchema(ArbiterOut);
 ```
 
-- [ ] **Step 7: Run it to see it pass**
+- [x] **Step 7: Run it to see it pass**
 
 Run: `cd engine && npx vitest run test/schema.test.ts`
 Expected: PASS, 5 tests.
 
-- [ ] **Step 8: The gate**, then commit
+- [x] **Step 8: The gate**, then commit
 
 ```bash
 npm test && npm run check && npm run lint && "$P02_SCAN" .
@@ -544,7 +544,7 @@ git commit -m "Engine: zod schemas, strict arbiter JSON schema, fixtures" -m "Co
 **Files:**
 - Create: `engine/src/world.ts`, `engine/test/world-store.test.ts`, `engine/test/fixtures/world/three-wishes.json`
 
-- [ ] **Step 1: Write the golden world** (keys sorted at every level, two-space indent, trailing newline; Task 3 proves `apply()` builds exactly this)
+- [x] **Step 1: Write the golden world** (keys sorted at every level, two-space indent, trailing newline; Task 3 proves `apply()` builds exactly this)
 
 **`engine/test/fixtures/world/three-wishes.json`**
 
@@ -730,7 +730,7 @@ git commit -m "Engine: zod schemas, strict arbiter JSON schema, fixtures" -m "Co
 }
 ```
 
-- [ ] **Step 2: Write the failing test**
+- [x] **Step 2: Write the failing test**
 
 **`engine/test/world-store.test.ts`**
 
@@ -787,12 +787,12 @@ describe("world.json bytes", () => {
 });
 ```
 
-- [ ] **Step 3: Run it to see it fail**
+- [x] **Step 3: Run it to see it fail**
 
 Run: `cd engine && npx vitest run test/world-store.test.ts`
 Expected: FAIL, `../src/world.ts` cannot be found.
 
-- [ ] **Step 4: Implement**
+- [x] **Step 4: Implement**
 
 **`engine/src/world.ts`**
 
@@ -865,12 +865,12 @@ export function nextBranchId(world: World): string {
 }
 ```
 
-- [ ] **Step 5: Run it to see it pass**
+- [x] **Step 5: Run it to see it pass**
 
 Run: `cd engine && npx vitest run test/world-store.test.ts`
 Expected: PASS, 6 tests.
 
-- [ ] **Step 6: The gate**, then commit
+- [x] **Step 6: The gate**, then commit
 
 ```bash
 npm test && npm run check && npm run lint && "$P02_SCAN" .
@@ -890,7 +890,7 @@ The 1.2 test list, each a named test below: `apply` on an accrete appends in ord
 - Create: `engine/src/graph.ts`, `engine/src/ledger.ts`, `engine/src/apply.ts`
 - Create: `engine/test/build.ts`, `engine/test/ledger.test.ts`, `engine/test/world-apply.test.ts`
 
-- [ ] **Step 1: Test builders**
+- [x] **Step 1: Test builders**
 
 **`engine/test/build.ts`**
 
@@ -929,7 +929,7 @@ export function threeWishes(): World {
 }
 ```
 
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 **`engine/test/ledger.test.ts`**
 
@@ -1101,12 +1101,12 @@ describe("the golden world", () => {
 });
 ```
 
-- [ ] **Step 3: Run them to see them fail**
+- [x] **Step 3: Run them to see them fail**
 
 Run: `cd engine && npx vitest run test/ledger.test.ts test/world-apply.test.ts`
 Expected: FAIL, `../src/apply.ts` and `../src/ledger.ts` cannot be found.
 
-- [ ] **Step 4: Implement**
+- [x] **Step 4: Implement**
 
 **`engine/src/graph.ts`**
 
@@ -1263,12 +1263,12 @@ export function apply(world: World, input: ApplyInput): { world: World; node: No
 }
 ```
 
-- [ ] **Step 5: Run them to see them pass**
+- [x] **Step 5: Run them to see them pass**
 
 Run: `cd engine && npx vitest run test/ledger.test.ts test/world-apply.test.ts`
 Expected: PASS, 13 tests.
 
-- [ ] **Step 6: The gate**, then commit
+- [x] **Step 6: The gate**, then commit
 
 ```bash
 npm test && npm run check && npm run lint && "$P02_SCAN" .
