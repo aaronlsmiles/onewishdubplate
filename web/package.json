@@ -1,0 +1,9 @@
+{
+  "name": "@owd/web",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "test": "echo \"web: scaffolded in Phase 5\"",
+    "check": "echo \"web: scaffolded in Phase 5\""
+  }
+}
