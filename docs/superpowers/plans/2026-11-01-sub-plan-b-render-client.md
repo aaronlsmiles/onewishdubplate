@@ -2612,7 +2612,7 @@ cd engine && npx vitest run test/render-cli.test.ts test/cli.test.ts; cd ..
 
 Expected: PASS, 2 files; `render-cli.test.ts` 22 tests.
 
-- [ ] **Step 9: Look at the refusals by hand** (no key in the environment; nothing is sent)
+- [x] **Step 9: Look at the refusals by hand** (no key in the environment; nothing is sent)
 
 ```bash
 env -u RUNWAYML_API_SECRET OWD_BANNED_FILE=engine/test/fixtures/banned.txt npm run --silent engine -- eval; echo "exit $?"
