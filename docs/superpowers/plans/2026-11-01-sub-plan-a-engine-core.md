@@ -1285,7 +1285,7 @@ git commit -m "Engine: pure ledger and apply (accrete appends, fork opens owing 
 **Files:**
 - Create: `engine/src/laws.ts`, `engine/src/banned.ts`, `engine/test/laws.test.ts`, `engine/test/banned.test.ts`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 **`engine/test/laws.test.ts`**
 
@@ -1348,12 +1348,12 @@ describe("bannedHits", () => {
 });
 ```
 
-- [ ] **Step 2: Run them to see them fail**
+- [x] **Step 2: Run them to see them fail**
 
 Run: `cd engine && npx vitest run test/laws.test.ts test/banned.test.ts`
 Expected: FAIL, `../src/laws.ts` and `../src/banned.ts` cannot be found.
 
-- [ ] **Step 3: Implement.** The laws are read from `laws.md`, never copied. House rules are where round 0's edits go; the laws never change.
+- [x] **Step 3: Implement.** The laws are read from `laws.md`, never copied. House rules are where round 0's edits go; the laws never change.
 
 **`engine/src/laws.ts`**
 
@@ -1443,12 +1443,12 @@ export function resetBannedForTests(): void {
 }
 ```
 
-- [ ] **Step 4: Run them to see them pass**
+- [x] **Step 4: Run them to see them pass**
 
 Run: `cd engine && npx vitest run test/laws.test.ts test/banned.test.ts`
 Expected: PASS, 5 tests.
 
-- [ ] **Step 5: The gate**, then commit
+- [x] **Step 5: The gate**, then commit
 
 ```bash
 npm test && npm run check && npm run lint && "$P02_SCAN" .
@@ -1469,7 +1469,7 @@ Validation after parse (master plan 1.3): `taken_from` is a case-folded substrin
 **Files:**
 - Create: `engine/src/arbiter.ts`, `engine/test/fake-client.ts`, `engine/test/arbiter.test.ts`
 
-- [ ] **Step 1: The fake client**
+- [x] **Step 1: The fake client**
 
 **`engine/test/fake-client.ts`**
 
@@ -1537,7 +1537,7 @@ export function request(over: Partial<ArbiterRequest> = {}): ArbiterRequest {
 }
 ```
 
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 **`engine/test/arbiter.test.ts`**
 
@@ -1764,12 +1764,12 @@ describe.skipIf(!live)("live smoke (OWD_LIVE=1, paid: one call)", () => {
 });
 ```
 
-- [ ] **Step 3: Run them to see them fail**
+- [x] **Step 3: Run them to see them fail**
 
 Run: `cd engine && npx vitest run test/arbiter.test.ts`
 Expected: FAIL, `../src/arbiter.ts` cannot be found.
 
-- [ ] **Step 4: Implement**
+- [x] **Step 4: Implement**
 
 **`engine/src/arbiter.ts`**
 
@@ -2008,12 +2008,12 @@ export async function callArbiter(client: ArbiterClient, req: ArbiterRequest, op
 }
 ```
 
-- [ ] **Step 5: Run them to see them pass**
+- [x] **Step 5: Run them to see them pass**
 
 Run: `cd engine && npx vitest run test/arbiter.test.ts`
 Expected: PASS, 18 tests, 1 skipped (the live smoke test). Do not run the live test here; it is paid and runs on the controller's word: `OWD_LIVE=1 npx vitest run test/arbiter.test.ts` with the key from the hub's env file.
 
-- [ ] **Step 6: The gate**, then commit
+- [x] **Step 6: The gate**, then commit
 
 ```bash
 npm test && npm run check && npm run lint && "$P02_SCAN" .
