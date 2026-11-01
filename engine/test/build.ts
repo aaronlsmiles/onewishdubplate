@@ -13,13 +13,15 @@ export function stampsAt(seconds: number, atSeconds = 2): Stamps {
   };
 }
 
-/** The rain fixture with the given debt kind, verdict and contradicts. */
+/** The rain fixture with the given debt kind (and the term that goes with it), verdict and contradicts. */
 export function outWith(
   kind: "once" | "standing",
   verdict: "accrete" | "fork" = "accrete",
   contradicts: string | null = null,
 ): ArbiterOut {
-  return { ...fixture("accrete-rain"), verdict, contradicts, debt: { kind } };
+  const base = fixture("accrete-rain");
+  const term = kind === "standing" ? "forever" : "one night";
+  return { ...base, fields: { ...base.fields, term }, verdict, contradicts, debt: { kind } };
 }
 
 /** trunk: n001 rain (standing), n002 lamps (once); b1: n003 rain stops (fork of n001). */

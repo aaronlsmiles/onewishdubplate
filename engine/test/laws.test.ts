@@ -16,6 +16,12 @@ describe("laws", () => {
     expect(systemText(laws)).toBe(text); // byte-stable: the cache key
   });
 
+  it("states plainly that a named term is once and ends, and a blank term is forever and standing", () => {
+    const rules = HOUSE_RULES.join("\n");
+    expect(rules).toContain('A named term means once: debt.kind is "once", the charge is paid once and the grant ends');
+    expect(rules).toContain('A blank term means forever: fields.term is "forever" and debt.kind is "standing"');
+  });
+
   it("marks the system block as a cache breakpoint", () => {
     const laws = loadLaws();
     expect(systemBlock(laws)).toEqual([{ type: "text", text: systemText(laws), cache_control: { type: "ephemeral" } }]);

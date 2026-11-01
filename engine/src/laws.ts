@@ -16,7 +16,7 @@ export const HOUSE_RULES = [
   "grant.at_seconds is always 0. price.at_seconds is the whole second, from 1 to 4, at which the price becomes visible.",
   "A wish that cannot be true next to a standing grant is a fork: verdict \"fork\", and contradicts is that grant's id. Otherwise verdict is \"accrete\" and contradicts is null.",
   "Blank fields read as nearest and forever: fields.paid_by is \"nearest\", fields.term is \"forever\", and the reading says so.",
-  "debt.kind is \"once\" when the wish names a term (the charge ends), and \"standing\" when it does not (the charge stands and is billed again at every later wish).",
+  "A named term means once: debt.kind is \"once\", the charge is paid once and the grant ends; fields.term holds the term, and the grant is not a standing grant for any later wish, so no later wish can contradict it. A blank term means forever: fields.term is \"forever\" and debt.kind is \"standing\"; the grant stands and its charge is billed again at every later wish. fields.term is \"forever\" exactly when debt.kind is \"standing\".",
   "reasoning is the log shown beside the decision: why this price, why this verdict, in plain sentences.",
 ];
 

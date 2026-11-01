@@ -1,4 +1,4 @@
-import { branchOf, history, ownNodes } from "./graph.ts";
+import { history } from "./graph.ts";
 import type { Node, Totals, World } from "./schema.ts";
 
 /** Credits for a node: probe and final on both lanes. Clip.credits is cumulative per slot (regenerations included). */
@@ -11,26 +11,48 @@ export function nodeCredits(node: Node): number {
 }
 
 /**
- * Pure. inherited + the branch's own wishes, standing charges and credits, plus one
- * charge-wish for every (standing charge in the branch's history, later own wish) pair.
- * Ancestors' charges tick on own wishes; their earlier ticks are already in inherited.
+ * What happens on a branch to a standing charge that a fork on that branch's ancestry contradicted.
+ * "stop" (reading B, the default): it does not tick from the contradicting fork wish onward (that
+ * wish included). "continue" (reading A): it keeps ticking on the branch (the branch owes the trunk).
  */
-export function ledger(world: World, branchId: string): Totals {
-  const { inherited } = branchOf(world, branchId);
-  const own = ownNodes(world, branchId);
+export type ContradictedCharge = "stop" | "continue";
+
+export interface LedgerRules {
+  contradictedCharge: ContradictedCharge;
+}
+
+/** The rules in force. Reading A is one switch away: { contradictedCharge: "continue" }. */
+export const LEDGER_RULES: LedgerRules = { contradictedCharge: "stop" };
+
+/**
+ * Pure, and computed live over the branch's whole history (its ancestors up to each fork
+ * point, then its own nodes). `wishes` = wishes taken; `standing` = standing charges made;
+ * `charge_wishes` = for each standing charge, the later wishes it ticks for; `credits` = clip
+ * credits, so a clip rendered on an ancestor node after the fork still counts on the branch.
+ * A branch's `inherited` is the snapshot at the fork, for display only: it is never added here.
+ */
+export function ledger(world: World, branchId: string, rules: LedgerRules = LEDGER_RULES): Totals {
   const hist = history(world, branchId);
-  const ownStart = hist.length - own.length;
+  // Grant id -> index of the first fork in this history that contradicted it.
+  const stopAt = new Map<string, number>();
+  if (rules.contradictedCharge === "stop") {
+    hist.forEach((n, i) => {
+      const c = n.arbiter.contradicts;
+      if (c !== null && !stopAt.has(c)) stopAt.set(c, i);
+    });
+  }
   let chargeWishes = 0;
+  let standing = 0;
   hist.forEach((n, i) => {
     if (n.arbiter.debt.kind !== "standing") return;
-    chargeWishes += i < ownStart ? own.length : hist.length - 1 - i;
+    standing += 1;
+    const end = stopAt.get(n.id) ?? hist.length;
+    chargeWishes += Math.max(0, end - i - 1);
   });
-  const standing = own.filter((n) => n.arbiter.debt.kind === "standing").length;
-  const credits = own.reduce((s, n) => s + nodeCredits(n), 0);
   return {
-    wishes: inherited.wishes + own.length,
-    standing: inherited.standing + standing,
-    charge_wishes: inherited.charge_wishes + chargeWishes,
-    credits: inherited.credits + credits,
+    wishes: hist.length,
+    standing,
+    charge_wishes: chargeWishes,
+    credits: hist.reduce((s, n) => s + nodeCredits(n), 0),
   };
 }

@@ -47,10 +47,11 @@ describe("apply", () => {
 });
 
 describe("standingGrants", () => {
-  it("lists the branch's history and drops grants a fork contradicted", () => {
+  it("lists the branch's history and drops grants a fork contradicted and termed (once) grants", () => {
     const w = threeWishes();
-    expect(standingGrants(w, "trunk").map((g) => g.id)).toEqual(["n001", "n002"]);
-    expect(standingGrants(w, "b1").map((g) => g.id)).toEqual(["n002", "n003"]);
+    // n002 (the lamps, "one night") is once: it ended with its own wish, so it never stands.
+    expect(standingGrants(w, "trunk").map((g) => g.id)).toEqual(["n001"]);
+    expect(standingGrants(w, "b1").map((g) => g.id)).toEqual(["n003"]);
     expect(standingGrants(w, "trunk")[0]).toEqual({
       id: "n001",
       grant: "Rain falls across the yard.",

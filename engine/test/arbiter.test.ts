@@ -114,6 +114,15 @@ describe("validate", () => {
     expect(validate({ ...fixture("accrete-rain"), contradicts: "n001" }, req).map((x) => x.field)).toEqual(["contradicts"]);
   });
 
+  it("requires fields.term \"forever\" exactly when debt.kind is \"standing\"", () => {
+    const rain = fixture("accrete-rain"); // forever, standing
+    const lamps = fixture("accrete-lamps"); // one night, once
+    const req = request({ wish: wish("Light the trains' lamps, for one night.") });
+    expect(validate(lamps, req)).toEqual([]);
+    expect(validate({ ...rain, debt: { kind: "once" } }, request()).map((x) => x.field)).toEqual(["debt.kind"]);
+    expect(validate({ ...lamps, debt: { kind: "standing" } }, req).map((x) => x.field)).toEqual(["debt.kind"]);
+  });
+
   it("keeps each video prompt under 900 characters", () => {
     const out = fixture("accrete-rain");
     expect(validate({ ...out, grant: { ...out.grant, prompt: "x".repeat(899) } }, request())).toEqual([]);

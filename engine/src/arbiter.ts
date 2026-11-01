@@ -135,6 +135,13 @@ export function validate(out: ArbiterOut, req: ArbiterRequest): Violation[] {
       message: `"${out.price.taken_from}" is not words from the wish or from a standing grant`,
     });
   }
+  const forever = out.fields.term === "forever";
+  if (forever !== (out.debt.kind === "standing")) {
+    v.push({
+      field: "debt.kind",
+      message: `fields.term is "${out.fields.term}" but debt.kind is "${out.debt.kind}"; a named term is "once", and only a "forever" term is "standing"`,
+    });
+  }
   const at = out.price.at_seconds;
   if (!Number.isInteger(at) || at < 1 || at > 4) {
     v.push({ field: "price.at_seconds", message: `${at} is not a whole number from 1 to 4` });

@@ -12,12 +12,16 @@ export interface StandingGrant {
   wish: string;
 }
 
-/** Grants the branch stands on, minus any a fork in its history contradicted. */
+/**
+ * Grants the branch stands on for its next wish: standing (forever) grants in its history,
+ * minus any a fork in its history contradicted. A termed (once) grant ended with the wish
+ * that made it, so it is never listed and can never be contradicted.
+ */
 export function standingGrants(world: World, branchId: string): StandingGrant[] {
   const hist = history(world, branchId);
   const voided = new Set(hist.map((n) => n.arbiter.contradicts).filter((c): c is string => c !== null));
   return hist
-    .filter((n) => !voided.has(n.id))
+    .filter((n) => n.arbiter.debt.kind === "standing" && !voided.has(n.id))
     .map((n) => ({
       id: n.id,
       grant: n.arbiter.grant.text,
