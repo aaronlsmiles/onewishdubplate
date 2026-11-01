@@ -1,0 +1,262 @@
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { createInterface } from "node:readline/promises";
+import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+import { ARBITER_MODEL, ArbiterDeclined, ArbiterInvalid, anthropicClient, callArbiter } from "./arbiter.ts";
+import type { ArbiterClient, ArbiterRequest } from "./arbiter.ts";
+import { ownNodes } from "./graph.ts";
+import { GENESIS_FRAME_LINE, loadLaws } from "./laws.ts";
+import { ledger } from "./ledger.ts";
+import { appendJsonl } from "./log.ts";
+import { WitnessMode } from "./schema.ts";
+import type { ArbiterOut, Wish, World } from "./schema.ts";
+import { loadSeeds, seedWish } from "./seeds.ts";
+import { renderTranscript } from "./transcript.ts";
+import type { Entry } from "./transcript.ts";
+import { readbackText, witness } from "./witness.ts";
+import type { Decision } from "./witness.ts";
+import { apply, standingGrants } from "./apply.ts";
+import { DEFAULT_GENESIS, TRUNK, loadWorld, newWorld, saveWorld } from "./world.ts";
+
+export const EXIT = { ok: 0, failed: 1, usage: 2, refused: 3 } as const;
+const COST_PER_CALL_USD = 0.05; // D11: about 5 cents a wish
+
+export interface CliDeps {
+  cwd: string;
+  client: () => ArbiterClient;
+  now: () => Date;
+  out: (line: string) => void;
+  err: (line: string) => void;
+  /** Readback at a terminal: show the reading, answer take or reword. */
+  confirm: (wish: Wish, out: ArbiterOut) => Promise<Decision>;
+}
+
+const USAGE = `usage:
+  engine wish "<text>" [--paid-by X] [--term Y] [--witness readback|silent] [--branch ID] [--world PATH] --yes
+  engine seeds run <seeds.yaml> --witness readback|silent|both --dry [--out DIR] --yes
+  engine ledger [--branch ID] [--world PATH]`;
+
+function request(world: World, branch: string, wish: Wish, mode: WitnessMode): ArbiterRequest {
+  return { wish, mode, standing: standingGrants(world, branch), frameLine: GENESIS_FRAME_LINE, totals: ledger(world, branch) };
+}
+
+function totalsLine(world: World, branchId: string): string {
+  const t = ledger(world, branchId);
+  return `${branchId}: wishes ${t.wishes} · standing ${t.standing} · charge-wishes ${t.charge_wishes} · credits ${t.credits}`;
+}
+
+async function cmdWish(args: string[], deps: CliDeps): Promise<number> {
+  const { values, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      "paid-by": { type: "string" },
+      term: { type: "string" },
+      witness: { type: "string" },
+      branch: { type: "string", default: TRUNK },
+      world: { type: "string", default: "world/world.json" },
+      yes: { type: "boolean", default: false },
+    },
+  });
+  const text = positionals.join(" ").trim();
+  if (!text) {
+    deps.err(USAGE);
+    return EXIT.usage;
+  }
+  const modeArg = values.witness === undefined ? undefined : WitnessMode.safeParse(values.witness);
+  if (modeArg && !modeArg.success) {
+    deps.err("--witness must be readback or silent");
+    return EXIT.usage;
+  }
+  deps.out(`engine wish: one paid arbiter call (${ARBITER_MODEL}) per take or reword, about $${COST_PER_CALL_USD.toFixed(2)} each.`);
+  if (!values.yes) {
+    deps.err("Refusing without --yes.");
+    return EXIT.refused;
+  }
+  const worldPath = resolve(deps.cwd, values.world);
+  let world = existsSync(worldPath)
+    ? await loadWorld(worldPath)
+    : newWorld({ ...DEFAULT_GENESIS, mode: modeArg?.data ?? DEFAULT_GENESIS.mode });
+  const mode = modeArg?.data ?? world.genesis.mode;
+  const wish: Wish = { text, paid_by: values["paid-by"] ?? null, term: values.term ?? null };
+  const laws = loadLaws();
+  const client = deps.client();
+  const callsPath = resolve(deps.cwd, "runs/arbiter-calls.jsonl");
+  try {
+    const w = await witness(
+      mode,
+      () =>
+        callArbiter(client, request(world, values.branch, wish, mode), {
+          laws,
+          onCall: (row) => appendJsonl(callsPath, { label: "wish", ...row }),
+        }),
+      { now: deps.now, confirm: (out) => deps.confirm(wish, out) },
+    );
+    const applied = apply(world, { branch: values.branch, wish, arbiter: w.out, stamps: w.stamps, source: "seed" });
+    world = applied.world;
+    mkdirSync(resolve(worldPath, ".."), { recursive: true });
+    await saveWorld(worldPath, world);
+    const a = w.out;
+    if (mode === "silent") deps.out(readbackText(wish, a));
+    deps.out(`Verdict: ${a.verdict}${a.contradicts ? ` (contradicts ${a.contradicts})` : ""} -> node ${applied.node.id} on ${applied.branch.id}`);
+    deps.out(`Grant at ${w.stamps.t_grant}: ${a.grant.text}`);
+    deps.out(`Price at ${w.stamps.t_price}: ${a.price.text} (taken from "${a.price.taken_from}", ${a.debt.kind})`);
+    deps.out(`Reasoning: ${a.reasoning}`);
+    deps.out(totalsLine(world, applied.branch.id));
+    return EXIT.ok;
+  } catch (e) {
+    if (e instanceof ArbiterDeclined || e instanceof ArbiterInvalid) {
+      deps.err(e.message);
+      return EXIT.failed;
+    }
+    throw e;
+  }
+}
+
+async function cmdSeedsRun(args: string[], deps: CliDeps): Promise<number> {
+  const { values, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      witness: { type: "string", default: "both" },
+      dry: { type: "boolean", default: false },
+      out: { type: "string", default: "runs" },
+      world: { type: "string", default: "world/world.json" },
+      yes: { type: "boolean", default: false },
+    },
+  });
+  const file = positionals[0];
+  if (!file) {
+    deps.err(USAGE);
+    return EXIT.usage;
+  }
+  if (!values.dry) {
+    deps.err("Only --dry seed runs exist until sub-plan B (render) lands.");
+    return EXIT.usage;
+  }
+  const modes: WitnessMode[] =
+    values.witness === "both" ? ["readback", "silent"] : values.witness === "readback" || values.witness === "silent" ? [values.witness] : [];
+  if (modes.length === 0) {
+    deps.err("--witness must be readback, silent or both");
+    return EXIT.usage;
+  }
+  const seeds = loadSeeds(resolve(deps.cwd, file));
+  const calls = seeds.length * modes.length;
+  deps.out(
+    `seeds run --dry: ${calls} arbiter calls (${ARBITER_MODEL}; up to ${calls * 2} with re-calls), about $${(calls * COST_PER_CALL_USD).toFixed(2)}. No Runway call; world/world.json is not touched.`,
+  );
+  if (!values.yes) {
+    deps.err("Refusing without --yes.");
+    return EXIT.refused;
+  }
+  const worldPath = resolve(deps.cwd, values.world);
+  const genesis = existsSync(worldPath) ? (await loadWorld(worldPath)).genesis : DEFAULT_GENESIS;
+  const laws = loadLaws();
+  const client = deps.client();
+  const callsPath = resolve(deps.cwd, "runs/arbiter-calls.jsonl");
+  const outDir = resolve(deps.cwd, values.out);
+  mkdirSync(outDir, { recursive: true });
+  for (const mode of modes) {
+    let world = newWorld({ ...genesis, mode });
+    const entries: Entry[] = [];
+    let made = 0;
+    for (const seed of seeds) {
+      const wish = seedWish(seed);
+      try {
+        const w = await witness(
+          mode,
+          () =>
+            callArbiter(client, request(world, TRUNK, wish, mode), {
+              laws,
+              onCall: (row) => {
+                made += 1;
+                appendJsonl(callsPath, { label: `round0:${mode}:${seed.id}`, ...row });
+              },
+            }),
+          { now: deps.now, confirm: async () => "take" },
+        );
+        const applied = apply(world, { branch: TRUNK, wish, arbiter: w.out, stamps: w.stamps, source: "seed" });
+        world = applied.world;
+        entries.push({ seed, rewords: w.rewords, node: applied.node });
+      } catch (e) {
+        if (!(e instanceof ArbiterDeclined || e instanceof ArbiterInvalid)) throw e;
+        entries.push({ seed, rewords: 0, error: e.message });
+      }
+    }
+    const path = resolve(outDir, `round0-${mode}.md`);
+    writeFileSync(path, renderTranscript(mode, entries, world, made, deps.now()), "utf8");
+    deps.out(`wrote ${path} (${ownNodes(world, TRUNK).length} on the trunk, ${world.branches.length - 1} forks)`);
+  }
+  return EXIT.ok;
+}
+
+async function cmdLedger(args: string[], deps: CliDeps): Promise<number> {
+  const { values } = parseArgs({
+    args,
+    options: { branch: { type: "string" }, world: { type: "string", default: "world/world.json" } },
+  });
+  const worldPath = resolve(deps.cwd, values.world);
+  if (!existsSync(worldPath)) {
+    deps.err(`no world at ${values.world}`);
+    return EXIT.failed;
+  }
+  const world = await loadWorld(worldPath);
+  const ids = values.branch ? [values.branch] : world.branches.map((b) => b.id);
+  for (const id of ids) {
+    const b = world.branches.find((x) => x.id === id);
+    if (!b) {
+      deps.err(`no branch "${id}"`);
+      return EXIT.failed;
+    }
+    deps.out(totalsLine(world, id));
+    if (b.from_node) {
+      const i = b.inherited;
+      deps.out(`  opened at ${b.from_node} owing: wishes ${i.wishes} · standing ${i.standing} · charge-wishes ${i.charge_wishes} · credits ${i.credits}`);
+    }
+  }
+  return EXIT.ok;
+}
+
+export async function main(argv: string[], deps: CliDeps): Promise<number> {
+  const [cmd, ...rest] = argv;
+  if (cmd === "wish") return cmdWish(rest, deps);
+  if (cmd === "seeds" && rest[0] === "run") return cmdSeedsRun(rest.slice(1), deps);
+  if (cmd === "ledger") return cmdLedger(rest, deps);
+  deps.err(USAGE);
+  return EXIT.usage;
+}
+
+async function askTake(wish: Wish, out: ArbiterOut): Promise<Decision> {
+  process.stdout.write(`${readbackText(wish, out)}\n`);
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    for (;;) {
+      const a = (await rl.question("take or reword? [t/r] ")).trim().toLowerCase();
+      if (a === "t" || a === "take") return "take";
+      if (a === "r" || a === "reword") return "reword";
+    }
+  } finally {
+    rl.close();
+  }
+}
+
+const entry = process.argv[1];
+if (entry !== undefined && import.meta.url === pathToFileURL(entry).href) {
+  main(process.argv.slice(2), {
+    cwd: process.cwd(),
+    client: () => anthropicClient(),
+    now: () => new Date(),
+    out: (l) => process.stdout.write(`${l}\n`),
+    err: (l) => process.stderr.write(`${l}\n`),
+    confirm: askTake,
+  }).then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (e: unknown) => {
+      process.stderr.write(`${e instanceof Error ? e.stack ?? e.message : String(e)}\n`);
+      process.exitCode = EXIT.failed;
+    },
+  );
+}
