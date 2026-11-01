@@ -1,6 +1,6 @@
 # One Wish Dubplate — status
 Card: P02 · Started: 1 Nov 2026 · Public slug: onewishdubplate (cleared 1 Nov 2026)
-## Criteria (draft, written 1 Nov 2026; frozen at Gate C)
+## Criteria (frozen 1 Nov 2026, Gate C)
 - **Success:**
   1. Ten seed wishes produce coherent grant + price pairs with at most one regeneration each, judged at Gate P and Gate F and recorded per node.
   2. Accrete and fork both occur in the seed world, and the ledger persists and agrees with `ledger()` on the page and in the CLI.
@@ -24,4 +24,4 @@ Card: P02 · Started: 1 Nov 2026 · Public slug: onewishdubplate (cleared 1 Nov 
 ## Links: demo · film · thesis · repo
 _None yet._
 ## Next
-Gate C (freeze these criteria). Then Phase 1: sub-plan A, the engine core, tests first.
+Phase 1: sub-plan A, the engine core, tests first.
