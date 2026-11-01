@@ -10,3 +10,8 @@ dist
 .dev.vars
 test-results
 playwright-report
+
+# Last frames and exported frames/posters: local, mirrored to R2 (Phase 4.4); genesis.png stays tracked
+world/frames/*-last.png
+web/public/world/frames/
+web/public/world/posters/

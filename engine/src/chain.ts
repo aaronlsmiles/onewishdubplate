@@ -1,0 +1,169 @@
+/**
+ * Plans the next render for a node and a lane, and records a finished one. Pure (no node:*, no
+ * process). Each lane chains by its own last frame:
+ * - round 1 (probes): a node's probe starts from its parent's frame_out on that lane, which is the
+ *   parent's probe last frame (the parent has no final yet);
+ * - round 2 (finals): a node's final starts from its parent's final last frame, so the finals
+ *   re-chain on finals as each one lands. A lane's frame_out is its final's last frame once it has
+ *   a final, else its probe's.
+ * A fork's first node has its from_node as parent (apply.ts), so a branch starts from the fork
+ * point's lane frames. The first node starts from the genesis frame. D10: at_seconds is playback
+ * only; it never reaches Runway.
+ */
+import { nodeOf } from "./graph.ts";
+import type { Clip, Lane, Node, World } from "./schema.ts";
+import type { VideoModel } from "./runway.ts";
+
+export type LaneName = "wished" | "billed";
+export type Kind = "probe" | "final";
+export const LANES: readonly LaneName[] = ["wished", "billed"];
+
+/** A probe is 2 s and a final 5 s, both Gen-4.5 (D12; P20's finding keeps Gen-4 Turbo for room drafts only). */
+export const SECONDS: Record<Kind, number> = { probe: 2, final: 5 };
+export const RENDER_MODEL: VideoModel = "gen4.5";
+
+/** The next render cannot be planned as asked. The CLI exits 2. */
+export class PlanError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "PlanError";
+  }
+}
+
+/**
+ * One seed per node and regeneration, shared by both lanes and by the probe and the final (so the
+ * probe previews the final): FNV-1a 32-bit over "<node>:<regen>". Inside Runway's 0..4294967295.
+ */
+export function seedFor(nodeId: string, regen: number): number {
+  let h = 0x811c9dc5;
+  for (const ch of `${nodeId}:${regen}`) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+
+export function clipPath(nodeId: string, lane: LaneName, kind: Kind, regen: number): string {
+  return `world/clips/${nodeId}-${lane}-${kind}-${regen}.mp4`;
+}
+
+export function lastFramePath(nodeId: string, lane: LaneName, kind: Kind, regen: number): string {
+  return `world/frames/${nodeId}-${lane}-${kind}-${regen}-last.png`;
+}
+
+export interface RenderPlan {
+  node: string;
+  lane: LaneName;
+  kind: Kind;
+  model: VideoModel;
+  seconds: number;
+  seed: number;
+  regen: number;
+  /** The frame this render starts from (repo-relative). */
+  frameIn: string;
+  /** wished: the grant's prompt; billed: the price's. */
+  promptText: string;
+  /** Where the clip and its last frame go (repo-relative). */
+  clip: string;
+  frameOut: string;
+}
+
+/** The frame a lane's next render starts from, or a PlanError naming what to render first. */
+function frameIn(world: World, node: Node, lane: LaneName, kind: Kind): string {
+  if (node.parent === null) return world.genesis.frame;
+  const parent = nodeOf(world, node.parent);
+  const pl = parent.lanes[lane];
+  if (kind === "final" && !pl.final) {
+    throw new PlanError(`render ${parent.id}'s final on the ${lane} lane first: a final chains from its parent's final`);
+  }
+  if (pl.frame_out === undefined) {
+    throw new PlanError(`render ${parent.id}'s probe on the ${lane} lane first: ${node.id} chains from its last frame`);
+  }
+  return pl.frame_out;
+}
+
+/**
+ * Plan one lane's next clip. A filled slot needs `regen` (which increments its count); an empty
+ * slot refuses it. A final needs the lane's probe first (D12). A final's regeneration is refused
+ * once a child has chained its own final from this lane, since that final would be orphaned.
+ * Probes are previews: a probe may be regenerated after its children's probes (Gate P re-probes).
+ */
+export function planRender(world: World, nodeId: string, lane: LaneName, kind: Kind, regen: boolean): RenderPlan {
+  const node = nodeOf(world, nodeId);
+  const slot = node.lanes[lane][kind];
+  if (slot && !regen) {
+    throw new PlanError(`${nodeId} already has a ${kind} on the ${lane} lane; a new one needs --regen and --reason`);
+  }
+  if (!slot && regen) {
+    throw new PlanError(`${nodeId} has no ${kind} on the ${lane} lane to regenerate`);
+  }
+  if (kind === "final" && !node.lanes[lane].probe) {
+    throw new PlanError(`${nodeId} needs its probe on the ${lane} lane before its final (D12)`);
+  }
+  if (regen && kind === "final") {
+    const child = world.nodes.find((n) => n.parent === nodeId && n.lanes[lane].final !== undefined);
+    if (child) {
+      throw new PlanError(`${child.id} already chains a final from ${nodeId}'s ${lane} lane; regenerating ${nodeId}'s final would orphan it`);
+    }
+  }
+  const n = slot ? slot.regen + 1 : 0;
+  const promptText = lane === "wished" ? node.arbiter.grant.prompt : node.arbiter.price.prompt;
+  return {
+    node: nodeId,
+    lane,
+    kind,
+    model: RENDER_MODEL,
+    seconds: SECONDS[kind],
+    seed: seedFor(nodeId, n),
+    regen: n,
+    frameIn: frameIn(world, node, lane, kind),
+    promptText,
+    clip: clipPath(nodeId, lane, kind, n),
+    frameOut: lastFramePath(nodeId, lane, kind, n),
+  };
+}
+
+/** unrendered -> probed (both lanes have a probe or a final) -> final (both lanes have a final). */
+export function nodeStatus(node: Node): Node["status"] {
+  const { wished, billed } = node.lanes;
+  if (wished.final && billed.final) return "final";
+  if ((wished.probe || wished.final) && (billed.probe || billed.final)) return "probed";
+  return "unrendered";
+}
+
+export interface Rendered {
+  task_id: string;
+  /** cost.credits from the task; the estimate when Runway gave none. */
+  credits: number;
+}
+
+/**
+ * Pure. Puts the clip in its slot (credits cumulative per slot: the slot's earlier credits plus
+ * this call's, sub-plan A decision 15), and recomputes the status. frame_in and frame_out follow the
+ * lane's newest render, except that a probe made after the lane's final leaves both on the final.
+ */
+export function recordRender(world: World, plan: RenderPlan, done: Rendered): World {
+  const nodes = world.nodes.map((n) => {
+    if (n.id !== plan.node) return n;
+    const lane = n.lanes[plan.lane];
+    const clip: Clip = {
+      path: plan.clip,
+      task_id: done.task_id,
+      model: plan.model,
+      seconds: plan.seconds,
+      seed: plan.seed,
+      credits: (lane[plan.kind]?.credits ?? 0) + done.credits,
+      regen: plan.regen,
+    };
+    const keepsFinal = plan.kind === "probe" && lane.final !== undefined;
+    const next: Lane = {
+      ...lane,
+      frame_in: keepsFinal ? lane.frame_in : plan.frameIn,
+      [plan.kind]: clip,
+      frame_out: keepsFinal && lane.frame_out !== undefined ? lane.frame_out : plan.frameOut,
+    };
+    const updated: Node = { ...n, lanes: { ...n.lanes, [plan.lane]: next } };
+    return { ...updated, status: nodeStatus(updated) };
+  });
+  return { ...world, nodes };
+}
