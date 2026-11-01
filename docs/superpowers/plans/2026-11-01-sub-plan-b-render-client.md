@@ -130,7 +130,7 @@ The engine suite before this plan: 126 passed, 1 skipped. After each task: Task 
 - Modify: `engine/package.json`, `package-lock.json` (via npm), `engine/test/boundary.test.ts`
 - Create: `engine/src/runway.ts`, `engine/src/runway-node.ts`, `engine/test/fake-runway.ts`, `engine/test/runway.test.ts`
 
-- [ ] **Step 1: Install the pinned SDK**
+- [x] **Step 1: Install the pinned SDK**
 
 ```bash
 npm install -w @owd/engine --save-exact @runwayml/sdk@4.24.0
@@ -138,7 +138,7 @@ npm install -w @owd/engine --save-exact @runwayml/sdk@4.24.0
 
 Expected: `engine/package.json` `dependencies` gains `"@runwayml/sdk": "4.24.0"` and `package-lock.json` updates. No install script runs (the package has none).
 
-- [ ] **Step 2: Write the fake SDK** (the tests' Runway: outcomes in order, the SDK's own error classes)
+- [x] **Step 2: Write the fake SDK** (the tests' Runway: outcomes in order, the SDK's own error classes)
 
 **Create `engine/test/fake-runway.ts`:**
 
@@ -217,7 +217,7 @@ export function dataUrl(bytes: Buffer, mime = "video/mp4"): string {
 }
 ```
 
-- [ ] **Step 3: Write the failing tests**
+- [x] **Step 3: Write the failing tests**
 
 **Create `engine/test/runway.test.ts`:**
 
@@ -591,7 +591,7 @@ describe("downloadTo", () => {
 });
 ```
 
-- [ ] **Step 4: Run them to see them fail**
+- [x] **Step 4: Run them to see them fail**
 
 ```bash
 cd engine && npx vitest run test/runway.test.ts; cd ..
@@ -599,7 +599,7 @@ cd engine && npx vitest run test/runway.test.ts; cd ..
 
 Expected: FAIL, "Cannot find module '../src/runway.ts'" (the module does not exist yet).
 
-- [ ] **Step 5: The pure half**
+- [x] **Step 5: The pure half**
 
 **Create `engine/src/runway.ts`:**
 
@@ -861,7 +861,7 @@ export async function createTask(client: RunwayClient, body: ImageToVideoBody): 
 }
 ```
 
-- [ ] **Step 6: The CLI's paid call**
+- [x] **Step 6: The CLI's paid call**
 
 **Create `engine/src/runway-node.ts`:**
 
@@ -1114,7 +1114,7 @@ export async function paidImageToVideo(deps: PaidCallDeps, call: PaidCall): Prom
 }
 ```
 
-- [ ] **Step 7: Hold the Worker boundary for `runway.ts`**
+- [x] **Step 7: Hold the Worker boundary for `runway.ts`**
 
 **In `engine/test/boundary.test.ts`, replace:**
 
@@ -1128,7 +1128,7 @@ const WORKER_BOUND = ["schema", "ledger", "apply", "arbiter", "laws", "banned", 
 const WORKER_BOUND = ["schema", "ledger", "apply", "arbiter", "laws", "banned", "world-core", "runway"];
 ```
 
-- [ ] **Step 8: Run them to see them pass**
+- [x] **Step 8: Run them to see them pass**
 
 ```bash
 cd engine && npx vitest run test/runway.test.ts test/boundary.test.ts; cd ..
@@ -1136,7 +1136,7 @@ cd engine && npx vitest run test/runway.test.ts test/boundary.test.ts; cd ..
 
 Expected: PASS, 2 files, 37 tests.
 
-- [ ] **Step 9: The gate**, then commit
+- [x] **Step 9: The gate**, then commit
 
 ```bash
 npm test && npm run check && npm run lint && "$P02_SCAN" .
