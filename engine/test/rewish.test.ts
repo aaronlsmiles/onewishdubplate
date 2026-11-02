@@ -286,17 +286,22 @@ describe("engine rewish: a world shaped like the real one", () => {
       w.nodes.map((n) => (n.parent === null ? "world/frames/genesis.png" : `world/frames/${n.parent}-billed-probe-1-last.png`)),
     );
     const frame = (i: number) => /^Frame: (.*)$/m.exec(userText(t.client.calls[i] as ArbiterParams))?.[1];
-    expect(frame(0)).toBe(GENESIS_FRAME_LINE);
-    // n004 after the once grant n003: n003's grant and price.
-    expect(frame(3)).toBe(
-      `${GENESIS_FRAME_LINE} The frame starts where n003's billed clip ended: The trains' lamps come on. Then: The overhead wires give up their charge to the lamps and sag between the poles.`,
-    );
+    // With an image, the caption names the frame (the head and its wish), never the head's grant or price text.
+    const caption = (head: string, wish: string) =>
+      `${GENESIS_FRAME_LINE} The image is the frame this wish starts from: the last frame of ${head}'s billed clip (the wish ${JSON.stringify(wish)}).`;
+    expect(frame(0)).toBe(`${GENESIS_FRAME_LINE} The image is the frame this wish starts from.`);
+    // n004 after the once grant n003.
+    expect(frame(3)).toBe(caption("n003", "Light the trains' lamps, for one night."));
     // n005, a fork made on the trunk: its from_node n004 is the head.
-    expect(frame(4)).toBe(`${GENESIS_FRAME_LINE} The frame starts where n004's billed clip ended: The station bell rings. Then: The bell's rope frays.`);
+    expect(frame(4)).toBe(caption("n004", "Ring the station bell."));
     // n006 (an accrete after the fork), n008 (a second fork from n006) and n009 all start from the trunk's head.
-    expect(frame(5)).toContain("where n004's billed clip ended");
-    expect(frame(7)).toBe(`${GENESIS_FRAME_LINE} The frame starts where n006's billed clip ended: The trains turn red. Then: The track rusts red.`);
-    expect(frame(8)).toContain("where n006's billed clip ended");
+    expect(frame(5)).toBe(caption("n004", "Ring the station bell."));
+    expect(frame(7)).toBe(caption("n006", "Paint the trains red."));
+    expect(frame(8)).toBe(caption("n006", "Paint the trains red."));
+    for (let i = 0; i < 9; i++) {
+      expect(frame(i)).not.toContain("billed clip ended");
+      for (const n of w.nodes) for (const text of [n.arbiter.grant.text, n.arbiter.price.text]) expect(frame(i)).not.toContain(text);
+    }
     expect(userText(t.client.calls[3] as ArbiterParams).split("\n").map((l) => l.split(":")[0])).toEqual([
       "Wish",
       "Paid by",

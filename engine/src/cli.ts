@@ -163,17 +163,24 @@ function usd(n: number): string {
 
 /**
  * The frame a wish on `branch` starts from, in one line (the master plan's "lane's current frame"):
- * the genesis scene always, and after the first wish the head's billed clip, which ends on its
- * grant and then its price. For a fork's first wish the head is its from_node.
+ * the genesis scene always, then where the frame comes from. For a fork's first wish the head is its
+ * from_node. With an image (sub-plan B3) the line is its caption: it names the frame (the head and
+ * its wish) and never quotes the head's grant or price, so the arbiter draws what the image shows.
+ * Text only (seeds run) it describes the head's billed clip, which ends on its grant and then its price.
  */
-function frameLine(world: World, branch: string): string {
+function frameLine(world: World, branch: string, image: boolean): string {
   const h = head(world, branch);
+  if (image) {
+    const from = h === null ? "" : `: the last frame of ${h.id}'s billed clip (the wish ${JSON.stringify(h.wish.text)})`;
+    return `${GENESIS_FRAME_LINE} The image is the frame this wish starts from${from}.`;
+  }
   if (h === null) return GENESIS_FRAME_LINE;
   return `${GENESIS_FRAME_LINE} The frame starts where ${h.id}'s billed clip ended: ${h.arbiter.grant.text} Then: ${h.arbiter.price.text}`;
 }
 
 function request(world: World, branch: string, wish: Wish, mode: WitnessMode, frame?: ArbiterFrame): ArbiterRequest {
-  const req = { wish, mode, standing: standingGrants(world, branch), frameLine: frameLine(world, branch), totals: ledger(world, branch) };
+  const line = frameLine(world, branch, frame !== undefined);
+  const req = { wish, mode, standing: standingGrants(world, branch), frameLine: line, totals: ledger(world, branch) };
   return frame === undefined ? req : { ...req, frame };
 }
 
