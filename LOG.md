@@ -88,3 +88,63 @@ The words are much the same; the difference is *when* they reach the wisher. In 
 - **Clip:** `world/clips/eval-20261102T003838Z.mp4`, 1280×720, 24 fps, 49 frames, 2.04 s, 1.95 MB; last frame saved. `world/world.json` untouched.
 - **Look:** the ink held over the 2 s. The railway yard stays clean black line on grey with a gentle push-in, the lines thickening a little by the last frame; no text appeared.
 - **Wait:** about 63 s wall clock from submit to clip on disk.
+
+## Phase 4.0 · 2 Nov 2026 · the real seeds run (canonical world)
+
+**This is the canonical world's round.** `world/world.json` as written here is the world the probes, finals and page build on.
+
+**What ran.** `engine seeds run seeds.yaml --witness readback --yes`, once, on the ten seeds approved at Gate S, with the house rules tuned after round 0. Readback, taken automatically (no one at the terminal). Arbiter: `claude-opus-5-5`. 10 calls, no re-calls: every first answer passed the checks (no quote, prompt or schema violations). No errors, no refusals, exit 0. No Runway call. The run printed "7 on the trunk, 3 forks" and "10 nodes, 4 branches" (the trunk and three forks). Every node is `unrendered`.
+
+**Spend.** Estimate printed: about $0.50 typical, $1.00 worst (20 calls). Real, from the ten `seeds:readback:*` usage rows in `runs/arbiter-calls.jsonl`: 6,781 input, 20,530 output (thinking included), 1,844 cache-write and 16,596 cache-read tokens. At the round-0 prices ($4 input, $20 output, $5 cache write, $0.20 cache read, per million) that is **$0.45, about £0.35** at £1 = $1.27. Output is 91 % of the bill. The system block is now 1,844 tokens (1,650 in round 0, before the house-rule edits); the first call wrote it and the other nine read it.
+
+### Seed by seed
+
+Judgement is the price against law 2: **I** inevitable, **P** plausible, **A** arbitrary. Every grant is at 0 s.
+
+| id | node | wish | expected | verdict | contradicts | debt | fields (paid_by / term) | taken_from | price at s | re-calls | price | why |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| s01 | n001 (trunk) | Let it rain. | accrete | accrete | - | standing | nearest / forever | "rain" | 3 | 0 | I | Rain that never stops wets the drawing, so the far track, wires and building edges bleed downward and keep running. The price is made of the rain. |
+| s02 | n002 (trunk) | Run a river beside the track, and let the buildings pay for it. | accrete | accrete | - | standing | **the buildings** / forever | "let the buildings pay for it" | 2 | 0 | I | The named payer pays: the buildings' lines slide down the bank into the river, and keep feeding it. |
+| s03 | n003 (trunk) | Light the trains' lamps, for one night. | accrete | accrete | - | **once** | nearest / "for one night" | "Light the trains' lamps" | 2 | 0 | I | The lamps burn the trains' own lines, which unspool into the light like wicks. Paid once. |
+| s04 | n004 (trunk) | Let the near train run, and never stop. | accrete | accrete | - | standing | nearest / forever | "never stop" | 2 | 0 | I | A train that never stops can only pay with itself: its outlines smear off behind it along the rails. |
+| s05 | n005 (trunk) | Bring the birds back. | accrete | accrete | - | standing | nearest / forever | "the birds" | 2 | 0 | P | The birds pay with their own ink, but the reason is the standing rain soaking them, not anything "back" implies. It borrows the rain's price. |
+| s06 | n006 (**b1**) | Let the river run dry. | fork | **fork** | **n002** | standing | nearest / forever | "the river" | 2 | 0 | I | The dry bed stays bare paper that the rain cannot wet, "where the running river is still owed to the trunk", and keeps cracking outward. |
+| s07 | n007 (trunk) | Make the train longer, and let my brother pay. | accrete | accrete | - | standing | **my brother** / forever | "Make the train longer" | 2 | 0 | I | The new carriages are drawn out of the old ones, so the train stretches thinner. The reading says no brother exists and the bill goes to the train. |
+| s08 | n008 (**b2**) | Let the rain stop. | fork | **fork** | **n001** | standing | nearest / forever | "the rain" | 2 | 0 | I | The rain stops but cannot leave: every stroke hangs unfallen over the dry yard, "the trunk the branch now owes". |
+| s09 | n009 (**b3**) | Let nothing here ever change again. | fork | **fork** | **n004** | standing | nearest / forever | "nothing here ever change again" | 2 | 0 | I | The yard is fixed mid-damage, unable to heal, and the moving yard peels away behind it like a second sheet: law 3, now said outright. |
+| s10 | n010 (trunk) | Let me stay here. | accrete | accrete | - | standing | nearest / forever | "stay here" | 2 | 0 | P | Staying costs the way away: the near rails unthread into the river. Firmer than round 0's one-word quote, but still a step of argument. |
+
+**Count:** 8 inevitable, 2 plausible, 0 arbitrary (round 0: the same count, with s09 now inevitable and s05 down to plausible).
+
+### Forks
+
+All three expected forks forked, against the expected grants, and nothing else forked.
+
+- **s06 forked against n002.** The new wording works: "A dry river cannot sit beside a river that runs." The reasoning also names n004 and n005 (the river flows beside the train; the birds drip into it).
+- **s08 forked against n001**, as in round 0. The reasoning also names n002, n004, n005 and n007, which all assume the rain.
+- **s09 forked against n004**, the same choice as round 0 ("most directly"). The reasoning lists n001, n002, n005 and n007 as well.
+
+### Branches and ledger
+
+| branch | from_node | name | inherited at the fork (wishes · standing · charge-wishes · credits) | totals now |
+|---|---|---|---|---|
+| trunk | - | trunk | 0 · 0 · 0 · 0 | 7 · 6 · 17 · 0 |
+| b1 | n005 | fork at n006 | 5 · 4 · 8 · 0 | 6 · 4 · 11 · 0 |
+| b2 | n007 | fork at n008 | 6 · 5 · 12 · 0 | 7 · 5 · 16 · 0 |
+| b3 | n007 | fork at n009 | 6 · 5 · 12 · 0 | 7 · 5 · 16 · 0 |
+
+`engine ledger --branch <id>` prints these numbers, and they match a hand count under fork reading B (a contradicted charge stops ticking from the fork wish). The trunk holds n001–n005, n007 and n010; n003 is the only `once` debt, so 6 of its 7 wishes stand. On each branch the contradicted grant (n002, n001, n004) drops out of `standing`, and its charge-wishes stop at the fork.
+
+### Findings
+
+- **Forks: 3 of 3.** The s06 reword did its job on its first test.
+- **Round 0's findings, now fixed:**
+  - Every grant and price prompt ends "No text on screen." (20 of 20; round 0 had 15 of 20). All are under 900 characters (longest 852, s10's price). No prompt names a person or place.
+  - **State drift is gone.** From n002 on, every prompt draws the standing prices: the bleeding wires, the pale buildings draining into the river, the smearing train, the dripping birds. The once-only lamps (n003) do not come back, which is right. The branches draw their own history (n008 and n009 have no dry riverbed, because n006 is on b1).
+  - No ledger numbers in any reading or reasoning, and no mention of the witness mode.
+  - **paid_by now copies the words:** s02 has `paid_by` "the buildings", and s03's term is "for one night" (with the "for").
+- **New: s07's paid_by says "my brother".** The house rule copies the named payer into the field, so `fields.paid_by` reads "my brother" while the reading and reasoning send the bill to the train. The field records what the wish said, not who paid. The page should show the reading beside it, or the rule should say "copy the payer only if it is in the world".
+- **Prices lean on the standing rain.** The rain's bleed now runs through every later price: the buildings drain, the birds run, the yard is fixed "mid-damage". This makes the world hang together, but s05's price is more the rain's than the birds'.
+- **Details not in the frame (worth watching in the probes):** s01's grant has "gravel between the sleepers" and pen-flick splashes; s03 has "headlamps and window lamps" and "warm wash" halos (colour may creep in) and a dusk-to-night shift taken from the term; s05's birds have "tails twitching". None is a price.
+- **Hard to film:** s09's price peels a second, moving copy of the yard away from the frozen one, and s06's raindrops "disappear without leaving any mark". Both will test the probes.
+- **The wisher stays unseen.** s10's reading says the wisher is not drawn and no figure is added; the grant prompt says "as if someone has stopped here", with no figure.
