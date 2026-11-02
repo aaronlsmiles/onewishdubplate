@@ -56,6 +56,10 @@ describe("laws", () => {
       "- Describe the world as the standing prices have left it (the billed world as it stands before this wish), not the untouched first frame.",
     );
     expect(text).not.toContain("the lane's current state");
+    expect(text).toContain(
+      "- price.prompt says in words when the price takes hold, for example 'after one second' or 'after two seconds', matching price.at_seconds.",
+    );
+    expect(text).toContain("- The grant arrives within the first second in both prompts, so a two-second clip shows it whole.");
   });
 
   it("marks the system block as a cache breakpoint", () => {

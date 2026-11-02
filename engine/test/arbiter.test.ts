@@ -139,7 +139,7 @@ describe("validate", () => {
     expect(v).toEqual([{ field: "price.taken_from", message: '"the lighthouse" is not words from the wish or from a standing grant' }]);
   });
 
-  it("passes price.at_seconds 1 and 2 (sub-plan B2: the billed probe is 3 s, so at least 1 s of price shows)", () => {
+  it("passes price.at_seconds 1 and 2 (sub-plan B2: the billed probe is 3 s)", () => {
     const out = fixture("accrete-rain");
     for (const at of [1, 2]) {
       expect(validate({ ...out, price: { ...out.price, at_seconds: at } }, request(), BANNED)).toEqual([]);

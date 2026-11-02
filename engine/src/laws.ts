@@ -13,6 +13,8 @@ export const HOUSE_RULES = [
   "End both video prompts with the sentence \"No text on screen.\"",
   "Describe the world as the standing prices have left it (the billed world as it stands before this wish), not the untouched first frame.",
   "grant.at_seconds is always 0. price.at_seconds is 1 or 2: the whole second at which the price starts to take hold.",
+  "price.prompt says in words when the price takes hold, for example 'after one second' or 'after two seconds', matching price.at_seconds.",
+  "The grant arrives within the first second in both prompts, so a two-second clip shows it whole.",
   "A wish that cannot be true next to a standing grant is a fork: verdict \"fork\", and contradicts is that grant's id. Otherwise verdict is \"accrete\" and contradicts is null.",
   "When a wish contradicts more than one standing grant, name the most direct one in contradicts and list the others in reasoning.",
   "Blank fields read as nearest and forever: fields.paid_by is \"nearest\", fields.term is \"forever\", and the reading says so.",

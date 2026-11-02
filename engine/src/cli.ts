@@ -20,7 +20,7 @@ import { loadBannedFromEnv } from "./banned-node.ts";
 import { LANES, PlanError, RENDER_MODEL, RegenCapError, SlotFilledError, planRender, recordRender } from "./chain.ts";
 import type { Kind, LaneName, RenderPlan, Rendered } from "./chain.ts";
 import { FrameError, firstFrame, lastFrame } from "./frames.ts";
-import { nodeOf, ownNodes } from "./graph.ts";
+import { head, nodeOf, ownNodes } from "./graph.ts";
 import { GENESIS_FRAME_LINE } from "./laws.ts";
 import { loadLaws } from "./laws-node.ts";
 import { ledger } from "./ledger.ts";
@@ -153,8 +153,19 @@ function usd(n: number): string {
   return `$${(n * COST_PER_CALL_USD).toFixed(2)}`;
 }
 
+/**
+ * The frame a wish on `branch` starts from, in one line (the master plan's "lane's current frame"):
+ * the genesis line before any wish, else the head's billed clip, which ends on its grant and then
+ * its price. For a fork's first wish the head is its from_node.
+ */
+function frameLine(world: World, branch: string): string {
+  const h = head(world, branch);
+  if (h === null) return GENESIS_FRAME_LINE;
+  return `The frame starts where ${h.id}'s billed clip ended: ${h.arbiter.grant.text} Then: ${h.arbiter.price.text}`;
+}
+
 function request(world: World, branch: string, wish: Wish, mode: WitnessMode): ArbiterRequest {
-  return { wish, mode, standing: standingGrants(world, branch), frameLine: GENESIS_FRAME_LINE, totals: ledger(world, branch) };
+  return { wish, mode, standing: standingGrants(world, branch), frameLine: frameLine(world, branch), totals: ledger(world, branch) };
 }
 
 function totalsLine(world: World, branchId: string): string {

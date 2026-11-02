@@ -9,7 +9,9 @@ import type { CliDeps } from "../src/cli.ts";
 import { ownNodes } from "../src/graph.ts";
 import { parseWorld } from "../src/world-core.ts";
 import { saveWorld } from "../src/world-store.ts";
-import { echoClient } from "./fake-client.ts";
+import type { ArbiterParams } from "../src/arbiter.ts";
+import { GENESIS_FRAME_LINE } from "../src/laws.ts";
+import { echoClient, userText } from "./fake-client.ts";
 import type { FakeClient } from "./fake-client.ts";
 import { BANNED, clock } from "./fixtures.ts";
 import { threeWishes } from "./build.ts";
@@ -73,6 +75,15 @@ describe("engine seeds run (real): the canonical world", () => {
     expect(readFileSync(join(t.cwd, "runs/arbiter-calls.jsonl"), "utf8")).toContain('"label":"seeds:readback:s01"');
     expect(existsSync(join(t.cwd, "runs/round0-readback.md"))).toBe(false);
     expect(t.out.at(-1)).toBe("world/world.json: 10 nodes, 1 branches");
+  });
+
+  it("tells the arbiter the frame each wish starts from: the genesis, then the previous wish's billed clip", async () => {
+    const t = setup();
+    expect(await main([...RUN, "--yes"], t.deps)).toBe(0);
+    const frame = (i: number) => /^Frame: (.*)$/m.exec(userText(t.client.calls[i] as ArbiterParams))?.[1] ?? "";
+    expect(frame(0)).toBe(GENESIS_FRAME_LINE);
+    const n1 = t.world().nodes[0];
+    expect(frame(1)).toBe(`The frame starts where n001's billed clip ended: ${n1?.arbiter.grant.text} Then: ${n1?.arbiter.price.text}`);
   });
 
   it("keeps the genesis of an existing empty world", async () => {

@@ -1,6 +1,6 @@
 # One Wish Dubplate
 
-A world-authoring tool that bills you: type a wish, and an arbiter writes the grant and the price, then two video lanes render the wished world and the billed one.
+A world-authoring tool that bills you: type a wish, and an arbiter writes the grant and the price, then two video lanes start from the same frame: the wish as promised, and the wish as billed.
 
 A dubplate is a record cut once, for one person.
 

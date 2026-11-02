@@ -193,7 +193,8 @@ export function validate(out: ArbiterOut, req: ArbiterRequest, banned: readonly 
       message: `fields.term is "${out.fields.term}" but debt.kind is "${out.debt.kind}"; a named term is "once", and only a "forever" term is "standing"`,
     });
   }
-  // Sub-plan B2: the billed probe is 3 s, so a price at 1 or 2 s always shows for at least a second.
+  // Sub-plan B2: the billed probe is 3 s, so a price timed at 1 or 2 s leaves it at least a second to
+  // show, if the model keeps the timing the prompt asks for (house rules; not guaranteed).
   const at = out.price.at_seconds;
   if (at !== 1 && at !== 2) {
     v.push({ field: "price.at_seconds", message: `${at} is not 1 or 2 (house rule: price.at_seconds is 1 or 2)` });

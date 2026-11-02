@@ -24,8 +24,9 @@ export const LANES: readonly LaneName[] = ["wished", "billed"];
 
 /**
  * Clip lengths, all Gen-4.5 (D12; P20's finding keeps Gen-4 Turbo for room drafts only). A probe is
- * 2 s on the wished lane and 3 s on the billed lane, so a price at 1 or 2 s shows for at least a
- * second (sub-plan B2): 60 credits a node. A final is 5 s on both lanes: 120 credits a node.
+ * 2 s on the wished lane and 3 s on the billed lane, so a price timed at 1 or 2 s has at least a
+ * second of the probe left to show in, if the model keeps the prompt's timing (sub-plan B2): 60
+ * credits a node. A final is 5 s on both lanes: 120 credits a node.
  */
 const LANE_SECONDS: Record<Kind, Record<LaneName, number>> = {
   probe: { wished: 2, billed: 3 },

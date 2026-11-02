@@ -65,3 +65,21 @@ Stop and ask if any rewish refuses on structure. The re-probe is ~600 credits; t
 
 - **`rewish --dry` writes its own files:** `runs/rewish-dry-<mode>-<UTC stamp>.md`, `runs/rewish-dry-answers.jsonl` and `rewish-dry:<mode>:<node>` labels, as `seeds run --dry` uses `round0`, so a dry run's answers never mix with a real run's. A real run writes the names above.
 - **`rewish` stops at the first failed answer too** (a decline, an invalid answer after its re-call, an API error): exit 1, the nodes before it stay saved, and the message gives `--from <node>` to resume. `seeds run` goes on past such a seed; a replay cannot, since every later request is built on this node.
+
+## After review (2 Nov)
+
+Fix round 1:
+
+- Rewish asks from a scratch world with no lanes, so every request is the one seeds run sent (no clip credits); the lanes go onto the saved world only.
+- House rule: describe "the billed world as it stands before this wish". `apply` sets both lanes' provisional `frame_in` to the parent's billed `frame_out`.
+
+Fix round 2:
+
+- Rewish keeps R7: before each save it checks `world.json` is still what it last wrote (or loaded); if not, it stops (exit 1), the change stands, and it prints the resume line.
+- A real rewish must use the world's witness mode (exit 2); `--dry` may differ. Rewish refuses (exit 3) once any node from `--from` on has a final, before the cost line (`--dry` too).
+- Every rewish stop names the node, says what is saved and gives the resume line.
+- `Clip.answer_at` (optional): the node's `witnessed_at` when the clip was rendered or adopted. `planRender` refuses to chain from a parent's billed clip whose `answer_at` is missing or not the parent's current `witnessed_at` ("re-probe <parent>'s billed lane first"), so worlds older than the stamp refuse too. Rewish's closing line names the nodes whose clips now predate their answers.
+- Render's meta carries `seconds`; `--adopt` refuses (exit 3) a logged call of another length (`meta.seconds`, else `our_estimate` over the model's rate).
+- The arbiter's frame line describes the frame the wish starts from: the genesis line before any wish, else "The frame starts where <head>'s billed clip ended: <grant> Then: <price>" (head = the branch's last node; a fork's from_node). For wish, seeds run and rewish alike.
+- House rules: `price.prompt` names the moment in words ("after one second", "after two seconds"); the grant arrives within the first second in both prompts. The 3 s billed probe gives a price at 1 or 2 s room to show only if the model keeps that timing.
+- `askLogged` and `closeRun` are shared by seeds run and rewish; `renderTranscript` takes one options object.

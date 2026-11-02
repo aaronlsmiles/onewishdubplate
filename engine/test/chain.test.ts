@@ -98,7 +98,7 @@ describe("planRender", () => {
     expect(nodeOf(w, "n001").lanes.billed.probe?.regen).toBe(3);
   });
 
-  it("probe seconds per lane: wished 2, billed 3 (so at least 1 s of price shows); finals 5 on both", () => {
+  it("probe seconds per lane: wished 2, billed 3 (a second or more for a price at 1 or 2 s); finals 5 on both", () => {
     expect(secondsFor("probe", "wished")).toBe(2);
     expect(secondsFor("probe", "billed")).toBe(3);
     expect(secondsFor("final", "wished")).toBe(5);
