@@ -70,6 +70,15 @@ describe("buildParams with a frame (sub-plan B3)", () => {
     expect(userText(client.calls[1]!)).toContain("Your previous answer broke these rules:");
   });
 
+  it("with a frame, the Standing grants header says what the grants are for; without one it is plain", () => {
+    const withFrame = buildUserTurn(request({ frame, standing: [RAIN] }));
+    expect(withFrame).toContain(
+      "\nStanding grants (for the ledger, price.taken_from and forks; draw one only where the image shows it):\n- n001 | grant: Rain falls across the yard.",
+    );
+    expect(buildUserTurn(request({ standing: [RAIN] }))).toContain("\nStanding grants:\n- n001 | grant: Rain falls across the yard.");
+    expect(buildUserTurn(request({ frame }))).toContain("draw one only where the image shows it):\n(none)");
+  });
+
   it("a request without a frame stays text only", async () => {
     const client = fakeClient([textResponse(fixture("accrete-rain"))]);
     await callArbiter(client, request(), { laws, banned: BANNED });

@@ -143,7 +143,8 @@ export function buildUserTurn(req: ArbiterRequest): string {
     `Term: ${blank(req.wish.term)}`,
     `Witness mode: ${req.mode}`,
     `Frame: ${req.frameLine}`,
-    `Standing grants:\n${grants}`,
+    // With an image, the header says what the grants' text is for, so it is not read as a picture.
+    `${req.frame ? "Standing grants (for the ledger, price.taken_from and forks; draw one only where the image shows it)" : "Standing grants"}:\n${grants}`,
     `Ledger: wishes ${t.wishes}, standing charges ${t.standing}, charge-wishes ${t.charge_wishes}, credits ${t.credits}`,
   ].join("\n");
 }

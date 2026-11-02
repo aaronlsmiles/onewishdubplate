@@ -95,14 +95,16 @@ describe("engine wish shows the arbiter its start frame", () => {
   it("the Frame line names the frame the image is, not the head's grant and price text", async () => {
     const root = await setup(echoClient(), null);
     expect(await main(["wish", "Let it rain.", "--witness", "silent", "--yes"], root.deps)).toBe(0);
-    expect(userText(root.client.calls[0]!)).toContain(`\nFrame: ${GENESIS_FRAME_LINE} The image is the frame this wish starts from.\n`);
+    expect(userText(root.client.calls[0]!)).toContain(`\nFrame: ${GENESIS_FRAME_LINE} The image is this frame.\n`);
     const w = probed(threeWishes(), ["n001", "n002"]);
     const t = await setup(echoClient(), w);
     expect(await main(["wish", "Ring the bell.", "--witness", "silent", "--yes"], t.deps)).toBe(0);
     const text = userText(t.client.calls[0]!);
     expect(text).toContain(
-      `\nFrame: ${GENESIS_FRAME_LINE} The image is the frame this wish starts from: the last frame of n002's billed clip (the wish "Light the trains' lamps, for one night.").\n`,
+      "\nFrame: The image is the frame this wish starts from: the last frame of n002's billed clip. Draw from the image, not from any text here.\n",
     );
+    expect(text).not.toContain(GENESIS_FRAME_LINE); // the genesis words describe the untouched yard, not this frame
+    expect(text).not.toContain("Light the trains' lamps"); // nor the head's wish
     const n2 = w.nodes[1]!;
     expect(text).not.toContain(n2.arbiter.grant.text);
     expect(text).not.toContain(n2.arbiter.price.text);

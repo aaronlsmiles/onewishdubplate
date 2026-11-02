@@ -63,11 +63,17 @@ describe("laws", () => {
   it("sub-plan B3: draw only what the shown frame holds, and a price is a new visible change", () => {
     const text = systemText(loadLaws());
     expect(text).toContain(
-      "- You are shown the frame this wish starts from. Draw only what it shows, naming its objects as they look there. A standing grant or price that the frame does not show stays out of both prompts; the ledger still counts it.",
+      "- You are shown the frame this wish starts from. Draw only what it shows, naming its objects as they look there. A standing grant or price that the frame does not show stays out of both prompts; the ledger still counts it. If the wish, or the price you take, names something the frame does not show, show it through what the frame does show (its traces, its marks, what stands where it would be) and say so in reasoning; never paint the missing thing in.\n",
     );
     expect(text).toContain(
-      "- The price is a new visible change that the grant alone does not have: something taken, broken, emptied, worn or burned away, which a viewer can point to in the last frame. Never a slowing, a stillness, a settling, or the grant simply carrying on.",
+      "- The price is a visible change to something the wish names or the frame shows, which the grant alone does not have: something taken, broken, emptied, worn or burned away, which a viewer can point to in the last frame. Never a slowing, a stillness, a settling, or the grant simply carrying on.\n",
     );
+    expect(text).not.toContain("The price is a new visible change");
+    // B3 fix round: a payer is looked for in the frame only, not in the standing grants' text.
+    expect(text).toContain(
+      "- Never invent a character. If the wish names a payer who is not in the frame, the price goes to the nearest thing instead, and the reading says so.\n",
+    );
+    expect(text).not.toContain("not in the frame or the standing grants");
     expect(text).not.toContain("Describe the world as the standing prices have left it");
     // One start frame: no rule tells the arbiter to draw the world from the text of earlier grants or prices.
     expect(text).not.toContain("standing prices have left it");

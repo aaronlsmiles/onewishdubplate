@@ -162,17 +162,17 @@ function usd(n: number): string {
 }
 
 /**
- * The frame a wish on `branch` starts from, in one line (the master plan's "lane's current frame"):
- * the genesis scene always, then where the frame comes from. For a fork's first wish the head is its
- * from_node. With an image (sub-plan B3) the line is its caption: it names the frame (the head and
- * its wish) and never quotes the head's grant or price, so the arbiter draws what the image shows.
- * Text only (seeds run) it describes the head's billed clip, which ends on its grant and then its price.
+ * The Frame line: the frame a wish on `branch` starts from (for a fork's first wish the head is its
+ * from_node). With an image (sub-plan B3) it is the image's caption: the genesis scene for the root;
+ * after that only where the frame comes from (the head's billed clip), with no genesis words, wish or
+ * grant text, and an instruction to draw from the image. Text only (seeds run), it is the genesis
+ * scene and, after the first wish, the head's billed clip told by its grant and then its price.
  */
 function frameLine(world: World, branch: string, image: boolean): string {
   const h = head(world, branch);
   if (image) {
-    const from = h === null ? "" : `: the last frame of ${h.id}'s billed clip (the wish ${JSON.stringify(h.wish.text)})`;
-    return `${GENESIS_FRAME_LINE} The image is the frame this wish starts from${from}.`;
+    if (h === null) return `${GENESIS_FRAME_LINE} The image is this frame.`;
+    return `The image is the frame this wish starts from: the last frame of ${h.id}'s billed clip. Draw from the image, not from any text here.`;
   }
   if (h === null) return GENESIS_FRAME_LINE;
   return `${GENESIS_FRAME_LINE} The frame starts where ${h.id}'s billed clip ended: ${h.arbiter.grant.text} Then: ${h.arbiter.price.text}`;

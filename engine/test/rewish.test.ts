@@ -287,19 +287,21 @@ describe("engine rewish: a world shaped like the real one", () => {
     );
     const frame = (i: number) => /^Frame: (.*)$/m.exec(userText(t.client.calls[i] as ArbiterParams))?.[1];
     // With an image, the caption names the frame (the head and its wish), never the head's grant or price text.
-    const caption = (head: string, wish: string) =>
-      `${GENESIS_FRAME_LINE} The image is the frame this wish starts from: the last frame of ${head}'s billed clip (the wish ${JSON.stringify(wish)}).`;
-    expect(frame(0)).toBe(`${GENESIS_FRAME_LINE} The image is the frame this wish starts from.`);
+    const caption = (head: string) =>
+      `The image is the frame this wish starts from: the last frame of ${head}'s billed clip. Draw from the image, not from any text here.`;
+    expect(frame(0)).toBe(`${GENESIS_FRAME_LINE} The image is this frame.`);
     // n004 after the once grant n003.
-    expect(frame(3)).toBe(caption("n003", "Light the trains' lamps, for one night."));
+    expect(frame(3)).toBe(caption("n003"));
     // n005, a fork made on the trunk: its from_node n004 is the head.
-    expect(frame(4)).toBe(caption("n004", "Ring the station bell."));
+    expect(frame(4)).toBe(caption("n004"));
     // n006 (an accrete after the fork), n008 (a second fork from n006) and n009 all start from the trunk's head.
-    expect(frame(5)).toBe(caption("n004", "Ring the station bell."));
-    expect(frame(7)).toBe(caption("n006", "Paint the trains red."));
-    expect(frame(8)).toBe(caption("n006", "Paint the trains red."));
+    expect(frame(5)).toBe(caption("n004"));
+    expect(frame(7)).toBe(caption("n006"));
+    expect(frame(8)).toBe(caption("n006"));
     for (let i = 0; i < 9; i++) {
       expect(frame(i)).not.toContain("billed clip ended");
+      if (i > 0) expect(frame(i)).not.toContain(GENESIS_FRAME_LINE);
+      for (const n of w.nodes) expect(frame(i)).not.toContain(n.wish.text);
       for (const n of w.nodes) for (const text of [n.arbiter.grant.text, n.arbiter.price.text]) expect(frame(i)).not.toContain(text);
     }
     expect(userText(t.client.calls[3] as ArbiterParams).split("\n").map((l) => l.split(":")[0])).toEqual([
@@ -308,7 +310,7 @@ describe("engine rewish: a world shaped like the real one", () => {
       "Term",
       "Witness mode",
       "Frame",
-      "Standing grants",
+      "Standing grants (for the ledger, price.taken_from and forks; draw one only where the image shows it)",
       "- n001 | grant",
       "- n002 | grant",
       "Ledger",
