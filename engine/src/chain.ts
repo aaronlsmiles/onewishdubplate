@@ -154,12 +154,24 @@ function frameIn(world: World, node: Node, kind: Kind): string {
       `render ${parent.id}'s probe on the billed lane first: both of ${node.id}'s lanes chain from its billed last frame`,
     );
   }
-  // The clip the frame came from: frame_out follows the final once there is one.
-  const clip = kind === "final" ? billed.final : (billed.final ?? billed.probe);
-  if (clip?.answer_at !== parent.witnessed_at) {
+  // A final needs the billed final (checked above), which is then the clip currentBilledFrame reads.
+  const frame = currentBilledFrame(parent);
+  if (frame === undefined) {
     throw new PlanError(`re-probe ${parent.id}'s billed lane first: its clip predates its current answer`);
   }
-  return billed.frame_out;
+  return frame;
+}
+
+/**
+ * A node's billed last frame, if the clip it came from shows the node's current answer: frame_out
+ * follows the final once there is one, else the probe, and that clip's answer_at must be the node's
+ * witnessed_at. Undefined when there is no billed frame or its clip is older. Shared by frameIn (what
+ * a child renders from) and wishFrame (what the arbiter is shown).
+ */
+export function currentBilledFrame(node: Node): string | undefined {
+  const billed = node.lanes.billed;
+  const clip = billed.final ?? billed.probe;
+  return billed.frame_out !== undefined && clip?.answer_at === node.witnessed_at ? billed.frame_out : undefined;
 }
 
 /**
@@ -171,10 +183,9 @@ function frameIn(world: World, node: Node, kind: Kind): string {
 export function wishFrame(world: World, branch: string): string {
   const h = head(world, branch);
   if (h === null) return world.genesis.frame;
-  const billed = h.lanes.billed;
-  const clip = billed.final ?? billed.probe;
-  if (billed.frame_out === undefined || clip?.answer_at !== h.witnessed_at) throw new FrameNotCurrent(h.id);
-  return billed.frame_out;
+  const frame = currentBilledFrame(h);
+  if (frame === undefined) throw new FrameNotCurrent(h.id);
+  return frame;
 }
 
 /**

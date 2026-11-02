@@ -148,7 +148,7 @@ describe("engine rewish: guards", () => {
   it("prints the cost line first and refuses without --yes (exit 3): no call, nothing written", async () => {
     const t = await setup(clientFor([]));
     expect(await main(RUN, t.deps)).toBe(3);
-    expect(t.out[0]).toContain("rewish: 3 arbiter calls (claude-opus-5-5)");
+    expect(t.out[0]).toContain("rewish: up to 3 arbiter calls (claude-opus-5-5)");
     expect(t.out[0]).toContain("worst case 6 calls");
     expect(t.out[0]).toContain("No Runway call");
     expect(t.err.at(-1)).toBe("Refusing without --yes.");
@@ -160,7 +160,7 @@ describe("engine rewish: guards", () => {
   it("counts only --from and the nodes after it", async () => {
     const t = await setup(clientFor([]));
     expect(await main(["rewish", "--from", "n003", "--witness", "readback"], t.deps)).toBe(3);
-    expect(t.out[0]).toContain("rewish: 1 arbiter calls");
+    expect(t.out[0]).toContain("rewish: up to 1 arbiter calls");
   });
 
   it("an unknown --from exits 2; --from and --witness readback|silent are required", async () => {
@@ -404,7 +404,7 @@ describe("engine rewish: a run (one chain: --from asks one node, then stops at t
   it("--dry runs against the injected client and leaves world.json byte-identical", async () => {
     const t = await setup(clientFor(["n003"]));
     expect(await main(["rewish", "--from", "n003", "--witness", "readback", "--dry", "--yes"], t.deps)).toBe(0);
-    expect(t.out[0]).toContain("rewish --dry: 1 arbiter calls");
+    expect(t.out[0]).toContain("rewish --dry: up to 1 arbiter calls");
     expect(t.out[0]).toContain("world/world.json is not touched");
     expect(t.client.calls).toHaveLength(1);
     expect(t.bytes()).toBe(t.before);
@@ -449,6 +449,45 @@ describe("engine rewish: a change of structure stops it", () => {
     expect(t.err.join("\n")).toContain("--from n002");
   });
 });
+
+describe("engine rewish --from --dry at a stale parent (B3 fix round)", () => {
+  it("stops (exit 2) without pointing at a paid render: the next node would start from a probe a dry run cannot have", async () => {
+    const t = await setup(clientFor(["n001"]));
+    expect(await main([...RUN, "--dry", "--yes"], t.deps)).toBe(2);
+    expect(t.client.calls).toHaveLength(1);
+    const msg = t.err.join("\n");
+    expect(msg).toContain("--dry stops here: n002 would start from n001's new probe, which a dry run cannot have");
+    expect(msg).not.toContain("engine render");
+    expect(msg).not.toContain("Saved:");
+    expect(t.bytes()).toBe(t.before);
+  });
+});
+
+/**
+ * Shaped like today's real world (2 Nov): ten nodes; a once grant (n003); n006 a fork from n005 (b1);
+ * n007 an accrete on the trunk; n008 and n009 forks from n007 (b2, b3); n010 an accrete after them.
+ * Every node has its probes, all current.
+ */
+function todayShaped(): World {
+  const wishes: Array<[string, ArbiterOut]> = [
+    ["Let it rain.", fixture("accrete-rain")],
+    ["Run a river beside the track.", answer("a river", "standing", "A river runs beside the track.", "The low buildings wash away.")],
+    ["Light the trains' lamps, for one night.", fixture("accrete-lamps")],
+    ["Let the near train run.", answer("the near train", "standing", "The near train runs.", "The rails wear thin.")],
+    ["Bring the birds back.", answer("the birds", "standing", "The birds come back to the wires.", "The wires sag under the birds.")],
+    ["Let the river run dry.", answer("the river", "standing", "The river runs dry.", "The bed cracks.", "fork", "n002")],
+    ["Make the train longer.", answer("the train", "standing", "The train grows longer.", "The last carriage is taken.")],
+    ["Let the rain stop.", answer("the rain", "standing", "The rain stops.", "The puddles are emptied.", "fork", "n001")],
+    ["Let nothing here ever change again.", answer("nothing here", "standing", "Nothing changes.", "A pole is broken.", "fork", "n004")],
+    ["Let me stay here.", answer("stay here", "standing", "A figure stays.", "A bench is worn away.")],
+  ];
+  let w = newWorld(DEFAULT_GENESIS);
+  wishes.forEach(([text, a], i) => {
+    w = apply(w, { branch: "trunk", wish: { text, paid_by: null, term: null }, arbiter: a, stamps: stampsAt(60 * i, a.price.at_seconds), source: "seed" }).world;
+  });
+  for (const n of w.nodes) for (const l of ["wished", "billed"] as const) w = render(w, n.id, l, "probe");
+  return w;
+}
 
 describe("engine rewish --only (sub-plan B3: one node at a time, interleaved with its probe)", () => {
   const ONLY = (id: string) => ["rewish", "--only", id, "--witness", "readback", "--yes"];
@@ -528,5 +567,32 @@ describe("engine rewish --only (sub-plan B3: one node at a time, interleaved wit
       w.nodes.map((n) => (n.parent === null ? "world/frames/genesis.png" : `world/frames/${n.parent}-billed-probe-1-last.png`)),
     );
     expect(JSON.stringify(t.read().branches)).toBe(JSON.stringify(w.branches));
+  });
+
+  it("a world shaped like today's real one (ten nodes): n002 to n010 one run each, each from its parent's new probe", async () => {
+    const w = todayShaped();
+    expect(w.branches.map((b) => [b.id, b.from_node])).toEqual([["trunk", null], ["b1", "n005"], ["b2", "n007"], ["b3", "n007"]]);
+    expect(w.nodes.map((n) => [n.id, n.branch, n.parent])).toEqual([
+      ["n001", "trunk", null],
+      ["n002", "trunk", "n001"],
+      ["n003", "trunk", "n002"],
+      ["n004", "trunk", "n003"],
+      ["n005", "trunk", "n004"],
+      ["n006", "b1", "n005"],
+      ["n007", "trunk", "n005"],
+      ["n008", "b2", "n007"],
+      ["n009", "b3", "n007"],
+      ["n010", "trunk", "n007"],
+    ]);
+    // n001 passed Gate P and keeps its answer: mark it asked so the loop starts at n002, as the controller's will.
+    const t = await setup(replayClient(w, "n002"), { ...w, nodes: w.nodes.map((n) => (n.id === "n001" ? { ...n, arbiter: { ...n.arbiter, reasoning: `rewished: ${n.arbiter.reasoning}` } } : n)) });
+    const runs = await stepThrough(t, "--only");
+    expect(runs).toEqual(w.nodes.slice(1).map((n) => [n.id, 0]));
+    expect(t.client.calls.map((c) => framePathOf(userImage(c)?.data ?? ""))).toEqual(
+      w.nodes.slice(1).map((n) => `world/frames/${n.parent}-billed-probe-${n.parent === "n001" ? 0 : 1}-last.png`),
+    );
+    const now = t.read();
+    expect(JSON.stringify(now.branches)).toBe(JSON.stringify(w.branches));
+    for (const n of now.nodes) expect([n.branch, n.parent, n.arbiter.verdict, n.arbiter.contradicts]).toEqual([nodeOf(w, n.id).branch, nodeOf(w, n.id).parent, nodeOf(w, n.id).arbiter.verdict, nodeOf(w, n.id).arbiter.contradicts]);
   });
 });

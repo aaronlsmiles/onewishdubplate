@@ -86,6 +86,18 @@ describe("engine seeds run (real): the canonical world", () => {
     expect(frame(1)).toBe(`${GENESIS_FRAME_LINE} The frame starts where n001's billed clip ended: ${n1?.arbiter.grant.text} Then: ${n1?.arbiter.price.text}`);
   });
 
+  it("is text only: no image block in any request, and no frame in the call or answers logs", async () => {
+    const t = setup();
+    expect(await main([...RUN, "--yes"], t.deps)).toBe(0);
+    expect(t.client.calls).toHaveLength(10);
+    for (const c of t.client.calls) expect(typeof c.messages[0]?.content).toBe("string");
+    for (const f of ["arbiter-calls.jsonl", "seeds-answers.jsonl"]) {
+      const rows = readFileSync(join(t.cwd, "runs", f), "utf8").trim().split("\n").map((l) => JSON.parse(l) as Record<string, unknown>);
+      expect(rows).toHaveLength(10);
+      for (const r of rows) expect(r).not.toHaveProperty("frame");
+    }
+  });
+
   it("keeps the genesis of an existing empty world", async () => {
     const t = setup();
     await saveWorld(join(t.cwd, "world/world.json"), { ...threeWishes(), nodes: [], genesis: { panel: "est-line-1", frame: "world/frames/genesis.png", mode: "silent" } });

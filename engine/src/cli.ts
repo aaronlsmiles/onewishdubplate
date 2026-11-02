@@ -708,8 +708,8 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
   const taken = mode === "readback" ? ", taken automatically" : "";
   deps.out(
     real
-      ? `rewish: ${calls} arbiter calls (${ARBITER_MODEL}), about ${usd(calls)}; worst case ${worst} calls (one re-call each), about ${usd(worst)}. No Runway call; ${only ? `${from} alone is asked again; the nodes after it are untouched` : `${from} and every node after it are asked again in order, stopping at the first whose parent's billed frame predates its answer`}, in place in ${values.world} (${mode}${taken}); clips are kept.`
-      : `rewish --dry: ${calls} arbiter calls (${ARBITER_MODEL}), about ${usd(calls)}; worst case ${worst} calls (one re-call each), about ${usd(worst)}. Text only: no Runway call, but it makes paid Claude calls; ${values.world} is not touched.`,
+      ? `rewish: ${only ? "" : "up to "}${calls} arbiter calls (${ARBITER_MODEL}), about ${usd(calls)}; worst case ${worst} calls (one re-call each), about ${usd(worst)}. No Runway call; ${only ? `${from} alone is asked again; the nodes after it are untouched` : `${from} and every node after it are asked again in order, stopping at the first whose parent's billed frame predates its answer`}, in place in ${values.world} (${mode}${taken}); clips are kept.`
+      : `rewish --dry: ${only ? "" : "up to "}${calls} arbiter calls (${ARBITER_MODEL}), about ${usd(calls)}; worst case ${worst} calls (one re-call each), about ${usd(worst)}. Text only: no Runway call, but it makes paid Claude calls; ${values.world} is not touched.`,
   );
   if (!values.yes) {
     deps.err("Refusing without --yes.");
@@ -768,15 +768,26 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
             stop = { code: EXIT.usage, lines: [`rewish stopped at ${was.id}: ${e.message}.`, stopTail(was.id, i)] };
             break;
           }
-          const asked = nodes.slice(start, i).map((n) => n.id).join(", ");
+          const askedNodes = nodes.slice(start, i).map((n) => n.id);
+          const asked = askedNodes.join(", ");
+          // A dry run asked the parent again but saved nothing, so no render can give it the new probe.
+          if (!real && askedNodes.includes(e.node)) {
+            stop = {
+              code: EXIT.usage,
+              lines: [`--dry stops here: ${was.id} would start from ${e.node}'s new probe, which a dry run cannot have (asked: ${asked}; nothing was saved).`],
+            };
+            break;
+          }
           stop = {
             code: EXIT.usage,
             lines: [
               `rewish stopped at ${was.id}: ${probeFirst(e, was.id)}.`,
-              real
-                ? `Saved: ${asked} (asked again; clips now predate their answers). Nothing was saved for ${was.id} or after it.`
-                : `--dry: nothing was saved (asked: ${asked}).`,
-              `Next: engine render ${e.node} --probe --regen --reason "..." --yes, then engine rewish --only ${was.id} --witness ${mode} --yes`,
+              ...(real
+                ? [
+                    `Saved: ${asked} (asked again; clips now predate their answers). Nothing was saved for ${was.id} or after it.`,
+                    `Next: engine render ${e.node} --probe --regen --reason "..." --yes, then engine rewish --only ${was.id} --witness ${mode} --yes`,
+                  ]
+                : [`--dry: nothing was saved (asked: ${asked}).`]),
             ],
           };
           break;

@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compileBanned } from "../src/banned.ts";
+import { PNG_SIGNATURE } from "../src/frames.ts";
 import { ArbiterOut } from "../src/schema.ts";
 import type { Wish, World } from "../src/schema.ts";
 
@@ -31,7 +32,6 @@ export const BANNED_FIXTURE = fileURLToPath(new URL("./fixtures/banned.txt", imp
 /** The dummy list, compiled: what the CLI would pass to callArbiter. */
 export const BANNED: RegExp[] = compileBanned(readFileSync(BANNED_FIXTURE, "utf8"));
 
-const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 /** A stand-in frame: the PNG signature, then the frame's own path, so a test can tell which frame was sent. */
 export function fakePng(path: string): Buffer {

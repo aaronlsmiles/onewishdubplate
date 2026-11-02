@@ -68,7 +68,37 @@ For each node k in n002, n003, n004, n005, n006, n007, n008, n009, n010, in that
 - **Frames on disk.** A start frame missing from disk refuses with exit 2 ("<path> is not on disk"). A file that is not a PNG fails with exit 1 (`FrameError`). The 5 MB limit is 5 × 1024 × 1024 base64 characters, strictly under. The JPEG path is `ffmpeg -vf scale=1280:-2 -q:v 2` piped to memory (no temp file), and a JPEG still at or over the limit fails with exit 1.
 - **What the logs keep.** Both logs keep `frame: { path, sha256 }`, where `sha256` is the file on disk even when a downscaled JPEG was sent. The media type is not logged.
 - **When the stale check runs.** `rewish` checks the first asked node's frame before the cost line (free). `wish` checks it after loading the world, which comes after the `--yes` check. No call is made either way.
-- **`--from` goes past siblings.** It stops at the first node whose parent's billed clip is stale, as specified, so it goes on past a sibling whose parent it did not re-ask. In a world shaped like the real one, `--from n005` asks n005 and n006 (both children of n004), then stops at n007.
+- **`--from` goes past siblings.** It stops at the first node whose parent's billed clip is stale, as specified, so it goes on past a sibling whose parent it did not re-ask. In the real world, n006 and n007 are both children of n005, so `--from n006` asks n006 and n007, then stops at n008 (a child of n007).
 - **`--only`'s finals refusal checks the node alone.** A child's final needs its parent's billed final, so a node with a child that has a final already has a final itself.
 - **Rewish tests rewritten.** B2's multi-node rewish tests could no longer run as written, because `--from` can't ask two chained nodes. They now ask a single node, or step through every node, re-probing between runs.
-- **Rule overlap, left in place.** The B2 rule "…from the same still frame: the world as the standing prices have left it before this wish…" is kept, as the spec says. It sits next to the new rule, which leaves unseen standing prices out of the prompts. The reviewer should decide whether its clause needs rewording.
+- **Rule overlap, settled.** The B2 rule "…from the same still frame: the world as the standing prices have left it before this wish…" competed with the new "draw only what it shows" rule. The controller's fix (a) settled it: the shared still is now "the frame you are shown, before this wish" (commit 9d374c6).
+
+## After review (2 Nov)
+
+The controller's fixes before review:
+
+- (a) One start frame in the house rules: the B2 rule's still is the frame the arbiter is shown (9d374c6).
+- (b) With an image, the Frame line no longer quotes the head's grant and price (cfaeddc).
+
+Fix round, from the spec review (compliant) and the quality review (approve with fixes):
+
+- **What the arbiter reads.**
+  - With an image, the Frame line is `<genesis line> The image is this frame.` for the root. After that it reads "The image is the frame this wish starts from: the last frame of <head>'s billed clip. Draw from the image, not from any text here.", with no genesis words and no wish.
+  - The Standing grants header says what the grants' text is for: "for the ledger, price.taken_from and forks; draw one only where the image shows it".
+  - Text-only runs (seeds run) are unchanged.
+- **House rules.**
+  - "Draw only what it shows" gains: show a named thing the frame lacks through its traces, say so in reasoning, never paint it in.
+  - The price is "a visible change to something the wish names or the frame shows".
+  - A payer is looked for in the frame only.
+- **`rewish --from`.**
+  - The cost line says "up to N arbiter calls".
+  - A dry run that re-asked the parent stops with "--dry stops here: <node> would start from <parent>'s new probe, which a dry run cannot have". It names no paid render. The render line is printed only on a real run.
+- **Code.**
+  - `currentBilledFrame(node)` in chain.ts is shared by `frameIn` and `wishFrame`.
+  - frames.ts exports `PNG_SIGNATURE`, and the test fixtures use it.
+  - Stale comments fixed (`GENESIS_FRAME_LINE`, `frameLine`).
+- **Tests.**
+  - The exact 5 MB boundary: a padded real PNG at the limit takes the JPEG path; 4 base64 characters under, it is sent as a PNG.
+  - A non-PNG start frame exits 1.
+  - Seeds run sends no image and logs no frame.
+  - A ten-node fixture shaped like today's real world runs n002 to n010 through `--only`, one node at a time, each followed by its probe.

@@ -2,10 +2,11 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
+import { crc32 } from "node:zlib";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { ARBITER_IMAGE_MAX, FrameError, arbiterFrame, cropGenesis, firstFrame, lastFrame } from "../src/frames.ts";
+import { ARBITER_IMAGE_MAX, FrameError, PNG_SIGNATURE, arbiterFrame, cropGenesis, firstFrame, lastFrame } from "../src/frames.ts";
 
 const CLIP = fileURLToPath(new URL("./fixtures/clip-2s.mp4", import.meta.url));
 const GENESIS = fileURLToPath(new URL("../../world/frames/genesis.png", import.meta.url));
@@ -133,6 +134,40 @@ describe("arbiterFrame (sub-plan B3: the frame the arbiter looks at)", () => {
     writeFileSync(jpg, Buffer.from(got.frame.data, "base64"));
     expect(readFileSync(jpg).subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]));
     expect(size(jpg)).toBe("1280,720");
+  });
+
+  /** A real 1280x720 PNG padded with an ancillary tEXt chunk before IEND to exactly `total` bytes. */
+  function pngOfSize(dir: string, total: number): string {
+    const src = join(dir, "src.png");
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=1280x720", "-frames:v", "1", src]);
+    const png = readFileSync(src);
+    const iend = png.length - 12; // the IEND chunk: length, type, CRC
+    const pad = total - png.length - 12; // the tEXt chunk's data length
+    const type = Buffer.from("tEXt");
+    const data = Buffer.concat([Buffer.from("Comment\0"), Buffer.alloc(pad - 8, 0x61)]);
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(Buffer.concat([type, data])));
+    const out = Buffer.concat([png.subarray(0, iend), len, type, data, crc, png.subarray(iend)]);
+    expect(out.length).toBe(total);
+    const path = join(dir, `pad-${total}.png`);
+    writeFileSync(path, out);
+    return path;
+  }
+
+  it("at exactly 5 MB of base64 takes the JPEG path; 4 base64 characters under sends the PNG", async () => {
+    const dir = tmp();
+    const atLimit = pngOfSize(dir, (ARBITER_IMAGE_MAX / 4) * 3);
+    expect(readFileSync(atLimit).toString("base64").length).toBe(ARBITER_IMAGE_MAX);
+    const a = await arbiterFrame(atLimit, "world/frames/at.png");
+    expect(a.frame.media_type).toBe("image/jpeg");
+    const under = pngOfSize(dir, (ARBITER_IMAGE_MAX / 4) * 3 - 3);
+    expect(readFileSync(under).toString("base64").length).toBe(ARBITER_IMAGE_MAX - 4);
+    const u = await arbiterFrame(under, "world/frames/under.png");
+    expect(u.frame.media_type).toBe("image/png");
+    expect(u.frame.data).toBe(readFileSync(under).toString("base64"));
+    expect(PNG_SIGNATURE.equals(readFileSync(under).subarray(0, 8))).toBe(true);
   });
 
   it("refuses a file that is not a PNG (FrameError)", async () => {

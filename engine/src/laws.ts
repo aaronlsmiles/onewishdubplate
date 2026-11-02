@@ -1,6 +1,9 @@
 /** Laws and house rules, pure (no node:*, no process). laws-node.ts reads laws.md for the CLI. */
 
-/** The genesis frame in one line (round 0 is text only; sub-plan B may describe later frames). */
+/**
+ * The genesis frame in one line: the Frame line of every text-only request (seeds run, round 0), and the
+ * caption of the genesis image when a wish is shown its start frame (sub-plan B3).
+ */
 export const GENESIS_FRAME_LINE =
   "An ink line drawing of a railway yard: grey sky, a track running away, two trains, overhead wires and poles, low buildings.";
 

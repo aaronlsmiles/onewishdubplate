@@ -1,6 +1,6 @@
 /** Sub-plan B3, task 1: wish and rewish show the arbiter the frame the wish starts from. */
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -129,6 +129,16 @@ describe("engine wish shows the arbiter its start frame", () => {
     expect(await main(["wish", "Ring the bell.", "--witness", "silent", "--yes"], t.deps)).toBe(2);
     expect(t.err.at(-1)).toContain("world/frames/n002-billed-probe-0-last.png is not on disk");
     expect(t.client.calls).toHaveLength(0);
+  });
+
+  it("exits 1 (no call, nothing written) when the start frame is not a PNG", async () => {
+    const t = await setup(echoClient(), probed(threeWishes(), ["n001", "n002"]));
+    writeFileSync(join(t.cwd, "world/frames/n002-billed-probe-0-last.png"), "not a png");
+    const before = readFileSync(t.worldPath, "utf8");
+    expect(await main(["wish", "Ring the bell.", "--witness", "silent", "--yes"], t.deps)).toBe(1);
+    expect(t.err.at(-1)).toBe("world/frames/n002-billed-probe-0-last.png is not a PNG");
+    expect(t.client.calls).toHaveLength(0);
+    expect(readFileSync(t.worldPath, "utf8")).toBe(before);
   });
 
   it("the call log records the frame's path and sha256, never its data", async () => {
