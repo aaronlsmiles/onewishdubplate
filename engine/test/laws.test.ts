@@ -42,8 +42,9 @@ describe("laws", () => {
 
   it("sub-plan B2: one chain and a promise; both prompts start from the world before this wish, and the price comes at 1 or 2 s", () => {
     const text = systemText(loadLaws());
+    // Sub-plan B3: the shared still is the frame the arbiter is shown, before this wish.
     expect(text).toContain(
-      "- grant.prompt and price.prompt each describe one continuous 5-second motion from the same still frame: the world as the standing prices have left it before this wish.",
+      "- grant.prompt and price.prompt each describe one continuous 5-second motion from the same still frame: the frame you are shown, before this wish.",
     );
     expect(text).toContain("grant.prompt shows the grant arriving.");
     expect(text).toContain(
@@ -68,6 +69,9 @@ describe("laws", () => {
       "- The price is a new visible change that the grant alone does not have: something taken, broken, emptied, worn or burned away, which a viewer can point to in the last frame. Never a slowing, a stillness, a settling, or the grant simply carrying on.",
     );
     expect(text).not.toContain("Describe the world as the standing prices have left it");
+    // One start frame: no rule tells the arbiter to draw the world from the text of earlier grants or prices.
+    expect(text).not.toContain("standing prices have left it");
+    expect(text).not.toMatch(/as the standing (prices|grants)/);
     expect(text).not.toContain("not the untouched first frame");
   });
 
