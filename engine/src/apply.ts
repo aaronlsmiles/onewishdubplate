@@ -43,7 +43,8 @@ export interface ApplyInput {
 /**
  * Pure. Accrete: the node joins `branch`. Fork: a new branch opens from the branch's
  * head, owing the branch's ledger at this moment, and the node is its first wish.
- * Lane frame_in is provisional here; sub-plan B's chain.ts sets it at render time.
+ * Lane frame_in is provisional here; sub-plan B's chain.ts sets it at render time. Like planRender
+ * (one chain, sub-plan B2), both lanes start from the parent's billed frame_out, or the genesis frame.
  */
 export function apply(world: World, input: ApplyInput): { world: World; node: Node; branch: Branch } {
   const parent = head(world, input.branch);
@@ -58,7 +59,7 @@ export function apply(world: World, input: ApplyInput): { world: World; node: No
     };
     branches = [...world.branches, branch];
   }
-  const frame = (lane: "wished" | "billed") => parent?.lanes[lane].frame_out ?? world.genesis.frame;
+  const frameIn = parent?.lanes.billed.frame_out ?? world.genesis.frame;
   const node: Node = {
     id: nextNodeId(world),
     branch: branch.id,
@@ -67,7 +68,7 @@ export function apply(world: World, input: ApplyInput): { world: World; node: No
     wish: input.wish,
     arbiter: input.arbiter,
     ...input.stamps,
-    lanes: { wished: { frame_in: frame("wished") }, billed: { frame_in: frame("billed") } },
+    lanes: { wished: { frame_in: frameIn }, billed: { frame_in: frameIn } },
     status: "unrendered",
     source: input.source,
     ...(input.visitor ? { visitor: input.visitor } : {}),

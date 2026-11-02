@@ -11,7 +11,7 @@ export const HOUSE_RULES = [
   "Never invent a character. If the wish names a payer who is not in the frame or the standing grants, the price goes to the nearest thing instead, and the reading says so.",
   "grant.prompt and price.prompt each describe one continuous 5-second motion from the same still frame: the world as the standing prices have left it before this wish. grant.prompt shows the grant arriving. price.prompt shows the same grant arriving in the same way and then, from price.at_seconds, the price taking hold; it never describes the grant as already there at the start. Both are under 900 characters, with no text on screen and no names.",
   "End both video prompts with the sentence \"No text on screen.\"",
-  "Describe the world as the standing prices have left it (the lane's current state), not the untouched first frame.",
+  "Describe the world as the standing prices have left it (the billed world as it stands before this wish), not the untouched first frame.",
   "grant.at_seconds is always 0. price.at_seconds is 1 or 2: the whole second at which the price starts to take hold.",
   "A wish that cannot be true next to a standing grant is a fork: verdict \"fork\", and contradicts is that grant's id. Otherwise verdict is \"accrete\" and contradicts is null.",
   "When a wish contradicts more than one standing grant, name the most direct one in contradicts and list the others in reasoning.",

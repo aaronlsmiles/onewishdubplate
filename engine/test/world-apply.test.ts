@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { apply, standingGrants } from "../src/apply.ts";
+import { planRender, recordRender } from "../src/chain.ts";
+import { nodeOf } from "../src/graph.ts";
 import { ledger } from "../src/ledger.ts";
 import { DEFAULT_GENESIS, newWorld, serializeWorld } from "../src/world-core.ts";
 import { stampsAt, threeWishes } from "./build.ts";
@@ -38,6 +40,20 @@ describe("apply", () => {
     const before = structuredClone(w);
     apply(w, { branch: "b1", wish: wish("Bring the birds back."), arbiter: fixture("accrete-lamps"), stamps: stampsAt(200), source: "seed" });
     expect(w).toEqual(before);
+  });
+
+  it("sets both lanes' provisional frame_in to the parent's billed frame_out (genesis for a root), as planRender will", () => {
+    let w = newWorld(DEFAULT_GENESIS);
+    w = apply(w, { branch: "trunk", wish: wish("Let it rain."), arbiter: fixture("accrete-rain"), stamps: stampsAt(0), source: "seed" }).world;
+    expect(nodeOf(w, "n001").lanes).toEqual({ wished: { frame_in: "world/frames/genesis.png" }, billed: { frame_in: "world/frames/genesis.png" } });
+    for (const lane of ["wished", "billed"] as const) {
+      w = recordRender(w, planRender(w, "n001", lane, "probe", false), { task_id: `t-${lane}`, credits: 24 });
+    }
+    const r = apply(w, { branch: "trunk", wish: wish("Light the trains' lamps, for one night."), arbiter: fixture("accrete-lamps"), stamps: stampsAt(60), source: "seed" });
+    const billedOut = "world/frames/n001-billed-probe-0-last.png";
+    expect(r.node.lanes.wished.frame_in).toBe(billedOut);
+    expect(r.node.lanes.billed.frame_in).toBe(billedOut);
+    expect(planRender(r.world, "n002", "wished", "probe", false).frameIn).toBe(billedOut);
   });
 
   it("carries the witness stamps onto the node", () => {

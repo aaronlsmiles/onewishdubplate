@@ -480,20 +480,18 @@ function sameStructure(a: Node, b: Node): boolean {
 }
 
 /**
- * The applied node with the old one's lanes, status and source carried over (paid clips are never
- * dropped), and a branch the apply opened swapped for the old record of that branch, so its name
- * and the snapshot it opened owing stay as they were.
+ * The scratch world after an apply: a branch the apply opened is swapped for the old record of that
+ * branch, so its name and the snapshot it opened owing stay as they were. Its nodes keep no lanes
+ * (no clip credits), so every request is the one seeds run sent.
  */
-function carryOver(applied: World, was: Node, old: World): World {
-  return {
-    ...applied,
-    branches: applied.branches.map((b) => old.branches.find((o) => o.id === b.id) ?? b),
-    nodes: applied.nodes.map((n) =>
-      n.id === was.id
-        ? { ...n, lanes: was.lanes, status: was.status, source: was.source, ...(was.visitor ? { visitor: was.visitor } : {}) }
-        : n,
-    ),
-  };
+function keepBranches(applied: World, old: World): World {
+  return { ...applied, branches: applied.branches.map((b) => old.branches.find((o) => o.id === b.id) ?? b) };
+}
+
+/** A scratch node with the old node's lanes and status carried over: paid clips are never dropped. */
+function withPaid(n: Node, old: World): Node {
+  const was = nodeOf(old, n.id);
+  return { ...n, lanes: was.lanes, status: was.status };
 }
 
 /** A rewish entry for the transcript: the node's wish in the seed's place. */
@@ -578,8 +576,8 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
   }
   const client = deps.client();
   let scratch = newWorld(old.genesis);
-  /** The world as it would be saved after the nodes replayed so far: the rest as they were. */
-  const view = (): World => ({ ...old, nodes: [...scratch.nodes, ...nodes.slice(scratch.nodes.length)] });
+  /** The world as it would be saved after the nodes replayed so far (their lanes carried over): the rest as they were. */
+  const view = (): World => ({ ...old, nodes: [...scratch.nodes.map((n) => withPaid(n, old)), ...nodes.slice(scratch.nodes.length)] });
   const entries: Entry[] = [];
   let made = 0;
   let stop: { code: number; lines: string[] } | null = null;
@@ -588,12 +586,12 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
       const branch = madeOn(old, was);
       if (i < start) {
         const stamps = { witnessed_at: was.witnessed_at, t_grant: was.t_grant, t_price: was.t_price };
-        const r = apply(scratch, { branch, wish: was.wish, arbiter: was.arbiter, stamps, source: was.source });
+        const r = apply(scratch, { branch, wish: was.wish, arbiter: was.arbiter, stamps, source: was.source, ...(was.visitor ? { visitor: was.visitor } : {}) });
         if (!sameStructure(was, r.node)) {
           deps.err(`replaying ${was.id} did not rebuild it as it was (${structureLine(r.node)}); nothing was asked or saved.`);
           return EXIT.failed;
         }
-        scratch = carryOver(r.world, was, old);
+        scratch = keepBranches(r.world, old);
         continue;
       }
       let w;
@@ -628,7 +626,7 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
         };
         break;
       }
-      const r = apply(scratch, { branch, wish: was.wish, arbiter: w.out, stamps: w.stamps, source: was.source });
+      const r = apply(scratch, { branch, wish: was.wish, arbiter: w.out, stamps: w.stamps, source: was.source, ...(was.visitor ? { visitor: was.visitor } : {}) });
       if (!sameStructure(was, r.node)) {
         entries.push({ seed: rewishSeed(was), error: `the new answer changes the structure (${structureLine(r.node)}); not applied` });
         stop = {
@@ -642,8 +640,8 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
         };
         break;
       }
-      scratch = carryOver(r.world, was, old);
-      entries.push({ seed: rewishSeed(was), node: nodeOf(scratch, was.id) });
+      scratch = keepBranches(r.world, old);
+      entries.push({ seed: rewishSeed(was), node: withPaid(nodeOf(scratch, was.id), old) });
       // Saved after every node, so a stop part-way keeps every answer already paid for.
       if (real) await saveWorld(worldPath, view());
     }

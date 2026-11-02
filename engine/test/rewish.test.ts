@@ -9,6 +9,7 @@ import type { Kind, LaneName } from "../src/chain.ts";
 import { main } from "../src/cli.ts";
 import type { CliDeps } from "../src/cli.ts";
 import { nodeOf } from "../src/graph.ts";
+import { ledger } from "../src/ledger.ts";
 import type { ArbiterOut, World } from "../src/schema.ts";
 import { parseWorld } from "../src/world-core.ts";
 import { saveWorld } from "../src/world-store.ts";
@@ -153,6 +154,21 @@ describe("engine rewish: a full run", () => {
     const calls = readFileSync(join(t.cwd, "runs/arbiter-calls.jsonl"), "utf8");
     for (const n of ["n001", "n002", "n003"]) expect(calls).toContain(`"label":"rewish:readback:${n}"`);
     expect(runs).not.toContain("seeds-answers.jsonl");
+  });
+
+  it("sends the arbiter the requests seeds run sent: the ledger line counts no clip credits", async () => {
+    const t = await setup(clientFor(["n001", "n002", "n003"]));
+    expect(ledger(t.old, "trunk").credits).toBeGreaterThan(0); // the old world has paid clips
+    expect(await main([...RUN, "--yes"], t.deps)).toBe(0);
+    // A lane-free replay: the wishes before each node, with no clips at all.
+    const bare = threeWishes();
+    t.client.calls.forEach((params, i) => {
+      const l = ledger({ ...bare, nodes: bare.nodes.slice(0, i) }, "trunk");
+      const line = `Ledger: wishes ${l.wishes}, standing charges ${l.standing}, charge-wishes ${l.charge_wishes}, credits 0`;
+      expect(l.credits).toBe(0);
+      expect(userText(params)).toContain(line);
+    });
+    expect(nodeOf(t.read(), "n002").lanes).toEqual(nodeOf(t.old, "n002").lanes); // lanes still carried onto the saved world
   });
 
   it("nodes before --from keep their answers byte for byte, and are not asked", async () => {

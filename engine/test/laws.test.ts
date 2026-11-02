@@ -52,6 +52,10 @@ describe("laws", () => {
     expect(text).toContain("Both are under 900 characters, with no text on screen and no names.");
     expect(text).toContain("- grant.at_seconds is always 0. price.at_seconds is 1 or 2: the whole second at which the price starts to take hold.");
     expect(text).not.toContain("from 1 to 4");
+    expect(text).toContain(
+      "- Describe the world as the standing prices have left it (the billed world as it stands before this wish), not the untouched first frame.",
+    );
+    expect(text).not.toContain("the lane's current state");
   });
 
   it("marks the system block as a cache breakpoint", () => {
