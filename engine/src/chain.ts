@@ -30,17 +30,55 @@ export class PlanError extends Error {
   }
 }
 
-/**
- * One seed per node and regeneration, shared by both lanes and by the probe and the final (so the
- * probe previews the final): FNV-1a 32-bit over "<node>:<regen>". Inside Runway's 0..4294967295.
- */
-export function seedFor(nodeId: string, regen: number): number {
+/** The slot already holds a clip and --regen was not given. `lane` lets the CLI point at the other lane. */
+export class SlotFilledError extends PlanError {
+  readonly lane: LaneName;
+  constructor(message: string, lane: LaneName) {
+    super(message);
+    this.name = "SlotFilledError";
+    this.lane = lane;
+  }
+}
+
+/** D12: one regeneration per final. A request for a second is refused; the CLI exits 3. */
+export class RegenCapError extends Error {
+  constructor() {
+    super("D12 allows one regeneration per final; a second is Aaron's call");
+    this.name = "RegenCapError";
+  }
+}
+
+/** The most regenerations a final may have (D12). Probes have no cap (Gate P re-probes). */
+export const FINAL_REGEN_MAX = 1;
+
+/** FNV-1a 32-bit over a string: inside Runway's seed range 0..4294967295. */
+function fnv1a(text: string): number {
   let h = 0x811c9dc5;
-  for (const ch of `${nodeId}:${regen}`) {
+  for (const ch of text) {
     h ^= ch.charCodeAt(0);
     h = Math.imul(h, 0x01000193) >>> 0;
   }
   return h >>> 0;
+}
+
+/**
+ * A probe's seed: FNV-1a over "<node>:<regen>", shared by the wished and billed pair. A final at
+ * regen 0 takes its lane's current probe seed instead (planRender), so the probe previews it.
+ */
+export function seedFor(nodeId: string, regen: number): number {
+  return fnv1a(`${nodeId}:${regen}`);
+}
+
+/**
+ * A final's regeneration seed: FNV-1a over "<node>:final:<regen>", stepping to
+ * "<node>:final:<regen>:<k>" (k = 1, 2, ...) until it differs from every seed in `avoid` (the
+ * slot's earlier seeds). Fixed for a given world, so a plan made twice sends the same seed.
+ */
+export function finalRegenSeed(nodeId: string, regen: number, avoid: readonly number[]): number {
+  for (let k = 0; ; k += 1) {
+    const s = fnv1a(`${nodeId}:final:${regen}${k === 0 ? "" : `:${k}`}`);
+    if (!avoid.includes(s)) return s;
+  }
 }
 
 export function clipPath(nodeId: string, lane: LaneName, kind: Kind, regen: number): string {
@@ -84,21 +122,27 @@ function frameIn(world: World, node: Node, lane: LaneName, kind: Kind): string {
 
 /**
  * Plan one lane's next clip. A filled slot needs `regen` (which increments its count); an empty
- * slot refuses it. A final needs the lane's probe first (D12). A final's regeneration is refused
- * once a child has chained its own final from this lane, since that final would be orphaned.
- * Probes are previews: a probe may be regenerated after its children's probes (Gate P re-probes).
+ * slot refuses it. A final needs the lane's probe first (D12) and may be regenerated once
+ * (RegenCapError past that). A final's regeneration is also refused once a child has chained its
+ * own final from this lane, since that final would be orphaned. Probes are previews: unlimited,
+ * and a probe may be regenerated after its children's probes (Gate P re-probes).
+ * Seeds: a probe takes seedFor(node, regen); a final at regen 0 takes the lane's current probe
+ * seed; a final's regeneration takes finalRegenSeed, distinct from the slot's earlier seeds.
  */
 export function planRender(world: World, nodeId: string, lane: LaneName, kind: Kind, regen: boolean): RenderPlan {
   const node = nodeOf(world, nodeId);
   const slot = node.lanes[lane][kind];
   if (slot && !regen) {
-    throw new PlanError(`${nodeId} already has a ${kind} on the ${lane} lane; a new one needs --regen and --reason`);
+    throw new SlotFilledError(`${nodeId} already has a ${kind} on the ${lane} lane; a new one needs --regen and --reason`, lane);
   }
   if (!slot && regen) {
     throw new PlanError(`${nodeId} has no ${kind} on the ${lane} lane to regenerate`);
   }
   if (kind === "final" && !node.lanes[lane].probe) {
     throw new PlanError(`${nodeId} needs its probe on the ${lane} lane before its final (D12)`);
+  }
+  if (regen && kind === "final" && slot && slot.regen >= FINAL_REGEN_MAX) {
+    throw new RegenCapError();
   }
   if (regen && kind === "final") {
     const child = world.nodes.find((n) => n.parent === nodeId && n.lanes[lane].final !== undefined);
@@ -107,6 +151,11 @@ export function planRender(world: World, nodeId: string, lane: LaneName, kind: K
     }
   }
   const n = slot ? slot.regen + 1 : 0;
+  const probe = node.lanes[lane].probe;
+  let seed: number;
+  if (kind === "probe") seed = seedFor(nodeId, n);
+  else if (!slot) seed = probe?.seed ?? seedFor(nodeId, 0);
+  else seed = finalRegenSeed(nodeId, n, probe ? [slot.seed, probe.seed] : [slot.seed]);
   const promptText = lane === "wished" ? node.arbiter.grant.prompt : node.arbiter.price.prompt;
   return {
     node: nodeId,
@@ -114,7 +163,7 @@ export function planRender(world: World, nodeId: string, lane: LaneName, kind: K
     kind,
     model: RENDER_MODEL,
     seconds: SECONDS[kind],
-    seed: seedFor(nodeId, n),
+    seed,
     regen: n,
     frameIn: frameIn(world, node, lane, kind),
     promptText,

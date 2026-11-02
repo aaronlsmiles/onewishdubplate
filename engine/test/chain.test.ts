@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PlanError, nodeStatus, planRender, recordRender, seedFor } from "../src/chain.ts";
+import { PlanError, RegenCapError, finalRegenSeed, nodeStatus, planRender, recordRender, seedFor } from "../src/chain.ts";
 import type { Kind, LaneName } from "../src/chain.ts";
 import { nodeOf } from "../src/graph.ts";
 import { ledger } from "../src/ledger.ts";
@@ -51,6 +51,51 @@ describe("planRender", () => {
     expect(p.seconds).toBe(5);
     expect(p.frameIn).toBe("world/frames/genesis.png");
     expect(p.seed).toBe(seedFor("n001", 0)); // the probe previews the final: same seed
+  });
+
+  it("a final at regen 0 takes the seed of the lane's current probe, so the probe judged at Gate P previews it", () => {
+    let w = render(threeWishes(), "n001", "wished", "probe");
+    w = render(w, "n001", "wished", "probe", true); // re-probed at Gate P: probe regen 1
+    w = render(w, "n001", "billed", "probe");
+    expect(nodeOf(w, "n001").lanes.wished.probe?.seed).toBe(seedFor("n001", 1));
+    expect(planRender(w, "n001", "wished", "final", false).seed).toBe(seedFor("n001", 1));
+    expect(planRender(w, "n001", "billed", "final", false).seed).toBe(seedFor("n001", 0));
+  });
+
+  it("a final's regeneration draws a fresh seed, distinct from the slot's earlier ones, and the same every time", () => {
+    let w = both(threeWishes(), "n001", "probe");
+    w = render(w, "n001", "wished", "final");
+    const first = nodeOf(w, "n001").lanes.wished.final?.seed;
+    const p = planRender(w, "n001", "wished", "final", true);
+    expect(p.regen).toBe(1);
+    expect(p.seed).not.toBe(first);
+    expect(p.seed).not.toBe(seedFor("n001", 1)); // not a probe's seed either
+    expect(p.seed).toBe(finalRegenSeed("n001", 1, [first ?? -1]));
+    expect(planRender(w, "n001", "wished", "final", true).seed).toBe(p.seed);
+    expect(finalRegenSeed("n001", 1, [])).toBe(4002477179); // FNV-1a over "n001:final:1" (checked in Python): pinned
+  });
+
+  it("a final's regeneration seed steps past a collision with an earlier seed of the slot", () => {
+    let w = both(threeWishes(), "n001", "probe");
+    w = render(w, "n001", "wished", "final");
+    const clash = finalRegenSeed("n001", 1, []);
+    const n1 = nodeOf(w, "n001");
+    const fin = n1.lanes.wished.final;
+    if (!fin) throw new Error("fixture");
+    w = { ...w, nodes: w.nodes.map((n) => (n.id === "n001" ? { ...n, lanes: { ...n.lanes, wished: { ...n.lanes.wished, final: { ...fin, seed: clash } } } } : n)) };
+    const p = planRender(w, "n001", "wished", "final", true);
+    expect(p.seed).not.toBe(clash);
+    expect(p.seed).toBe(finalRegenSeed("n001", 1, [clash]));
+  });
+
+  it("D12: a final may be regenerated once per lane; a second refuses with RegenCapError. Probes stay unlimited", () => {
+    let w = both(threeWishes(), "n001", "probe");
+    w = render(w, "n001", "wished", "final");
+    w = render(w, "n001", "wished", "final", true);
+    expect(() => planRender(w, "n001", "wished", "final", true)).toThrow(RegenCapError);
+    expect(() => planRender(w, "n001", "wished", "final", true)).toThrow("D12 allows one regeneration per final; a second is Aaron's call");
+    for (let i = 0; i < 3; i += 1) w = render(w, "n001", "billed", "probe", true);
+    expect(nodeOf(w, "n001").lanes.billed.probe?.regen).toBe(3);
   });
 
   it("round 1: a probe chains from the parent's probe last frame, lane by lane", () => {

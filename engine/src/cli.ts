@@ -17,7 +17,7 @@ import {
 import type { ArbiterClient, ArbiterRequest } from "./arbiter.ts";
 import { BannedListError, bannedHits, maskBanned, maskDeep } from "./banned.ts";
 import { loadBannedFromEnv } from "./banned-node.ts";
-import { LANES, PlanError, RENDER_MODEL, SECONDS, planRender, recordRender } from "./chain.ts";
+import { LANES, PlanError, RENDER_MODEL, RegenCapError, SECONDS, SlotFilledError, planRender, recordRender } from "./chain.ts";
 import type { Kind, LaneName, RenderPlan, Rendered } from "./chain.ts";
 import { FrameError, firstFrame, lastFrame } from "./frames.ts";
 import { nodeOf, ownNodes } from "./graph.ts";
@@ -100,7 +100,7 @@ const USAGE = `usage:
          it refuses a world that already has nodes (--force moves it aside first, unless it has clips)
   render  Gen-4.5 from each lane's current frame: --probe 2 s, --final 5 s, 12 credits a second; both lanes
           by default. --regen needs --reason, and so does repeating a call the spend log already has.
-          It never overwrites a clip on disk.
+          A final may be regenerated once (D12); probes as often as Gate P needs. It never overwrites a clip on disk.
   --adopt  free, no call: record a clip already paid for and on disk, from the spend log (a lost last
            frame, a download fetched by hand). --task-id ID adopts a fetched clip whose call timed out.
   eval    one 2 s Gen-4.5 probe on the genesis frame (24 credits); world.json is not touched
@@ -653,8 +653,18 @@ async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promi
   try {
     plans = lanes.map((l) => planRender(world, nodeId, l, kind, values.regen));
   } catch (e) {
+    if (e instanceof RegenCapError) {
+      deps.err(e.message);
+      return EXIT.refused;
+    }
     if (!(e instanceof PlanError)) throw e;
-    deps.err(e.message);
+    // After one lane of --lane both landed and the other failed, point at the lane still to render.
+    const other = LANES.find((l) => e instanceof SlotFilledError && l !== e.lane);
+    const hint =
+      lanes.length === 2 && other !== undefined && nodeOf(world, nodeId).lanes[other][kind] === undefined
+        ? `; to render only the ${other} lane, use --lane ${other}`
+        : "";
+    deps.err(`${e.message}${hint}`);
     return EXIT.usage;
   }
   // The banned list on the render path: every prompt is scanned before any call; the word is never printed.
@@ -841,6 +851,10 @@ async function cmdAdopt(deps: CliDeps, worldPath: string, nodeId: string, kind: 
     try {
       plan = planRender(world, nodeId, lane, kind, basis !== undefined);
     } catch (e) {
+      if (e instanceof RegenCapError) {
+        deps.err(e.message);
+        return EXIT.refused;
+      }
       if (!(e instanceof PlanError)) throw e;
       deps.err(e.message);
       return EXIT.usage;

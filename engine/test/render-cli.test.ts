@@ -471,3 +471,26 @@ describe("engine render: a paid clip is never lost or overwritten", () => {
     expect(t.err.join("\n")).toContain("on disk and logged");
   });
 });
+
+describe("engine render: finals, the D12 cap and the lane hint", () => {
+  it("a second regeneration of a final refuses (exit 3) before any client", async () => {
+    const t = await setup([OK(), OK(), OK(60), OK(60), OK(60)]);
+    expect(await main([...RENDER, "--yes"], t.deps)).toBe(0);
+    expect(await main(["render", "n001", "--final", "--lane", "wished", "--yes"], t.deps)).toBe(0);
+    expect(t.rw.creates.at(-1)?.body.seed).toBe(seedFor("n001", 0)); // the probe's seed
+    expect(await main(["render", "n001", "--final", "--lane", "wished", "--regen", "--reason", "a sign appeared", "--yes"], t.deps)).toBe(0);
+    expect(t.rw.creates.at(-1)?.body.seed).not.toBe(seedFor("n001", 0));
+    const built = t.built();
+    expect(await main(["render", "n001", "--final", "--lane", "wished", "--regen", "--reason", "once more", "--yes"], t.deps)).toBe(3);
+    expect(t.err.at(-1)).toBe("D12 allows one regeneration per final; a second is Aaron's call");
+    expect(t.built()).toBe(built);
+  });
+
+  it("after a lane fails in --lane both, the filled lane's message suggests --lane for the other", async () => {
+    const t = await setup([OK(), { kind: "failed", failure: "x", cost: 24 }]);
+    expect(await main([...RENDER, "--yes"], t.deps)).toBe(1);
+    expect(await main([...RENDER, "--yes"], t.deps)).toBe(2);
+    expect(t.err.at(-1)).toContain("n001 already has a probe on the wished lane");
+    expect(t.err.at(-1)).toContain("--lane billed");
+  });
+});
