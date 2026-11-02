@@ -317,6 +317,35 @@ describe("callArbiter", () => {
     expect(second).toContain('- price.taken_from: "the lighthouse" is not words from the wish or from a standing grant');
   });
 
+  it("a taken_from re-call names the wish's content words, the grant-not-price rule and a short valid quote", async () => {
+    const stayWish = wish("Let me stay here.");
+    const good = fixture("accrete-rain");
+    const here = { ...good, price: { ...good.price, taken_from: "here" } };
+    const stay = { ...good, price: { ...good.price, taken_from: "stay here" } };
+    const req = request({ wish: stayWish, standing: [RAIN] });
+    // The validator is unchanged: "here" is a stopword (no content word); "stay here" passes.
+    expect(validate(here, req, BANNED).map((v) => v.field)).toEqual(["price.taken_from"]);
+    expect(validate(stay, req, BANNED)).toEqual([]);
+    const client = fakeClient([textResponse(here), textResponse(stay)]);
+    await callArbiter(client, req, { laws, banned: BANNED });
+    const second = userText(client.calls[1]!);
+    expect(second).toContain('- price.taken_from: "here" is not words from the wish or from a standing grant');
+    expect(second).toContain(
+      'About price.taken_from: from the wish\'s own words (its text, paid by and term), a quote must hold at least one of these words: "stay". The shortest quotes that pass: "stay", "Let me stay here". A quote from a standing grant must come from its grant text, never its price text.',
+    );
+    expect(second.indexOf("About price.taken_from")).toBeLessThan(second.indexOf("Answer again, fixing every one."));
+  });
+
+  it("a wish with no content word of its own points the quote at a standing grant's grant text", async () => {
+    const good = fixture("accrete-rain");
+    const bad = { ...good, price: { ...good.price, taken_from: "here" } };
+    const client = fakeClient([textResponse(bad), textResponse(good)]);
+    await callArbiter(client, request({ wish: wish("Let it be here."), standing: [RAIN] }), { laws, banned: BANNED });
+    expect(userText(client.calls[1]!)).toContain(
+      "About price.taken_from: the wish's own words (its text, paid by and term) hold no word a quote can use; quote a standing grant's grant text instead, never its price text.",
+    );
+  });
+
   it("re-calls once when a prompt misses its ending, quoting the rule, then accepts", async () => {
     const good = fixture("accrete-rain");
     const missing = { ...good, price: { ...good.price, prompt: "The sky thins to bare paper." } };
@@ -325,6 +354,7 @@ describe("callArbiter", () => {
     expect(out.price.prompt.endsWith("No text on screen.")).toBe(true);
     expect(client.calls).toHaveLength(2);
     expect(userText(client.calls[1]!)).toContain("- price.prompt: must end with the sentence \"No text on screen.\"");
+    expect(userText(client.calls[1]!)).not.toContain("About price.taken_from"); // only a taken_from violation adds the help
   });
 
   it("throws ArbiterInvalid after the one re-call fails", async () => {

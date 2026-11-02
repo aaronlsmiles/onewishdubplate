@@ -187,24 +187,55 @@ function contentWords(s: string): string[] {
   return words(s).filter((w) => (w.match(/\p{L}/gu)?.length ?? 0) >= 3 && !STOPWORDS.has(w));
 }
 
+/** What price.taken_from may quote: the wish text, its paid_by, its term, and each standing grant's grant text (never its price). */
+function wishSources(req: ArbiterRequest): string[] {
+  return [req.wish.text, req.wish.paid_by ?? "", req.wish.term ?? ""];
+}
+
+function quoteSources(req: ArbiterRequest): string[] {
+  return [...wishSources(req), ...req.standing.map((g) => g.grant)];
+}
+
+/**
+ * The taken_from rule: the quote is one source's words (folded substring) AND holds a content word
+ * that is a whole word there. validate() and the re-call's help both use it.
+ */
+function quotesASource(taken: string, sources: readonly string[]): boolean {
+  const quote = fold(taken);
+  const quoted = contentWords(quote);
+  return sources.some((src) => {
+    const s = fold(src);
+    if (quote === "" || !s.includes(quote)) return false;
+    const whole = new Set(words(s));
+    return quoted.some((w) => whole.has(w));
+  });
+}
+
+/**
+ * The re-call's help for a taken_from violation: the content words the wish's own fields offer
+ * (by the validator's own rule), the shortest quotes that pass it, and the grant-not-price rule.
+ */
+export function takenFromHelp(req: ArbiterRequest): string {
+  const own = wishSources(req).filter((t) => t.trim() !== "");
+  const offered = [...new Set(own.flatMap((t) => contentWords(fold(t))))];
+  const never = "A quote from a standing grant must come from its grant text, never its price text.";
+  if (offered.length === 0) {
+    return "About price.taken_from: the wish's own words (its text, paid by and term) hold no word a quote can use; quote a standing grant's grant text instead, never its price text.";
+  }
+  // The shortest passing quotes: each offered word alone, then each field whole (end punctuation dropped).
+  const candidates = [...offered, ...own.map((t) => t.trim().replace(/[.!?;:,]+$/, ""))];
+  const valid = [...new Set(candidates)].filter((q) => quotesASource(q, own));
+  const list = (xs: string[]) => xs.map((x) => JSON.stringify(x)).join(", ");
+  return `About price.taken_from: from the wish's own words (its text, paid by and term), a quote must hold at least one of these words: ${list(offered)}. The shortest quotes that pass: ${list(valid)}. ${never}`;
+}
+
 /** Both video prompts end with this sentence (house rule; checked case-insensitively, trailing whitespace ignored). */
 export const PROMPT_ENDING = "No text on screen.";
 
 /** Post-parse checks from the arbiter contract (master plan 1.3). */
 export function validate(out: ArbiterOut, req: ArbiterRequest, banned: readonly RegExp[]): Violation[] {
   const v: Violation[] = [];
-  // taken_from must quote one source (the wish text, its paid_by, its term, or a standing
-  // grant's grant text: folded substring) AND hold a content word that is a whole word there.
-  const quote = fold(out.price.taken_from);
-  const quoted = contentWords(quote);
-  const sources = [req.wish.text, req.wish.paid_by ?? "", req.wish.term ?? "", ...req.standing.map((g) => g.grant)];
-  const found = sources.some((src) => {
-    const s = fold(src);
-    if (quote === "" || !s.includes(quote)) return false;
-    const whole = new Set(words(s));
-    return quoted.some((w) => whole.has(w));
-  });
-  if (!found) {
+  if (!quotesASource(out.price.taken_from, quoteSources(req))) {
     v.push({
       field: "price.taken_from",
       message: `"${out.price.taken_from}" is not words from the wish or from a standing grant`,
@@ -292,8 +323,10 @@ function retryLine(x: Violation): string {
   return x.secret ? `- ${x.field}: contains a word that may not appear; reword that field` : `- ${x.field}: ${x.message}`;
 }
 
-function retryTurn(userTurn: string, violations: Violation[]): string {
+function retryTurn(userTurn: string, violations: Violation[], req: ArbiterRequest): string {
   const lines = [...new Set(violations.map(retryLine))];
+  // A failed quote gets help: which words it may use, and that a grant's price text is not a source.
+  if (violations.some((x) => x.field === "price.taken_from")) lines.push(takenFromHelp(req));
   return `${userTurn}\n\nYour previous answer broke these rules:\n${lines.join("\n")}\nAnswer again, fixing every one.`;
 }
 
@@ -336,7 +369,7 @@ export async function callArbiter(client: ArbiterClient, raw: ArbiterRequest, op
     if (out) opts.onAnswer?.(out, attempt, violations);
     if (out && violations.length === 0) return out;
     last = violations;
-    turn = retryTurn(userTurn, violations);
+    turn = retryTurn(userTurn, violations, req);
   }
   throw new ArbiterInvalid(last);
 }
