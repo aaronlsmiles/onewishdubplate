@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, rmdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, rmdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -59,10 +59,18 @@ async function setup(outcomes: Outcome[] = [], world: WorldT | null = threeWishe
 
 const RENDER = ["render", "n001", "--probe"];
 
-/** What the studio's fetch does: the clip lands at its planned path. */
-function fetchByHand(clip: string): void {
+/**
+ * What the studio's fetch (tools/runway/runway_gen.py cmd_fetch) does: the clip replaces whatever is
+ * at --out (os.replace), and one row goes to --log in its exact shape: time (microseconds), event,
+ * task_id, status, cost_credits, output_path (the --out given: absolute, as the hint prints it),
+ * output_paths. No call_id: the hard stop ignores it.
+ */
+function fetchByHand(cwd: string, clip: string, taskId: string, cost: number | null, bytes: Buffer = CLIP): void {
   mkdirSync(join(clip, ".."), { recursive: true });
-  writeFileSync(clip, CLIP);
+  writeFileSync(clip, bytes);
+  const row = { time: "2026-11-02T10:30:00.123456Z", event: "fetch", task_id: taskId, status: "SUCCEEDED", cost_credits: cost, output_path: clip, output_paths: [clip] };
+  mkdirSync(join(cwd, "runs"), { recursive: true });
+  appendFileSync(join(cwd, "runs/runway-calls.jsonl"), `${JSON.stringify(row)}\n`);
 }
 
 describe("engine render: the spend guard", () => {
@@ -344,6 +352,7 @@ describe("engine render: a paid clip is never lost or overwritten", () => {
     expect(await main([...RENDER, "--yes"], t.deps)).toBe(3);
     expect(t.err.join("\n")).toContain("world/clips/n001-billed-probe-0.mp4 already exists");
     expect(t.err.join("\n")).toContain("--adopt");
+    expect(t.err.join("\n")).toContain("moving it aside means the next render is a new paid call");
     expect(t.built()).toBe(0);
     expect(t.rows()).toEqual([]);
     expect(readFileSync(join(t.cwd, "world/clips/n001-billed-probe-0.mp4"), "utf8")).toBe("paid bytes");
@@ -392,7 +401,7 @@ describe("engine render: a paid clip is never lost or overwritten", () => {
     expect(await main([...RENDER, "--task-id", "task-1", "--yes"], t.deps)).toBe(2);
   });
 
-  it("a timeout prints a fetch command that runs as printed, then --adopt --task-id records the fetched clip at the API's estimate", async () => {
+  it("a timeout prints a fetch command that runs as printed; a hand-placed file is refused, and the studio fetch's row makes it adoptable at the fetch's cost", async () => {
     const t = await setup([{ kind: "timeout", estimated: 30 }]);
     expect(await main([...RENDER, "--lane", "wished", "--yes"], t.deps)).toBe(4);
     const clip = join(t.cwd, "world/clips/n001-wished-probe-0.mp4");
@@ -406,15 +415,20 @@ describe("engine render: a paid clip is never lost or overwritten", () => {
     expect(t.err.at(-1)).toContain("timed out");
     expect(t.err.at(-1)).toContain("fetch it first");
     expect(t.err.at(-1)).toContain("--adopt --task-id task-1");
-    // Fetched by hand: no SUCCEEDED final in the log, so plain --adopt finds nothing...
-    fetchByHand(clip);
+    // A file put there by hand, with no row in the log, proves nothing: refused.
+    mkdirSync(join(clip, ".."), { recursive: true });
+    writeFileSync(clip, CLIP);
+    expect(await main([...RENDER, "--lane", "wished", "--adopt", "--task-id", "task-1"], t.deps)).toBe(3);
+    expect(t.err.at(-1)).toContain("not adoptable");
     expect(await main([...RENDER, "--lane", "wished", "--adopt"], t.deps)).toBe(1);
+    // The studio's fetch writes the clip and its row: now it is that task's output.
+    fetchByHand(t.cwd, clip, "task-1", 28);
     expect(await main([...RENDER, "--lane", "wished", "--adopt", "--task-id", "task-9"], t.deps)).toBe(1);
-    // ...and --task-id records it with created.estimated_cost_credits, saying so.
     expect(await main([...RENDER, "--lane", "wished", "--adopt", "--task-id", "task-1"], t.deps)).toBe(0);
-    expect(nodeOf(t.read(), "n001").lanes.wished.probe).toMatchObject({ task_id: "task-1", credits: 30, regen: 0 });
+    expect(nodeOf(t.read(), "n001").lanes.wished.probe).toMatchObject({ task_id: "task-1", credits: 28, regen: 0 });
+    expect(t.out.join("\n")).toContain("the studio fetch row's cost");
     expect(t.out.join("\n")).toContain("the spend log stays the truth");
-    expect(spentCredits(t.rows()).credits).toBe(30); // still held at max(24, 30)
+    expect(spentCredits(t.rows()).credits).toBe(30); // the timed-out call is still held at max(24, 30)
   });
 
   it("a download failure writes a download_error row, exits 1 and settles at the final's cost; fetched by hand, --adopt records it", async () => {
@@ -432,7 +446,7 @@ describe("engine render: a paid clip is never lost or overwritten", () => {
     expect(nodeOf(t.read(), "n001").lanes.wished.probe).toBeUndefined();
     expect(await main([...RENDER, "--lane", "wished", "--yes"], t.deps)).toBe(2);
     expect(t.err.at(-1)).toContain("its download failed");
-    fetchByHand(clip);
+    fetchByHand(t.cwd, clip, "task-1", 24);
     expect(await main([...RENDER, "--lane", "wished", "--adopt"], t.deps)).toBe(0);
     expect(nodeOf(t.read(), "n001").lanes.wished.probe).toMatchObject({ task_id: "task-1", credits: 24 });
   });
@@ -452,7 +466,7 @@ describe("engine render: a paid clip is never lost or overwritten", () => {
     expect(t.err.at(-1)).toContain('send it again with --reason "..."');
   });
 
-  it("reloads world.json before saving: a world changed during the call is not overwritten (exit 1), and the clip is kept for --adopt", async () => {
+  it("reloads world.json before saving: a slot that moved forward during the call is not overwritten (exit 1), and the clip is named as orphaned", async () => {
     const t = await setup([OK()]);
     const worldPath = join(t.cwd, "world/world.json");
     let changed: Buffer | null = null;
@@ -468,7 +482,33 @@ describe("engine render: a paid clip is never lost or overwritten", () => {
     expect(nodeOf(t.read(), "n001").lanes.wished.probe?.task_id).toBe("other");
     expect(existsSync(join(t.cwd, "world/clips/n001-wished-probe-0.mp4"))).toBe(true);
     expect(t.err.join("\n")).toContain("world.json changed while the call ran");
-    expect(t.err.join("\n")).toContain("on disk and logged");
+    expect(t.err.join("\n")).toContain("orphaned");
+    expect(t.err.join("\n")).toContain("task task-1");
+    expect(t.err.join("\n")).toContain("world/clips/n001-wished-probe-0.mp4");
+    expect(t.err.join("\n")).not.toContain("--adopt");
+  });
+
+  it("reloads world.json before saving: a slot still emptier than the plan gets the --adopt hint, and --adopt then records the clip", async () => {
+    const t = await setup([OK(), OK(24)]);
+    expect(await main([...RENDER, "--lane", "wished", "--yes"], t.deps)).toBe(0); // probe regen 0, task-1
+    const worldPath = join(t.cwd, "world/world.json");
+    t.deps.download = async (url, dest) => {
+      // Another run swaps the regen-0 probe for a different task: the slot is still at regen 0.
+      const w = parseWorld(readFileSync(worldPath, "utf8"));
+      const p = nodeOf(w, "n001").lanes.wished.probe;
+      if (!p) throw new Error("fixture");
+      await saveWorld(worldPath, {
+        ...w,
+        nodes: w.nodes.map((n) => (n.id === "n001" ? { ...n, lanes: { ...n.lanes, wished: { ...n.lanes.wished, probe: { ...p, task_id: "swapped" } } } } : n)),
+      });
+      await downloadTo(url, dest);
+    };
+    expect(await main([...RENDER, "--lane", "wished", "--regen", "--reason", "sign text", "--yes"], t.deps)).toBe(1);
+    expect(t.err.join("\n")).toContain("world.json changed while the call ran");
+    expect(t.err.at(-1)).toContain("engine render n001 --probe --lane wished --adopt");
+    expect(nodeOf(t.read(), "n001").lanes.wished.probe?.task_id).toBe("swapped");
+    expect(await main([...RENDER, "--lane", "wished", "--adopt"], t.deps)).toBe(0);
+    expect(nodeOf(t.read(), "n001").lanes.wished.probe).toMatchObject({ task_id: "task-2", regen: 1, path: "world/clips/n001-wished-probe-1.mp4" });
   });
 });
 
@@ -545,5 +585,109 @@ describe("engine render, eval and export: small guards", () => {
     expect(await main(["export"], t.deps)).toBe(1);
     expect(t.err.at(-1)).toContain("share the file name n001-wished-probe-0-last.png");
     expect(existsSync(join(t.cwd, "web/public/world/world.json"))).toBe(false);
+  });
+});
+
+describe("engine render --adopt: provenance and the chain", () => {
+  const CLIP_PATH = "world/clips/n001-wished-probe-0.mp4";
+  const FRAME_DIR = "world/frames/n001-wished-probe-0-last.png";
+
+  it("scenario A: a resend's bytes on disk are never recorded as the timed-out task", async () => {
+    const t = await setup([{ kind: "timeout", estimated: 30 }, OK(24)]);
+    expect(await main([...RENDER, "--lane", "wished", "--yes"], t.deps)).toBe(4); // task-1 times out
+    mkdirSync(join(t.cwd, FRAME_DIR), { recursive: true }); // task-2's last frame will fail
+    expect(await main([...RENDER, "--lane", "wished", "--reason", "resend after timeout", "--yes"], t.deps)).toBe(1);
+    rmdirSync(join(t.cwd, FRAME_DIR));
+    expect(readFileSync(join(t.cwd, CLIP_PATH))).toEqual(CLIP); // task-2's bytes
+    expect(await main([...RENDER, "--lane", "wished", "--adopt", "--task-id", "task-1"], t.deps)).toBe(3);
+    expect(t.err.at(-1)).toContain("task-1");
+    expect(nodeOf(t.read(), "n001").lanes.wished.probe).toBeUndefined();
+    expect(await main([...RENDER, "--lane", "wished", "--adopt"], t.deps)).toBe(0);
+    expect(nodeOf(t.read(), "n001").lanes.wished.probe?.task_id).toBe("task-2");
+  });
+
+  it("scenario B: an older task's fetch over the path is recorded as that task, never as the newer call", async () => {
+    const t = await setup([{ kind: "timeout", estimated: 30 }, OK(24)], threeWishes(), {
+      download: async () => {
+        throw new Error("HTTP 403");
+      },
+    });
+    expect(await main([...RENDER, "--lane", "wished", "--yes"], t.deps)).toBe(4); // task-1 times out
+    expect(await main([...RENDER, "--lane", "wished", "--reason", "resend", "--yes"], t.deps)).toBe(1); // task-2: download_error
+    // Aaron runs task-1's older fetch hint: its bytes land at the shared path.
+    fetchByHand(t.cwd, join(t.cwd, CLIP_PATH), "task-1", 24);
+    expect(await main([...RENDER, "--lane", "wished", "--adopt", "--task-id", "task-2"], t.deps)).toBe(3);
+    expect(await main([...RENDER, "--lane", "wished", "--adopt"], t.deps)).toBe(0);
+    expect(nodeOf(t.read(), "n001").lanes.wished.probe).toMatchObject({ task_id: "task-1", credits: 24 });
+  });
+
+  it("the newest write to the path wins: an older write is refused (exit 3), naming both tasks", async () => {
+    const t = await setup([{ kind: "timeout", estimated: 30 }, OK(24)], threeWishes(), {
+      download: async () => {
+        throw new Error("HTTP 403");
+      },
+    });
+    expect(await main([...RENDER, "--lane", "wished", "--yes"], t.deps)).toBe(4);
+    expect(await main([...RENDER, "--lane", "wished", "--reason", "resend", "--yes"], t.deps)).toBe(1);
+    const clip = join(t.cwd, CLIP_PATH);
+    fetchByHand(t.cwd, clip, "task-1", 24);
+    fetchByHand(t.cwd, clip, "task-2", 24); // later: task-2's bytes replace task-1's
+    expect(await main([...RENDER, "--lane", "wished", "--adopt", "--task-id", "task-1"], t.deps)).toBe(3);
+    expect(t.err.at(-1)).toContain("task-1");
+    expect(t.err.at(-1)).toContain("task-2");
+    expect(nodeOf(t.read(), "n001").lanes.wished.probe).toBeUndefined();
+    expect(await main([...RENDER, "--lane", "wished", "--adopt"], t.deps)).toBe(0);
+    expect(nodeOf(t.read(), "n001").lanes.wished.probe?.task_id).toBe("task-2");
+  });
+
+  it("an engine final's own write is refused once a later fetch wrote over it", async () => {
+    const t = await setup([{ kind: "timeout", estimated: 30 }, OK(24)]);
+    expect(await main([...RENDER, "--lane", "wished", "--yes"], t.deps)).toBe(4);
+    mkdirSync(join(t.cwd, FRAME_DIR), { recursive: true });
+    expect(await main([...RENDER, "--lane", "wished", "--reason", "resend", "--yes"], t.deps)).toBe(1); // task-2 wrote the path
+    rmdirSync(join(t.cwd, FRAME_DIR));
+    fetchByHand(t.cwd, join(t.cwd, CLIP_PATH), "task-1", 24); // then task-1's fetch replaced it
+    expect(await main([...RENDER, "--lane", "wished", "--adopt", "--task-id", "task-2"], t.deps)).toBe(3);
+    expect(t.err.at(-1)).toContain("task-2");
+    expect(t.err.at(-1)).toContain("task-1");
+  });
+
+  it("refuses (exit 3) a stale chain input: the parent's final was regenerated after the child's call", async () => {
+    const t = await setup([OK(), OK(), OK(), OK(), OK(60), OK(60), OK(60), OK(60)]);
+    expect(await main([...RENDER, "--yes"], t.deps)).toBe(0);
+    expect(await main(["render", "n002", "--probe", "--yes"], t.deps)).toBe(0);
+    expect(await main(["render", "n001", "--final", "--yes"], t.deps)).toBe(0);
+    mkdirSync(join(t.cwd, "world/frames/n002-wished-final-0-last.png"), { recursive: true });
+    expect(await main(["render", "n002", "--final", "--lane", "wished", "--yes"], t.deps)).toBe(1); // paid, not recorded
+    rmdirSync(join(t.cwd, "world/frames/n002-wished-final-0-last.png"));
+    expect(await main(["render", "n001", "--final", "--lane", "wished", "--regen", "--reason", "a sign", "--yes"], t.deps)).toBe(0);
+    expect(await main(["render", "n002", "--final", "--lane", "wished", "--adopt"], t.deps)).toBe(3);
+    const line = t.err.at(-1) ?? "";
+    expect(line).toContain("world/frames/n001-wished-final-0-last.png");
+    expect(line).toContain("world/frames/n001-wished-final-1-last.png");
+    expect(line).toContain("the parent changed after the call");
+    expect(nodeOf(t.read(), "n002").lanes.wished.final).toBeUndefined();
+  });
+
+  it("refuses a stale chain input when the frame file changed under the same path (input_sha256)", async () => {
+    const t = await setup([OK()]);
+    mkdirSync(join(t.cwd, FRAME_DIR), { recursive: true });
+    expect(await main([...RENDER, "--lane", "wished", "--yes"], t.deps)).toBe(1);
+    rmdirSync(join(t.cwd, FRAME_DIR));
+    writeFileSync(join(t.cwd, "world/frames/genesis.png"), Buffer.concat([readFileSync(GENESIS), Buffer.from([0])]));
+    expect(await main([...RENDER, "--lane", "wished", "--adopt"], t.deps)).toBe(3);
+    expect(t.err.at(-1)).toContain("the parent changed after the call");
+  });
+});
+
+describe("engine render: a one-lane re-probe", () => {
+  it("prints a note that the pair's seeds now differ (a note, not a refusal); none once both lanes match again", async () => {
+    const t = await setup([OK(), OK(), OK(), OK()]);
+    expect(await main([...RENDER, "--yes"], t.deps)).toBe(0);
+    expect(await main([...RENDER, "--lane", "wished", "--regen", "--reason", "sign", "--yes"], t.deps)).toBe(0);
+    expect(t.err.join("\n")).toContain("the wished and billed probes of n001 will now have different seeds");
+    const before = t.err.length;
+    expect(await main([...RENDER, "--lane", "billed", "--regen", "--reason", "match", "--yes"], t.deps)).toBe(0);
+    expect(t.err.slice(before).join("\n")).not.toContain("different seeds");
   });
 });

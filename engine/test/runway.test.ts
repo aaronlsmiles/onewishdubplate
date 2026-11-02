@@ -438,6 +438,33 @@ describe("downloadTo", () => {
     expect(existsSync(`${dest}.part`)).toBe(false);
   });
 
+  it("refuses when the file appears between the check and the link (EEXIST), and keeps the racing file", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "owd-rw-"));
+    const dest = join(dir, "a.mp4");
+    const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => {
+      writeFileSync(dest, "another writer"); // lands while the download is in flight
+      return new Response(CLIP);
+    });
+    try {
+      await expect(downloadTo("https://cdn.invalid/a.mp4", dest)).rejects.toThrow("already exists");
+    } finally {
+      spy.mockRestore();
+    }
+    expect(readFileSync(dest, "utf8")).toBe("another writer");
+    expect(existsSync(`${dest}.part`)).toBe(false);
+  });
+
+  it("on any other link error keeps the paid bytes in .part and names it", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "owd-rw-"));
+    const dest = join(dir, "a.mp4");
+    const eperm = () => {
+      throw Object.assign(new Error("operation not permitted"), { code: "EPERM" });
+    };
+    await expect(downloadTo(dataUrl(CLIP), dest, eperm)).rejects.toThrow(`${dest}.part`);
+    expect(readFileSync(`${dest}.part`)).toEqual(CLIP);
+    expect(existsSync(dest)).toBe(false);
+  });
+
   it("writes the bytes and leaves no .part file", async () => {
     const dir = mkdtempSync(join(tmpdir(), "owd-rw-"));
     const dest = join(dir, "clips/a.mp4");

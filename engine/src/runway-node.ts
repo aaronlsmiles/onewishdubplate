@@ -83,11 +83,14 @@ export function readSpend(path: string): { rows: SpendRow[]; spent: Spent } {
  * credentials go to the CDN. A file already at `dest` is never replaced: it may be a paid clip.
  * The check runs before the fetch, and the link itself fails if a file appeared meanwhile.
  */
-export async function downloadTo(url: string, dest: string): Promise<void> {
+export async function downloadTo(url: string, dest: string, link: (from: string, to: string) => void = linkSync): Promise<void> {
   mkdirSync(dirname(dest), { recursive: true });
   const refuse = () => new Error(`${dest} already exists; a paid clip is never replaced`);
   if (existsSync(dest)) throw refuse();
   const part = `${dest}.part`;
+  // Once the bytes are in .part they are paid for: only a link that worked, or one refused because
+  // another file is already at dest, lets the .part go. Any other link error keeps it, named.
+  let keepPart = false;
   try {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -101,13 +104,15 @@ export async function downloadTo(url: string, dest: string): Promise<void> {
       closeSync(fd);
     }
     try {
-      linkSync(part, dest);
+      link(part, dest);
     } catch (e) {
-      if ((e as NodeJS.ErrnoException).code === "EEXIST") throw refuse();
-      throw e;
+      const code = (e as NodeJS.ErrnoException).code;
+      if (code === "EEXIST") throw refuse();
+      keepPart = true;
+      throw new Error(`could not move the download into place (${code ?? "error"}); the bytes are kept at ${part}`);
     }
   } finally {
-    rmSync(part, { force: true });
+    if (!keepPart) rmSync(part, { force: true });
   }
 }
 

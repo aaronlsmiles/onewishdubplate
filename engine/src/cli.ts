@@ -102,7 +102,8 @@ const USAGE = `usage:
           by default. --regen needs --reason, and so does repeating a call the spend log already has.
           A final may be regenerated once (D12); probes as often as Gate P needs. It never overwrites a clip on disk.
   --adopt  free, no call: record a clip already paid for and on disk, from the spend log (a lost last
-           frame, a download fetched by hand). --task-id ID adopts a fetched clip whose call timed out.
+           frame, a clip fetched with the studio's fetch). Only a clip whose own final or fetch row is the
+           newest write to its path, from the slot's current input, is adopted. --task-id ID picks one task.
   eval    one 2 s Gen-4.5 probe on the genesis frame (24 credits); world.json is not touched
   --max-credits  refuse any paid Runway command whose estimate is above N (default ${DEFAULT_MAX_CREDITS})
   Hard stop: no Runway call runs once the credits in ${SPEND_LOG} plus its estimate would pass ${HARD_STOP_CREDITS}.
@@ -582,18 +583,33 @@ function sameClip(a: Clip | undefined, b: Clip | undefined): boolean {
 
 /**
  * Reload world.json, check the slot still holds the clip the plan was made from (`basis`; empty if
- * it was empty), then record and save. Returns the saved world, or null (nothing saved) if it changed.
+ * it was empty), then record and save. Returns the saved world, or (nothing saved) the slot as it
+ * now is when it changed.
  */
-async function recordFresh(worldPath: string, basis: Clip | undefined, plan: RenderPlan, done: Rendered): Promise<World | null> {
+async function recordFresh(
+  worldPath: string,
+  basis: Clip | undefined,
+  plan: RenderPlan,
+  done: Rendered,
+): Promise<{ saved: World } | { changed: Clip | undefined }> {
   const fresh = await loadWorld(worldPath);
-  if (!sameClip(basis, nodeOf(fresh, plan.node).lanes[plan.lane][plan.kind])) return null;
+  const now = nodeOf(fresh, plan.node).lanes[plan.lane][plan.kind];
+  if (!sameClip(basis, now)) return { changed: now };
   const next = recordRender(fresh, plan, done);
   await saveWorld(worldPath, next);
-  return next;
+  return { saved: next };
 }
 
-function changedLine(plan: RenderPlan, taskId: string): string {
-  return `world.json changed while the call ran: ${plan.node}'s ${plan.lane} ${plan.kind} no longer holds what the plan was made from, so nothing was saved. The clip is on disk and logged (${plan.clip}, task ${taskId}); recover it with ${adoptCommand(plan)}`;
+/**
+ * The slot changed under a call. --adopt can still record the clip only when the slot is still
+ * emptier than the plan (its next regen is this clip's); if it moved on, the clip is orphaned.
+ */
+function changedLine(plan: RenderPlan, taskId: string, now: Clip | undefined): string {
+  const head = `world.json changed while the call ran: ${plan.node}'s ${plan.lane} ${plan.kind} no longer holds what the plan was made from, so nothing was saved.`;
+  if ((now === undefined ? 0 : now.regen + 1) === plan.regen) {
+    return `${head} The clip is on disk and logged (${plan.clip}, task ${taskId}); recover it with ${adoptCommand(plan)}`;
+  }
+  return `${head} The slot moved on (it now holds regen ${now?.regen ?? "none"}, task ${now?.task_id ?? "none"}), so this clip is orphaned: task ${taskId}, ${plan.clip}. It stays on disk and in the spend log.`;
 }
 
 async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {
@@ -708,7 +724,9 @@ async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promi
   // A paid clip is never overwritten, whatever the flags.
   for (const p of plans) {
     if (existsSync(resolve(deps.cwd, p.clip))) {
-      deps.err(`${p.clip} already exists: a paid clip is never overwritten. Record it with ${adoptCommand(p)}, or move it aside.`);
+      deps.err(
+        `${p.clip} already exists: a paid clip is never overwritten. Record it with ${adoptCommand(p)}, or move it aside (moving it aside means the next render is a new paid call).`,
+      );
       return EXIT.refused;
     }
   }
@@ -733,6 +751,17 @@ async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promi
     if (!(e instanceof RequestError)) throw e;
     deps.err(e.message);
     return EXIT.usage;
+  }
+  // A one-lane re-probe splits the pair's seeds (each probe previews its own final); say so, never refuse.
+  if (kind === "probe" && values.regen && plans.length === 1 && plans[0] !== undefined) {
+    const p = plans[0];
+    const other = LANES.find((l) => l !== p.lane);
+    const otherSeed = other === undefined ? undefined : nodeOf(world, nodeId).lanes[other].probe?.seed;
+    if (other !== undefined && otherSeed !== undefined && otherSeed !== p.seed) {
+      deps.err(
+        `note: the wished and billed probes of ${nodeId} will now have different seeds (${p.lane} ${p.seed}, ${other} ${otherSeed}); re-probe the ${other} lane too to keep the pair matched.`,
+      );
+    }
   }
   const total = prepared.reduce((s, p) => s + p.est, 0);
   try {
@@ -785,15 +814,15 @@ async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promi
       );
       return EXIT.failed;
     }
-    const saved = await recordFresh(worldPath, nodeOf(basis, plan.node).lanes[plan.lane][plan.kind], plan, {
+    const rec = await recordFresh(worldPath, nodeOf(basis, plan.node).lanes[plan.lane][plan.kind], plan, {
       task_id: result.task_id,
       credits: result.cost_credits ?? est,
     });
-    if (saved === null) {
-      deps.err(changedLine(plan, result.task_id));
+    if ("changed" in rec) {
+      deps.err(changedLine(plan, result.task_id, rec.changed));
       return EXIT.failed;
     }
-    world = saved;
+    world = rec.saved;
     deps.out(
       `${plan.node} ${plan.lane} ${plan.kind} ${plan.regen}: ${plan.clip} (${result.cost_credits ?? `~${est}`} credits); last frame ${plan.frameOut}`,
     );
@@ -815,39 +844,82 @@ interface Adoptable {
   source: string;
 }
 
+type AdoptFind = { ok: Adoptable } | { refuse: string } | { none: true };
+
+/** The paths a final or fetch row says it wrote (output_path and output_paths), resolved. */
+function writtenPaths(cwd: string, r: SpendRow): string[] {
+  const listed = Array.isArray(r.output_paths) ? r.output_paths : [];
+  return [r.output_path, ...listed].flatMap((p) => (typeof p === "string" ? [resolve(cwd, p)] : []));
+}
+
 /**
- * The newest logged call for this slot that can be recorded: its final is SUCCEEDED and its clip
- * (output_path, else the planned path) is on disk. With `taskId`, only that task's call; and when
- * the log has no final for it (a timeout, a poll error, a lost process) but the clip was fetched by
- * hand, it is recorded at the created row's estimated_cost_credits.
+ * The logged call to adopt for this slot, newest first (only `taskId`'s with --task-id). A call is
+ * adoptable only with provenance: its own engine `final` row (SUCCEEDED) or a studio `fetch` row
+ * (same task_id, SUCCEEDED; tools/runway/runway_gen.py cmd_fetch) wrote the slot's clip path, and
+ * that write is the newest final or fetch write to the path in the whole log, so the bytes there
+ * are that task's. A file with no such row is not adoptable. The call's input must also still be
+ * the slot's planned input (meta.frame_in and input_sha256), or the chain would break.
  */
-function findAdoptable(deps: CliDeps, rows: readonly SpendRow[], plan: RenderPlan, taskId: string | undefined): Adoptable | null {
+function findAdoptable(deps: CliDeps, rows: readonly SpendRow[], plan: RenderPlan, taskId: string | undefined): AdoptFind {
+  const indexed = rows.map((r, i) => ({ r, i }));
+  const writesTo = (abs: string) => indexed.filter(({ r }) => (r.event === "final" || r.event === "fetch") && writtenPaths(deps.cwd, r).includes(abs));
+  let conflict: string | undefined;
   for (const pre of slotCalls(rows, plan).reverse()) {
     const id = pre.call_id;
     const tid = callTask(rows, id);
     if (tid === undefined || (taskId !== undefined && tid !== taskId)) continue;
-    const final = lastEvent(rows, id, "final");
-    const created = lastEvent(rows, id, "created");
-    const clip = [str(final?.output_path), str(pre.out) ?? plan.clip].find((p) => p !== undefined && existsSync(resolve(deps.cwd, p)));
-    if (clip === undefined) continue;
-    const est = typeof pre.our_estimate === "number" ? pre.our_estimate : 0;
-    const cap = typeof created?.estimated_cost_credits === "number" ? created.estimated_cost_credits : null;
-    const model = typeof pre.model === "string" && estimate(pre.model) !== null ? (pre.model as VideoModel) : plan.model;
-    const meta = pre.meta as Record<string, unknown>;
-    const base = { taskId: tid, seed: typeof pre.seed === "number" ? pre.seed : plan.seed, model, frameIn: str(meta.frame_in) ?? plan.frameIn, clip };
-    if (final?.status === "SUCCEEDED") {
-      const cost = typeof final.cost_credits === "number" ? final.cost_credits : null;
-      return { ...base, credits: cost ?? Math.max(est, cap ?? 0), source: cost === null ? "held estimate: the final has no cost" : "the final's cost" };
+    const clip = str(pre.out) ?? plan.clip;
+    const abs = resolve(deps.cwd, clip);
+    const toPath = (r: SpendRow) => typeof r.output_path === "string" && resolve(deps.cwd, r.output_path) === abs;
+    const mine = indexed
+      .filter(
+        ({ r }) =>
+          r.status === "SUCCEEDED" && toPath(r) && ((r.event === "final" && r.call_id === id) || (r.event === "fetch" && r.task_id === tid)),
+      )
+      .at(-1);
+    if (mine === undefined) {
+      if (taskId !== undefined) {
+        return {
+          refuse: `task ${tid} has no row in ${SPEND_LOG} that wrote ${clip} (its own final, or the studio fetch's row): a file with no row is not adoptable. Fetch it with the studio's fetch, which logs the row.`,
+        };
+      }
+      continue;
     }
-    if (taskId !== undefined && final === undefined) {
+    if (!existsSync(abs)) continue;
+    const newest = writesTo(abs).at(-1);
+    if (newest !== undefined && newest.i !== mine.i) {
+      const other = str(newest.r.task_id) ?? callTask(rows, newest.r.call_id) ?? "an unknown task";
+      const line = `${clip} was written for task ${tid}, then written again for task ${other} (a later ${String(newest.r.event)} row): the bytes there are not task ${tid}'s, so they are not adopted as it.`;
+      if (taskId !== undefined) return { refuse: line };
+      conflict ??= line;
+      continue;
+    }
+    // The chain: the call must have started from the frame the slot would start from now.
+    const meta = pre.meta as Record<string, unknown>;
+    const was = str(meta.frame_in);
+    const nowAbs = resolve(deps.cwd, plan.frameIn);
+    const nowSha = existsSync(nowAbs) ? fileSha256(nowAbs) : null;
+    if ((was !== undefined && was !== plan.frameIn) || (typeof pre.input_sha256 === "string" && pre.input_sha256 !== nowSha)) {
       return {
-        ...base,
-        credits: cap ?? est,
-        source: `${cap === null ? "our estimate" : "the API's estimated_cost_credits"}: the log has no SUCCEEDED final for ${tid}, so the spend log stays the truth and still holds the estimate against the hard stop`,
+        refuse: `the parent changed after the call: task ${tid} started from ${was ?? "an unlogged frame"} (sha256 ${String(pre.input_sha256 ?? "?").slice(0, 12)}), but ${plan.node}'s ${plan.lane} ${plan.kind} now starts from ${plan.frameIn} (sha256 ${nowSha === null ? "missing" : nowSha.slice(0, 12)}); recording it would break the chain. Render the slot again instead.`,
       };
     }
+    const final = lastEvent(rows, id, "final");
+    const created = lastEvent(rows, id, "created");
+    const est = typeof pre.our_estimate === "number" ? pre.our_estimate : 0;
+    const cap = typeof created?.estimated_cost_credits === "number" ? created.estimated_cost_credits : null;
+    const finalCost = final?.status === "SUCCEEDED" && typeof final.cost_credits === "number" ? final.cost_credits : null;
+    const model = typeof pre.model === "string" && estimate(pre.model) !== null ? (pre.model as VideoModel) : plan.model;
+    const base = { taskId: tid, seed: typeof pre.seed === "number" ? pre.seed : plan.seed, model, frameIn: plan.frameIn, clip };
+    const held = finalCost === null ? `; the log has no final cost for ${tid}, so the spend log stays the truth and still holds the estimate against the hard stop` : "";
+    if (mine.r.event === "fetch") {
+      const fetchCost = typeof mine.r.cost_credits === "number" ? mine.r.cost_credits : null;
+      if (fetchCost !== null) return { ok: { ...base, credits: fetchCost, source: `the studio fetch row's cost${held}` } };
+      return { ok: { ...base, credits: finalCost ?? cap ?? est, source: `the fetch row has no cost, so ${finalCost !== null ? "the final's cost" : cap !== null ? "the API's estimated_cost_credits" : "our estimate"}${held}` } };
+    }
+    return { ok: { ...base, credits: finalCost ?? Math.max(est, cap ?? 0), source: finalCost === null ? "held estimate: the final has no cost" : "the final's cost" } };
   }
-  return null;
+  return conflict === undefined ? { none: true } : { refuse: conflict };
 }
 
 /**
@@ -873,14 +945,19 @@ async function cmdAdopt(deps: CliDeps, worldPath: string, nodeId: string, kind: 
       deps.err(e.message);
       return EXIT.usage;
     }
-    const found = findAdoptable(deps, log.rows, plan, taskId);
-    if (found === null) {
+    const result = findAdoptable(deps, log.rows, plan, taskId);
+    if ("refuse" in result) {
+      deps.err(result.refuse);
+      return EXIT.refused;
+    }
+    if ("none" in result) {
       deps.err(
-        `nothing to adopt for ${nodeId} ${lane} ${kind} ${plan.regen}: no call in ${SPEND_LOG}${taskId === undefined ? "" : ` for task ${taskId}`} succeeded with its clip on disk${taskId === undefined ? " (a clip fetched by hand after a timeout needs --task-id)" : ""}.`,
+        `nothing to adopt for ${nodeId} ${lane} ${kind} ${plan.regen}: no call in ${SPEND_LOG}${taskId === undefined ? "" : ` for task ${taskId}`} has a final or studio fetch row that wrote its clip, with the clip on disk.`,
       );
       missed += 1;
       continue;
     }
+    const found = result.ok;
     const adopted: RenderPlan = { ...plan, seed: found.seed, model: found.model, frameIn: found.frameIn, clip: found.clip };
     try {
       await lastFrame(resolve(deps.cwd, adopted.clip), resolve(deps.cwd, adopted.frameOut));
@@ -890,9 +967,9 @@ async function cmdAdopt(deps: CliDeps, worldPath: string, nodeId: string, kind: 
       missed += 1;
       continue;
     }
-    const saved = await recordFresh(worldPath, basis, adopted, { task_id: found.taskId, credits: found.credits });
-    if (saved === null) {
-      deps.err(changedLine(adopted, found.taskId));
+    const rec = await recordFresh(worldPath, basis, adopted, { task_id: found.taskId, credits: found.credits });
+    if ("changed" in rec) {
+      deps.err(changedLine(adopted, found.taskId, rec.changed));
       return EXIT.failed;
     }
     deps.out(
