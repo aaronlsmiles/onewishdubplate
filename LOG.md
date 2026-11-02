@@ -148,3 +148,61 @@ All three expected forks forked, against the expected grants, and nothing else f
 - **Details not in the frame (worth watching in the probes):** s01's grant has "gravel between the sleepers" and pen-flick splashes; s03 has "headlamps and window lamps" and "warm wash" halos (colour may creep in) and a dusk-to-night shift taken from the term; s05's birds have "tails twitching". None is a price.
 - **Hard to film:** s09's price peels a second, moving copy of the yard away from the frozen one, and s06's raindrops "disappear without leaving any mark". Both will test the probes.
 - **The wisher stays unseen.** s10's reading says the wisher is not drawn and no figure is added; the grant prompt says "as if someone has stopped here", with no figure.
+
+## Round 1 · 2 Nov 2026 · probes (2 s, both lanes)
+
+**What ran.** `engine render <node> --probe --yes` for n001 to n010 in order, one node at a time, both lanes, `--max-credits` at its default (400), on Aaron's go. Before the first, the same command without `--yes` printed `estimate ~48 credits` and refused (exit 3). 20 Gen-4.5 image-to-video calls, 2 s each. Every lane chained from its parent's last frame on the same lane (n001 from genesis; n006 from n005; n008, n009 and n010 from n007). No `--regen`, `--reason`, `--force`, `--adopt` or `--final`. All ten exited 0; no failures, no resends.
+
+**Spend.** **480 credits charged against 480 estimated** (24 a call, every call SUCCEEDED). `runs/runway-calls.jsonl` holds `pre`, `created` and `final` rows for all 20 calls. Runway total in the log is now **504 credits** (eval 24 + round 1 480), about £3.99 at the eval's rate (24 credits ≈ £0.19); this round about £3.80. Every node in `world/world.json` is now `probed`.
+
+**Waits.** 48–64 s per call from task created to final (mean 55 s); the round took about 20 minutes wall clock (01:01 to 01:21 UTC).
+
+| node | branch | exit | credits | task ids (wished / billed) | wait s (w / b) |
+|---|---|---|---|---|---|
+| n001 | trunk | 0 | 48 | 3226430f / dbd4bfad | 64 / 58 |
+| n002 | trunk | 0 | 48 | 53e305b9 / 5aff29b2 | 56 / 61 |
+| n003 | trunk | 0 | 48 | 198598ee / 8fa70b31 | 58 / 49 |
+| n004 | trunk | 0 | 48 | 673658d0 / 67c50648 | 53 / 53 |
+| n005 | trunk | 0 | 48 | 487cfb7f / db7dcccf | 57 / 53 |
+| n006 | b1 | 0 | 48 | 83b29f5b / be22b09d | 50 / 52 |
+| n007 | trunk | 0 | 48 | 42e1aaaa / d38d2185 | 51 / 48 |
+| n008 | b2 | 0 | 48 | ad202b8d / 1b175955 | 58 / 60 |
+| n009 | b3 | 0 | 48 | c8c965d3 / 8454579f | 55 / 57 |
+| n010 | trunk | 0 | 48 | ded00d08 / a18a4423 | 48 / 51 |
+
+**Contact sheet** (local, gitignored with the clips): `world/clips/round1-contact-sheet.jpg`, key in `world/clips/round1-contact-sheet.txt`. One row a node, n001 at the top; columns wished first, wished last, billed first, billed last. `world/frames/` is only ignored for `*-last.png`, so the sheet sits in `world/clips/`.
+
+### Per node: the controller's pre-read
+
+This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one blind viewer's. The question: does the right-hand (billed) probe read as "the price" of the left-hand (wished) one?
+
+| node | wish | wished lane shows | billed lane shows | pre-read | why |
+|---|---|---|---|---|---|
+| n001 | Let it rain. | The grey sky goes solid black; white rain strokes; dash splashes on the gravel left of the track. | Almost the genesis frame: a few wet marks on the near sleepers, hardly any rain, no bleed yet. | **no** | The price is timed at 3 s, past the end of a 2 s probe; nothing has run. |
+| n002 | Run a river beside the track, and let the buildings pay for it. | A grey-wash river with white banks draws itself along the left of the track; the buildings stand. | Pale liquid sheets spread over the ground and between the rails, a few vertical drips; the buildings are not visibly draining. | **partly** | There is water where the price says, but it reads as a flood, not the buildings paying. |
+| n003 | Light the trains' lamps, for one night. | Both trains glow in warm cream halos, lamps lit, rain thinning. | The trains are gone inside two glows, replaced by looping ink ribbons, like wicks drawn into the light. | **yes** | The trains visibly unspool into their own light: the price is legible without the text. |
+| n004 | Let the near train run, and never stop. | A new, long cream train runs in along the right-hand rails; the halos are gone (the once-only lamps paid once). | The trains have vanished; one small glow at the vanishing point, a dark smear along the right rails. | **partly** | The smear on the rails is there, but the train has already gone rather than running while it smears. |
+| n005 | Bring the birds back. | A flock of white birds sweeps in a line across the black sky; the cream train stays. | Black spoon-shaped blobs on the wires dripping white threads; puddles splashing below; a train has come back on the right. | **partly** | The dripping reads as paying in ink, but the blobs read as lamps or ladles, not birds. |
+| n006 (b1) | Let the river run dry. | The riverbed turns to bright bare paper; the top of the black sky melts into hanging drips; a sepia wash over the yard. | Nearly the same as its first frame: a small dark cracked patch in a puddle at the centre. | **no** | The cracks are too small, and the billed lane never had a dry bed to crack; it reads as no change. |
+| n007 | Make the train longer, and let my brother pay. | The train turns white and lengthens into a line of carriages; drips hang from the signal gantry. | The blob birds are mostly gone; long single drips from the wires; the right-hand train longer and greyer. | **partly** | It is longer and paler, but the thinning is slight and both lanes lengthen alike. |
+| n008 (b2) | Let the rain stop. | The sky turns white, the rain stops, the yard bright and dry; puddle ripples at the foot; the train gone. | Hardly changed from n007's last frame: a few pale vertical strokes; no rain hanging in the air. | **no** | No suspended rain; the billed lane had lost its rain by n002, so there was none to hold. |
+| n009 (b3) | Let nothing here ever change again. | Hardly changed: a pale wash patch on the bank. (Aptly still, by accident.) | Hardly changed: a small cloud puff at the right. No second sheet peels away. | **no** | The peeling layer, the whole price, does not appear. |
+| n010 | Let me stay here. | The train runs off toward the vanishing point; the right-hand buildings fade to pale wash; the yard empties. | The near rails at the foot of the frame break off in torn ends; the track beyond stays drawn. | **partly** | The broken near rails are the price, but small and only at the bottom edge. |
+
+**Count (controller's pre-read): 1 yes, 5 partly, 4 no.** If "partly" counts as no, that is 1 of 10, far under the kill rule's 6; even counting every "partly" it is 6, exactly the line. Gate P is at real risk.
+
+### Findings
+
+- **The two lanes are two worlds.** Each lane chains from its own lane's last frame, so the billed lane never carries a grant and the wished lane never carries a price. By n005 the left is a black-sky night with rain, a cream train and a flock of birds; the right is a grey day with flood sheets, glows and drips, and no rain (it fell out after n002). Side by side, the right reads as a different yard, not as the bill for the left. The price prompts describe the grant's state (rain, river, birds), but the input frame does not hold it, and 2 s is not long enough for the model to draw both the grant and the price. This is the biggest single reason for the "no" rows. A possible change, for the controller and Aaron, not tried: chain the billed lane from the **wished** lane's last frame of the same node (the price starts where the wish ends), or the parent's billed frame for the world and the same node's wished frame for the grant.
+- **Timing.** Every prompt says "over five seconds" and times the price at 2–3 s; a 2 s probe ends at the moment the price begins. n001's price (3 s) cannot show at all. The finals are 5 s; the probes under-show prices by design. Worth telling the blind viewer, or probing at 5 s for the nodes in doubt.
+- **Ink held, with drift.** Line drawing throughout, no photo-realism, no noise, no text on screen in any of the 40 frames. Drift on the wished lane: the grey sky inverted to solid black at n001 and stayed black to n007; warm cream entered with the n003 halos and stayed in the trains to n006 (sepia wash at n006); n007 went back to white and grey; n008 jumped to a bright, high-key comic look. The billed lane stayed grey line art, with cream glows.
+- **State drift in the image chain.** The once-only lamps (n003) are paid once on the wished lane (the halos are gone at n004), but on the billed lane a glow stays at the vanishing point from n004 to n010. The chain carries what the prompts no longer ask for. Also, the near train changes model between nodes (n004's cream train is a different train).
+- **The details the 4.0 log flagged:**
+  - s01 gravel and splashes: drawn, as dash marks on the gravel left of the track, and they stay as permanent hatching through every later wished frame.
+  - s03 warm-wash halos and colour: colour crept in, warm cream, on both lanes; it lingers on the wished lane to n006 and on the billed lane to n010.
+  - s05 twitching tails: the birds are still in flight at 2 s; none perch, so no tails. On the billed lane the birds are not legible as birds.
+  - s06 raindrops that leave no mark: not testable; the billed lane had no rain by then, and the dry bed is on the wished lane only.
+  - s09 the second sheet peeling away: not shown at all in 2 s.
+- **The chain carries.** Each node's first frame matches its parent's last frame on the same lane, so the drift accumulates as the thesis expects: the billed lane by n010 is a yard of flood sheets, drips, a glow and a broken track, all prices; the wished lane is a night yard of rain, rivers and trains, all wishes.
+- **Ledger.** After each node the CLI printed the branch's credits including what it inherited at the fork (b1 288 after n006; b2 and b3 336), and the trunk 336 after n010. Total spend 480 matches.
+- **Next:** Gate P (Aaron and one blind viewer, on the contact sheet and the clips). Nothing else bought.

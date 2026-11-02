@@ -80,16 +80,36 @@
       "id": "n001",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/genesis.png",
+          "frame_out": "world/frames/n001-billed-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n001-billed-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 1025600226,
+            "task_id": "dbd4bfad-e538-498a-b4ef-69b84e03a258"
+          }
         },
         "wished": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/genesis.png",
+          "frame_out": "world/frames/n001-wished-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n001-wished-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 1025600226,
+            "task_id": "3226430f-628f-4424-bfeb-2b0448f45874"
+          }
         }
       },
       "order": 1,
       "parent": null,
       "source": "seed",
-      "status": "unrendered",
+      "status": "probed",
       "t_grant": "2026-11-02T00:54:37.596Z",
       "t_price": "2026-11-02T00:54:40.596Z",
       "wish": {
@@ -128,16 +148,36 @@
       "id": "n002",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/n001-billed-probe-0-last.png",
+          "frame_out": "world/frames/n002-billed-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n002-billed-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 2046647731,
+            "task_id": "5aff29b2-7c49-462d-9dbb-d4e211fd9719"
+          }
         },
         "wished": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/n001-wished-probe-0-last.png",
+          "frame_out": "world/frames/n002-wished-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n002-wished-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 2046647731,
+            "task_id": "53e305b9-ffd6-4a6b-a519-f756982cce50"
+          }
         }
       },
       "order": 2,
       "parent": "n001",
       "source": "seed",
-      "status": "unrendered",
+      "status": "probed",
       "t_grant": "2026-11-02T00:54:54.758Z",
       "t_price": "2026-11-02T00:54:56.758Z",
       "wish": {
@@ -176,16 +216,36 @@
       "id": "n003",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/n002-billed-probe-0-last.png",
+          "frame_out": "world/frames/n003-billed-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n003-billed-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 2743304724,
+            "task_id": "8fa70b31-36c8-47ad-9217-137e366dee46"
+          }
         },
         "wished": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/n002-wished-probe-0-last.png",
+          "frame_out": "world/frames/n003-wished-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n003-wished-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 2743304724,
+            "task_id": "198598ee-14ba-4657-b718-d50eb41051f7"
+          }
         }
       },
       "order": 3,
       "parent": "n002",
       "source": "seed",
-      "status": "unrendered",
+      "status": "probed",
       "t_grant": "2026-11-02T00:55:17.589Z",
       "t_price": "2026-11-02T00:55:19.589Z",
       "wish": {
@@ -224,16 +284,36 @@
       "id": "n004",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/n003-billed-probe-0-last.png",
+          "frame_out": "world/frames/n004-billed-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n004-billed-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 3764352229,
+            "task_id": "67c50648-d2eb-4f10-b2ad-f3e79a43e105"
+          }
         },
         "wished": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/n003-wished-probe-0-last.png",
+          "frame_out": "world/frames/n004-wished-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n004-wished-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 3764352229,
+            "task_id": "673658d0-33a3-4117-84de-34050d37657a"
+          }
         }
       },
       "order": 4,
       "parent": "n003",
       "source": "seed",
-      "status": "unrendered",
+      "status": "probed",
       "t_grant": "2026-11-02T00:55:38.385Z",
       "t_price": "2026-11-02T00:55:40.385Z",
       "wish": {
@@ -272,16 +352,36 @@
       "id": "n005",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/n004-billed-probe-0-last.png",
+          "frame_out": "world/frames/n005-billed-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n005-billed-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 4191287390,
+            "task_id": "db7dcccf-10fb-4a55-84ca-14450bd7aca6"
+          }
         },
         "wished": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/n004-wished-probe-0-last.png",
+          "frame_out": "world/frames/n005-wished-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n005-wished-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 4191287390,
+            "task_id": "487cfb7f-f756-4592-a418-1adb5b0528d4"
+          }
         }
       },
       "order": 5,
       "parent": "n004",
       "source": "seed",
-      "status": "unrendered",
+      "status": "probed",
       "t_grant": "2026-11-02T00:55:56.919Z",
       "t_price": "2026-11-02T00:55:58.919Z",
       "wish": {
@@ -320,16 +420,36 @@
       "id": "n006",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/n005-billed-probe-0-last.png",
+          "frame_out": "world/frames/n006-billed-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n006-billed-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 896579247,
+            "task_id": "be22b09d-5d00-4752-872a-61ebfa04714b"
+          }
         },
         "wished": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/n005-wished-probe-0-last.png",
+          "frame_out": "world/frames/n006-wished-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n006-wished-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 896579247,
+            "task_id": "83b29f5b-ef7a-4210-962c-5a334b9f5836"
+          }
         }
       },
       "order": 6,
       "parent": "n005",
       "source": "seed",
-      "status": "unrendered",
+      "status": "probed",
       "t_grant": "2026-11-02T00:56:20.903Z",
       "t_price": "2026-11-02T00:56:22.903Z",
       "wish": {
@@ -368,16 +488,36 @@
       "id": "n007",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/n005-billed-probe-0-last.png",
+          "frame_out": "world/frames/n007-billed-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n007-billed-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 3201224640,
+            "task_id": "d38d2185-e812-48ed-a215-3e0a0db2abfc"
+          }
         },
         "wished": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/n005-wished-probe-0-last.png",
+          "frame_out": "world/frames/n007-wished-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n007-wished-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 3201224640,
+            "task_id": "42e1aaaa-684c-42b6-a8ce-0f766d819435"
+          }
         }
       },
       "order": 7,
       "parent": "n005",
       "source": "seed",
-      "status": "unrendered",
+      "status": "probed",
       "t_grant": "2026-11-02T00:56:41.248Z",
       "t_price": "2026-11-02T00:56:43.248Z",
       "wish": {
@@ -416,16 +556,36 @@
       "id": "n008",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/n007-billed-probe-0-last.png",
+          "frame_out": "world/frames/n008-billed-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n008-billed-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 1290813633,
+            "task_id": "1b175955-e4fd-45c4-871b-70a77d6fedf8"
+          }
         },
         "wished": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/n007-wished-probe-0-last.png",
+          "frame_out": "world/frames/n008-wished-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n008-wished-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 1290813633,
+            "task_id": "ad202b8d-6dca-4056-b731-9d127b64d90b"
+          }
         }
       },
       "order": 8,
       "parent": "n007",
       "source": "seed",
-      "status": "unrendered",
+      "status": "probed",
       "t_grant": "2026-11-02T00:57:09.478Z",
       "t_price": "2026-11-02T00:57:11.478Z",
       "wish": {
@@ -464,16 +624,36 @@
       "id": "n009",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/n007-billed-probe-0-last.png",
+          "frame_out": "world/frames/n009-billed-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n009-billed-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 1717748794,
+            "task_id": "8454579f-43ea-40d1-a236-ee1dc9a2156a"
+          }
         },
         "wished": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/n007-wished-probe-0-last.png",
+          "frame_out": "world/frames/n009-wished-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n009-wished-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 1717748794,
+            "task_id": "c8c965d3-5fb8-40c6-be82-2b0edb0ce54b"
+          }
         }
       },
       "order": 9,
       "parent": "n007",
       "source": "seed",
-      "status": "unrendered",
+      "status": "probed",
       "t_grant": "2026-11-02T00:57:35.346Z",
       "t_price": "2026-11-02T00:57:37.346Z",
       "wish": {
@@ -512,16 +692,36 @@
       "id": "n010",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/n007-billed-probe-0-last.png",
+          "frame_out": "world/frames/n010-billed-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n010-billed-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 297659592,
+            "task_id": "a18a4423-1f7c-49a7-91a2-4dd0cfcb07f4"
+          }
         },
         "wished": {
-          "frame_in": "world/frames/genesis.png"
+          "frame_in": "world/frames/n007-wished-probe-0-last.png",
+          "frame_out": "world/frames/n010-wished-probe-0-last.png",
+          "probe": {
+            "credits": 24,
+            "model": "gen4.5",
+            "path": "world/clips/n010-wished-probe-0.mp4",
+            "regen": 0,
+            "seconds": 2,
+            "seed": 297659592,
+            "task_id": "ded00d08-f221-4ca1-ab75-d0f04d3be572"
+          }
         }
       },
       "order": 10,
       "parent": "n007",
       "source": "seed",
-      "status": "unrendered",
+      "status": "probed",
       "t_grant": "2026-11-02T00:58:06.231Z",
       "t_price": "2026-11-02T00:58:08.231Z",
       "wish": {

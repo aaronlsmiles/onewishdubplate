@@ -17,6 +17,7 @@ Card: P02 · Started: 1 Nov 2026 · Public slug: onewishdubplate (cleared 1 Nov 
 | 0 | 1 Nov 2026 | Ten seeds, text only, both witness modes (21 Opus calls) | 2 of 3 forks (s06 accreted in both modes; reword); prices 8 inevitable / 2 plausible / 0 arbitrary per mode; one re-call, no errors; cache works | n/a | £0.77 |
 | eval | 2 Nov 2026 | `engine eval`: one 2 s Gen-4.5 probe on the genesis frame | 24 credits charged (24 estimated); 1280×720, 24 fps, 49 frames; the ink yard held, no text; 63 s wait | n/a (gate) | £0.19 |
 | seeds | 2 Nov 2026 | The real seeds run, readback, into the canonical `world/world.json` (10 Opus calls, no re-calls) | 3 of 3 forks (s06 → n002, s08 → n001, s09 → n004); prices 8 inevitable / 2 plausible / 0 arbitrary; state drift, prompt endings and paid_by fixed; ledger agrees by hand | yes (canonical world) | £0.35 |
+| 1 | 2 Nov 2026 | Probes: ten nodes, both lanes, 2 s | 20 calls, 480 credits charged (480 estimated), all exit 0; ink held, no text; controller's pre-read 1 yes / 5 partly / 4 no: the billed lane chains on its own and never carries the wish, and 2 s ends where the prices begin | Gate P pending | £3.80 |
 ## Run log
 | Date | Task | From | To | Why |
 |---|---|---|---|---|
@@ -34,6 +35,7 @@ Card: P02 · Started: 1 Nov 2026 · Public slug: onewishdubplate (cleared 1 Nov 
 | 2 Nov | Sub-plan B reviews, fixes, re-reviews | Opus 5.5 · high | as planned | Two fix rounds (money path: clip safety, `--adopt` provenance, spend-log refusals). |
 | 2 Nov | 3.5 eval (paid) | Opus 5.5 · medium | as planned | |
 | 2 Nov | 4.0 real seeds run | Opus 5.5 · medium | as planned | |
+| 2 Nov | 4.1 round 1 probes (paid) | Opus 5.5 · medium | as planned | |
 ## Decided after the freeze
 These add to the criteria above; they don't change them.
 - **The room's monthly ceiling: 2,000 credits** (about £16, 40 visitor wishes), a D1 month counter beside the daily caps; past it the room says so and makes no call. One var, `OWD_MONTHLY_CREDITS`.
@@ -47,8 +49,8 @@ These add to the criteria above; they don't change them.
 | W | 1 Nov | Readback, take only (no reword) |
 | S | 1 Nov | Seeds approved with s06 "Let the river run dry." and s10 "Let me stay here."; genesis panel est-line-2 |
 | T | 2 Nov | Credits and tier confirmed; go on the 24-credit eval |
-## Spend: £1.31 of £40 (Claude £1.12; Runway 24 credits ≈ £0.19) · £ per keeper: n/a
+## Spend: £5.11 of £40 (Claude £1.12; Runway 504 credits ≈ £3.99) · £ per keeper: n/a
 ## Links: demo · film · thesis · repo
 _None yet._
 ## Next
-Done 2 Nov: the seeds run wrote the canonical `world/world.json` (10 Claude calls, £0.35; s06 forked against n002). Next, round 1: probes for every node, both lanes, 2 s (48 credits a node, ~480), a contact sheet, findings in LOG.md, then **Gate P** (the kill rule).
+Done 2 Nov: round 1 probes, ten nodes, both lanes, 2 s (480 credits, £3.80); contact sheet at `world/clips/round1-contact-sheet.jpg` (local) with its key. Next, **Gate P** (the kill rule): Aaron and one blind viewer judge whether each right-hand probe reads as the price of the left. The controller's pre-read is 1 yes / 5 partly / 4 no; see LOG.md round 1 for why (the lanes chain separately; 2 s probes of 5 s prompts).
