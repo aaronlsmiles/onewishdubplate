@@ -60,3 +60,8 @@ ENV=(op run --env-file="$STUDIO/tools/onewishdubplate.env.op" --)
 ```
 
 Stop and ask if any rewish refuses on structure. The re-probe is ~600 credits; then a contact sheet, findings in LOG.md, and Gate P (Aaron and a blind Claude rater with decoys).
+
+## Departures
+
+- **`rewish --dry` writes its own files:** `runs/rewish-dry-<mode>-<UTC stamp>.md`, `runs/rewish-dry-answers.jsonl` and `rewish-dry:<mode>:<node>` labels, as `seeds run --dry` uses `round0`, so a dry run's answers never mix with a real run's. A real run writes the names above.
+- **`rewish` stops at the first failed answer too** (a decline, an invalid answer after its re-call, an API error): exit 1, the nodes before it stay saved, and the message gives `--from <node>` to resume. `seeds run` goes on past such a seed; a replay cannot, since every later request is built on this node.

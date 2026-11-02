@@ -38,18 +38,34 @@ function section(mode: WitnessMode, e: Entry): string {
   return [...head, ...witnessLines, "", ...body, ""].join("\n");
 }
 
+/** A transcript's title and first paragraph, when it is not a seeds run's (rewish). */
+export interface TranscriptHead {
+  title: string;
+  intro: string;
+}
+
 /** `real`: a seeds run that wrote world/world.json (the canonical world), not a dry round 0. */
-export function renderTranscript(mode: WitnessMode, entries: Entry[], world: World, calls: number, at: Date, real = false): string {
+export function renderTranscript(
+  mode: WitnessMode,
+  entries: Entry[],
+  world: World,
+  calls: number,
+  at: Date,
+  real = false,
+  head?: TranscriptHead,
+): string {
   const rows = world.branches.map((b) => {
     const t = ledger(world, b.id);
     return `| ${b.id} | ${b.from_node ?? "-"} | ${t.wishes} | ${t.standing} | ${t.charge_wishes} | ${t.credits} |`;
   });
   return [
-    real ? `# Seeds run · ${mode}` : `# Round 0 · ${mode}`,
+    head ? head.title : real ? `# Seeds run · ${mode}` : `# Round 0 · ${mode}`,
     "",
-    real
-      ? `Applied to world/world.json in order, on the trunk. No Runway call. ${entries.length} seeds, ${calls} arbiter calls (${ARBITER_MODEL}). Written ${at.toISOString()}.`
-      : `Text only: no Runway call, and world/world.json is not touched. ${entries.length} seeds, ${calls} arbiter calls (${ARBITER_MODEL}). Written ${at.toISOString()}.`,
+    head
+      ? `${head.intro} ${entries.length} nodes, ${calls} arbiter calls (${ARBITER_MODEL}). Written ${at.toISOString()}.`
+      : real
+        ? `Applied to world/world.json in order, on the trunk. No Runway call. ${entries.length} seeds, ${calls} arbiter calls (${ARBITER_MODEL}). Written ${at.toISOString()}.`
+        : `Text only: no Runway call, and world/world.json is not touched. ${entries.length} seeds, ${calls} arbiter calls (${ARBITER_MODEL}). Written ${at.toISOString()}.`,
     "",
     ...entries.map((e) => section(mode, e)),
     "## Ledger",
