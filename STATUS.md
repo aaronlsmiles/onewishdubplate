@@ -17,7 +17,8 @@ Card: P02 · Started: 1 Nov 2026 · Public slug: onewishdubplate (cleared 1 Nov 
 | 0 | 1 Nov 2026 | Ten seeds, text only, both witness modes (21 Opus calls) | 2 of 3 forks (s06 accreted in both modes; reword); prices 8 inevitable / 2 plausible / 0 arbitrary per mode; one re-call, no errors; cache works | n/a | £0.77 |
 | eval | 2 Nov 2026 | `engine eval`: one 2 s Gen-4.5 probe on the genesis frame | 24 credits charged (24 estimated); 1280×720, 24 fps, 49 frames; the ink yard held, no text; 63 s wait | n/a (gate) | £0.19 |
 | seeds | 2 Nov 2026 | The real seeds run, readback, into the canonical `world/world.json` (10 Opus calls, no re-calls) | 3 of 3 forks (s06 → n002, s08 → n001, s09 → n004); prices 8 inevitable / 2 plausible / 0 arbitrary; state drift, prompt endings and paid_by fixed; ledger agrees by hand | yes (canonical world) | £0.35 |
-| 1 | 2 Nov 2026 | Probes: ten nodes, both lanes, 2 s | 20 calls, 480 credits charged (480 estimated), all exit 0; ink held, no text; controller's pre-read 1 yes / 5 partly / 4 no: the billed lane chains on its own and never carries the wish, and 2 s ends where the prices begin | Gate P pending | £3.80 |
+| 1 | 2 Nov 2026 | Probes: ten nodes, both lanes, 2 s | 20 calls, 480 credits charged (480 estimated), all exit 0; ink held, no text; controller's pre-read 1 yes / 5 partly / 4 no: the billed lane chains on its own and never carries the wish, and 2 s ends where the prices begin | no: voided at Gate P (faulty instrument, not a strike) | £3.80 |
+| rewish | 2 Nov 2026 | `engine rewish --from n001` under one chain (sub-plan B2), readback, 13 Opus calls (3 re-calls on `taken_from`) | Structure unchanged at all ten nodes, clips kept; prices 7 inevitable / 3 plausible / 0 arbitrary; `price.at_seconds` 1 (n001, n003, n004, n010) or 2; all 20 prompts pass the timing, start-frame, ending, length and name checks; round 1's probes voided at Gate P (not a strike) | yes (answers for the re-probe) | £0.48 |
 ## Run log
 | Date | Task | From | To | Why |
 |---|---|---|---|---|
@@ -36,6 +37,7 @@ Card: P02 · Started: 1 Nov 2026 · Public slug: onewishdubplate (cleared 1 Nov 
 | 2 Nov | 3.5 eval (paid) | Opus 5.5 · medium | as planned | |
 | 2 Nov | 4.0 real seeds run | Opus 5.5 · medium | as planned | |
 | 2 Nov | 4.1 round 1 probes (paid) | Opus 5.5 · medium | as planned | |
+| 2 Nov | 4.2b rewish (paid) | Opus 5.5 · medium | as planned | |
 ## Decided after the freeze
 These add to the criteria above; they don't change them.
 - **The room's monthly ceiling: 2,000 credits** (about £16, 40 visitor wishes), a D1 month counter beside the daily caps; past it the room says so and makes no call. One var, `OWD_MONTHLY_CREDITS`.
@@ -49,8 +51,8 @@ These add to the criteria above; they don't change them.
 | W | 1 Nov | Readback, take only (no reword) |
 | S | 1 Nov | Seeds approved with s06 "Let the river run dry." and s10 "Let me stay here."; genesis panel est-line-2 |
 | T | 2 Nov | Credits and tier confirmed; go on the 24-credit eval |
-## Spend: £5.11 of £40 (Claude £1.12; Runway 504 credits ≈ £3.99) · £ per keeper: n/a
+## Spend: £5.59 of £40 (Claude £1.60; Runway 504 credits ≈ £3.99) · £ per keeper: n/a
 ## Links: demo · film · thesis · repo
 _None yet._
 ## Next
-Done 2 Nov: round 1 probes, ten nodes, both lanes, 2 s (480 credits, £3.80); contact sheet at `world/clips/round1-contact-sheet.jpg` (local) with its key. Next, **Gate P** (the kill rule): Aaron and one blind viewer judge whether each right-hand probe reads as the price of the left. The controller's pre-read is 1 yes / 5 partly / 4 no; see LOG.md round 1 for why (the lanes chain separately; 2 s probes of 5 s prompts).
+Done 2 Nov: Gate P voided round 1's probes (a faulty instrument, not a kill-rule strike) and moved to one chain and a promise (sub-plan B2); the rewish re-asked n001–n010 under the new house rules (13 calls, £0.48; LOG.md "Rewish"). Next, **the re-probe**: `engine render n001 --probe --regen --reason "round 1 re-probe: one chain (sub-plan B2)" --yes`, then n002 … n010 in order (wished 2 s + billed 3 s, 60 credits a node, ~600), then a contact sheet, findings, and Gate P (Aaron and a blind rater with decoys).

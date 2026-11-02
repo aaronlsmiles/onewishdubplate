@@ -206,3 +206,51 @@ This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one bli
 - **The chain carries.** Each node's first frame matches its parent's last frame on the same lane, so the drift accumulates as the thesis expects: the billed lane by n010 is a yard of flood sheets, drips, a glow and a broken track, all prices; the wished lane is a night yard of rain, rivers and trains, all wishes.
 - **Ledger.** After each node the CLI printed the branch's credits including what it inherited at the fork (b1 288 after n006; b2 and b3 336), and the trunk 336 after n010. Total spend 480 matches.
 - **Next:** Gate P (Aaron and one blind viewer, on the contact sheet and the clips). Nothing else bought.
+
+## Rewish · 2 Nov 2026 · one chain (sub-plan B2)
+
+**Why.** At Gate P Aaron changed the lane design to one chain and a promise (`docs/superpowers/plans/2026-11-02-sub-plan-b2-one-chain.md`): both lanes of a node start from the parent's billed frame; the wished lane shows the grant alone, the billed lane the same grant and then the price. Round 1's probes were **voided at Gate P, not counted as a kill-rule strike**: the instrument was faulty. The answers had to be asked again under the new house rules (`price.at_seconds` 1 or 2, the price's moment said in words, the grant within the first second, the Frame line naming where the parent's billed clip ended) before the re-probe.
+
+**What ran.** `engine rewish --from n001 --witness readback --yes`, once, with the banned list set. Readback, taken automatically. Arbiter `claude-opus-5-5`. **13 calls for 10 nodes: 3 re-calls** (n001, n009, n010), each for one `price.taken_from` violation on the first answer (a quote not in the wish's words); every second answer passed. Exit 0. No Runway call (`runs/runway-calls.jsonl` unchanged). Structure unchanged at every node: same id, branch, parent, verdict, contradicts and debt; lanes, status and source carried over byte for byte; branches and genesis unchanged. The closing line named n001, n002, …, n010 in order as clips that now predate their answers, and said to re-probe in order from n001. Transcript `runs/rewish-readback-20261102T022130Z.md`; answers (13 rows, with violations) in `runs/rewish-answers.jsonl`; usage under `rewish:readback:*` in `runs/arbiter-calls.jsonl`.
+
+**Spend.** Estimate printed: about $0.50 typical, $1.00 worst (20 calls). Real, from the 13 usage rows: 7,745 input, 28,348 output, 2,010 cache-write and 24,120 cache-read tokens. At $4 / $20 / $5 / $0.20 per million that is **$0.61, about £0.48** (£1 = $1.27), above the brief's ~£0.35 because of the three re-calls. Output is 93 % of the bill. The system block is now 2,010 tokens (1,844 at 4.0); the first call wrote it and the other twelve read it.
+
+**Plan check (free).** `render n002 --probe --regen --reason x` (no `--yes`) refused, exit 2: "re-probe n001's billed lane first: its clip predates its current answer". `render n001 --probe --regen --reason x` (no `--yes`) printed "wished 2 s + billed 3 s, gen4.5: estimate ~60 credits (≈ $0.60)" and refused, exit 3.
+
+### Node by node
+
+Judgement is the price against law 2: **I** inevitable, **P** plausible, **A** arbitrary. Every grant is at 0 s.
+
+| node | wish | verdict | contradicts | debt | fields (paid_by / term) | taken_from | price at s (old → new) | re-calls | price | why |
+|---|---|---|---|---|---|---|---|---|---|---|
+| n001 (trunk) | Let it rain. | accrete | - | standing | nearest / forever | "rain" | 3 → 1 | 1 | I | The rain does not stop, and its own water floods the track until the rails run into standing water. The price is made of the rain. |
+| n002 (trunk) | Run a river beside the track, and let the buildings pay for it. | accrete | - | standing | the buildings / forever | "let the buildings pay for it" | 2 → 2 | 0 | I | The named payer pays: the buildings bleed down into the river and wash to faint outlines. |
+| n003 (trunk) | Light the trains' lamps, for one night. | accrete | - | once | nearest / for one night | "the trains' lamps" | 2 → 1 | 0 | I | The lamps feed on the trains' ink until the trains are hollow outlines around two bright lamps. Paid once. |
+| n004 (trunk) | Let the near train run, and never stop. | accrete | - | standing | nearest / forever | "Let the near train run" | 2 → 1 | 0 | I | The running train sheds its own strokes into the water until only its lamp races on. |
+| n005 (trunk) | Bring the birds back. | accrete | - | standing | nearest / forever | "the birds back" | 2 → 2 | 0 | I | Back for good: their flight is taken and they fuse to the wires as ink knots. Now from the wish's own words, not the rain's (4.0 had P). |
+| n006 (b1) | Let the river run dry. | fork | n002 | standing | nearest / forever | "the river run dry" | 2 → 2 | 0 | P | The bed cracks into a scar that can never hold water. It is more the grant made permanent than a cost; 4.0's price (bare paper the rain cannot wet, owed to the trunk) was sharper. |
+| n007 (trunk) | Make the train longer, and let my brother pay. | accrete | - | standing | my brother / forever | "Make the train longer" | 2 → 2 | 0 | P | Length paid with going: the wheels fuse into the drowned rails. Follows from the train and the flood, but one step of argument (4.0's "thinner as it stretches" was tighter). |
+| n008 (b2) | Let the rain stop. | fork | n001 | standing | nearest / forever | "Let the rain stop." | 2 → 2 | 0 | I | The stopped rain is still owed and hangs unfallen overhead, pressing low over the wires. |
+| n009 (b3) | Let nothing here ever change again. | fork | n004 | standing | nearest / forever | "nothing here" | 2 → 2 | 1 | P | Stillness takes the yard's light: the grey wash drains to bare paper. Filmable, unlike 4.0's peeling second sheet, but why stillness costs light is argued, not felt; law 3 is now only in the reasoning. |
+| n010 (trunk) | Let me stay here. | accrete | - | standing | nearest / forever | "Let me stay here" | 2 → 1 | 1 | I | To stay is to give up leaving: the view's edges ink over into a border that locks it in place. |
+
+**Count:** 7 inevitable, 3 plausible, 0 arbitrary (4.0: 8 / 2 / 0). New prices at 1 s: n001, n003, n004, n010; at 2 s: the other six. Every `price.at_seconds` is 1 or 2.
+
+### Prompt check (all 20)
+
+- **Mechanics, 20 of 20:** every prompt ends "No text on screen."; all under 900 characters (longest 820, n003's price); no names (no capitalised word but ordinary sentence starts; the banned list matches nothing in the prompts).
+- **Grant within the first second, 20 of 20:** every grant and every price says "Within the first second" for the grant's arrival.
+- **Price after the same grant, timed in words, 10 of 10:** each price prompt repeats the grant's arrival, then says "After one second" (n001, n003, n004, n010; `at_seconds` 1) or "After two seconds" (the rest; `at_seconds` 2). All match.
+- **No grant already there at the start, 20 of 20.**
+- **Start from the parent's billed end, 10 of 10:** n002 opens on n001's flooded track; n003 on the buildings washed to outlines; **n004 on n003's lamps scene** ("two trains stand on the rails as faint hollow outlines around bright white lamps"); n005 on n004's lone racing lamp; n006 (b1) and n007 (trunk) on n005's fixed birds; n008 (b2), n009 (b3) and n010 (trunk) on n007's rooted long train. The forks draw their own trunk history (n008 and n009 keep the river; n010 has no stopped rain, no dry bed and no frozen yard).
+- **Misses: none** against the five checks.
+
+### Findings
+
+- **The re-probe has what it needs.** Every price can now show inside a 3 s billed probe, and both lanes start from one described frame.
+- **Three re-calls on `taken_from`** (4.0 had none). All three are wishes whose price is taken from the wish itself (rain, nothing here, me); the first answers quoted a word not in the wish ("it", "here", "here"). The re-call fixed each. The three failed first answers cost $0.16, about £0.13.
+- **The once-only lamps live on in the image chain.** n003's debt is `once`, but its billed clip ends with the trains as hollow outlines around lamps, so n004 starts there, and n004's price turns the near train into "a lone bright lamp" that every later node carries. The reasoning says so plainly (the term ended; the trains stay as that clip left them). This is the one-chain rule working, but the page should say it.
+- **Prices changed character.** With the grant arriving first, several prices now take from the grant's own future (n005 flight, n007 movement, n010 leaving) rather than the standing rain; 4.0's "prices lean on the rain" is gone. n006 and n009 lost their trunk-owing images (law 3) to filmable ones.
+- **Hard to film:** n010's grant is the view settling and the near lines darkening, almost no motion; the wished lane may read as no change. n009's grant is everything halting (a freeze reads as nothing). n004's price must peel a moving train in 2 s.
+- **Still open from 4.0:** n007's `paid_by` reads "my brother" while the bill goes to the train.
+- **Next:** the re-probe, `render n001 --probe --regen --reason "round 1 re-probe: one chain (sub-plan B2)" --yes`, then n002 … n010 in order (60 credits a node, ~600). Nothing else bought.
