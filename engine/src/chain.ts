@@ -1,14 +1,18 @@
 /**
  * Plans the next render for a node and a lane, and records a finished one. Pure (no node:*, no
- * process). Each lane chains by its own last frame:
- * - round 1 (probes): a node's probe starts from its parent's frame_out on that lane, which is the
- *   parent's probe last frame (the parent has no final yet);
- * - round 2 (finals): a node's final starts from its parent's final last frame, so the finals
- *   re-chain on finals as each one lands. A lane's frame_out is its final's last frame once it has
- *   a final, else its probe's.
- * A fork's first node has its from_node as parent (apply.ts), so a branch starts from the fork
- * point's lane frames. The first node starts from the genesis frame. D10: at_seconds is playback
- * only; it never reaches Runway.
+ * process). One real chain, and a promise each wish (sub-plan B2, Aaron's Gate P option 3): both
+ * lanes of a node start from the parent's *billed* frame, so left and right share a first frame
+ * and the price reads as the difference. The wished lane shows the grant alone (the promise); the
+ * billed lane shows the same grant and then the price, and only the billed lane chains on.
+ * - round 1 (probes): both lanes' probes start from the parent's billed frame_out, which is the
+ *   parent's billed probe last frame (the parent has no final yet);
+ * - round 2 (finals): both lanes' finals start from the parent's billed final last frame, so the
+ *   finals re-chain on billed finals as each one lands. A lane's frame_out is its final's last
+ *   frame once it has a final, else its probe's.
+ * The wished lane's own frame_out is still recorded (the page shows it), but nothing chains from
+ * it. A fork's first node has its from_node as parent (apply.ts), so a branch starts from the fork
+ * point's billed frame. The first node's lanes both start from the genesis frame. D10: at_seconds
+ * is playback only; it never reaches Runway.
  */
 import { nodeOf } from "./graph.ts";
 import type { Clip, Lane, Node, World } from "./schema.ts";
@@ -18,8 +22,20 @@ export type LaneName = "wished" | "billed";
 export type Kind = "probe" | "final";
 export const LANES: readonly LaneName[] = ["wished", "billed"];
 
-/** A probe is 2 s and a final 5 s, both Gen-4.5 (D12; P20's finding keeps Gen-4 Turbo for room drafts only). */
-export const SECONDS: Record<Kind, number> = { probe: 2, final: 5 };
+/**
+ * Clip lengths, all Gen-4.5 (D12; P20's finding keeps Gen-4 Turbo for room drafts only). A probe is
+ * 2 s on the wished lane and 3 s on the billed lane, so a price at 1 or 2 s shows for at least a
+ * second (sub-plan B2): 60 credits a node. A final is 5 s on both lanes: 120 credits a node.
+ */
+const LANE_SECONDS: Record<Kind, Record<LaneName, number>> = {
+  probe: { wished: 2, billed: 3 },
+  final: { wished: 5, billed: 5 },
+};
+
+export function secondsFor(kind: Kind, lane: LaneName): number {
+  return LANE_SECONDS[kind][lane];
+}
+
 export const RENDER_MODEL: VideoModel = "gen4.5";
 
 /** The next render cannot be planned as asked. The CLI exits 2. */
@@ -106,26 +122,34 @@ export interface RenderPlan {
   frameOut: string;
 }
 
-/** The frame a lane's next render starts from, or a PlanError naming what to render first. */
-function frameIn(world: World, node: Node, lane: LaneName, kind: Kind): string {
+/**
+ * The frame a node's next render starts from, the same for both lanes (one chain): the genesis
+ * frame for a root, else the parent's billed lane. A PlanError names what to render first.
+ */
+function frameIn(world: World, node: Node, kind: Kind): string {
   if (node.parent === null) return world.genesis.frame;
   const parent = nodeOf(world, node.parent);
-  const pl = parent.lanes[lane];
-  if (kind === "final" && !pl.final) {
-    throw new PlanError(`render ${parent.id}'s final on the ${lane} lane first: a final chains from its parent's final`);
+  const billed = parent.lanes.billed;
+  if (kind === "final" && !billed.final) {
+    throw new PlanError(
+      `render ${parent.id}'s final on the billed lane first: both of ${node.id}'s finals chain from its parent's billed final`,
+    );
   }
-  if (pl.frame_out === undefined) {
-    throw new PlanError(`render ${parent.id}'s probe on the ${lane} lane first: ${node.id} chains from its last frame`);
+  if (billed.frame_out === undefined) {
+    throw new PlanError(
+      `render ${parent.id}'s probe on the billed lane first: both of ${node.id}'s lanes chain from its billed last frame`,
+    );
   }
-  return pl.frame_out;
+  return billed.frame_out;
 }
 
 /**
  * Plan one lane's next clip. A filled slot needs `regen` (which increments its count); an empty
  * slot refuses it. A final needs the lane's probe first (D12) and may be regenerated once
- * (RegenCapError past that). A final's regeneration is also refused once a child has chained its
- * own final from this lane, since that final would be orphaned. Probes are previews: unlimited,
- * and a probe may be regenerated after its children's probes (Gate P re-probes).
+ * (RegenCapError past that). A billed final's regeneration is also refused once a child has a
+ * final on either lane, since both chained from it and would be orphaned; a wished final orphans
+ * nothing. Probes are previews: unlimited, and a probe may be regenerated after its children's
+ * probes (Gate P re-probes).
  * Seeds: a probe takes seedFor(node, regen); a final at regen 0 takes the lane's current probe
  * seed; a final's regeneration takes finalRegenSeed, distinct from the slot's earlier seeds.
  */
@@ -144,10 +168,12 @@ export function planRender(world: World, nodeId: string, lane: LaneName, kind: K
   if (regen && kind === "final" && slot && slot.regen >= FINAL_REGEN_MAX) {
     throw new RegenCapError();
   }
-  if (regen && kind === "final") {
-    const child = world.nodes.find((n) => n.parent === nodeId && n.lanes[lane].final !== undefined);
+  if (regen && kind === "final" && lane === "billed") {
+    const child = world.nodes.find((n) => n.parent === nodeId && LANES.some((l) => n.lanes[l].final !== undefined));
     if (child) {
-      throw new PlanError(`${child.id} already chains a final from ${nodeId}'s ${lane} lane; regenerating ${nodeId}'s final would orphan it`);
+      throw new PlanError(
+        `${child.id} already chains a final from ${nodeId}'s billed lane; regenerating ${nodeId}'s billed final would orphan it`,
+      );
     }
   }
   const n = slot ? slot.regen + 1 : 0;
@@ -162,10 +188,10 @@ export function planRender(world: World, nodeId: string, lane: LaneName, kind: K
     lane,
     kind,
     model: RENDER_MODEL,
-    seconds: SECONDS[kind],
+    seconds: secondsFor(kind, lane),
     seed,
     regen: n,
-    frameIn: frameIn(world, node, lane, kind),
+    frameIn: frameIn(world, node, kind),
     promptText,
     clip: clipPath(nodeId, lane, kind, n),
     frameOut: lastFramePath(nodeId, lane, kind, n),

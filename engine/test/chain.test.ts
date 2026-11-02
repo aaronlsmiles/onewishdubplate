@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PlanError, RegenCapError, finalRegenSeed, nodeStatus, planRender, recordRender, seedFor } from "../src/chain.ts";
+import { PlanError, RegenCapError, finalRegenSeed, nodeStatus, planRender, recordRender, secondsFor, seedFor } from "../src/chain.ts";
 import type { Kind, LaneName } from "../src/chain.ts";
 import { nodeOf } from "../src/graph.ts";
 import { ledger } from "../src/ledger.ts";
@@ -98,28 +98,67 @@ describe("planRender", () => {
     expect(nodeOf(w, "n001").lanes.billed.probe?.regen).toBe(3);
   });
 
-  it("round 1: a probe chains from the parent's probe last frame, lane by lane", () => {
+  it("probe seconds per lane: wished 2, billed 3 (so at least 1 s of price shows); finals 5 on both", () => {
+    expect(secondsFor("probe", "wished")).toBe(2);
+    expect(secondsFor("probe", "billed")).toBe(3);
+    expect(secondsFor("final", "wished")).toBe(5);
+    expect(secondsFor("final", "billed")).toBe(5);
     let w = threeWishes();
-    expect(() => planRender(w, "n002", "wished", "probe", false)).toThrow("render n001's probe on the wished lane first");
-    w = render(w, "n001", "wished", "probe");
-    expect(planRender(w, "n002", "wished", "probe", false).frameIn).toBe("world/frames/n001-wished-probe-0-last.png");
-    expect(() => planRender(w, "n002", "billed", "probe", false)).toThrow(PlanError);
+    expect(planRender(w, "n001", "wished", "probe", false).seconds).toBe(2);
+    expect(planRender(w, "n001", "billed", "probe", false).seconds).toBe(3);
+    w = both(w, "n001", "probe");
+    expect(nodeOf(w, "n001").lanes.billed.probe?.seconds).toBe(3);
+    expect(planRender(w, "n001", "wished", "final", false).seconds).toBe(5);
+    expect(planRender(w, "n001", "billed", "final", false).seconds).toBe(5);
   });
 
-  it("round 2: a final re-chains from the parent's final last frame, never its probe", () => {
+  it("one chain: both lanes of a child start from the parent's billed probe last frame", () => {
+    const w = both(threeWishes(), "n001", "probe");
+    const wished = planRender(w, "n002", "wished", "probe", false);
+    const billed = planRender(w, "n002", "billed", "probe", false);
+    expect(wished.frameIn).toBe("world/frames/n001-billed-probe-0-last.png");
+    expect(billed.frameIn).toBe(wished.frameIn);
+  });
+
+  it("a wished probe refuses until the parent's billed probe exists, even when the parent's wished probe does", () => {
+    let w = threeWishes();
+    expect(() => planRender(w, "n002", "wished", "probe", false)).toThrow("render n001's probe on the billed lane first");
+    w = render(w, "n001", "wished", "probe");
+    expect(() => planRender(w, "n002", "wished", "probe", false)).toThrow("render n001's probe on the billed lane first");
+    expect(() => planRender(w, "n002", "billed", "probe", false)).toThrow(PlanError);
+    w = render(w, "n001", "billed", "probe");
+    expect(planRender(w, "n002", "wished", "probe", false).frameIn).toBe("world/frames/n001-billed-probe-0-last.png");
+  });
+
+  it("the wished lane's own frame_out is recorded, but nothing chains from it", () => {
+    let w = both(threeWishes(), "n001", "probe");
+    expect(nodeOf(w, "n001").lanes.wished.frame_out).toBe("world/frames/n001-wished-probe-0-last.png");
+    w = render(w, "n001", "wished", "probe", true); // a wished re-probe moves no child's input
+    expect(planRender(w, "n002", "wished", "probe", false).frameIn).toBe("world/frames/n001-billed-probe-0-last.png");
+  });
+
+  it("round 2: both lanes' finals re-chain from the parent's billed final, never its probe or its wished final", () => {
     let w = both(both(threeWishes(), "n001", "probe"), "n002", "probe");
     w = render(w, "n002", "wished", "probe", true); // a re-probe is fine (Gate P)
-    expect(() => planRender(w, "n002", "wished", "final", false)).toThrow("render n001's final on the wished lane first");
-    w = both(w, "n001", "final");
-    expect(nodeOf(w, "n001").lanes.wished.frame_out).toBe("world/frames/n001-wished-final-0-last.png");
-    expect(planRender(w, "n002", "wished", "final", false).frameIn).toBe("world/frames/n001-wished-final-0-last.png");
+    expect(() => planRender(w, "n002", "wished", "final", false)).toThrow("render n001's final on the billed lane first");
+    w = render(w, "n001", "wished", "final");
+    expect(() => planRender(w, "n002", "wished", "final", false)).toThrow("render n001's final on the billed lane first");
+    expect(() => planRender(w, "n002", "billed", "final", false)).toThrow("render n001's final on the billed lane first");
+    w = render(w, "n001", "billed", "final");
+    expect(nodeOf(w, "n001").lanes.billed.frame_out).toBe("world/frames/n001-billed-final-0-last.png");
+    for (const lane of ["wished", "billed"] as const) {
+      expect(planRender(w, "n002", lane, "final", false).frameIn).toBe("world/frames/n001-billed-final-0-last.png");
+    }
   });
 
-  it("a fork's first node starts from its from_node's lane frames", () => {
+  it("a fork's first node (its parent on another branch) chains both lanes from its from_node's billed frame", () => {
     let w = threeWishes(); // b1 opens at n002 with n003
     w = both(both(w, "n001", "probe"), "n002", "probe");
     expect(nodeOf(w, "n003").branch).toBe("b1");
-    expect(planRender(w, "n003", "billed", "probe", false).frameIn).toBe("world/frames/n002-billed-probe-0-last.png");
+    expect(nodeOf(w, "n002").branch).toBe("trunk");
+    for (const lane of ["wished", "billed"] as const) {
+      expect(planRender(w, "n003", lane, "probe", false).frameIn).toBe("world/frames/n002-billed-probe-0-last.png");
+    }
   });
 
   it("a filled slot needs --regen, and an empty one refuses it", () => {
@@ -137,10 +176,22 @@ describe("planRender", () => {
     expect(p.clip).toBe("world/clips/n001-wished-probe-1.mp4");
   });
 
-  it("refuses to regenerate a final once a child has chained its own final from it", () => {
+  it("refuses to regenerate a billed final once a child has a final on either lane: both chained from it", () => {
+    let w = both(both(threeWishes(), "n001", "probe"), "n002", "probe");
+    w = both(w, "n001", "final");
+    const wishedOnly = render(w, "n002", "wished", "final");
+    expect(() => planRender(wishedOnly, "n001", "billed", "final", true)).toThrow(
+      "n002 already chains a final from n001's billed lane; regenerating n001's billed final would orphan it",
+    );
+    const billedOnly = render(w, "n002", "billed", "final");
+    expect(() => planRender(billedOnly, "n001", "billed", "final", true)).toThrow("would orphan it");
+    expect(planRender(w, "n001", "billed", "final", true).regen).toBe(1); // no child final yet
+  });
+
+  it("regenerating a wished final orphans nothing, so it has no child check", () => {
     let w = both(both(threeWishes(), "n001", "probe"), "n002", "probe");
     w = both(both(w, "n001", "final"), "n002", "final");
-    expect(() => planRender(w, "n001", "wished", "final", true)).toThrow("n002 already chains a final from n001's wished lane");
+    expect(planRender(w, "n001", "wished", "final", true).regen).toBe(1);
     expect(planRender(w, "n002", "wished", "final", true).regen).toBe(1);
   });
 });

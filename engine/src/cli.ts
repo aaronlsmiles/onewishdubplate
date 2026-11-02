@@ -17,7 +17,7 @@ import {
 import type { ArbiterClient, ArbiterRequest } from "./arbiter.ts";
 import { BannedListError, bannedHits, maskBanned, maskDeep } from "./banned.ts";
 import { loadBannedFromEnv } from "./banned-node.ts";
-import { LANES, PlanError, RENDER_MODEL, RegenCapError, SECONDS, SlotFilledError, planRender, recordRender } from "./chain.ts";
+import { LANES, PlanError, RENDER_MODEL, RegenCapError, SlotFilledError, planRender, recordRender } from "./chain.ts";
 import type { Kind, LaneName, RenderPlan, Rendered } from "./chain.ts";
 import { FrameError, firstFrame, lastFrame } from "./frames.ts";
 import { nodeOf, ownNodes } from "./graph.ts";
@@ -98,8 +98,9 @@ const USAGE = `usage:
   --yes  required for any command that makes paid calls; without it the cost is printed and nothing runs
   seeds run without --dry writes the canonical world/world.json, one seed after another on the trunk;
          it refuses a world that already has nodes (--force moves it aside first, unless it has clips)
-  render  Gen-4.5 from each lane's current frame: --probe 2 s, --final 5 s, 12 credits a second; both lanes
-          by default. --regen needs --reason, and so does repeating a call the spend log already has.
+  render  Gen-4.5, 12 credits a second; both lanes by default, and both start from the parent's billed frame
+          (one chain: only the billed lane chains on). --probe: wished 2 s + billed 3 s (60 credits);
+          --final: 5 s each (120). --regen needs --reason, and so does repeating a call the spend log already has.
           A final may be regenerated once (D12); probes as often as Gate P needs. It never overwrites a clip on disk.
   --adopt  free, no call: record a clip already paid for and on disk, from the spend log (a lost last
            frame, a clip fetched with the studio's fetch). Only a clip whose own final or fetch row is the
@@ -508,6 +509,8 @@ function spendOrNull(deps: CliDeps): { rows: SpendRow[]; spent: number } | null 
 /** The neutral eval prompt: no wish, no names, the house rules' ending. */
 export const EVAL_PROMPT = "The ink drawing holds still while a light breeze moves the overhead wires a little; the camera holds still. No text on screen.";
 export const EVAL_SEED = 1;
+/** eval keeps the 2 s probe it was first run with (24 credits). */
+export const EVAL_SECONDS = 2;
 
 interface Prepared {
   plan: RenderPlan;
@@ -768,7 +771,7 @@ async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promi
     requireYes(
       { yes: values.yes, maxCredits, spent, hardStop: HARD_STOP_CREDITS },
       total,
-      `render ${nodeId} ${kind} (${lanes.join(" + ")}: ${lanes.length} × ${SECONDS[kind]} s ${RENDER_MODEL})`,
+      `render ${nodeId} ${kind} (${plans.map((p) => `${p.lane} ${p.seconds} s`).join(" + ")}, ${RENDER_MODEL})`,
       deps.err,
     );
   } catch (e) {
@@ -1011,18 +1014,18 @@ async function cmdEval(args: string[], deps: CliDeps, banned: RegExp[]): Promise
   }
   let body: ImageToVideoBody;
   try {
-    body = imageToVideoBody({ model: RENDER_MODEL, promptImage: pngDataUri(input), promptText: EVAL_PROMPT, duration: SECONDS.probe, seed: EVAL_SEED });
+    body = imageToVideoBody({ model: RENDER_MODEL, promptImage: pngDataUri(input), promptText: EVAL_PROMPT, duration: EVAL_SECONDS, seed: EVAL_SEED });
   } catch (e) {
     if (!(e instanceof RequestError)) throw e;
     deps.err(e.message);
     return EXIT.usage;
   }
-  const est = videoCredits(RENDER_MODEL, SECONDS.probe);
+  const est = videoCredits(RENDER_MODEL, EVAL_SECONDS);
   const log = spendOrNull(deps);
   if (log === null) return EXIT.refused;
   const { spent } = log;
   try {
-    requireYes({ yes: values.yes, maxCredits, spent, hardStop: HARD_STOP_CREDITS }, est, `eval (one ${SECONDS.probe} s ${RENDER_MODEL} probe on the genesis frame)`, deps.err);
+    requireYes({ yes: values.yes, maxCredits, spent, hardStop: HARD_STOP_CREDITS }, est, `eval (one ${EVAL_SECONDS} s ${RENDER_MODEL} probe on the genesis frame)`, deps.err);
   } catch (e) {
     if (e instanceof SpendRefused) return EXIT.refused;
     throw e;

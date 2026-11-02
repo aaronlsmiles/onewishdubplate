@@ -78,7 +78,7 @@ describe("engine render: the spend guard", () => {
     const t = await setup();
     expect(await main(RENDER, t.deps)).toBe(3);
     expect(t.err).toEqual([
-      "render n001 probe (wished + billed: 2 × 2 s gen4.5): estimate ~48 credits (≈ $0.48)",
+      "render n001 probe (wished 2 s + billed 3 s, gen4.5): estimate ~60 credits (≈ $0.60)",
       "Refusing to spend without --yes. Show Aaron the estimate; re-run with --yes after his go.",
     ]);
     expect(t.built()).toBe(0);
@@ -104,7 +104,7 @@ describe("engine render: the spend guard", () => {
     writeFileSync(join(t.cwd, "runs/runway-calls.jsonl"), log.map((r) => JSON.stringify(r)).join("\n") + "\n");
     expect(await main([...RENDER, "--yes"], t.deps)).toBe(3);
     expect(t.err[1]).toBe(
-      "Refusing: 6960 credits are already logged in runs/runway-calls.jsonl; this estimate would take the total to 7008, past the hard stop of 7000.",
+      "Refusing: 6960 credits are already logged in runs/runway-calls.jsonl; this estimate would take the total to 7020, past the hard stop of 7000.",
     );
     expect(t.built()).toBe(0);
     expect(t.rw.creates).toHaveLength(0);
@@ -145,7 +145,7 @@ describe("engine render: the spend guard", () => {
 });
 
 describe("engine render: a probe on both lanes", () => {
-  it("renders both lanes from the genesis frame, logs six rows, downloads, extracts last frames and saves the world", async () => {
+  it("renders both lanes from the genesis frame (wished 2 s, billed 3 s), logs six rows, downloads, extracts last frames and saves the world", async () => {
     const t = await setup([OK(), OK()]);
     expect(await main([...RENDER, "--yes"], t.deps)).toBe(0);
     const w = t.read();
@@ -157,7 +157,7 @@ describe("engine render: a probe on both lanes", () => {
         path: `world/clips/n001-${lane}-probe-0.mp4`,
         task_id: lane === "wished" ? "task-1" : "task-2",
         model: "gen4.5",
-        seconds: 2,
+        seconds: lane === "wished" ? 2 : 3,
         seed: seedFor("n001", 0),
         credits: 24,
         regen: 0,
@@ -169,9 +169,10 @@ describe("engine render: a probe on both lanes", () => {
     }
     const [wished, billed] = t.rw.creates;
     expect(wished?.body).toMatchObject({ model: "gen4.5", ratio: "1280:720", duration: 2, seed: seedFor("n001", 0), promptText: n.arbiter.grant.prompt });
-    expect(billed?.body).toMatchObject({ seed: seedFor("n001", 0), promptText: n.arbiter.price.prompt });
+    expect(billed?.body).toMatchObject({ duration: 3, seed: seedFor("n001", 0), promptText: n.arbiter.price.prompt });
     expect(wished?.body.promptImage).toBe(`data:image/png;base64,${readFileSync(GENESIS).toString("base64")}`);
     expect(t.rows().map((r) => r.event)).toEqual(["pre", "created", "final", "pre", "created", "final"]);
+    expect(t.rows()[3]).toMatchObject({ label: "render:n001:billed:probe:0", our_estimate: 36 });
     expect(t.rows()[0]).toMatchObject({
       label: "render:n001:wished:probe:0",
       our_estimate: 24,
@@ -190,13 +191,27 @@ describe("engine render: a probe on both lanes", () => {
     expect(await main([...RENDER, "--lane", "sideways", "--yes"], t.deps)).toBe(2);
   });
 
-  it("chains the next node from the last frames, and a final needs the parent's final", async () => {
+  it("chains both lanes of the next node from the parent's billed last frame, and a final needs the parent's billed final", async () => {
     const t = await setup([OK(), OK(), OK(), OK()]);
     expect(await main([...RENDER, "--yes"], t.deps)).toBe(0);
     expect(await main(["render", "n002", "--probe", "--yes"], t.deps)).toBe(0);
-    expect(nodeOf(t.read(), "n002").lanes.billed.frame_in).toBe("world/frames/n001-billed-probe-0-last.png");
+    const n2 = nodeOf(t.read(), "n002");
+    expect(n2.lanes.billed.frame_in).toBe("world/frames/n001-billed-probe-0-last.png");
+    expect(n2.lanes.wished.frame_in).toBe("world/frames/n001-billed-probe-0-last.png");
+    const [, , wished, billed] = t.rw.creates;
+    expect(wished?.body.promptImage).toBe(billed?.body.promptImage); // left and right share a first frame
     expect(await main(["render", "n002", "--final", "--yes"], t.deps)).toBe(2);
-    expect(t.err.at(-1)).toContain("render n001's final on the wished lane first");
+    expect(t.err.at(-1)).toContain("render n001's final on the billed lane first");
+  });
+
+  it("a final on both lanes is 5 s each: the estimate is 120 credits", async () => {
+    const t = await setup([OK(), OK()]);
+    expect(await main([...RENDER, "--yes"], t.deps)).toBe(0);
+    const before = t.err.length;
+    expect(await main(["render", "n001", "--final"], t.deps)).toBe(3);
+    expect(t.err[before]).toBe("render n001 final (wished 5 s + billed 5 s, gen4.5): estimate ~120 credits (≈ $1.20)");
+    expect(await main(["render", "n001", "--final", "--lane", "billed"], t.deps)).toBe(3);
+    expect(t.err.at(-2)).toBe("render n001 final (billed 5 s, gen4.5): estimate ~60 credits (≈ $0.60)");
   });
 
   it("asks for exactly one of --probe or --final", async () => {
@@ -652,7 +667,7 @@ describe("engine render --adopt: provenance and the chain", () => {
     expect(t.err.at(-1)).toContain("task-1");
   });
 
-  it("refuses (exit 3) a stale chain input: the parent's final was regenerated after the child's call", async () => {
+  it("refuses (exit 3) a stale chain input: the parent's billed final was regenerated after the child's call", async () => {
     const t = await setup([OK(), OK(), OK(), OK(), OK(60), OK(60), OK(60), OK(60)]);
     expect(await main([...RENDER, "--yes"], t.deps)).toBe(0);
     expect(await main(["render", "n002", "--probe", "--yes"], t.deps)).toBe(0);
@@ -660,13 +675,46 @@ describe("engine render --adopt: provenance and the chain", () => {
     mkdirSync(join(t.cwd, "world/frames/n002-wished-final-0-last.png"), { recursive: true });
     expect(await main(["render", "n002", "--final", "--lane", "wished", "--yes"], t.deps)).toBe(1); // paid, not recorded
     rmdirSync(join(t.cwd, "world/frames/n002-wished-final-0-last.png"));
-    expect(await main(["render", "n001", "--final", "--lane", "wished", "--regen", "--reason", "a sign", "--yes"], t.deps)).toBe(0);
+    expect(await main(["render", "n001", "--final", "--lane", "billed", "--regen", "--reason", "a sign", "--yes"], t.deps)).toBe(0);
     expect(await main(["render", "n002", "--final", "--lane", "wished", "--adopt"], t.deps)).toBe(3);
     const line = t.err.at(-1) ?? "";
-    expect(line).toContain("world/frames/n001-wished-final-0-last.png");
-    expect(line).toContain("world/frames/n001-wished-final-1-last.png");
+    expect(line).toContain("world/frames/n001-billed-final-0-last.png");
+    expect(line).toContain("world/frames/n001-billed-final-1-last.png");
     expect(line).toContain("the parent changed after the call");
     expect(nodeOf(t.read(), "n002").lanes.wished.final).toBeUndefined();
+  });
+
+  it("a wished-lane adopt checks its input against the parent's billed frame: a billed re-probe makes it stale, a wished one does not", async () => {
+    const t = await setup([OK(), OK(), OK(), OK(), OK()]);
+    expect(await main([...RENDER, "--yes"], t.deps)).toBe(0);
+    mkdirSync(join(t.cwd, "world/frames/n002-wished-probe-0-last.png"), { recursive: true });
+    expect(await main(["render", "n002", "--probe", "--lane", "wished", "--yes"], t.deps)).toBe(1); // paid, not recorded
+    rmdirSync(join(t.cwd, "world/frames/n002-wished-probe-0-last.png"));
+    expect(t.rows().at(-3)).toMatchObject({ event: "pre", meta: { node: "n002", lane: "wished", frame_in: "world/frames/n001-billed-probe-0-last.png" } });
+    // The parent's wished lane moving changes nothing for the child.
+    expect(await main([...RENDER, "--lane", "wished", "--regen", "--reason", "sign", "--yes"], t.deps)).toBe(0);
+    // The parent's billed lane moving does: the child's input is now n001's billed probe 1.
+    expect(await main([...RENDER, "--lane", "billed", "--regen", "--reason", "match", "--yes"], t.deps)).toBe(0);
+    expect(await main(["render", "n002", "--probe", "--lane", "wished", "--adopt"], t.deps)).toBe(3);
+    const line = t.err.at(-1) ?? "";
+    expect(line).toContain("the parent changed after the call");
+    expect(line).toContain("world/frames/n001-billed-probe-0-last.png");
+    expect(line).toContain("world/frames/n001-billed-probe-1-last.png");
+    expect(nodeOf(t.read(), "n002").lanes.wished.probe).toBeUndefined();
+  });
+
+  it("a wished-lane adopt is recorded when only the parent's wished lane moved", async () => {
+    const t = await setup([OK(), OK(), OK(), OK()]);
+    expect(await main([...RENDER, "--yes"], t.deps)).toBe(0);
+    mkdirSync(join(t.cwd, "world/frames/n002-wished-probe-0-last.png"), { recursive: true });
+    expect(await main(["render", "n002", "--probe", "--lane", "wished", "--yes"], t.deps)).toBe(1);
+    rmdirSync(join(t.cwd, "world/frames/n002-wished-probe-0-last.png"));
+    expect(await main([...RENDER, "--lane", "wished", "--regen", "--reason", "sign", "--yes"], t.deps)).toBe(0);
+    expect(await main(["render", "n002", "--probe", "--lane", "wished", "--adopt"], t.deps)).toBe(0);
+    expect(nodeOf(t.read(), "n002").lanes.wished).toMatchObject({
+      frame_in: "world/frames/n001-billed-probe-0-last.png",
+      probe: { task_id: "task-3", seconds: 2 },
+    });
   });
 
   it("refuses a stale chain input when the frame file changed under the same path (input_sha256)", async () => {
