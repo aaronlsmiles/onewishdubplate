@@ -83,7 +83,7 @@ describe("engine seeds run (real): the canonical world", () => {
     const frame = (i: number) => /^Frame: (.*)$/m.exec(userText(t.client.calls[i] as ArbiterParams))?.[1] ?? "";
     expect(frame(0)).toBe(GENESIS_FRAME_LINE);
     const n1 = t.world().nodes[0];
-    expect(frame(1)).toBe(`The frame starts where n001's billed clip ended: ${n1?.arbiter.grant.text} Then: ${n1?.arbiter.price.text}`);
+    expect(frame(1)).toBe(`${GENESIS_FRAME_LINE} The frame starts where n001's billed clip ended: ${n1?.arbiter.grant.text} Then: ${n1?.arbiter.price.text}`);
   });
 
   it("keeps the genesis of an existing empty world", async () => {

@@ -235,6 +235,15 @@ describe("clips remember their answer (answer_at)", () => {
     expect(() => planRender(legacy, "n002", "billed", "probe", false)).toThrow("re-probe n001's billed lane first");
   });
 
+  it("a final refuses while the node's own lane probe predates its current answer; a re-probe of that lane clears it", () => {
+    let w = both(threeWishes(), "n001", "probe");
+    w = reanswer(w, "n001", "2026-11-03T09:00:00.000Z");
+    expect(() => planRender(w, "n001", "billed", "final", false)).toThrow("re-probe n001's billed lane first: its probe predates its current answer");
+    w = render(w, "n001", "billed", "probe", true);
+    expect(planRender(w, "n001", "billed", "final", false).seed).toBe(seedFor("n001", 1));
+    expect(() => planRender(w, "n001", "wished", "final", false)).toThrow("re-probe n001's wished lane first");
+  });
+
   it("finals check the parent's billed final the same way", () => {
     let w = both(both(threeWishes(), "n001", "probe"), "n002", "probe");
     w = both(w, "n001", "final");

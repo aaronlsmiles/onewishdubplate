@@ -83,3 +83,8 @@ Fix round 2:
 - The arbiter's frame line describes the frame the wish starts from: the genesis line before any wish, else "The frame starts where <head>'s billed clip ended: <grant> Then: <price>" (head = the branch's last node; a fork's from_node). For wish, seeds run and rewish alike.
 - House rules: `price.prompt` names the moment in words ("after one second", "after two seconds"); the grant arrives within the first second in both prompts. The 3 s billed probe gives a price at 1 or 2 s room to show only if the model keeps that timing.
 - `askLogged` and `closeRun` are shared by seeds run and rewish; `renderTranscript` takes one options object.
+
+Fix round 3:
+
+- The frame line keeps the genesis scene on every request; after the first wish it adds "The frame starts where <head>'s billed clip ended: …" after it, on the same `Frame:` line.
+- A final refuses while the node's own lane probe predates its current answer (`answer_at` missing or not the node's `witnessed_at`): "re-probe <node>'s <lane> lane first".

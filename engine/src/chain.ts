@@ -174,6 +174,10 @@ export function planRender(world: World, nodeId: string, lane: LaneName, kind: K
   if (kind === "final" && !node.lanes[lane].probe) {
     throw new PlanError(`${nodeId} needs its probe on the ${lane} lane before its final (D12)`);
   }
+  // The final takes its probe's seed and previews it: a probe from an older answer previews the wrong prompt.
+  if (kind === "final" && node.lanes[lane].probe?.answer_at !== node.witnessed_at) {
+    throw new PlanError(`re-probe ${nodeId}'s ${lane} lane first: its probe predates its current answer`);
+  }
   if (regen && kind === "final" && slot && slot.regen >= FINAL_REGEN_MAX) {
     throw new RegenCapError();
   }

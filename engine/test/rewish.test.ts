@@ -256,13 +256,13 @@ describe("engine rewish: a world shaped like the real one", () => {
     expect(frame(0)).toBe(GENESIS_FRAME_LINE);
     // n004 after the once grant n003: n003's grant and price.
     expect(frame(3)).toBe(
-      "The frame starts where n003's billed clip ended: The trains' lamps come on. Then: The overhead wires give up their charge to the lamps and sag between the poles.",
+      `${GENESIS_FRAME_LINE} The frame starts where n003's billed clip ended: The trains' lamps come on. Then: The overhead wires give up their charge to the lamps and sag between the poles.`,
     );
     // n005, a fork made on the trunk: its from_node n004 is the head.
-    expect(frame(4)).toBe("The frame starts where n004's billed clip ended: The station bell rings. Then: The bell's rope frays.");
+    expect(frame(4)).toBe(`${GENESIS_FRAME_LINE} The frame starts where n004's billed clip ended: The station bell rings. Then: The bell's rope frays.`);
     // n006 (an accrete after the fork), n008 (a second fork from n006) and n009 all start from the trunk's head.
     expect(frame(5)).toContain("where n004's billed clip ended");
-    expect(frame(7)).toBe("The frame starts where n006's billed clip ended: The trains turn red. Then: The track rusts red.");
+    expect(frame(7)).toBe(`${GENESIS_FRAME_LINE} The frame starts where n006's billed clip ended: The trains turn red. Then: The track rusts red.`);
     expect(frame(8)).toContain("where n006's billed clip ended");
     expect(userText(t.client.calls[3] as ArbiterParams).split("\n").map((l) => l.split(":")[0])).toEqual([
       "Wish",

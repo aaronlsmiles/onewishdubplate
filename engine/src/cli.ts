@@ -155,13 +155,13 @@ function usd(n: number): string {
 
 /**
  * The frame a wish on `branch` starts from, in one line (the master plan's "lane's current frame"):
- * the genesis line before any wish, else the head's billed clip, which ends on its grant and then
- * its price. For a fork's first wish the head is its from_node.
+ * the genesis scene always, and after the first wish the head's billed clip, which ends on its
+ * grant and then its price. For a fork's first wish the head is its from_node.
  */
 function frameLine(world: World, branch: string): string {
   const h = head(world, branch);
   if (h === null) return GENESIS_FRAME_LINE;
-  return `The frame starts where ${h.id}'s billed clip ended: ${h.arbiter.grant.text} Then: ${h.arbiter.price.text}`;
+  return `${GENESIS_FRAME_LINE} The frame starts where ${h.id}'s billed clip ended: ${h.arbiter.grant.text} Then: ${h.arbiter.price.text}`;
 }
 
 function request(world: World, branch: string, wish: Wish, mode: WitnessMode): ArbiterRequest {
