@@ -81,3 +81,10 @@ The words are much the same; the difference is *when* they reach the wisher. In 
 - **What the reviews changed.** No path spent money without the guard, but a repeat could overwrite a paid clip, a paid clip that never reached the world had no free way in, and a long render could save over a wish made meanwhile. Now: a clip on disk is never overwritten; `--adopt` records a paid clip for free, only with proof from the log that the bytes are that task's and that its input frame is still the chain's; the world is reloaded before each save; a 408 or 409 on submit holds its estimate; one regeneration per final (D12); a final takes its probe's seed, so the probe judged at Gate P previews it.
 - **Checked by hand:** `engine eval` without `--yes` prints `~24 credits` and refuses (exit 3); `render` with no world exits 1. No key was in the environment.
 - **Spend this phase:** £0.
+
+### Eval · 2 Nov 2026
+
+- **One paid call** (Aaron's go at Gate T): `engine eval`, a 2 s Gen-4.5 image-to-video probe on the genesis frame, seed 1. Charged **24 credits** against 24 estimated. Task `8d6b9582-92aa-49cb-8182-3fbfa6d98fe4`, status SUCCEEDED; exit 0.
+- **Clip:** `world/clips/eval-20261102T003838Z.mp4`, 1280×720, 24 fps, 49 frames, 2.04 s, 1.95 MB; last frame saved. `world/world.json` untouched.
+- **Look:** the ink held over the 2 s. The railway yard stays clean black line on grey with a gentle push-in, the lines thickening a little by the last frame; no text appeared.
+- **Wait:** about 63 s wall clock from submit to clip on disk.
