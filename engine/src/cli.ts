@@ -18,7 +18,7 @@ import type { ArbiterClient, ArbiterRequest } from "./arbiter.ts";
 import { BannedListError, bannedHits, maskBanned, maskDeep } from "./banned.ts";
 import { loadBannedFromEnv } from "./banned-node.ts";
 import { LANES, PlanError, RENDER_MODEL, SECONDS, planRender, recordRender } from "./chain.ts";
-import type { Kind, LaneName, RenderPlan } from "./chain.ts";
+import type { Kind, LaneName, RenderPlan, Rendered } from "./chain.ts";
 import { FrameError, firstFrame, lastFrame } from "./frames.ts";
 import { nodeOf, ownNodes } from "./graph.ts";
 import { GENESIS_FRAME_LINE } from "./laws.ts";
@@ -31,15 +31,18 @@ import {
   RequestError,
   SpendLogError,
   SpendRefused,
+  estimate,
   imageToVideoBody,
   requireYes,
+  submitRefused,
   videoCredits,
 } from "./runway.ts";
-import type { ImageToVideoBody, RunwayClient, SpendRow } from "./runway.ts";
+import type { ImageToVideoBody, RunwayClient, SpendRow, VideoModel } from "./runway.ts";
 import {
   CallStopped,
   SPEND_LOG,
   downloadTo,
+  fetchCommand,
   fileSha256,
   paidImageToVideo,
   pngDataUri,
@@ -47,7 +50,7 @@ import {
   runwaySdk,
 } from "./runway-node.ts";
 import { WISH_MAX_CHARS, Wish as WishSchema, World as WorldSchema, WitnessMode, stripControls } from "./schema.ts";
-import type { ArbiterOut, Wish, World } from "./schema.ts";
+import type { ArbiterOut, Clip, Wish, World } from "./schema.ts";
 import { loadSeeds, seedWish } from "./seeds.ts";
 import { renderTranscript } from "./transcript.ts";
 import type { Entry } from "./transcript.ts";
@@ -85,6 +88,7 @@ const USAGE = `usage:
   engine seeds run <seeds.yaml> --witness readback|silent [--world PATH] [--force] --yes
   engine ledger [--branch ID] [--world PATH]
   engine render <node> --probe|--final [--lane wished|billed|both] [--regen] [--reason "..."] [--world PATH] [--max-credits N] --yes
+  engine render <node> --probe|--final [--lane wished|billed|both] --adopt [--task-id ID] [--world PATH]
   engine eval [--world PATH] [--max-credits N] --yes
   engine export [--world PATH] [--out DIR]
 
@@ -96,6 +100,9 @@ const USAGE = `usage:
          it refuses a world that already has nodes (--force moves it aside first, unless it has clips)
   render  Gen-4.5 from each lane's current frame: --probe 2 s, --final 5 s, 12 credits a second; both lanes
           by default. --regen needs --reason, and so does repeating a call the spend log already has.
+          It never overwrites a clip on disk.
+  --adopt  free, no call: record a clip already paid for and on disk, from the spend log (a lost last
+           frame, a download fetched by hand). --task-id ID adopts a fetched clip whose call timed out.
   eval    one 2 s Gen-4.5 probe on the genesis frame (24 credits); world.json is not touched
   --max-credits  refuse any paid Runway command whose estimate is above N (default ${DEFAULT_MAX_CREDITS})
   Hard stop: no Runway call runs once the credits in ${SPEND_LOG} plus its estimate would pass ${HARD_STOP_CREDITS}.
@@ -499,6 +506,87 @@ interface Prepared {
   inputSha: string;
 }
 
+/** One clip slot: a node, a lane, a kind and a regeneration number (a RenderPlan is one). */
+interface Slot {
+  node: string;
+  lane: LaneName;
+  kind: Kind;
+  regen: number;
+}
+
+/** The spend log's pre rows for one slot (matched on meta), oldest first. */
+function slotCalls(rows: readonly SpendRow[], s: Slot): SpendRow[] {
+  return rows.filter((r) => {
+    const m = r.meta as Record<string, unknown> | undefined;
+    return r.event === "pre" && m?.node === s.node && m.lane === s.lane && m.kind === s.kind && m.regen === s.regen;
+  });
+}
+
+/** The newest row of one event among one call's rows. */
+function lastEvent(rows: readonly SpendRow[], callId: unknown, event: string): SpendRow | undefined {
+  return rows.filter((r) => r.call_id === callId && r.event === event).at(-1);
+}
+
+function str(v: unknown): string | undefined {
+  return typeof v === "string" ? v : undefined;
+}
+
+/** The task a call made, from its final or created row. */
+function callTask(rows: readonly SpendRow[], callId: unknown): string | undefined {
+  return str(lastEvent(rows, callId, "final")?.task_id) ?? str(lastEvent(rows, callId, "created")?.task_id);
+}
+
+function adoptCommand(s: Slot, taskId?: string): string {
+  return `engine render ${s.node} --${s.kind} --lane ${s.lane} --adopt${taskId === undefined ? "" : ` --task-id ${taskId}`}`;
+}
+
+/** What became of an earlier call for this slot, and the way out (the repeat guard's message). */
+function earlierOutcome(deps: CliDeps, rows: readonly SpendRow[], pre: SpendRow, s: Slot & { clip: string }): string {
+  const id = pre.call_id;
+  const final = lastEvent(rows, id, "final");
+  const tid = callTask(rows, id);
+  const fetchThenAdopt = (t: string) =>
+    `fetch it first (${fetchCommand(t, resolve(deps.cwd, str(pre.out) ?? s.clip), resolve(deps.cwd, SPEND_LOG))}), then ${adoptCommand(s, t)}`;
+  if (final?.status === "SUCCEEDED") {
+    if (final.download_error !== undefined && tid !== undefined) return `it succeeded (task ${tid}) but its download failed: ${fetchThenAdopt(tid)}`;
+    return `it succeeded (task ${tid ?? "?"}) but is not in world.json: use --adopt to record it for free (${adoptCommand(s)})`;
+  }
+  if (final !== undefined) return `it failed (task ${tid ?? "?"}, ${String(final.status)}): send it again with --reason "..."`;
+  if (tid !== undefined && lastEvent(rows, id, "timeout")) return `it timed out (task ${tid}, not cancelled): ${fetchThenAdopt(tid)}`;
+  if (tid !== undefined && lastEvent(rows, id, "poll_error")) return `its poll failed (task ${tid}, not cancelled): ${fetchThenAdopt(tid)}`;
+  const se = lastEvent(rows, id, "submit_error");
+  if (se) {
+    return submitRefused(se.status)
+      ? `Runway refused it (HTTP ${String(se.status)}; no task was made): send it again with --reason "..."`
+      : `its submit failed (${se.status === 0 ? "no HTTP status" : `HTTP ${String(se.status)}`}) and may have reached Runway: check the dashboard, then send it again with --reason "..."`;
+  }
+  if (tid !== undefined) {
+    return `the log has no outcome for task ${tid}: check the dashboard; if it succeeded, ${fetchThenAdopt(tid)}; if not, send it again with --reason "..."`;
+  }
+  return `the log has no outcome for it: check the dashboard, then send it again with --reason "..."`;
+}
+
+function sameClip(a: Clip | undefined, b: Clip | undefined): boolean {
+  if (a === undefined || b === undefined) return a === b;
+  return a.regen === b.regen && a.task_id === b.task_id && a.path === b.path;
+}
+
+/**
+ * Reload world.json, check the slot still holds the clip the plan was made from (`basis`; empty if
+ * it was empty), then record and save. Returns the saved world, or null (nothing saved) if it changed.
+ */
+async function recordFresh(worldPath: string, basis: Clip | undefined, plan: RenderPlan, done: Rendered): Promise<World | null> {
+  const fresh = await loadWorld(worldPath);
+  if (!sameClip(basis, nodeOf(fresh, plan.node).lanes[plan.lane][plan.kind])) return null;
+  const next = recordRender(fresh, plan, done);
+  await saveWorld(worldPath, next);
+  return next;
+}
+
+function changedLine(plan: RenderPlan, taskId: string): string {
+  return `world.json changed while the call ran: ${plan.node}'s ${plan.lane} ${plan.kind} no longer holds what the plan was made from, so nothing was saved. The clip is on disk and logged (${plan.clip}, task ${taskId}); recover it with ${adoptCommand(plan)}`;
+}
+
 async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {
   const { values, positionals } = parse({
     args,
@@ -509,6 +597,8 @@ async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promi
       lane: { type: "string", default: "both" },
       regen: { type: "boolean", default: false },
       reason: { type: "string" },
+      adopt: { type: "boolean", default: false },
+      "task-id": { type: "string" },
       world: { type: "string", default: "world/world.json" },
       "max-credits": { type: "string" },
       yes: { type: "boolean", default: false },
@@ -528,6 +618,14 @@ async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promi
     values.lane === "both" ? [...LANES] : values.lane === "wished" || values.lane === "billed" ? [values.lane] : null;
   if (lanes === null) {
     deps.err("--lane must be wished, billed or both");
+    return EXIT.usage;
+  }
+  if (values["task-id"] !== undefined && !values.adopt) {
+    deps.err("--task-id goes with --adopt");
+    return EXIT.usage;
+  }
+  if (values.adopt && (values.regen || values.reason !== undefined)) {
+    deps.err("--adopt records a clip already paid for: it takes no --regen or --reason");
     return EXIT.usage;
   }
   const reason = stripControls(values.reason ?? "").trim();
@@ -550,6 +648,7 @@ async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promi
     deps.err(`no node "${nodeId}"`);
     return EXIT.usage;
   }
+  if (values.adopt) return await cmdAdopt(deps, worldPath, nodeId, kind, lanes, values["task-id"]);
   let plans: RenderPlan[];
   try {
     plans = lanes.map((l) => planRender(world, nodeId, l, kind, values.regen));
@@ -574,17 +673,19 @@ async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promi
   const log = spendOrNull(deps);
   if (log === null) return EXIT.refused;
   const { rows, spent } = log;
-  // A slot already sent once (failed, timed out or lost on download) is a new paid call: it needs a reason.
+  // A slot already sent once is a new paid call: it needs a reason, and the message says what became of the first.
   for (const p of plans) {
-    const earlier = rows.find((r) => {
-      const m = r.meta as Record<string, unknown> | undefined;
-      return r.event === "pre" && m?.node === p.node && m.lane === p.lane && m.kind === p.kind && m.regen === p.regen;
-    });
+    const earlier = slotCalls(rows, p).at(-1);
     if (earlier && reason === "") {
-      deps.err(
-        `${p.node} ${p.lane} ${p.kind} ${p.regen} was already sent once (call ${String(earlier.call_id)}); sending it again is a new paid call and needs --reason "..."`,
-      );
+      deps.err(`${p.node} ${p.lane} ${p.kind} ${p.regen} was already sent once (call ${String(earlier.call_id)}): ${earlierOutcome(deps, rows, earlier, p)}.`);
       return EXIT.usage;
+    }
+  }
+  // A paid clip is never overwritten, whatever the flags.
+  for (const p of plans) {
+    if (existsSync(resolve(deps.cwd, p.clip))) {
+      deps.err(`${p.clip} already exists: a paid clip is never overwritten. Record it with ${adoptCommand(p)}, or move it aside.`);
+      return EXIT.refused;
     }
   }
   let prepared: Prepared[];
@@ -623,6 +724,7 @@ async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promi
   }
   const runway = deps.runway();
   const callDeps = { runway, log: resolve(deps.cwd, SPEND_LOG), cwd: deps.cwd, err: deps.err, download: deps.download };
+  const basis = world; // every plan was made from this world
   for (const { plan, body, est, inputSha } of prepared) {
     const meta: Record<string, unknown> = {
       node: plan.node,
@@ -645,6 +747,7 @@ async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promi
     } catch (e) {
       if (e instanceof CallStopped) {
         deps.err(`${plan.node} ${plan.lane} ${plan.kind}: ${e.message}; the slot stays as it was in world.json.`);
+        if (e.fetchTask !== undefined) deps.err(`Once the clip is fetched, record it for free: ${adoptCommand(plan, e.fetchTask)}`);
         return e.code;
       }
       throw e;
@@ -653,11 +756,20 @@ async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promi
       await lastFrame(resolve(deps.cwd, plan.clip), resolve(deps.cwd, plan.frameOut));
     } catch (e) {
       if (!(e instanceof FrameError)) throw e;
-      deps.err(`${e.message}. The clip is saved at ${plan.clip} (task ${result.task_id}) but world.json is unchanged.`);
+      deps.err(
+        `${e.message}. The clip is saved at ${plan.clip} (task ${result.task_id}) and logged, but world.json is unchanged; fix the cause, then record it for free: ${adoptCommand(plan)}`,
+      );
       return EXIT.failed;
     }
-    world = recordRender(world, plan, { task_id: result.task_id, credits: result.cost_credits ?? est });
-    await saveWorld(worldPath, world);
+    const saved = await recordFresh(worldPath, nodeOf(basis, plan.node).lanes[plan.lane][plan.kind], plan, {
+      task_id: result.task_id,
+      credits: result.cost_credits ?? est,
+    });
+    if (saved === null) {
+      deps.err(changedLine(plan, result.task_id));
+      return EXIT.failed;
+    }
+    world = saved;
     deps.out(
       `${plan.node} ${plan.lane} ${plan.kind} ${plan.regen}: ${plan.clip} (${result.cost_credits ?? `~${est}`} credits); last frame ${plan.frameOut}`,
     );
@@ -666,6 +778,104 @@ async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promi
   deps.out(`${nodeId}: ${node.status}`);
   deps.out(totalsLine(world, node.branch));
   return EXIT.ok;
+}
+
+interface Adoptable {
+  taskId: string;
+  credits: number;
+  seed: number;
+  model: VideoModel;
+  frameIn: string;
+  clip: string;
+  /** Where the credits came from, for the output line. */
+  source: string;
+}
+
+/**
+ * The newest logged call for this slot that can be recorded: its final is SUCCEEDED and its clip
+ * (output_path, else the planned path) is on disk. With `taskId`, only that task's call; and when
+ * the log has no final for it (a timeout, a poll error, a lost process) but the clip was fetched by
+ * hand, it is recorded at the created row's estimated_cost_credits.
+ */
+function findAdoptable(deps: CliDeps, rows: readonly SpendRow[], plan: RenderPlan, taskId: string | undefined): Adoptable | null {
+  for (const pre of slotCalls(rows, plan).reverse()) {
+    const id = pre.call_id;
+    const tid = callTask(rows, id);
+    if (tid === undefined || (taskId !== undefined && tid !== taskId)) continue;
+    const final = lastEvent(rows, id, "final");
+    const created = lastEvent(rows, id, "created");
+    const clip = [str(final?.output_path), str(pre.out) ?? plan.clip].find((p) => p !== undefined && existsSync(resolve(deps.cwd, p)));
+    if (clip === undefined) continue;
+    const est = typeof pre.our_estimate === "number" ? pre.our_estimate : 0;
+    const cap = typeof created?.estimated_cost_credits === "number" ? created.estimated_cost_credits : null;
+    const model = typeof pre.model === "string" && estimate(pre.model) !== null ? (pre.model as VideoModel) : plan.model;
+    const meta = pre.meta as Record<string, unknown>;
+    const base = { taskId: tid, seed: typeof pre.seed === "number" ? pre.seed : plan.seed, model, frameIn: str(meta.frame_in) ?? plan.frameIn, clip };
+    if (final?.status === "SUCCEEDED") {
+      const cost = typeof final.cost_credits === "number" ? final.cost_credits : null;
+      return { ...base, credits: cost ?? Math.max(est, cap ?? 0), source: cost === null ? "held estimate: the final has no cost" : "the final's cost" };
+    }
+    if (taskId !== undefined && final === undefined) {
+      return {
+        ...base,
+        credits: cap ?? est,
+        source: `${cap === null ? "our estimate" : "the API's estimated_cost_credits"}: the log has no SUCCEEDED final for ${tid}, so the spend log stays the truth and still holds the estimate against the hard stop`,
+      };
+    }
+  }
+  return null;
+}
+
+/**
+ * `render --adopt`: free, no client. Records a clip already paid for and on disk (a lost last
+ * frame, a world that changed mid-call, a clip fetched by hand) from the spend log's own rows.
+ */
+async function cmdAdopt(deps: CliDeps, worldPath: string, nodeId: string, kind: Kind, lanes: LaneName[], taskId: string | undefined): Promise<number> {
+  const log = spendOrNull(deps);
+  if (log === null) return EXIT.refused;
+  let missed = 0;
+  for (const lane of lanes) {
+    const world = await loadWorld(worldPath);
+    const basis = nodeOf(world, nodeId).lanes[lane][kind];
+    let plan: RenderPlan;
+    try {
+      plan = planRender(world, nodeId, lane, kind, basis !== undefined);
+    } catch (e) {
+      if (!(e instanceof PlanError)) throw e;
+      deps.err(e.message);
+      return EXIT.usage;
+    }
+    const found = findAdoptable(deps, log.rows, plan, taskId);
+    if (found === null) {
+      deps.err(
+        `nothing to adopt for ${nodeId} ${lane} ${kind} ${plan.regen}: no call in ${SPEND_LOG}${taskId === undefined ? "" : ` for task ${taskId}`} succeeded with its clip on disk${taskId === undefined ? " (a clip fetched by hand after a timeout needs --task-id)" : ""}.`,
+      );
+      missed += 1;
+      continue;
+    }
+    const adopted: RenderPlan = { ...plan, seed: found.seed, model: found.model, frameIn: found.frameIn, clip: found.clip };
+    try {
+      await lastFrame(resolve(deps.cwd, adopted.clip), resolve(deps.cwd, adopted.frameOut));
+    } catch (e) {
+      if (!(e instanceof FrameError)) throw e;
+      deps.err(`${e.message}. Nothing was recorded for ${nodeId} ${lane} ${kind}.`);
+      missed += 1;
+      continue;
+    }
+    const saved = await recordFresh(worldPath, basis, adopted, { task_id: found.taskId, credits: found.credits });
+    if (saved === null) {
+      deps.err(changedLine(adopted, found.taskId));
+      return EXIT.failed;
+    }
+    deps.out(
+      `adopted ${found.taskId} as ${nodeId} ${lane} ${kind} ${plan.regen}: ${adopted.clip}, ${found.credits} credits (${found.source}); last frame ${adopted.frameOut}. No call was made.`,
+    );
+  }
+  const world = await loadWorld(worldPath);
+  const node = nodeOf(world, nodeId);
+  deps.out(`${nodeId}: ${node.status}`);
+  deps.out(totalsLine(world, node.branch));
+  return missed > 0 ? EXIT.failed : EXIT.ok;
 }
 
 async function cmdEval(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {

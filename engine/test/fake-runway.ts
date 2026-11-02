@@ -6,8 +6,8 @@ export type Outcome =
   | { kind: "ok"; output: string[]; cost?: number; estimated?: number }
   | { kind: "failed"; failure: string; failureCode?: string; cost: number }
   | { kind: "cancelled"; cost: number }
-  | { kind: "timeout" }
-  | { kind: "poll-error"; error: Error }
+  | { kind: "timeout"; estimated?: number }
+  | { kind: "poll-error"; error: Error; estimated?: number }
   | { kind: "submit-error"; error: Error };
 
 export interface FakeRunway extends RunwayClient {
@@ -16,6 +16,13 @@ export interface FakeRunway extends RunwayClient {
 }
 
 const AT = "2026-11-02T10:00:00.000Z";
+
+/** The created row's estimated_cost_credits for an outcome. */
+function estimatedOf(o: Outcome): number {
+  if (o.kind === "ok") return o.estimated ?? o.cost ?? 0;
+  if (o.kind === "timeout" || o.kind === "poll-error") return o.estimated ?? 0;
+  return 0;
+}
 
 /** A Runway client that plays the given outcomes in order; throws if asked for more. Errors are the SDK's own classes. */
 export function fakeRunway(outcomes: Outcome[]): FakeRunway {
@@ -36,7 +43,7 @@ export function fakeRunway(outcomes: Outcome[]): FakeRunway {
         const created =
           o.kind === "submit-error"
             ? Promise.reject(o.error)
-            : Promise.resolve({ id, estimatedCost: { credits: o.kind === "ok" ? (o.estimated ?? o.cost ?? 0) : 0 } });
+            : Promise.resolve({ id, estimatedCost: { credits: estimatedOf(o) } });
         created.catch(() => {});
         const wait = async (options?: WaitOptions): Promise<SucceededTask> => {
           waits.push(options);

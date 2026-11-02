@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { APIConnectionError, APIError, BadRequestError, InternalServerError } from "@runwayml/sdk";
@@ -24,6 +24,7 @@ import {
   VIDEO_TIMEOUT_MS,
   downloadTo,
   paidImageToVideo,
+  RUNWAY_SH,
   pngDataUri,
   readSpend,
   runwaySdk,
@@ -411,7 +412,7 @@ describe("paidImageToVideo (the CLI path)", () => {
     });
     await expect(paidImageToVideo(t.deps, t.call)).rejects.toMatchObject({ code: 1 });
     expect(t.rows()[2]).toMatchObject({ event: "final", status: "SUCCEEDED", cost_credits: 24, output_path: null, download_error: "HTTP 403" });
-    expect(t.err.join("\n")).toContain("tools/runway/runway.sh fetch --task task-1");
+    expect(t.err.join("\n")).toContain(`${RUNWAY_SH} fetch --task task-1 --out ${join(t.cwd, "world/clips/n001-wished-probe-0.mp4")} --log ${t.deps.log}`);
   });
 
   it("a success with no output URL is a failed download", async () => {
@@ -428,6 +429,15 @@ describe("paidImageToVideo (the CLI path)", () => {
 });
 
 describe("downloadTo", () => {
+  it("refuses to replace a file that is already there, and leaves no .part", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "owd-rw-"));
+    const dest = join(dir, "a.mp4");
+    writeFileSync(dest, "paid bytes");
+    await expect(downloadTo(dataUrl(CLIP), dest)).rejects.toThrow("already exists");
+    expect(readFileSync(dest, "utf8")).toBe("paid bytes");
+    expect(existsSync(`${dest}.part`)).toBe(false);
+  });
+
   it("writes the bytes and leaves no .part file", async () => {
     const dir = mkdtempSync(join(tmpdir(), "owd-rw-"));
     const dest = join(dir, "clips/a.mp4");

@@ -5,8 +5,9 @@
  * resubmitted; a timeout never cancels.
  */
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeSync, fsyncSync, closeSync } from "node:fs";
+import { existsSync, linkSync, mkdirSync, openSync, readFileSync, rmSync, writeSync, fsyncSync, closeSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import RunwayML, { APIConnectionError, APIError, TaskFailedError, TaskTimedOutError } from "@runwayml/sdk";
 import type { ClientOptions } from "@runwayml/sdk";
 import { appendJsonl } from "./log.ts";
@@ -16,6 +17,13 @@ import type { ImageToVideoBody, RunwayClient, Spent, SpendRow, SucceededTask } f
 /** Where every paid Runway call is logged, relative to the repo root (committed, as P47 chose). */
 export const SPEND_LOG = "runs/runway-calls.jsonl";
 export const ENDPOINT = "/image_to_video";
+/**
+ * The studio hub's Runway client, which has the free `fetch` command (re-download a task's
+ * outputs). Absolute: this repo sits at <hub>/prototypes/onewishdubplate, and this file at
+ * engine/src, so the hint printed after a timeout runs as printed from any directory.
+ */
+export const RUNWAY_SH = fileURLToPath(new URL("../../../../tools/runway/runway.sh", import.meta.url));
+
 /** How long the CLI waits for a video task: the studio's VIDEO_TIMEOUT (L37), 30 minutes. A timeout never cancels. */
 export const VIDEO_TIMEOUT_MS = 30 * 60 * 1000;
 
@@ -70,9 +78,15 @@ export function readSpend(path: string): { rows: SpendRow[]; spent: Spent } {
   return { rows, spent: spentCredits(rows) };
 }
 
-/** Fetch an output URL to `dest` (written as dest.part, fsynced, then renamed). No credentials go to the CDN. */
+/**
+ * Fetch an output URL to `dest` (written as dest.part, fsynced, then hard-linked into place). No
+ * credentials go to the CDN. A file already at `dest` is never replaced: it may be a paid clip.
+ * The check runs before the fetch, and the link itself fails if a file appeared meanwhile.
+ */
 export async function downloadTo(url: string, dest: string): Promise<void> {
   mkdirSync(dirname(dest), { recursive: true });
+  const refuse = () => new Error(`${dest} already exists; a paid clip is never replaced`);
+  if (existsSync(dest)) throw refuse();
   const part = `${dest}.part`;
   try {
     const res = await fetch(url);
@@ -86,7 +100,12 @@ export async function downloadTo(url: string, dest: string): Promise<void> {
     } finally {
       closeSync(fd);
     }
-    renameSync(part, dest);
+    try {
+      linkSync(part, dest);
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "EEXIST") throw refuse();
+      throw e;
+    }
   } finally {
     rmSync(part, { force: true });
   }
@@ -95,10 +114,13 @@ export async function downloadTo(url: string, dest: string): Promise<void> {
 /** The call stopped. `code` is the exit code: 1 failed (logged, never resubmitted), 4 still running. */
 export class CallStopped extends Error {
   readonly code: number;
-  constructor(message: string, code: number) {
+  /** Set when the task may have (or did) succeed but its clip is not on disk: fetch it, then adopt it. */
+  readonly fetchTask: string | undefined;
+  constructor(message: string, code: number, fetchTask?: string) {
     super(message);
     this.name = "CallStopped";
     this.code = code;
+    this.fetchTask = fetchTask;
   }
 }
 
@@ -132,8 +154,18 @@ export interface PaidResult {
   path: string;
 }
 
-function fetchHint(tid: string, out: string): string {
-  return `fetch it later (outputs live 24-48 h): tools/runway/runway.sh fetch --task ${tid} --out ${out} --log ${SPEND_LOG}`;
+/** A path as one shell word: bare when it is plain, else single-quoted. */
+function shellWord(s: string): string {
+  return /^[\w@%+=:,./-]+$/.test(s) ? s : `'${s.replace(/'/g, "'\\''")}'`;
+}
+
+/** The studio client's fetch, with absolute paths, so it runs as printed from any directory. */
+export function fetchCommand(tid: string, clipAbs: string, logAbs: string): string {
+  return `${shellWord(RUNWAY_SH)} fetch --task ${shellWord(tid)} --out ${shellWord(clipAbs)} --log ${shellWord(logAbs)}`;
+}
+
+function fetchHint(deps: PaidCallDeps, tid: string, out: string): string {
+  return `fetch it later (outputs live 24-48 h): ${fetchCommand(tid, resolve(deps.cwd, out), resolve(deps.log))}`;
 }
 
 function short(e: unknown): string {
@@ -213,13 +245,13 @@ export async function paidImageToVideo(deps: PaidCallDeps, call: PaidCall): Prom
     if (e instanceof TaskTimedOutError) {
       const waited = Math.round(clock() - sentAt) / 1000;
       logRow(deps.log, { event: "timeout", call_id: callId, task_id: tid, waited_seconds: waited });
-      deps.err(`task ${tid} still running after ${waited}s; NOT cancelled. ${fetchHint(tid, call.out)}`);
-      throw new CallStopped(`task ${tid} still running`, EXIT_PENDING);
+      deps.err(`task ${tid} still running after ${waited}s; NOT cancelled. ${fetchHint(deps, tid, call.out)}`);
+      throw new CallStopped(`task ${tid} still running`, EXIT_PENDING, tid);
     }
     const status = e instanceof APIError && typeof e.status === "number" ? e.status : null;
     logRow(deps.log, { event: "poll_error", call_id: callId, task_id: tid, status, error: short(e) });
-    deps.err(`polling task ${tid} failed (${short(e).slice(0, 200)}); the task is NOT cancelled and may still be running. ${fetchHint(tid, call.out)}`);
-    throw new CallStopped(`polling task ${tid} failed`, EXIT_PENDING);
+    deps.err(`polling task ${tid} failed (${short(e).slice(0, 200)}); the task is NOT cancelled and may still be running. ${fetchHint(deps, tid, call.out)}`);
+    throw new CallStopped(`polling task ${tid} failed`, EXIT_PENDING, tid);
   }
   const row: Record<string, unknown> = {
     event: "final",
@@ -247,8 +279,8 @@ export async function paidImageToVideo(deps: PaidCallDeps, call: PaidCall): Prom
     // The task is paid for: keep the row and the id, then stop loudly.
     row.download_error = failure;
     logRow(deps.log, row);
-    deps.err(`task ${tid} succeeded but the download failed (${failure}); ${fetchHint(tid, call.out)}`);
-    throw new CallStopped(`download failed for task ${tid}`, EXIT_FAILED);
+    deps.err(`task ${tid} succeeded but the download failed (${failure}); ${fetchHint(deps, tid, call.out)}`);
+    throw new CallStopped(`download failed for task ${tid}`, EXIT_FAILED, tid);
   }
   logRow(deps.log, row);
   return { call_id: callId, task_id: tid, cost_credits: task.cost?.credits ?? null, path: call.out };
