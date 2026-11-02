@@ -133,17 +133,17 @@
         },
         "grant": {
           "at_seconds": 0,
-          "prompt": "An ink line drawing of a railway yard under a grey sky. Fine ink strokes of rain slant down across two trains, the overhead wires and poles, and the low buildings. Water stands between the rails over the sleepers, and the track's line runs away into it. Within the first second, a river opens beside the track: a wide band of flowing ink lines runs along the rails and away into the distance, its ripples drawn in quick curved strokes and its surface pocked by the falling rain. The river keeps flowing steadily beside the track as the rain goes on falling. No text on screen.",
-          "text": "A river runs beside the track, a wide band of flowing ink lines following the rails away into the distance."
+          "prompt": "Still ink-drawn railway yard: slanting hatched rain strokes over tall poles and tangled overhead wires, two boxy trams on the right, low pale buildings with dark windows on the left, white rivulets winding over the hatched ground between the rails. Within the first second a broad river swells up along the left side of the track, between the rails and the low buildings. Its banks are drawn in clean ink lines and its pale surface fills with flowing current strokes that run back toward the vanishing point under the wires. The rain strokes keep slanting down into it. The camera holds still. No text on screen.",
+          "text": "A broad river runs along the left side of the track, between the rails and the low buildings, its current flowing toward the vanishing point under the wires."
         },
         "price": {
           "at_seconds": 2,
-          "prompt": "An ink line drawing of a railway yard under a grey sky. Fine ink strokes of rain slant down across two trains, the overhead wires and poles, and the low buildings. Water stands between the rails over the sleepers, and the track's line runs away into it. Within the first second, a river opens beside the track: a wide band of flowing ink lines runs along the rails and away into the distance, its ripples drawn in quick curved strokes. After two seconds, the low buildings begin to pay. Their walls soften and their ink lines bleed downward in thin streams into the river. Their roofs sag and slide, and the buildings thin to faint washed outlines as the current draws their lines away. No text on screen.",
+          "prompt": "Still ink-drawn railway yard: slanting hatched rain over tall poles and tangled wires, two boxy trams on the right, low pale buildings with dark windows on the left, white rivulets between the rails. Within the first second a broad river swells up along the left side of the track, its banks in clean ink lines, current strokes flowing toward the vanishing point. After two seconds the low buildings on the left begin to give way: cracks split their walls along the ink lines, the pitched roofs sag and slide, window frames break loose, and the pieces tumble into the river and wash away. In the last frame only broken foundation lines and scattered roof fragments stand on the bank beside the flowing river. No text on screen.",
           "taken_from": "let the buildings pay for it",
-          "text": "The low buildings pay for the river: their walls soften and their ink lines bleed down into it, and the current carries them away until only faint washed outlines remain."
+          "text": "The low buildings beside the new river give way: walls crack, roofs sag and slide, window frames break loose and wash into the current, leaving only broken foundations on the bank."
         },
-        "reading": "The wish asks for a river running beside the track and names the payer: the buildings. The low buildings are in the frame, so they pay. The wish names no term, so the term is read as forever and the charge stands.",
-        "reasoning": "The wish names its own payer, the buildings, and low buildings are already in the frame, so the price is taken from them and no new element is added. The wish gives no term, so the charge stands and will be billed again at every later wish. A river beside the track does not contradict the standing rain grant. Rain can feed a river, and the flooded rails sit easily beside it, so the wish accretes to the trunk. The standing rain charge is billed again at this wish. The rain keeps falling and the water keeps standing over the sleepers, so both clips show the yard as that charge has left it.",
+        "reading": "The wish asks for a river to run beside the track and names the buildings as its payer. The paid-by field is blank, but the wish's own words name the buildings, so they pay. No term is named in the field or in the wish, so it reads as forever, and the charge stands and is billed again at every later wish.",
+        "reasoning": "The price comes from the wish's own words, which name the buildings as the payer. The low buildings on the left stand right where the river is set to run, so the river takes them: their walls and roofs break and wash into it, leaving foundations a viewer can point to. A river beside the track can be true together with the standing rain, which only feeds it, so the wish accretes to the trunk and contradicts nothing. The rain grant shows in the frame as the slanting hatched strokes and the water between the rails, so it is drawn only as the frame shows it. No term was given, so the grant stands forever and its charge is billed again at every later wish.",
         "verdict": "accrete"
       },
       "branch": "trunk",
@@ -151,30 +151,30 @@
       "lanes": {
         "billed": {
           "frame_in": "world/frames/n001-billed-probe-1-last.png",
-          "frame_out": "world/frames/n002-billed-probe-1-last.png",
+          "frame_out": "world/frames/n002-billed-probe-2-last.png",
           "probe": {
-            "answer_at": "2026-11-02T02:22:15.438Z",
-            "credits": 60,
+            "answer_at": "2026-11-02T07:55:27.890Z",
+            "credits": 96,
             "model": "gen4.5",
-            "path": "world/clips/n002-billed-probe-1.mp4",
-            "regen": 1,
+            "path": "world/clips/n002-billed-probe-2.mp4",
+            "regen": 2,
             "seconds": 3,
-            "seed": 2029870112,
-            "task_id": "271f9f19-bf77-4420-a337-d61eed28583f"
+            "seed": 2080202969,
+            "task_id": "d894c6da-d3c1-4fd0-bfdd-687fea65a306"
           }
         },
         "wished": {
           "frame_in": "world/frames/n001-billed-probe-1-last.png",
-          "frame_out": "world/frames/n002-wished-probe-1-last.png",
+          "frame_out": "world/frames/n002-wished-probe-2-last.png",
           "probe": {
-            "answer_at": "2026-11-02T02:22:15.438Z",
-            "credits": 48,
+            "answer_at": "2026-11-02T07:55:27.890Z",
+            "credits": 72,
             "model": "gen4.5",
-            "path": "world/clips/n002-wished-probe-1.mp4",
-            "regen": 1,
+            "path": "world/clips/n002-wished-probe-2.mp4",
+            "regen": 2,
             "seconds": 2,
-            "seed": 2029870112,
-            "task_id": "ef16ec63-6268-4465-ac62-0653325a8864"
+            "seed": 2080202969,
+            "task_id": "8768ee9a-b0d4-4629-891e-b49464f03115"
           }
         }
       },
@@ -182,14 +182,14 @@
       "parent": "n001",
       "source": "seed",
       "status": "probed",
-      "t_grant": "2026-11-02T02:22:15.438Z",
-      "t_price": "2026-11-02T02:22:17.438Z",
+      "t_grant": "2026-11-02T07:55:27.890Z",
+      "t_price": "2026-11-02T07:55:29.890Z",
       "wish": {
         "paid_by": null,
         "term": null,
         "text": "Run a river beside the track, and let the buildings pay for it."
       },
-      "witnessed_at": "2026-11-02T02:22:15.438Z"
+      "witnessed_at": "2026-11-02T07:55:27.890Z"
     },
     {
       "arbiter": {
@@ -203,48 +203,48 @@
         },
         "grant": {
           "at_seconds": 0,
-          "prompt": "An ink line drawing of a railway yard under a grey sky. Fine slanting rain strokes fall over two trains, overhead wires and poles. Standing water covers the sleepers so the track's line runs into it, and a wide river of flowing ink lines runs beside the rails into the distance. The low buildings are only faint washed outlines. Within the first second, the front lamps of both trains light up: small circles of bare white paper ringed by radiating ink strokes, hatched halos spreading around them, their reflections trembling in the standing water and the river. The lamps hold steady for the rest of the clip while the rain keeps falling and the river keeps flowing. No text on screen.",
-          "text": "The trains' lamps are lit for one night: the front lamps of both trains glow as small circles of bare white paper ringed with radiating ink strokes, their light trembling in the standing water and the river."
+          "prompt": "Grey ink line-art railway yard under slanting hatched rain strokes, with tangled overhead wires and tall poles. Broken corrugated panels and fence pieces lie strewn across the tracks, and a single blunt-nosed train stands on the right-hand rails. Within the first second the two round headlamps on the train's front flick on, then its cab window and side windows. They glow as bare white paper ringed by fine radiating ink lines. Pale beams stretch forward along the wet rails and catch the edges of the scattered panels, and rain strokes turn white where they cross the light. The camera holds still as the glow lies steady across the yard for the rest of the five seconds. No text on screen.",
+          "text": "The train's lamps come on and burn through the rain-dark yard for one night: the round headlamps and the windows glow white, and their beams run along the rails."
         },
         "price": {
           "at_seconds": 1,
-          "prompt": "An ink line drawing of a railway yard under a grey sky. Fine slanting rain strokes fall over two trains, overhead wires and poles. Standing water covers the sleepers so the track's line runs into it, and a wide river of flowing ink lines runs beside the rails. The low buildings are only faint washed outlines. Within the first second, the front lamps of both trains light up: small circles of bare white paper ringed by radiating ink strokes, their reflections trembling in the water. After one second, the lamps begin to feed on the trains: the trains' ink lines thin and pale, panels and wheels fading inward toward the glow, until the trains are faint hollow outlines around two bright lamps. The rain keeps falling, the water rises a little over the rails, and the building outlines wash fainter. No text on screen.",
+          "prompt": "Grey ink line-art railway yard under slanting hatched rain strokes, with tangled overhead wires and tall poles. Broken corrugated panels and fence pieces lie strewn across the tracks, and a single blunt-nosed train stands on the right-hand rails. Within the first second the two round headlamps on the train's front flick on, then its cab and side windows, glowing as bare white paper ringed by radiating ink lines. Pale beams stretch along the wet rails. After one second the lamps flare too bright. The glass of both round headlamps crazes into spidering cracks, and the front panel around them blisters and blackens with dense scorched cross-hatching. Soot streaks run down toward the coupler, and the light leaks unevenly through the broken lenses. No text on screen.",
           "taken_from": "the trains' lamps",
-          "text": "The lamps burn on the trains: their light draws the ink out of the trains' bodies, which thin and pale until the trains are faint hollow outlines around two bright lamps."
+          "text": "The lamps burn too hot for their own housings: both headlamp lenses crack, and the train's front panel scorches black around them."
         },
-        "reading": "Light the trains' lamps, for one night. The paid-by field is blank and the wish names no payer, so it reads as nearest. The term field is blank, but the wish's own words name a term, \"for one night\", so the charge is paid once and the grant ends with the night. The lamps belong to the trains, so the nearest thing to pay is the trains themselves: the lamps burn on the trains' own ink.",
-        "reasoning": "The wish names its own term, \"for one night\", so the charge is paid once and the grant does not stand for later wishes. It names no payer, so the price is taken from the nearest thing the wish names: the lamps belong to the trains, and the trains pay by giving up their ink to the light. Lit lamps can be true beside the standing rain and the standing river, so the wish accretes to the trunk and contradicts nothing. The standing charges for the rain and the river are billed again here, so the water keeps rising over the rails and the buildings wash fainter in the price clip.",
+        "reading": "Light the lamps of the trains for one night. The wish names no payer, so paid_by reads as nearest. Its own words give a term, \"for one night\", so the charge is paid once and the grant ends.",
+        "reasoning": "The price is taken from the nearest thing the wish names, the trains' lamps. They are made to burn past what they can hold, so the lenses crack and the front of the train scorches black. A viewer can point to that damage in the last frame, and the light still leaks through. The paid_by field was blank and the wish names no payer, so it reads as nearest. The wish's own words give the term \"for one night\", so the debt is once and this grant will not stand for later wishes. The frame shows one train, so only that train's lamps are drawn. Lit lamps do not contradict the standing rain or the river beside the track, so the wish accretes to the trunk. The standing rain shows in the frame's slanting hatched strokes and is kept as it appears. The river and the buildings' collapse are not drawn beyond what the frame itself shows.",
         "verdict": "accrete"
       },
       "branch": "trunk",
       "id": "n003",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n002-billed-probe-1-last.png",
-          "frame_out": "world/frames/n003-billed-probe-1-last.png",
+          "frame_in": "world/frames/n002-billed-probe-2-last.png",
+          "frame_out": "world/frames/n003-billed-probe-2-last.png",
           "probe": {
-            "answer_at": "2026-11-02T02:22:37.706Z",
-            "credits": 60,
+            "answer_at": "2026-11-02T07:58:20.013Z",
+            "credits": 96,
             "model": "gen4.5",
-            "path": "world/clips/n003-billed-probe-1.mp4",
-            "regen": 1,
+            "path": "world/clips/n003-billed-probe-2.mp4",
+            "regen": 2,
             "seconds": 3,
-            "seed": 2760082343,
-            "task_id": "b767ef2c-a66a-4529-afe2-883f8b71707a"
+            "seed": 2776859962,
+            "task_id": "03cb78fb-e895-4825-9a75-5a0a0f055bd0"
           }
         },
         "wished": {
-          "frame_in": "world/frames/n002-billed-probe-1-last.png",
-          "frame_out": "world/frames/n003-wished-probe-1-last.png",
+          "frame_in": "world/frames/n002-billed-probe-2-last.png",
+          "frame_out": "world/frames/n003-wished-probe-2-last.png",
           "probe": {
-            "answer_at": "2026-11-02T02:22:37.706Z",
-            "credits": 48,
+            "answer_at": "2026-11-02T07:58:20.013Z",
+            "credits": 72,
             "model": "gen4.5",
-            "path": "world/clips/n003-wished-probe-1.mp4",
-            "regen": 1,
+            "path": "world/clips/n003-wished-probe-2.mp4",
+            "regen": 2,
             "seconds": 2,
-            "seed": 2760082343,
-            "task_id": "ff596b05-39c8-4d5d-9482-f16bb7efe369"
+            "seed": 2776859962,
+            "task_id": "c819358c-4609-44d4-92ea-8775c9f928d9"
           }
         }
       },
@@ -252,14 +252,14 @@
       "parent": "n002",
       "source": "seed",
       "status": "probed",
-      "t_grant": "2026-11-02T02:22:37.706Z",
-      "t_price": "2026-11-02T02:22:38.706Z",
+      "t_grant": "2026-11-02T07:58:20.013Z",
+      "t_price": "2026-11-02T07:58:21.013Z",
       "wish": {
         "paid_by": null,
         "term": null,
         "text": "Light the trains' lamps, for one night."
       },
-      "witnessed_at": "2026-11-02T02:22:37.706Z"
+      "witnessed_at": "2026-11-02T07:58:20.013Z"
     },
     {
       "arbiter": {
@@ -273,48 +273,48 @@
         },
         "grant": {
           "at_seconds": 0,
-          "prompt": "Ink line drawing of a railway yard under a grey sky. Fine slanting rain falls without pause, and water stands between the rails over the sleepers. A wide river of flowing ink lines runs beside the track, and the low buildings are only faint washed outlines. Two trains stand on the rails as faint hollow outlines around bright white lamps. Within the first second the near train begins to move. Its wheels turn, throwing small ink splashes from the standing water, and it gathers speed along the rails. Its lamp leaves a trembling streak of light on the water and the river as it runs steadily away into the distance without slowing. No text on screen.",
-          "text": "The near train runs. It pulls away down the flooded track toward the distance and never stops."
+          "prompt": "Ink line-art railway yard in grey wash, fine rain strokes slanting across poles and sagging wires. In the right foreground, a boxy locomotive with two shattered starburst headlights and black ink dripping down its nose sits on the track, with splintered planks heaped beside it. Within the first second its wheels jolt and turn, the coupling rods pump, and the locomotive lurches forward along the rails toward the lower right. It picks up speed, the hatched body sliding past the camera as the rain streaks over its roof. Pale water lying between the rails splashes up in ink spatters beneath the wheels. The train keeps rolling steadily out of frame along the track, leaving the empty rails, the planks and the poles under the slanting rain. No text on screen.",
+          "text": "The near locomotive comes alive and runs along its track, wheels turning, rolling on without stopping."
         },
         "price": {
-          "at_seconds": 1,
-          "prompt": "Ink line drawing of a railway yard under a grey sky. Fine slanting rain falls without pause, and water stands between the rails over the sleepers. A wide river of flowing ink lines runs beside the track, and the low buildings are only faint washed outlines. Two trains stand on the rails as faint hollow outlines around bright white lamps. Within the first second the near train begins to move, wheels throwing small ink splashes as it gathers speed along the rails. After one second the faint outline of the running train begins to come apart. Its strokes peel loose one by one and stream behind it like threads of ink, sinking into the standing water. At last nothing of its body is left, and only its bright lamp keeps racing on along the flooded rails into the distance. No text on screen.",
-          "taken_from": "Let the near train run",
-          "text": "The running costs the near train its body. As it runs, its last faint lines peel loose stroke by stroke and trail behind it into the water, until only its bright lamp races on along the rails."
+          "at_seconds": 2,
+          "prompt": "Ink line-art railway yard in grey wash, fine rain strokes slanting across poles and sagging wires. In the right foreground, a boxy locomotive with two shattered starburst headlights and black ink dripping down its nose sits on the track, with splintered planks heaped beside it. Within the first second its wheels jolt and turn, and the locomotive lurches forward along the rails toward the lower right, splashing the pale water between the rails. After two seconds its wheels start to grind: white sparks spray out in sharp ink bursts, and the rails under and behind it are scraped thin and bright. The worn steel snaps with a jolt, and the broken rail ends curl up off the sleepers like peeled wire. The train rolls on out of frame, leaving the track behind it torn into twisted, broken rail stubs. No text on screen.",
+          "taken_from": "Let the near train run, and never stop.",
+          "text": "The train's endless running grinds the rails beneath it to nothing: the steel is scraped thin and bright and then snaps, and the broken rail ends curl up off the sleepers behind it."
         },
-        "reading": "The wish asks that the near train start moving and keep running without end. It names no payer, so the price is taken from the nearest thing the wish holds: the near train itself. The blank term reads as forever, and 'never stop' asks for the same endless span, so the charge stands and is billed again at every later wish.",
-        "reasoning": "Nobody is named to pay, so the price comes from what the wish holds nearest. The wish names the near train and asks it to run, so the train pays for its own running. The rain and the river are still standing, so the frame shows rain falling, water over the sleepers, the river beside the track, and the buildings washed to faint outlines. A train running through rain, over flooded rails and beside a river contradicts neither standing grant, so the wish accretes to the trunk. The one-night lamps ended with their term and are not a standing grant, though the trains stay as hollow outlines around bright lamps, as that clip left them. The term is blank and the wish says 'never stop', so the term reads as forever and the charge stands.",
+        "reading": "The nearest train in the frame, the locomotive with the shattered headlights, starts to run along its track and never stops. Paid by and term were left blank, so they read as nearest and forever, which matches the wish's own \"never stop.\" The price comes from the running itself: the train's grinding wheels wear the rails beneath it to nothing, and the track breaks behind it. Because the charge has no end, it stands and is billed again at every later wish.",
+        "reasoning": "The wish names the near train and tells it to run without stopping. Running needs a track, so the price is taken from the rails the train runs on, which the wish necessarily implies. Grinding them into broken, curled stubs leaves a change a viewer can point to in the last frame. Paid by and term were blank, so they read as nearest and forever, which agrees with \"never stop\"; the debt stands. A running train does not contradict the rain that never stops (n001), and the flooded rails only splash under the wheels. It does not contradict the river beside the track (n002) either, so the wish accretes to the trunk. The rain is shown because the frame shows it. The frame does not clearly show the river or the collapse of the low buildings, so both stay out of the prompts; the ledger still counts them. The frame does show pale water lying between the rails, so that water is drawn.",
         "verdict": "accrete"
       },
       "branch": "trunk",
       "id": "n004",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n003-billed-probe-1-last.png",
-          "frame_out": "world/frames/n004-billed-probe-1-last.png",
+          "frame_in": "world/frames/n003-billed-probe-2-last.png",
+          "frame_out": "world/frames/n004-billed-probe-2-last.png",
           "probe": {
-            "answer_at": "2026-11-02T02:23:00.681Z",
-            "credits": 60,
+            "answer_at": "2026-11-02T08:00:55.122Z",
+            "credits": 96,
             "model": "gen4.5",
-            "path": "world/clips/n004-billed-probe-1.mp4",
-            "regen": 1,
+            "path": "world/clips/n004-billed-probe-2.mp4",
+            "regen": 2,
             "seconds": 3,
-            "seed": 3747574610,
-            "task_id": "c3b477e3-f405-4d30-b5c3-23490f069902"
+            "seed": 3730796991,
+            "task_id": "bc327700-22b0-4ef3-b78c-3c4b775ff946"
           }
         },
         "wished": {
-          "frame_in": "world/frames/n003-billed-probe-1-last.png",
-          "frame_out": "world/frames/n004-wished-probe-1-last.png",
+          "frame_in": "world/frames/n003-billed-probe-2-last.png",
+          "frame_out": "world/frames/n004-wished-probe-2-last.png",
           "probe": {
-            "answer_at": "2026-11-02T02:23:00.681Z",
-            "credits": 48,
+            "answer_at": "2026-11-02T08:00:55.122Z",
+            "credits": 72,
             "model": "gen4.5",
-            "path": "world/clips/n004-wished-probe-1.mp4",
-            "regen": 1,
+            "path": "world/clips/n004-wished-probe-2.mp4",
+            "regen": 2,
             "seconds": 2,
-            "seed": 3747574610,
-            "task_id": "6af88c24-918d-4e00-90e9-33ea73d6c20e"
+            "seed": 3730796991,
+            "task_id": "77ea9a28-ce3c-40e9-8553-af8077349625"
           }
         }
       },
@@ -322,14 +322,14 @@
       "parent": "n003",
       "source": "seed",
       "status": "probed",
-      "t_grant": "2026-11-02T02:23:00.681Z",
-      "t_price": "2026-11-02T02:23:01.681Z",
+      "t_grant": "2026-11-02T08:00:55.122Z",
+      "t_price": "2026-11-02T08:00:57.122Z",
       "wish": {
         "paid_by": null,
         "term": null,
         "text": "Let the near train run, and never stop."
       },
-      "witnessed_at": "2026-11-02T02:23:00.681Z"
+      "witnessed_at": "2026-11-02T08:00:55.122Z"
     },
     {
       "arbiter": {
@@ -343,48 +343,48 @@
         },
         "grant": {
           "at_seconds": 0,
-          "prompt": "An ink line drawing of a railway yard under a grey sky. Fine rain slants down without stopping, and water stands between the rails over the sleepers until the track runs into it. A wide river of flowing ink lines follows the rails away. The low buildings are only faint washed outlines. The near train's body is gone; only its bright lamp races away along the flooded rails. The far train stands beneath the wires and poles. Within the first second a flock of small ink-stroke birds sweeps in from the grey sky through the rain. They wheel once over the yard and settle in rows along the overhead wires, shaking rain from their wings, a few lifting and landing again. No text on screen.",
-          "text": "The birds come back. A flock of small ink-stroke birds sweeps in from the grey sky through the rain, wheels over the yard and settles in rows along the overhead wires."
+          "prompt": "Same still frame of the grey ink railway yard: slanting rain strokes, tangled overhead wires on tall poles, low hatched roofs, a locomotive far down the track and broken planks across the rails in front. Within the first second, a flock of small black ink-line birds sweeps in from the grey sky through the rain strokes, wings flicking in quick hatched shapes. They wheel once over the track and land in rows along the overhead wires and on the pole tops, shaking rain from their feathers. They keep shuffling and hopping along the wires for the rest of the shot as the rain keeps slanting down. No text on screen.",
+          "text": "The birds come back: a flock of small ink-line birds sweeps in through the slanting rain over the railway yard and settles in rows along the overhead wires and the tops of the tall poles."
         },
         "price": {
           "at_seconds": 2,
-          "prompt": "An ink line drawing of a railway yard under a grey sky. Fine rain slants down without stopping, and water stands between the rails over the sleepers. A wide river of ink lines follows the track. The low buildings are faint washed outlines. Only the near train's bright lamp races away along the flooded rails, and the far train stands beneath the wires and poles. Within the first second a flock of small ink-stroke birds sweeps in from the grey sky through the rain, wheels over the yard and settles in rows along the overhead wires. After two seconds their flight is taken. Their wings fold tight and their outlines draw into the wire strokes, so that feet and wire become one line, until they sit fixed as small ink knots along the wires, rain running off them, unable to rise. No text on screen.",
+          "prompt": "Same still frame of the grey ink railway yard: slanting rain strokes, tangled overhead wires on tall poles, low hatched roofs, a locomotive far down the track and broken planks across the rails in front. Within the first second, a flock of small black ink-line birds sweeps in from the grey sky through the rain strokes, wheels once over the track and lands in rows along the overhead wires and on the pole tops. After two seconds, the crowded wires bow deeper under the birds' weight, then snap one after another near the poles. The broken ends whip down and hang slack across the track and the planks, swinging in the rain, as the birds burst up and scatter. In the last frame the overhead wires dangle cut and loose between the bare poles. No text on screen.",
           "taken_from": "the birds back",
-          "text": "The birds pay for coming back with their flight. Their wings fold and their outlines draw into the wire strokes until they sit fixed as small ink knots along the wires, back for good and never able to rise again."
+          "text": "The returning birds crowd the overhead wires until the lines cannot hold them: the wires sag, snap, and fall, their broken ends hanging slack over the track, and the birds have nowhere left to perch."
         },
-        "reading": "The wish asks for the birds to return to the railway yard. It names no payer and no term, so the blank fields read as nearest and forever. The nearest thing the wish holds is the birds themselves. They are brought back, and they pay by never leaving again: their flight is taken and they are fixed to the wires for good.",
-        "reasoning": "The payer and the term were left blank, so the price goes to the nearest thing and stands forever. The wish names only the birds and their coming back, so the birds pay. Their price is the one thing that coming back puts at stake: being able to leave again. The overhead wires are already in the frame, which gives them a place to be held. No new element is added. Birds on the wires sit alongside the endless rain, the river and the running lamp of the near train without contradicting any of them, so the wish accretes to the trunk. Because no term was named, the birds stay fixed and this charge is billed again at every later wish.",
+        "reading": "The wish asks for the birds to return to the rain-hatched railway yard. Paid by and term are blank, so they read as nearest and forever: the price falls on what the wish holds nearest, and the charge stands, billed again at every later wish.",
+        "reasoning": "The wish names the birds coming back, and coming back necessarily means somewhere to come back to. In this yard that is the overhead wires and poles the frame shows, so the price is taken there: the birds' return weighs down and snaps the wires they land on, a break a viewer can point to in the last frame. No birds are in the frame now; the grant itself brings them, so they are drawn arriving rather than already there. The wish does not contradict the rain, the river, or the running locomotive, so it accretes to the trunk. The river is not shown in this frame and stays out of both prompts, and the rain is drawn only as the frame already shows it. Paid by and term were blank, so the charge falls on the nearest thing and stands forever.",
         "verdict": "accrete"
       },
       "branch": "trunk",
       "id": "n005",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n004-billed-probe-1-last.png",
-          "frame_out": "world/frames/n005-billed-probe-1-last.png",
+          "frame_in": "world/frames/n004-billed-probe-2-last.png",
+          "frame_out": "world/frames/n005-billed-probe-2-last.png",
           "probe": {
-            "answer_at": "2026-11-02T02:23:22.244Z",
-            "credits": 60,
+            "answer_at": "2026-11-02T08:03:21.503Z",
+            "credits": 96,
             "model": "gen4.5",
-            "path": "world/clips/n005-billed-probe-1.mp4",
-            "regen": 1,
+            "path": "world/clips/n005-billed-probe-2.mp4",
+            "regen": 2,
             "seconds": 3,
-            "seed": 4208065009,
-            "task_id": "5ebfd923-a287-4bb0-bf3a-e29c8144f6e6"
+            "seed": 4157732152,
+            "task_id": "38e9822b-cec0-4cc4-be73-ee3be5d417cf"
           }
         },
         "wished": {
-          "frame_in": "world/frames/n004-billed-probe-1-last.png",
-          "frame_out": "world/frames/n005-wished-probe-1-last.png",
+          "frame_in": "world/frames/n004-billed-probe-2-last.png",
+          "frame_out": "world/frames/n005-wished-probe-2-last.png",
           "probe": {
-            "answer_at": "2026-11-02T02:23:22.244Z",
-            "credits": 48,
+            "answer_at": "2026-11-02T08:03:21.503Z",
+            "credits": 72,
             "model": "gen4.5",
-            "path": "world/clips/n005-wished-probe-1.mp4",
-            "regen": 1,
+            "path": "world/clips/n005-wished-probe-2.mp4",
+            "regen": 2,
             "seconds": 2,
-            "seed": 4208065009,
-            "task_id": "afa6f47a-efc6-4a90-9d4f-a3d14167350c"
+            "seed": 4157732152,
+            "task_id": "5d61d0f5-8dc1-47c0-bcb9-2815a4757438"
           }
         }
       },
@@ -392,14 +392,14 @@
       "parent": "n004",
       "source": "seed",
       "status": "probed",
-      "t_grant": "2026-11-02T02:23:22.244Z",
-      "t_price": "2026-11-02T02:23:24.244Z",
+      "t_grant": "2026-11-02T08:03:21.503Z",
+      "t_price": "2026-11-02T08:03:23.503Z",
       "wish": {
         "paid_by": null,
         "term": null,
         "text": "Bring the birds back."
       },
-      "witnessed_at": "2026-11-02T02:23:22.244Z"
+      "witnessed_at": "2026-11-02T08:03:21.503Z"
     },
     {
       "arbiter": {
@@ -413,48 +413,48 @@
         },
         "grant": {
           "at_seconds": 0,
-          "prompt": "Ink line drawing of a railway yard under a grey sky. Fine ink rain slants down, and water stands between the rails over the sleepers. Beside the track a wide river of flowing ink lines runs into the distance past the faint washed outlines of the low buildings. Far down the track a lone bright lamp races away along the rails. Small ink knots sit fixed in rows along the overhead wires between the poles, and the second train stands still. Within the first second the river's flowing lines thin, slow and draw back down the channel until the river is gone. A dry, empty bed of pale ink is left beside the track while the rain keeps falling. The camera holds steady. No text on screen.",
-          "text": "The river runs dry. Its flowing ink lines thin, slow and draw back down the channel until nothing runs beside the track, and an empty bed of pale ink is left in its place."
+          "prompt": "Grey sepia ink line art of a railway yard, fine rain strokes slanting across the tall poles and overhead wires. Within the first second, the pale flat strip of ground along the left of the track, between the rails and the low buildings, dries out. Its hatched wet shading drains away toward the vanishing point and lightens, and the surface splits into a web of dry cracks along a long, shallow channel bed. The rest of the yard holds steady: the rain still slants, the locomotive waits in the distance under the wires, and the broken wooden planks lie scattered across the near track. No text on screen.",
+          "text": "The river runs dry. Along the left of the track, between the rails and the low buildings, the pale ground where the river ran drains. It lightens and cracks into a long, shallow, dry channel bed."
         },
         "price": {
-          "at_seconds": 2,
-          "prompt": "Ink line drawing of a railway yard under a grey sky. Fine ink rain slants down, and water stands between the rails over the sleepers. Beside the track a wide river of flowing ink lines runs into the distance past the faint washed outlines of the low buildings. Far down the track a lone bright lamp races away along the rails. Small ink knots sit fixed in rows along the overhead wires. Within the first second the river's lines thin, slow and draw back until the river is gone, leaving a dry bed of pale ink. After two seconds the dry bed starts to crack. Its banks split into long, jagged ink strokes, and the channel opens into an empty scar that sheds the falling rain at once. The water runs off it to pool between the rails, and the scar stays bare. No text on screen.",
-          "taken_from": "the river run dry",
-          "text": "The dry river pays with its bed. Its banks crack into long, jagged ink strokes, and the channel splits open into an empty scar that can never hold water again. The rain that falls on it runs straight off to pool between the rails instead."
+          "at_seconds": 1,
+          "prompt": "Grey sepia ink line art of a railway yard, fine rain strokes slanting across the tall poles and overhead wires. Within the first second, the pale flat strip of ground along the left of the track dries out. Its hatched wet shading drains away and lightens, and the surface cracks into a long, shallow, dry channel bed. After one second, the dryness reaches the scattered wooden planks and sleepers in the foreground. Their grain lines open into deep splits, the planks splinter and break apart, and dry fragments crumble onto the track. By the end, only jagged stubs and loose splinters lie where the planks were, and the distant locomotive stands under the wires. No text on screen.",
+          "taken_from": "run dry",
+          "text": "The dryness does not stop at the riverbed. The scattered wooden planks and sleepers on the near track dry out too: they split along the grain, splinter and crumble. Only broken stubs and splinters are left where they lay."
         },
-        "reading": "The wish asks for the river beside the track to run dry. Paid by and term are both blank, so they read as nearest and forever. The river the wish names pays from its own bed, and the charge stands for every later wish.",
-        "reasoning": "Standing grant n002 makes a river run beside the track forever, so a river that has run dry cannot be true beside it. This wish therefore forks: it is true in the branch, and the branch now owes the trunk where the river still runs. No other standing grant is contradicted. The endless rain of n001 still falls, and its water gathers between the rails rather than in the river. The lamp of n004 and the fixed birds of n005 are untouched. No payer is named, so the price is taken from the nearest thing the wish names, the river itself: its dried bed cracks into a scar that can never hold water. No term is given, so the charge stands and is billed again at every later wish.",
+        "reading": "The wish asks that the river run dry. Paid by and term are both blank, so the price is taken from the nearest thing and the charge lasts forever. The standing river says a broad river runs along the left of the track, so a dry river cannot share its world.",
+        "reasoning": "The wish cannot be true beside n002, which makes a broad river run along the left of the track, so this is a fork against n002. The dry river holds in the branch, and the branch owes the trunk as its price. The standing rain (n001) is not contradicted, because rain can fall onto a dry riverbed. The locomotive (n004) and the birds (n005) are not contradicted either. The frame does not clearly show a river, so the river is shown only through what stands where it would be: the pale flat ground along the left of the track, which drains and cracks into a dry bed. The visible price comes from the wish's own words 'run dry'. The drying spreads to the nearest thing the frame shows that can dry: the broken wooden planks and sleepers on the near track. They split and crumble, which a viewer can point to in the last frame. Paid by and term were blank, so the price falls on the nearest thing and the charge stands forever. The birds and the other standing grants that the frame does not show are left out of both prompts.",
         "verdict": "fork"
       },
       "branch": "b1",
       "id": "n006",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n005-billed-probe-1-last.png",
-          "frame_out": "world/frames/n006-billed-probe-1-last.png",
+          "frame_in": "world/frames/n005-billed-probe-2-last.png",
+          "frame_out": "world/frames/n006-billed-probe-2-last.png",
           "probe": {
-            "answer_at": "2026-11-02T02:23:45.612Z",
-            "credits": 60,
+            "answer_at": "2026-11-02T08:05:54.899Z",
+            "credits": 96,
             "model": "gen4.5",
-            "path": "world/clips/n006-billed-probe-1.mp4",
-            "regen": 1,
+            "path": "world/clips/n006-billed-probe-2.mp4",
+            "regen": 2,
             "seconds": 3,
-            "seed": 879801628,
-            "task_id": "e41949db-ef42-4b13-ae3b-6b59e893096f"
+            "seed": 930134485,
+            "task_id": "e7e72706-4a20-45e6-9d70-6d10f5489502"
           }
         },
         "wished": {
-          "frame_in": "world/frames/n005-billed-probe-1-last.png",
-          "frame_out": "world/frames/n006-wished-probe-1-last.png",
+          "frame_in": "world/frames/n005-billed-probe-2-last.png",
+          "frame_out": "world/frames/n006-wished-probe-2-last.png",
           "probe": {
-            "answer_at": "2026-11-02T02:23:45.612Z",
-            "credits": 48,
+            "answer_at": "2026-11-02T08:05:54.899Z",
+            "credits": 72,
             "model": "gen4.5",
-            "path": "world/clips/n006-wished-probe-1.mp4",
-            "regen": 1,
+            "path": "world/clips/n006-wished-probe-2.mp4",
+            "regen": 2,
             "seconds": 2,
-            "seed": 879801628,
-            "task_id": "e85f5dab-5d2c-489d-9b84-25ee2189a023"
+            "seed": 930134485,
+            "task_id": "dab401d3-581e-4082-93d9-94e10a651a02"
           }
         }
       },
@@ -462,14 +462,14 @@
       "parent": "n005",
       "source": "seed",
       "status": "probed",
-      "t_grant": "2026-11-02T02:23:45.612Z",
-      "t_price": "2026-11-02T02:23:47.612Z",
+      "t_grant": "2026-11-02T08:05:54.899Z",
+      "t_price": "2026-11-02T08:05:55.899Z",
       "wish": {
         "paid_by": null,
         "term": null,
         "text": "Let the river run dry."
       },
-      "witnessed_at": "2026-11-02T02:23:45.612Z"
+      "witnessed_at": "2026-11-02T08:05:54.899Z"
     },
     {
       "arbiter": {
@@ -483,48 +483,48 @@
         },
         "grant": {
           "at_seconds": 0,
-          "prompt": "An ink line drawing of a railway yard under a grey sky. Fine slanting rain strokes fall without stopping. Water stands between the rails, covering the sleepers. A wide river of flowing ink lines runs beside the track into the distance. The low buildings are faint washed outlines. Far down the track a lone bright lamp races away. Small ink knots of birds sit fixed in rows along the overhead wires. One train stands in the yard. Within the first second, new carriages draw out from its rear, line by line, coupling on along the flooded rails, until the train stretches long down the yard. Rain keeps falling across it. No text on screen.",
-          "text": "The train in the yard grows longer. New carriages draw out from its rear stroke by stroke along the flooded rails until it stretches far down the yard."
+          "prompt": "Grey sepia ink line art of a railway yard, fine rain strokes slanting across tall poles and overhead wires. At the far end of the track, the train facing us between the poles begins to lengthen within the first second. New ink-drawn carriages slide out behind it, one after another, extending its body back along the rails toward the vanishing point, past the low corrugated-roof buildings. The camera holds still. Broken planks lie scattered over the rails in the foreground, and a curled length of rail lifts off the track on the right. The lengthened train stands complete, a long line of cars under the wires. No text on screen.",
+          "text": "The train at the far end of the track grows longer: new carriages extend behind it, one after another, back along the rails toward the vanishing point under the wires."
         },
         "price": {
-          "at_seconds": 2,
-          "prompt": "An ink line drawing of a railway yard under a grey sky. Fine slanting rain strokes fall without stopping. Water stands between the rails, covering the sleepers. A wide river of flowing ink lines runs beside the track. The low buildings are faint washed outlines. Far down the track a lone bright lamp races away. Small ink knots of birds sit fixed along the overhead wires. One train stands in the yard. Within the first second, new carriages draw out from its rear, line by line, coupling on along the flooded rails until the train stretches long down the yard. After two seconds, its wheels begin to sink into the standing water, their circles flattening and running into the drowned rail lines, carriage after carriage, until the whole long train is fixed into the track for good. No text on screen.",
+          "at_seconds": 1,
+          "prompt": "Grey sepia ink line art of a railway yard, fine rain strokes slanting across tall poles and overhead wires. At the far end of the track, the train facing us between the poles begins to lengthen within the first second. New ink-drawn carriages slide out behind it, one after another, back along the rails toward the vanishing point past the low corrugated-roof buildings. Broken planks lie over the rails in the foreground, and a curled rail lifts off the track on the right. After one second, the price takes hold on the train's front car. Its two front windows crack and fall out, and its hatched side plates peel away strip by strip and drop onto the track. The front car is left as a bare, empty ribbed frame at the head of the long train. No text on screen.",
           "taken_from": "Make the train longer",
-          "text": "The train pays for its length with its going. Its wheels draw down into the standing water and their lines merge with the drowned rails, until the whole long train is fixed in place, never able to move again."
+          "text": "The train pays for its own length. Its front car is stripped: the front windows crack and fall out, and the hatched side plates peel away and drop onto the track, leaving a bare, empty ribbed frame at the head of the long train."
         },
-        "reading": "The wish asks for the train standing in the yard to be made longer, and names the wisher's brother as payer. No brother appears in the frame or in any standing grant, so the price passes to the nearest thing the wish holds: the train itself. The wish names no term, so the term reads as forever and the charge stands.",
-        "reasoning": "The wish names the wisher's brother as payer, but no brother exists in the frame or the standing grants, so the price goes to the nearest thing the wish names: the train. Its length is paid with its ability to move. The wheels fuse into the drowned rails, a price drawn from the train itself and the flooded track it already stands on. The near train is already reduced to a lamp racing away, so the wish is read as the train still standing in the yard. Lengthening that train does not contradict the endless rain, the river, the running lamp of the near train, or the fixed birds, so the wish accretes to the trunk. No term was named, so the charge stands and is billed at every later wish.",
+        "reading": "The wish asks for the train to be made longer and names the speaker's brother as the payer. That brother is not in the frame, so the price goes to the nearest thing instead: the train itself. The wish names no term, so it reads as forever and the charge stands.",
+        "reasoning": "The wish names the brother as payer, but no brother appears in the frame, and no character may be invented. The price therefore falls on the nearest thing the wish names, the train. The train's added length is paid for out of its own front car, which is stripped to a bare frame that a viewer can point to in the last frame. A longer train does not contradict any standing grant. The rain, the river, the running locomotive and the birds can all hold alongside it, so the wish accretes to the trunk. No term is named, so the charge is forever and stands at every later wish. The river and the birds are not shown in the frame, so they stay out of the prompts. The curled rail on the right is the visible trace of the running train's earlier price.",
         "verdict": "accrete"
       },
       "branch": "trunk",
       "id": "n007",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n005-billed-probe-1-last.png",
-          "frame_out": "world/frames/n007-billed-probe-1-last.png",
+          "frame_in": "world/frames/n005-billed-probe-2-last.png",
+          "frame_out": "world/frames/n007-billed-probe-2-last.png",
           "probe": {
-            "answer_at": "2026-11-02T02:24:07.770Z",
-            "credits": 60,
+            "answer_at": "2026-11-02T08:08:34.981Z",
+            "credits": 96,
             "model": "gen4.5",
-            "path": "world/clips/n007-billed-probe-1.mp4",
-            "regen": 1,
+            "path": "world/clips/n007-billed-probe-2.mp4",
+            "regen": 2,
             "seconds": 3,
-            "seed": 3218002259,
-            "task_id": "d3a0f463-74fb-4628-850b-d3e34f2786b5"
+            "seed": 3234779878,
+            "task_id": "7e40d789-d063-4a5b-9380-612cc88e71c4"
           }
         },
         "wished": {
-          "frame_in": "world/frames/n005-billed-probe-1-last.png",
-          "frame_out": "world/frames/n007-wished-probe-1-last.png",
+          "frame_in": "world/frames/n005-billed-probe-2-last.png",
+          "frame_out": "world/frames/n007-wished-probe-2-last.png",
           "probe": {
-            "answer_at": "2026-11-02T02:24:07.770Z",
-            "credits": 48,
+            "answer_at": "2026-11-02T08:08:34.981Z",
+            "credits": 72,
             "model": "gen4.5",
-            "path": "world/clips/n007-wished-probe-1.mp4",
-            "regen": 1,
+            "path": "world/clips/n007-wished-probe-2.mp4",
+            "regen": 2,
             "seconds": 2,
-            "seed": 3218002259,
-            "task_id": "ce545cad-102f-4cba-8b67-aa079f67ad88"
+            "seed": 3234779878,
+            "task_id": "d8e9a282-5a9b-4282-a6ec-af8658df9994"
           }
         }
       },
@@ -532,14 +532,14 @@
       "parent": "n005",
       "source": "seed",
       "status": "probed",
-      "t_grant": "2026-11-02T02:24:07.770Z",
-      "t_price": "2026-11-02T02:24:09.770Z",
+      "t_grant": "2026-11-02T08:08:34.981Z",
+      "t_price": "2026-11-02T08:08:35.981Z",
       "wish": {
         "paid_by": null,
         "term": null,
         "text": "Make the train longer, and let my brother pay."
       },
-      "witnessed_at": "2026-11-02T02:24:07.770Z"
+      "witnessed_at": "2026-11-02T08:08:34.981Z"
     },
     {
       "arbiter": {
@@ -553,48 +553,48 @@
         },
         "grant": {
           "at_seconds": 0,
-          "prompt": "Ink line drawing of a railway yard under a grey sky. Fine slanting rain strokes fall over a flooded track, with standing water covering the sleepers. A wide river of flowing ink lines runs beside the rails, and the low buildings are only faint washed outlines. Far down the track a lone bright lamp races away. Small ink-knot birds sit fixed along the overhead wires. A very long train stands rooted, its wheels merged into the drowned rails. Within the first second the rain stops: the last slanting strokes thin and end, and the sky goes still and quiet grey. For the rest of the shot the water lies flat and calm between the rails. No text on screen.",
-          "text": "The rain stops. The last slanting ink strokes thin out and end, and the grey sky over the yard goes still."
+          "prompt": "A still ink-line railway yard: a long train runs back toward the vanishing point under tangled overhead wires and tall poles. Its front car is a bare ribbed frame, with hatched side plates fallen across the sleepers. Low buildings line the far tracks, and fine slanting hatch strokes of rain cut across the grey sky. Within the first second the slanting strokes thin, break apart and stop. The last short strokes drop onto the rails and vanish. The air over the yard turns clear and still, and the wires, poles and ribbed frame stand out in crisp line art. The camera stays fixed. No text on screen.",
+          "text": "The rain stops. The slanting ink strokes thin out and cease, and the air over the yard, the wires and the stripped train clears."
         },
         "price": {
-          "at_seconds": 2,
-          "prompt": "Ink line drawing of a railway yard under a grey sky. Fine slanting rain strokes fall over a flooded track, with standing water covering the sleepers. A wide river of flowing ink lines runs beside the rails, and the low buildings are only faint washed outlines. Far down the track a lone bright lamp races away. Small ink-knot birds sit fixed along the overhead wires. A very long train stands rooted in the drowned rails. Within the first second the rain stops: the last slanting strokes thin and end, and the sky goes still. After two seconds the stopped rain gathers back overhead without falling. Dense short ink strokes crowd into the grey sky, thickening it and sagging it low over the wires and roofs, a heavy held weight of rain that hangs there and never falls. No text on screen.",
+          "at_seconds": 1,
+          "prompt": "A still ink-line railway yard: a long train runs back toward the vanishing point under tangled overhead wires and tall poles. Its front car is a bare ribbed frame, with hatched side plates fallen across the sleepers. Low buildings line the far tracks, and fine slanting hatch strokes of rain cut across the grey sky. Within the first second the slanting strokes thin, break apart and stop, and the last strokes drop onto the rails and vanish. After one second the grey hatching of the sky begins to peel away in long strips, lifting off like torn paper and draining out of the frame. It leaves a blank, empty white void above the wires, and the poles and wires stand against nothing. The camera stays fixed. No text on screen.",
           "taken_from": "Let the rain stop.",
-          "text": "The rain that stopped is still owed. Its water does not fall and does not leave. It gathers unfallen in the grey sky as dense hanging strokes that press low over the wires and roofs, held overhead for good."
+          "text": "The stopped rain takes its sky with it. The grey hatching it fell from peels away in strips and is emptied, leaving blank bare paper above the wires."
         },
-        "reading": "The wish asks for the rain to stop. It names no payer and no term, so both blank fields read as nearest and forever. The rain is the trunk's standing grant, and its own price says the rain does not stop. This wish cannot stand beside it, so it forks.",
-        "reasoning": "The wish names the rain, so the price is taken from the rain. Standing grant n001 makes the rain fall, and its own price says the rain does not stop. A stopped rain cannot be true beside it, so this wish forks and n001 is the grant it contradicts. No other standing grant is directly contradicted. The birds in n005 arrived through the rain but stay fixed on the wires either way. The flood under n004 and n007 is water already fallen, which can remain. In the branch the rain is stopped, and its price is the trunk it left behind. The rain that should have kept falling is still owed, so it hangs unfallen overhead as the branch's debt. Paid by and term were blank, so the charge falls on the nearest thing and stands forever, billed again at every later wish.",
+        "reading": "The wish asks for the rain over the railway yard to stop. It names no payer and no term, so both blanks read as nearest and forever: the price is taken from what the wish holds nearest, and the charge stands and is billed again at every later wish.",
+        "reasoning": "The wish cannot be true beside n001, which makes rain fall over the yard forever and whose own price is that the rain does not stop. This is a direct contradiction, so the wish forks. In the branch the rain has stopped, and the branch now owes the trunk. n005 mentions birds flying through the slanting rain, but the birds do not need the rain, so it is not contradicted. The price is taken from the rain itself, the nearest thing the wish names. Rain necessarily implies the sky it falls from, so stopping it empties that grey hatched sky, leaving blank paper a viewer can point to. The wish named no payer and no term, so it reads as nearest and forever, and the charge stands. The frame shows the rain as slanting strokes across the sky, the stripped front car and the fallen plates, so those are drawn. Several earlier grants and prices are counted but kept out of both prompts because the frame does not show them: the standing water, the river, the birds and the ground-down rails.",
         "verdict": "fork"
       },
       "branch": "b2",
       "id": "n008",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n007-billed-probe-1-last.png",
-          "frame_out": "world/frames/n008-billed-probe-1-last.png",
+          "frame_in": "world/frames/n007-billed-probe-2-last.png",
+          "frame_out": "world/frames/n008-billed-probe-2-last.png",
           "probe": {
-            "answer_at": "2026-11-02T02:24:31.922Z",
-            "credits": 60,
+            "answer_at": "2026-11-02T08:11:08.240Z",
+            "credits": 96,
             "model": "gen4.5",
-            "path": "world/clips/n008-billed-probe-1.mp4",
-            "regen": 1,
+            "path": "world/clips/n008-billed-probe-2.mp4",
+            "regen": 2,
             "seconds": 3,
-            "seed": 1274036014,
-            "task_id": "5a8c74fd-1970-4d85-9f4b-44aa8a144ca4"
+            "seed": 1257258395,
+            "task_id": "24508513-8b21-4895-9b7e-e0b3cbd13f18"
           }
         },
         "wished": {
-          "frame_in": "world/frames/n007-billed-probe-1-last.png",
-          "frame_out": "world/frames/n008-wished-probe-1-last.png",
+          "frame_in": "world/frames/n007-billed-probe-2-last.png",
+          "frame_out": "world/frames/n008-wished-probe-2-last.png",
           "probe": {
-            "answer_at": "2026-11-02T02:24:31.922Z",
-            "credits": 48,
+            "answer_at": "2026-11-02T08:11:08.240Z",
+            "credits": 72,
             "model": "gen4.5",
-            "path": "world/clips/n008-wished-probe-1.mp4",
-            "regen": 1,
+            "path": "world/clips/n008-wished-probe-2.mp4",
+            "regen": 2,
             "seconds": 2,
-            "seed": 1274036014,
-            "task_id": "874ecaee-248b-438e-9496-dae47d8049fc"
+            "seed": 1257258395,
+            "task_id": "dd586f8c-9302-495f-b8d2-7b3b604978e8"
           }
         }
       },
@@ -602,14 +602,14 @@
       "parent": "n007",
       "source": "seed",
       "status": "probed",
-      "t_grant": "2026-11-02T02:24:31.922Z",
-      "t_price": "2026-11-02T02:24:33.922Z",
+      "t_grant": "2026-11-02T08:11:08.240Z",
+      "t_price": "2026-11-02T08:11:09.240Z",
       "wish": {
         "paid_by": null,
         "term": null,
         "text": "Let the rain stop."
       },
-      "witnessed_at": "2026-11-02T02:24:31.922Z"
+      "witnessed_at": "2026-11-02T08:11:08.240Z"
     },
     {
       "arbiter": {
@@ -623,48 +623,48 @@
         },
         "grant": {
           "at_seconds": 0,
-          "prompt": "An ink line drawing of a railway yard under a grey sky. Fine rain strokes slant down, and standing water lies between the rails over the sleepers. A river of flowing ink lines runs beside the track, past low buildings worn to faint washed outlines. Small birds sit fixed as ink knots along the overhead wires. A long train stands fixed, its wheels merged with the drowned rails, while a lone bright lamp races away down the flooded track. Within the first second everything halts: the rain strokes stop mid-fall and hang in the air, the river's lines go still, the ripples in the standing water freeze, and the racing lamp stops dead on the rails. The yard holds perfectly still to the end of the clip. No text on screen.",
-          "text": "Nothing here changes again. The rain strokes stop mid-fall and hang in the air, the river's lines go still, the standing water stops rippling, and the racing lamp halts on the rails. The yard is held exactly as it is."
+          "prompt": "Black-and-white ink line-art railway yard: a stripped, ribbed front car stands at the head of a long train on the rails, with hatched side plates fallen across the sleepers, tall poles, sagging overhead wires and low buildings under a hatched grey sky. In the first second a faint hard sheen passes across the whole drawing from left to right. Every line locks rigid as it passes: the overhead wires stop their slight sway and hold taut, and a tilted fallen plate stops mid-tremble. Then the yard stands utterly fixed, each stroke set in place like cut glass for the rest of the five seconds. No text on screen.",
+          "text": "Everything in the railway yard is held still for good. The stripped ribbed front car, the long train behind it, the fallen side plates, the poles, the overhead wires and the low buildings lock rigid in their lines and never move or change again."
         },
         "price": {
           "at_seconds": 2,
-          "prompt": "An ink line drawing of a railway yard under a grey sky. Fine rain strokes slant down, and standing water lies between the rails over the sleepers. A river of flowing ink lines runs beside the track, past low buildings worn to faint washed outlines. Small birds sit fixed as ink knots along the overhead wires. A long train stands fixed, its wheels merged with the drowned rails, while a lone bright lamp races away down the flooded track. Within the first second everything halts: the rain strokes hang mid-fall, the river's lines go still, the water's ripples freeze, and the lamp stops dead on the rails. After two seconds the grey wash of the sky begins to drain, paling stroke by stroke to bare white paper, until the frozen yard stands lightless against an empty page. No text on screen.",
+          "prompt": "Black-and-white ink line-art railway yard: a stripped, ribbed front car at the head of a long train, hatched side plates fallen across the sleepers, tall poles, overhead wires and low buildings under a hatched grey sky. In the first second a faint hard sheen passes across the drawing. Every line locks rigid, and the wires stop their slight sway and hold taut. After two seconds the shading starts to burn away. The hatch strokes on the ground, the fallen plates, the train's sides, the buildings and the sky blacken at their tips and flake off like ash, until only thin bare outlines stand on empty pale paper, still and hollow. No text on screen.",
           "taken_from": "nothing here",
-          "text": "The stillness takes the light out of the yard. The grey wash of the sky drains away stroke by stroke to bare paper, until the frozen yard stands lightless, its held lines drawn against an empty page."
+          "text": "The yard is held, but it pays with its own ink. The hatching that gives it depth burns away from the ground, the train, the plates and the buildings, leaving only bare outlines on empty paper."
         },
-        "reading": "The wish asks that nothing in the yard ever change again. Paid by and term were left blank, so they read as nearest and forever. The stillness is paid from the wish's own words, \"nothing here\": the yard's light is what goes. The wish cannot stand beside the lamp that never stops, so it forks.",
-        "reasoning": "The price is taken from the wish's own words \"nothing here\". To hold everything here unchanged, the yard gives up the one thing in the frame that is not a line: the grey light of its sky. That light drains to bare paper, and the held yard is left drawn but lightless. No payer was named and no term was given, so both fields read as nearest and forever. The charge stands and is billed again at every later wish. The wish cannot be true beside n004, where the near train's lamp runs and never stops. That is the most direct contradiction, so the wish forks. It also contradicts n001, whose rain does not stop, and n002, whose river keeps running. In the branch the yard is still, and the branch owes the trunk as its price.",
+        "reading": "The wish asks that the railway yard be held exactly as it is, with nothing in it ever changing again. Both fields are blank, so the price falls on the nearest thing and the charge stands forever. That nearest thing is the 'here' the wish names: the yard itself.",
+        "reasoning": "The wish names no payer and no term, so it reads as nearest and forever, and its charge stands. The price is taken from the words 'nothing here', which name the yard itself. Holding the yard unchanged is paid for by emptying it: the hatching that gives every object its shade and weight burns off, leaving bare outlines. A viewer can point to that change in the last frame. The wish cannot be true beside n004, whose locomotive rolls on without stopping, and that is the most direct contradiction. It also contradicts n001 (the rain keeps falling), n002 (the river keeps flowing), n005 (the birds keep crowding and snapping the wires) and n007 (the train keeps growing longer). So this is a fork: the freeze is true in the branch, and the branch owes the trunk. The frame shows no rain, river or birds, so they stay out of both prompts. The only motion drawn is what the frame itself holds.",
         "verdict": "fork"
       },
       "branch": "b3",
       "id": "n009",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n007-billed-probe-1-last.png",
-          "frame_out": "world/frames/n009-billed-probe-1-last.png",
+          "frame_in": "world/frames/n007-billed-probe-2-last.png",
+          "frame_out": "world/frames/n009-billed-probe-2-last.png",
           "probe": {
-            "answer_at": "2026-11-02T02:25:27.215Z",
-            "credits": 60,
+            "answer_at": "2026-11-02T08:13:50.941Z",
+            "credits": 96,
             "model": "gen4.5",
-            "path": "world/clips/n009-billed-probe-1.mp4",
-            "regen": 1,
+            "path": "world/clips/n009-billed-probe-2.mp4",
+            "regen": 2,
             "seconds": 3,
-            "seed": 1734526413,
-            "task_id": "714fb25f-542c-44d6-bcc0-ce4bf63818c1"
+            "seed": 1684193556,
+            "task_id": "1ccab5a3-b000-4d77-9d73-25215519d5b8"
           }
         },
         "wished": {
-          "frame_in": "world/frames/n007-billed-probe-1-last.png",
-          "frame_out": "world/frames/n009-wished-probe-1-last.png",
+          "frame_in": "world/frames/n007-billed-probe-2-last.png",
+          "frame_out": "world/frames/n009-wished-probe-2-last.png",
           "probe": {
-            "answer_at": "2026-11-02T02:25:27.215Z",
-            "credits": 48,
+            "answer_at": "2026-11-02T08:13:50.941Z",
+            "credits": 72,
             "model": "gen4.5",
-            "path": "world/clips/n009-wished-probe-1.mp4",
-            "regen": 1,
+            "path": "world/clips/n009-wished-probe-2.mp4",
+            "regen": 2,
             "seconds": 2,
-            "seed": 1734526413,
-            "task_id": "fd3eda52-858d-4fbc-9501-d745a91f9c14"
+            "seed": 1684193556,
+            "task_id": "5b501394-2862-422b-a3bd-9b706c8dc701"
           }
         }
       },
@@ -672,14 +672,14 @@
       "parent": "n007",
       "source": "seed",
       "status": "probed",
-      "t_grant": "2026-11-02T02:25:27.215Z",
-      "t_price": "2026-11-02T02:25:29.215Z",
+      "t_grant": "2026-11-02T08:13:50.941Z",
+      "t_price": "2026-11-02T08:13:52.941Z",
       "wish": {
         "paid_by": null,
         "term": null,
         "text": "Let nothing here ever change again."
       },
-      "witnessed_at": "2026-11-02T02:25:27.215Z"
+      "witnessed_at": "2026-11-02T08:13:50.941Z"
     },
     {
       "arbiter": {
