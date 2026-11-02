@@ -26,6 +26,10 @@ Card: P02 · Started: 1 Nov 2026 · Public slug: onewishdubplate (cleared 1 Nov 
 | 1 Nov | 1.5 review | Opus 5.5 · high | as planned, consolidated | One spec and one quality review over the whole core instead of two per task (the code was replay-verified); two fix rounds and a re-review, all Opus 5.5 · high. |
 | 1 Nov | 2.1 round 0 | Opus 5.5 · medium | as planned | |
 | 1 Nov | Gate W change + house rules | Sonnet 5.5 · high | as planned (1.4's line) | |
+| 1–2 Nov | 3.1 sub-plan B | Opus 5.5 · high | as planned | Replay-verified on a scratch worktree. |
+| 2 Nov | 3.2 client + hard stop | Opus 5.5 · high | as planned | |
+| 2 Nov | 3.3 frames + chain; 3.4 CLI; real seeds run | Sonnet 5.5 · high | as planned | Reviews consolidated after the four tasks, as at 1.5. |
+| 2 Nov | Sub-plan B reviews, fixes, re-reviews | Opus 5.5 · high | as planned | Two fix rounds (money path: clip safety, `--adopt` provenance, spend-log refusals). |
 ## Decided after the freeze
 These add to the criteria above; they don't change them.
 - **The room's monthly ceiling: 2,000 credits** (about £16, 40 visitor wishes), a D1 month counter beside the daily caps; past it the room says so and makes no call. One var, `OWD_MONTHLY_CREDITS`.
@@ -42,4 +46,4 @@ These add to the criteria above; they don't change them.
 ## Links: demo · film · thesis · repo
 _None yet._
 ## Next
-Phase 3: sub-plan B, the render client (Runway SDK, spend log, the 7,000-credit hard stop, frames, chain, `render`, `eval`, `export`), tests first. Then Gate T (credits and tier) before the 24-credit `engine eval`.
+Phase 3 is built and reviewed (sub-plan B: `runway.ts`, `frames.ts`, `chain.ts`, `render`, `render --adopt`, `eval`, `export`, the real `seeds run`; 257 tests pass). **Gate T next:** the author confirms the Runway credit balance and tier, then `engine eval --yes` (one 2 s Gen-4.5 probe, 24 credits). Then Phase 4 opens with the real seeds run (about 10 Claude calls) and round 1 probes.

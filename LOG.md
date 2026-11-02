@@ -74,3 +74,10 @@ The words are much the same; the difference is *when* they reach the wisher. In 
 - **Gate S: the ten seeds approved** with two edits from round 0: s06 "Let the river run uphill." → "Let the river run dry." (the uphill river still ran beside the track, so it never contradicted s02), and s10 "Let me stay." → "Let me stay here." (a firmer word for the price to be taken from). Genesis panel est-line-2 confirmed.
 - **House rules tuned from round 0** (the laws unchanged): named payer or term copied into the fields; both prompts end "No text on screen." (checked); the world drawn as the standing prices left it; no ledger numbers in the reasoning; the witness mode never mentioned; the most direct contradicted grant named.
 - The approved seeds run for real (into the canonical world) at the start of Phase 4, so s06's new wording gets its first test there.
+
+## Phase 3 · 1–2 Nov 2026 · the render client (no spend)
+
+- **Built** (sub-plan B): the Runway client with the studio's spend guard and log rows, a 7,000-credit hard stop over `runs/runway-calls.jsonl`, ffmpeg frames, the chain planner, and the CLI `render`, `render --adopt`, `eval`, `export` and a real `seeds run`. `@runwayml/sdk` 4.24.0, `maxRetries: 0` on every create (the SDK retries twice by default, with no idempotency key, so a retry could bill twice).
+- **What the reviews changed.** No path spent money without the guard, but a repeat could overwrite a paid clip, a paid clip that never reached the world had no free way in, and a long render could save over a wish made meanwhile. Now: a clip on disk is never overwritten; `--adopt` records a paid clip for free, only with proof from the log that the bytes are that task's and that its input frame is still the chain's; the world is reloaded before each save; a 408 or 409 on submit holds its estimate; one regeneration per final (D12); a final takes its probe's seed, so the probe judged at Gate P previews it.
+- **Checked by hand:** `engine eval` without `--yes` prints `~24 credits` and refuses (exit 3); `render` with no world exits 1. No key was in the environment.
+- **Spend this phase:** £0.
