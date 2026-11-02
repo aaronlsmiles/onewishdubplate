@@ -2641,7 +2641,7 @@ Expected: 203 passed, 1 skipped; `p02-scan: clean`.
 - Modify: `engine/src/cli.ts`, `engine/src/transcript.ts`, `engine/test/cli.test.ts`
 - Create: `engine/test/seeds-run.test.ts`
 
-- [ ] **Step 1: Replace the test that said non-dry runs do not exist yet**
+- [x] **Step 1: Replace the test that said non-dry runs do not exist yet**
 
 **In `engine/test/cli.test.ts`, replace:**
 
@@ -2663,7 +2663,7 @@ Expected: 203 passed, 1 skipped; `p02-scan: clean`.
   });
 ```
 
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 **Create `engine/test/seeds-run.test.ts`:**
 
@@ -2814,7 +2814,7 @@ describe("engine seeds run (real): the canonical world", () => {
 });
 ```
 
-- [ ] **Step 3: Run them to see them fail**
+- [x] **Step 3: Run them to see them fail**
 
 ```bash
 cd engine && npx vitest run test/seeds-run.test.ts test/cli.test.ts; cd ..
@@ -2822,7 +2822,7 @@ cd engine && npx vitest run test/seeds-run.test.ts test/cli.test.ts; cd ..
 
 Expected: FAIL, 9 tests (8 in `seeds-run.test.ts`, the replaced one in `cli.test.ts`): a run without `--dry` still prints "Only --dry seed runs exist until sub-plan B (render) lands." and exits 2.
 
-- [ ] **Step 4: The transcript's heading for a real run**
+- [x] **Step 4: The transcript's heading for a real run**
 
 **In `engine/src/transcript.ts`, replace:**
 
@@ -2855,7 +2855,7 @@ export function renderTranscript(mode: WitnessMode, entries: Entry[], world: Wor
       : `Text only: no Runway call, and world/world.json is not touched. ${entries.length} seeds, ${calls} arbiter calls (${ARBITER_MODEL}). Written ${at.toISOString()}.`,
 ```
 
-- [ ] **Step 5: `renameSync` and the usage text**
+- [x] **Step 5: `renameSync` and the usage text**
 
 **In `engine/src/cli.ts`, replace:**
 
@@ -2896,7 +2896,7 @@ import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync,
   render  Gen-4.5 from each lane's current frame: --probe 2 s, --final 5 s, 12 credits a second; both lanes
 ```
 
-- [ ] **Step 6: The seeds run, dry or real**
+- [x] **Step 6: The seeds run, dry or real**
 
 **In `engine/src/cli.ts`, replace everything from the line `async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {` up to (not including) the line `async function cmdLedger(args: string[], deps: CliDeps): Promise<number> {` with:**
 
@@ -3049,7 +3049,7 @@ async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Pro
 }
 ```
 
-- [ ] **Step 7: Run them to see them pass**
+- [x] **Step 7: Run them to see them pass**
 
 ```bash
 cd engine && npx vitest run test/seeds-run.test.ts test/cli.test.ts; cd ..
@@ -3057,7 +3057,7 @@ cd engine && npx vitest run test/seeds-run.test.ts test/cli.test.ts; cd ..
 
 Expected: PASS, 2 files; `seeds-run.test.ts` 9 tests, and every `--dry` test in `cli.test.ts` unchanged.
 
-- [ ] **Step 8: The gate**, then commit
+- [x] **Step 8: The gate**, then commit
 
 ```bash
 npm test && npm run check && npm run lint && "$P02_SCAN" .
