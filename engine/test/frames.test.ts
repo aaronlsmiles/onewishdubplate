@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,10 +42,40 @@ describe("lastFrame", () => {
     expect(pixels(out)).not.toBe(pixels(CLIP, "select=eq(n\\,46)"));
   });
 
-  it("throws FrameError for a file that is not a video", async () => {
+  it("throws FrameError for a file that is not a video, and leaves no stale frame behind", async () => {
     const dir = tmp();
     writeFileSync(join(dir, "x.mp4"), "not a video");
+    writeFileSync(join(dir, "x.png"), "a stale frame from an earlier run");
     await expect(lastFrame(join(dir, "x.mp4"), join(dir, "x.png"))).rejects.toBeInstanceOf(FrameError);
+    expect(existsSync(join(dir, "x.png"))).toBe(false);
+  });
+
+  it("finds the last video frame when the audio runs longer than the video (2 s of video, 2.5 s of audio)", async () => {
+    const dir = tmp();
+    const clip = join(dir, "av.mp4");
+    // Made at test time, not committed: testsrc 128x72 at 24 fps for 2 s, a 2.5 s sine.
+    execFileSync("ffmpeg", [
+      "-v", "error", "-y",
+      "-f", "lavfi", "-i", "testsrc=size=128x72:rate=24:duration=2",
+      "-f", "lavfi", "-i", "sine=frequency=440:duration=2.5",
+      "-c:v", "libx264", "-pix_fmt", "yuv420p", "-g", "12", "-c:a", "aac", clip,
+    ]);
+    const out = join(dir, "last.png");
+    await lastFrame(clip, out);
+    // Compared PNG to PNG: frame n of the clip, written the same way.
+    const frame = (n: number) => {
+      const png = join(dir, `f${n}.png`);
+      execFileSync("ffmpeg", ["-v", "error", "-y", "-i", clip, "-vf", `select=eq(n\\,${n})`, "-frames:v", "1", png]);
+      return pixels(png);
+    };
+    expect(pixels(out)).toBe(frame(47));
+    expect(pixels(out)).not.toBe(frame(46));
+  });
+
+  it("throws FrameError when the frame path cannot be cleared (a directory is in the way)", async () => {
+    const dir = tmp();
+    mkdirSync(join(dir, "last.png"));
+    await expect(lastFrame(CLIP, join(dir, "last.png"))).rejects.toBeInstanceOf(FrameError);
   });
 });
 

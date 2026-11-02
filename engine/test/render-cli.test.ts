@@ -494,3 +494,56 @@ describe("engine render: finals, the D12 cap and the lane hint", () => {
     expect(t.err.at(-1)).toContain("--lane billed");
   });
 });
+
+describe("engine render, eval and export: small guards", () => {
+  it("scans --reason with the banned list before any call (exit 3) and never echoes the word", async () => {
+    const t = await setup([OK(), OK()]);
+    expect(await main([...RENDER, "--reason", "the zebrafoo sign", "--yes"], t.deps)).toBe(3);
+    expect(t.err.join("\n")).toContain("--reason uses a word the project keeps out");
+    expect(t.err.join("\n")).not.toContain("zebrafoo");
+    expect(t.built()).toBe(0);
+    expect(t.rows()).toEqual([]);
+  });
+
+  it("eval: a genesis frame too big to send exits 2 cleanly (RequestError), with no client", async () => {
+    const t = await setup([OK()]);
+    writeFileSync(join(t.cwd, "world/frames/genesis.png"), Buffer.alloc(4_000_000, 1));
+    expect(await main(["eval", "--yes"], t.deps)).toBe(2);
+    expect(t.err.join("\n")).toContain("too big to send inline");
+    expect(t.built()).toBe(0);
+  });
+
+  async function rendered() {
+    const t = await setup([OK(), OK()]);
+    expect(await main([...RENDER, "--yes"], t.deps)).toBe(0);
+    const w = t.read();
+    const setLane = async (lane: "wished" | "billed", frame: string) => {
+      const cur = t.read();
+      const src = join(t.cwd, nodeOf(cur, "n001").lanes[lane].frame_out ?? "");
+      mkdirSync(join(t.cwd, frame, ".."), { recursive: true });
+      copyFileSync(src, join(t.cwd, frame));
+      await saveWorld(join(t.cwd, "world/world.json"), {
+        ...cur,
+        nodes: cur.nodes.map((n) => (n.id === "n001" ? { ...n, lanes: { ...n.lanes, [lane]: { ...n.lanes[lane], frame_out: frame } } } : n)),
+      });
+    };
+    return { t, w, setLane };
+  }
+
+  it("export refuses (exit 1) a frame outside world/frames/", async () => {
+    const { t, setLane } = await rendered();
+    await setLane("wished", "world/elsewhere/n001-wished-probe-0-last.png");
+    expect(await main(["export"], t.deps)).toBe(1);
+    expect(t.err.at(-1)).toContain("outside world/frames/");
+    expect(t.err.at(-1)).toContain("world/elsewhere/n001-wished-probe-0-last.png");
+    expect(existsSync(join(t.cwd, "web/public/world/world.json"))).toBe(false);
+  });
+
+  it("export refuses (exit 1) two frames with the same file name", async () => {
+    const { t, setLane } = await rendered();
+    await setLane("billed", "world/frames/sub/n001-wished-probe-0-last.png");
+    expect(await main(["export"], t.deps)).toBe(1);
+    expect(t.err.at(-1)).toContain("share the file name n001-wished-probe-0-last.png");
+    expect(existsSync(join(t.cwd, "web/public/world/world.json"))).toBe(false);
+  });
+});

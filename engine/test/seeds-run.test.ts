@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -98,9 +98,22 @@ describe("engine seeds run (real): the canonical world", () => {
     expect(await main([...RUN, "--force", "--yes"], t.deps)).toBe(0);
     const aside = readdirSync(join(t.cwd, "world")).filter((f) => f.startsWith("world-before-seeds-"));
     expect(aside).toHaveLength(1);
-    expect(aside[0]).toMatch(/^world-before-seeds-\d{8}T\d{6}Z\.json$/);
+    expect(aside[0]).toMatch(/^world-before-seeds-\d{8}T\d{6}\.\d{3}Z\.json$/);
     expect(readFileSync(join(t.cwd, "world", aside[0] ?? ""), "utf8")).toBe(old);
     expect(t.world().nodes).toHaveLength(10);
+  });
+
+  it("--force refuses (exit 3) rather than overwrite an aside file of the same name", async () => {
+    const t = setup();
+    t.deps.now = () => new Date("2026-11-02T10:00:00.123Z");
+    await saveWorld(join(t.cwd, "world/world.json"), threeWishes());
+    const old = readFileSync(join(t.cwd, "world/world.json"), "utf8");
+    writeFileSync(join(t.cwd, "world/world-before-seeds-20261102T100000.123Z.json"), "an earlier aside");
+    expect(await main([...RUN, "--force", "--yes"], t.deps)).toBe(3);
+    expect(t.err.at(-1)).toContain("world-before-seeds-20261102T100000.123Z.json already exists");
+    expect(readFileSync(join(t.cwd, "world/world-before-seeds-20261102T100000.123Z.json"), "utf8")).toBe("an earlier aside");
+    expect(readFileSync(join(t.cwd, "world/world.json"), "utf8")).toBe(old);
+    expect(t.client.calls).toHaveLength(0);
   });
 
   it("--force does nothing before --yes", async () => {

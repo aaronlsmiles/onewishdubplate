@@ -15,3 +15,6 @@ playwright-report
 world/frames/*-last.png
 web/public/world/frames/
 web/public/world/posters/
+
+# Worlds moved aside by seeds run --force: local only
+world/world-before-seeds-*.json

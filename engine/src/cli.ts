@@ -1,5 +1,5 @@
 import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { basename, resolve } from "node:path";
+import { basename, resolve, sep } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -376,8 +376,12 @@ async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Pro
     return EXIT.failed;
   }
   if (real && existing && existing.nodes.length > 0) {
-    // --force, no clips: never delete; the old world stays beside the new one.
-    const aside = resolve(worldPath, "..", `world-before-seeds-${fileStamp(deps.now())}.json`);
+    // --force, no clips: never delete; the old world stays beside the new one, and an earlier aside is never replaced.
+    const aside = resolve(worldPath, "..", `world-before-seeds-${fileStampMs(deps.now())}.json`);
+    if (existsSync(aside)) {
+      deps.err(`${aside} already exists; --force will not overwrite it. Move it, or wait a moment and run again.`);
+      return EXIT.refused;
+    }
     renameSync(worldPath, aside);
     deps.out(`moved the old world aside to ${aside}`);
   }
@@ -474,6 +478,11 @@ async function cmdLedger(args: string[], deps: CliDeps): Promise<number> {
 /** 2026-11-02T10:00:00.000Z -> 20261102T100000Z, for file names. */
 function fileStamp(at: Date): string {
   return at.toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+}
+
+/** 2026-11-02T10:00:00.123Z -> 20261102T100000.123Z: file names that two runs in one second do not share. */
+function fileStampMs(at: Date): string {
+  return at.toISOString().replace(/[-:]/g, "");
 }
 
 /** --max-credits N: a positive number; DEFAULT_MAX_CREDITS when absent. Null when it is not a number. */
@@ -632,6 +641,11 @@ async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promi
   if (values.regen && reason === "") {
     deps.err('--regen needs --reason "..." (the reason goes into the spend log)');
     return EXIT.usage;
+  }
+  // The reason goes into the committed spend log: scanned like a prompt, and the word is never printed.
+  if (bannedHits(reason, banned).length > 0) {
+    deps.err("--reason uses a word the project keeps out; no call was made");
+    return EXIT.refused;
   }
   const maxCredits = maxCreditsArg(values["max-credits"]);
   if (maxCredits === null) {
@@ -918,7 +932,14 @@ async function cmdEval(args: string[], deps: CliDeps, banned: RegExp[]): Promise
     deps.err("the eval prompt uses a word the project keeps out; no call was made");
     return EXIT.refused;
   }
-  const body = imageToVideoBody({ model: RENDER_MODEL, promptImage: pngDataUri(input), promptText: EVAL_PROMPT, duration: SECONDS.probe, seed: EVAL_SEED });
+  let body: ImageToVideoBody;
+  try {
+    body = imageToVideoBody({ model: RENDER_MODEL, promptImage: pngDataUri(input), promptText: EVAL_PROMPT, duration: SECONDS.probe, seed: EVAL_SEED });
+  } catch (e) {
+    if (!(e instanceof RequestError)) throw e;
+    deps.err(e.message);
+    return EXIT.usage;
+  }
   const est = videoCredits(RENDER_MODEL, SECONDS.probe);
   const log = spendOrNull(deps);
   if (log === null) return EXIT.refused;
@@ -982,6 +1003,28 @@ async function cmdExport(args: string[], deps: CliDeps, banned: RegExp[]): Promi
       // A lane's frame_in is provisional until it renders (apply.ts); only rendered lanes' frames ship.
       if (lane.probe || lane.final) frames.add(lane.frame_in);
       if (lane.frame_out !== undefined) frames.add(lane.frame_out);
+    }
+  }
+  // Frames are copied by file name into one folder: each must come from world/frames/, and no two may share a name.
+  const framesDir = resolve(deps.cwd, "world/frames");
+  const outside = [...frames].filter((f) => !resolve(deps.cwd, f).startsWith(`${framesDir}${sep}`));
+  if (outside.length > 0) {
+    deps.err(`frames outside world/frames/ are not exported: ${outside.join(", ")}`);
+    return EXIT.failed;
+  }
+  for (const [what, paths, name] of [
+    ["frames", [...frames], (p: string) => basename(p)],
+    ["clips", clips, (p: string) => `${basename(p, ".mp4")}.png`],
+  ] as const) {
+    const seen = new Map<string, string>();
+    for (const p of paths) {
+      const n = name(p);
+      const first = seen.get(n);
+      if (first !== undefined && first !== p) {
+        deps.err(`${what} ${first} and ${p} share the file name ${n}; nothing was exported`);
+        return EXIT.failed;
+      }
+      seen.set(n, p);
     }
   }
   const missing = [...clips, ...frames].filter((p) => !existsSync(resolve(deps.cwd, p)));
