@@ -1,4 +1,4 @@
-import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { pathToFileURL } from "node:url";
@@ -84,6 +84,7 @@ export interface CliDeps {
 const USAGE = `usage:
   engine wish "<text>" [--paid-by X] [--term Y] [--witness readback|silent] [--branch ID] [--world PATH] --yes
   engine seeds run <seeds.yaml> --witness readback|silent|both --dry [--out DIR] --yes
+  engine seeds run <seeds.yaml> --witness readback|silent [--world PATH] [--force] --yes
   engine ledger [--branch ID] [--world PATH]
   engine render <node> --probe|--final [--lane wished|billed|both] [--regen] [--reason "..."] [--world PATH] [--max-credits N] --yes
   engine eval [--world PATH] [--max-credits N] --yes
@@ -93,6 +94,8 @@ const USAGE = `usage:
              (one wish: it can't be changed once read). silent stamps at call completion and is kept for comparison.
   --dry  text only: no Runway call, but it makes paid Claude calls
   --yes  required for any command that makes paid calls; without it the cost is printed and nothing runs
+  seeds run without --dry writes the canonical world/world.json, one seed after another on the trunk;
+         it refuses a world that already has nodes (--force moves it aside first, unless it has clips)
   render  Gen-4.5 from each lane's current frame: --probe 2 s, --final 5 s, 12 credits a second; both lanes
           by default. --regen needs --reason, and so does repeating a call the spend log already has.
   eval    one 2 s Gen-4.5 probe on the genesis frame (24 credits); world.json is not touched
@@ -289,15 +292,21 @@ async function cmdWish(args: string[], deps: CliDeps, banned: RegExp[]): Promise
   }
 }
 
+/** True once any lane of any node holds a clip: rendered (paid) work that a flag must not move aside. */
+function hasClips(world: World): boolean {
+  return world.nodes.some((n) => LANES.some((l) => n.lanes[l].probe !== undefined || n.lanes[l].final !== undefined));
+}
+
 async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {
   const { values, positionals } = parse({
     args,
     allowPositionals: true,
     options: {
-      witness: { type: "string", default: "both" },
+      witness: { type: "string" },
       dry: { type: "boolean", default: false },
       out: { type: "string", default: "runs" },
       world: { type: "string", default: "world/world.json" },
+      force: { type: "boolean", default: false },
       yes: { type: "boolean", default: false },
     },
   });
@@ -306,44 +315,73 @@ async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Pro
     deps.err(USAGE);
     return EXIT.usage;
   }
-  if (!values.dry) {
-    deps.err("Only --dry seed runs exist until sub-plan B (render) lands.");
+  const real = !values.dry;
+  const witnessArg = values.witness ?? (real ? undefined : "both");
+  if (real && (witnessArg === undefined || witnessArg === "both")) {
+    deps.err("a real seeds run writes one world in one mode: --witness readback (or silent)");
+    return EXIT.usage;
+  }
+  if (!real && values.force) {
+    deps.err("--force applies only to a real run (--dry never touches world.json)");
     return EXIT.usage;
   }
   const modes: WitnessMode[] =
-    values.witness === "both" ? ["readback", "silent"] : values.witness === "readback" || values.witness === "silent" ? [values.witness] : [];
+    witnessArg === "both" ? ["readback", "silent"] : witnessArg === "readback" || witnessArg === "silent" ? [witnessArg] : [];
   if (modes.length === 0) {
     deps.err("--witness must be readback, silent or both");
     return EXIT.usage;
   }
   const seeds = loadSeeds(resolve(deps.cwd, file));
+  const worldPath = resolve(deps.cwd, values.world);
+  const existing = existsSync(worldPath) ? await loadWorld(worldPath) : null;
+  if (real && existing && existing.nodes.length > 0) {
+    if (!values.force) {
+      deps.err(
+        `${values.world} already has ${existing.nodes.length} nodes; a real seeds run writes the canonical world from empty. --force moves the old file aside first.`,
+      );
+      return EXIT.refused;
+    }
+    if (hasClips(existing)) {
+      deps.err(`${values.world} has rendered clips; --force will not move paid work aside. Move it by hand if you mean to.`);
+      return EXIT.refused;
+    }
+  }
   const calls = seeds.length * modes.length;
   const worst = calls * CALLS_PER_ANSWER_WORST;
   deps.out(
-    `seeds run --dry: ${calls} arbiter calls (${ARBITER_MODEL}), about ${usd(calls)}; worst case ${worst} calls (one re-call each), about ${usd(worst)}. Text only: no Runway call, but it makes paid Claude calls; world/world.json is not touched.`,
+    real
+      ? `seeds run: ${calls} arbiter calls (${ARBITER_MODEL}), about ${usd(calls)}; worst case ${worst} calls (one re-call each), about ${usd(worst)}. No Runway call; each seed is applied to ${values.world} in order (${modes[0]}${modes[0] === "readback" ? ", taken automatically" : ""}).`
+      : `seeds run --dry: ${calls} arbiter calls (${ARBITER_MODEL}), about ${usd(calls)}; worst case ${worst} calls (one re-call each), about ${usd(worst)}. Text only: no Runway call, but it makes paid Claude calls; world/world.json is not touched.`,
   );
   if (!values.yes) {
     deps.err("Refusing without --yes.");
     return EXIT.refused;
   }
-  const worldPath = resolve(deps.cwd, values.world);
-  const genesis = existsSync(worldPath) ? (await loadWorld(worldPath)).genesis : DEFAULT_GENESIS;
+  const genesis = existing ? existing.genesis : DEFAULT_GENESIS;
   const laws = loadLaws();
   const outDir = resolve(deps.cwd, values.out);
+  const prefix = real ? "seeds" : "round0";
   const callsPath = resolve(outDir, "arbiter-calls.jsonl");
-  const answersPath = resolve(outDir, "round0-answers.jsonl");
+  const answersPath = resolve(outDir, `${prefix}-answers.jsonl`);
   try {
     openForAppend(outDir, [callsPath, answersPath]);
+    if (real) mkdirSync(resolve(worldPath, ".."), { recursive: true });
   } catch (e) {
     deps.err(`cannot write the run logs in ${values.out} (${errnoCode(e)})`);
     return EXIT.failed;
+  }
+  if (real && existing && existing.nodes.length > 0) {
+    // --force, no clips: never delete; the old world stays beside the new one.
+    const aside = resolve(worldPath, "..", `world-before-seeds-${fileStamp(deps.now())}.json`);
+    renameSync(worldPath, aside);
+    deps.out(`moved the old world aside to ${aside}`);
   }
   const client = deps.client();
   for (const mode of modes) {
     let world = newWorld({ ...genesis, mode });
     const entries: Entry[] = [];
     let made = 0;
-    const path = resolve(outDir, `round0-${mode}.md`);
+    const path = resolve(outDir, `${prefix}-${mode}.md`);
     let stop: { seed: string; error: unknown } | null = null;
     try {
       for (const seed of seeds) {
@@ -357,7 +395,7 @@ async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Pro
                 banned,
                 onCall: (row) => {
                   made += 1;
-                  appendJsonl(callsPath, maskDeep({ label: `round0:${mode}:${seed.id}`, ...row }, banned));
+                  appendJsonl(callsPath, maskDeep({ label: `${prefix}:${mode}:${seed.id}`, ...row }, banned));
                 },
                 // Masked before it is written: a rejected answer never stores a banned word.
                 onAnswer: (answer, attempt, violations) =>
@@ -370,6 +408,8 @@ async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Pro
           );
           const applied = apply(world, { branch: TRUNK, wish, arbiter: w.out, stamps: w.stamps, source: "seed" });
           world = applied.world;
+          // A real run saves after every seed, so a stop part-way keeps every answer already paid for.
+          if (real) await saveWorld(worldPath, world);
           entries.push({ seed, node: applied.node });
         } catch (e) {
           entries.push({ seed, error: errorLine(e) });
@@ -386,7 +426,7 @@ async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Pro
     // never hides the error that stopped the round: both are reported.
     let writeError: unknown = null;
     try {
-      writeFileSync(path, maskBanned(renderTranscript(mode, entries, world, made, deps.now()), banned), "utf8");
+      writeFileSync(path, maskBanned(renderTranscript(mode, entries, world, made, deps.now(), real), banned), "utf8");
       deps.out(`wrote ${path} (${ownNodes(world, TRUNK).length} on the trunk, ${world.branches.length - 1} forks)`);
     } catch (e) {
       writeError = e;
@@ -394,6 +434,7 @@ async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Pro
     if (stop) deps.err(maskBanned(`round stopped at ${stop.seed} (${mode}): ${errorLine(stop.error)}`, banned));
     if (writeError) deps.err(`transcript not written (${errnoCode(writeError)}): ${path}`);
     if (stop || writeError) return EXIT.failed;
+    if (real) deps.out(`${values.world}: ${world.nodes.length} nodes, ${world.branches.length} branches`);
   }
   return EXIT.ok;
 }

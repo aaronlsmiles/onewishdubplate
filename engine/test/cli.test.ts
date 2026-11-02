@@ -77,9 +77,11 @@ describe("engine seeds run --dry", () => {
     expect(client.calls).toHaveLength(0);
   });
 
-  it("refuses a non-dry run in this sub-plan (exit 2)", async () => {
-    const { deps } = setup(echoClient());
+  it("a run without --dry takes one mode: --witness both (or none) exits 2", async () => {
+    const { deps, err } = setup(echoClient());
     expect(await main(["seeds", "run", "seeds.yaml", "--witness", "both", "--yes"], deps)).toBe(2);
+    expect(await main(["seeds", "run", "seeds.yaml", "--yes"], deps)).toBe(2);
+    expect(err.at(-1)).toBe("a real seeds run writes one world in one mode: --witness readback (or silent)");
   });
 
   it("writes both transcripts, logs 20 calls, and leaves world.json alone", async () => {
