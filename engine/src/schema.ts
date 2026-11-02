@@ -37,6 +37,8 @@ export const Clip = z.object({
   seed: z.number().int(),
   credits: z.number(),
   regen: z.number().int(),
+  /** The node's witnessed_at when the clip was rendered or adopted: the answer it shows (sub-plan B2). */
+  answer_at: z.string().optional(),
 });
 export type Clip = z.infer<typeof Clip>;
 

@@ -124,7 +124,10 @@ export interface RenderPlan {
 
 /**
  * The frame a node's next render starts from, the same for both lanes (one chain): the genesis
- * frame for a root, else the parent's billed lane. A PlanError names what to render first.
+ * frame for a root, else the parent's billed lane. A PlanError names what to render first,
+ * including a parent whose billed clip was rendered from an older answer than the parent's
+ * current one (after a rewish, or from a world older than answer_at): chaining from it would
+ * spend credits on a frame the answers no longer describe.
  */
 function frameIn(world: World, node: Node, kind: Kind): string {
   if (node.parent === null) return world.genesis.frame;
@@ -139,6 +142,11 @@ function frameIn(world: World, node: Node, kind: Kind): string {
     throw new PlanError(
       `render ${parent.id}'s probe on the billed lane first: both of ${node.id}'s lanes chain from its billed last frame`,
     );
+  }
+  // The clip the frame came from: frame_out follows the final once there is one.
+  const clip = kind === "final" ? billed.final : (billed.final ?? billed.probe);
+  if (clip?.answer_at !== parent.witnessed_at) {
+    throw new PlanError(`re-probe ${parent.id}'s billed lane first: its clip predates its current answer`);
   }
   return billed.frame_out;
 }
@@ -229,6 +237,7 @@ export function recordRender(world: World, plan: RenderPlan, done: Rendered): Wo
       seed: plan.seed,
       credits: (lane[plan.kind]?.credits ?? 0) + done.credits,
       regen: plan.regen,
+      answer_at: n.witnessed_at,
     };
     const keepsFinal = plan.kind === "probe" && lane.final !== undefined;
     const next: Lane = {

@@ -196,6 +196,53 @@ describe("planRender", () => {
   });
 });
 
+describe("clips remember their answer (answer_at)", () => {
+  /** The node's answer stamped anew, as a rewish does. */
+  function reanswer(w: WorldT, id: string, at: string): WorldT {
+    return { ...w, nodes: w.nodes.map((n) => (n.id === id ? { ...n, witnessed_at: at, t_grant: at, t_price: at } : n)) };
+  }
+
+  it("recordRender stamps each clip with its node's witnessed_at", () => {
+    const w = both(threeWishes(), "n001", "probe");
+    const n1 = nodeOf(w, "n001");
+    expect(n1.lanes.wished.probe?.answer_at).toBe(n1.witnessed_at);
+    expect(n1.lanes.billed.probe?.answer_at).toBe(n1.witnessed_at);
+  });
+
+  it("a child refuses to chain from a parent's billed clip that predates its current answer; a billed re-probe clears it", () => {
+    let w = both(threeWishes(), "n001", "probe");
+    w = reanswer(w, "n001", "2026-11-03T09:00:00.000Z");
+    expect(() => planRender(w, "n002", "wished", "probe", false)).toThrow("re-probe n001's billed lane first: its clip predates its current answer");
+    expect(() => planRender(w, "n002", "billed", "probe", false)).toThrow(PlanError);
+    expect(planRender(w, "n001", "billed", "probe", true).frameIn).toBe("world/frames/genesis.png"); // a root is never refused
+    w = render(w, "n001", "wished", "probe", true);
+    expect(() => planRender(w, "n002", "wished", "probe", false)).toThrow("predates its current answer"); // the wished lane does not count
+    w = render(w, "n001", "billed", "probe", true);
+    expect(planRender(w, "n002", "wished", "probe", false).frameIn).toBe("world/frames/n001-billed-probe-1-last.png");
+  });
+
+  it("a clip with no answer_at (an older world) refuses to be chained from", () => {
+    const w = both(threeWishes(), "n001", "probe");
+    const n1 = nodeOf(w, "n001");
+    const probe = n1.lanes.billed.probe;
+    if (!probe) throw new Error("fixture");
+    const bare = { ...probe };
+    delete bare.answer_at;
+    const legacy: WorldT = {
+      ...w,
+      nodes: w.nodes.map((n) => (n.id === "n001" ? { ...n, lanes: { ...n.lanes, billed: { ...n.lanes.billed, probe: bare } } } : n)),
+    };
+    expect(() => planRender(legacy, "n002", "billed", "probe", false)).toThrow("re-probe n001's billed lane first");
+  });
+
+  it("finals check the parent's billed final the same way", () => {
+    let w = both(both(threeWishes(), "n001", "probe"), "n002", "probe");
+    w = both(w, "n001", "final");
+    w = reanswer(w, "n001", "2026-11-03T09:00:00.000Z");
+    expect(() => planRender(w, "n002", "wished", "final", false)).toThrow("its clip predates its current answer");
+  });
+});
+
 describe("recordRender", () => {
   it("keeps Clip.credits cumulative per slot across regenerations (decision 15)", () => {
     let w = render(threeWishes(), "n001", "wished", "probe", false, 24);

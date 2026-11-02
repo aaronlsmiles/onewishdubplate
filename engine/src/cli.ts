@@ -731,10 +731,20 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
   const written = closeRun(deps, banned, path, () => renderTranscript(mode, entries, view(), made, deps.now(), { real, head }), `wrote ${path}`, stop?.lines ?? []);
   if (stop) return stop.code;
   if (!written) return EXIT.failed;
+  if (!real) {
+    deps.out(`rewish --dry: ${calls} nodes asked again from ${from}; ${values.world} not touched`);
+    return EXIT.ok;
+  }
+  // Every clip from --from on now shows an older answer; planRender refuses to chain from them.
+  const stale = view()
+    .nodes.slice(start)
+    .filter((n) => LANES.some((l) => [n.lanes[l].probe, n.lanes[l].final].some((c) => c !== undefined && c.answer_at !== n.witnessed_at)))
+    .map((n) => n.id);
   deps.out(
-    real
-      ? `${values.world}: ${calls} nodes asked again from ${from}; structure unchanged, clips kept`
-      : `rewish --dry: ${calls} nodes asked again from ${from}; ${values.world} not touched`,
+    `${values.world}: ${calls} nodes asked again from ${from}; structure unchanged, clips kept` +
+      (stale.length > 0
+        ? `; clips now predate their answers: ${stale.join(", ")}. Before any child renders, re-probe in order from ${from} (engine render <node> --probe --regen --reason "..." --yes, one node after another).`
+        : ""),
   );
   return EXIT.ok;
 }
@@ -1076,6 +1086,7 @@ async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promi
       lane: plan.lane,
       kind: plan.kind,
       regen: plan.regen,
+      seconds: plan.seconds,
       frame_in: plan.frameIn,
       ...(reason === "" ? {} : { reason }),
     };
@@ -1194,6 +1205,15 @@ function findAdoptable(deps: CliDeps, rows: readonly SpendRow[], plan: RenderPla
     if ((was !== undefined && was !== plan.frameIn) || (typeof pre.input_sha256 === "string" && pre.input_sha256 !== nowSha)) {
       return {
         refuse: `the parent changed after the call: task ${tid} started from ${was ?? "an unlogged frame"} (sha256 ${String(pre.input_sha256 ?? "?").slice(0, 12)}), but ${plan.node}'s ${plan.lane} ${plan.kind} now starts from ${plan.frameIn} (sha256 ${nowSha === null ? "missing" : nowSha.slice(0, 12)}); recording it would break the chain. Render the slot again instead.`,
+      };
+    }
+    // The length: a clip of another length is not this slot's (round 1's billed probes were 2 s, now 3 s).
+    const rate = typeof pre.model === "string" ? estimate(pre.model, 1) : null;
+    const logged =
+      typeof meta.seconds === "number" ? meta.seconds : typeof pre.our_estimate === "number" && rate ? pre.our_estimate / rate : null;
+    if (logged !== plan.seconds) {
+      return {
+        refuse: `task ${tid} was a ${logged ?? "?"} s clip, but ${plan.node}'s ${plan.lane} ${plan.kind} is now ${plan.seconds} s; recording it would put a clip of the wrong length in the slot. Render the slot again instead.`,
       };
     }
     const final = lastEvent(rows, id, "final");

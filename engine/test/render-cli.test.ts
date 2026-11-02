@@ -161,6 +161,7 @@ describe("engine render: a probe on both lanes", () => {
         seed: seedFor("n001", 0),
         credits: 24,
         regen: 0,
+        answer_at: n.witnessed_at,
       });
       expect(l.frame_in).toBe("world/frames/genesis.png");
       expect(l.frame_out).toBe(`world/frames/n001-${lane}-probe-0-last.png`);
@@ -176,7 +177,7 @@ describe("engine render: a probe on both lanes", () => {
     expect(t.rows()[0]).toMatchObject({
       label: "render:n001:wished:probe:0",
       our_estimate: 24,
-      meta: { node: "n001", lane: "wished", kind: "probe", regen: 0, frame_in: "world/frames/genesis.png" },
+      meta: { node: "n001", lane: "wished", kind: "probe", regen: 0, seconds: 2, frame_in: "world/frames/genesis.png" },
       out: "world/clips/n001-wished-probe-0.mp4",
     });
     expect(t.out.join("\n")).toContain("n001: probed");
@@ -397,7 +398,16 @@ describe("engine render: a paid clip is never lost or overwritten", () => {
     expect(t.built()).toBe(1); // only the paid run built a client
     expect(t.rows()).toHaveLength(rowsBefore); // adopt writes nothing to the spend log
     const l = nodeOf(t.read(), "n001").lanes.wished;
-    expect(l.probe).toEqual({ path: "world/clips/n001-wished-probe-0.mp4", task_id: "task-1", model: "gen4.5", seconds: 2, seed: seedFor("n001", 0), credits: 30, regen: 0 });
+    expect(l.probe).toEqual({
+      path: "world/clips/n001-wished-probe-0.mp4",
+      task_id: "task-1",
+      model: "gen4.5",
+      seconds: 2,
+      seed: seedFor("n001", 0),
+      credits: 30,
+      regen: 0,
+      answer_at: nodeOf(t.read(), "n001").witnessed_at,
+    });
     expect(l.frame_out).toBe("world/frames/n001-wished-probe-0-last.png");
     expect(existsSync(join(t.cwd, l.frame_out ?? ""))).toBe(true);
     expect(t.out.join("\n")).toContain("adopted task-1");
@@ -715,6 +725,42 @@ describe("engine render --adopt: provenance and the chain", () => {
       frame_in: "world/frames/n001-billed-probe-0-last.png",
       probe: { task_id: "task-3", seconds: 2 },
     });
+  });
+
+  it("refuses (exit 3) a logged call whose length is not the slot's: meta.seconds, or our_estimate / 12 without it", async () => {
+    const t = await setup([OK(36)]);
+    const frameDir = "world/frames/n001-billed-probe-0-last.png";
+    mkdirSync(join(t.cwd, frameDir), { recursive: true });
+    expect(await main([...RENDER, "--lane", "billed", "--yes"], t.deps)).toBe(1); // a 3 s billed probe, paid, not recorded
+    rmdirSync(join(t.cwd, frameDir));
+    const log = join(t.cwd, "runs/runway-calls.jsonl");
+    const original = readFileSync(log, "utf8");
+    expect(t.rows()[0]).toMatchObject({ event: "pre", our_estimate: 36, meta: { seconds: 3 } });
+    const rewrite = (f: (pre: Record<string, unknown>) => void) => {
+      const rows = original.trim().split("\n").map((l) => JSON.parse(l) as Record<string, unknown>);
+      const pre = rows[0];
+      if (!pre) throw new Error("fixture");
+      f(pre);
+      writeFileSync(log, rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
+    };
+    // Logged as a 2 s call (round 1's billed probes were 2 s): refused.
+    rewrite((pre) => {
+      (pre.meta as Record<string, unknown>).seconds = 2;
+    });
+    expect(await main([...RENDER, "--lane", "billed", "--adopt"], t.deps)).toBe(3);
+    expect(t.err.at(-1)).toContain("task-1 was a 2 s clip, but n001's billed probe is now 3 s");
+    // No meta.seconds: the length is our_estimate / 12 (gen4.5).
+    rewrite((pre) => {
+      delete (pre.meta as Record<string, unknown>).seconds;
+      pre.our_estimate = 24;
+    });
+    expect(await main([...RENDER, "--lane", "billed", "--adopt"], t.deps)).toBe(3);
+    expect(t.err.at(-1)).toContain("was a 2 s clip");
+    rewrite((pre) => {
+      delete (pre.meta as Record<string, unknown>).seconds;
+    });
+    expect(await main([...RENDER, "--lane", "billed", "--adopt"], t.deps)).toBe(0); // 36 / 12 = 3 s
+    expect(nodeOf(t.read(), "n001").lanes.billed.probe).toMatchObject({ task_id: "task-1", seconds: 3 });
   });
 
   it("refuses a stale chain input when the frame file changed under the same path (input_sha256)", async () => {

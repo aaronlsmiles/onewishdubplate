@@ -296,6 +296,10 @@ describe("engine rewish: a full run", () => {
     const calls = readFileSync(join(t.cwd, "runs/arbiter-calls.jsonl"), "utf8");
     for (const n of ["n001", "n002", "n003"]) expect(calls).toContain(`"label":"rewish:readback:${n}"`);
     expect(runs).not.toContain("seeds-answers.jsonl");
+    // The clips of n001 and n002 now predate their answers: the closing line says to re-probe in order.
+    expect(t.out.at(-1)).toContain("clips now predate their answers: n001, n002");
+    expect(t.out.at(-1)).toContain("re-probe in order from n001");
+    expect(() => planRender(w, "n002", "billed", "probe", true)).toThrow("re-probe n001's billed lane first");
   });
 
   it("sends the arbiter the requests seeds run sent: the ledger line counts no clip credits", async () => {
