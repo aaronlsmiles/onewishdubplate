@@ -102,3 +102,4 @@ Fix round, from the spec review (compliant) and the quality review (approve with
   - A non-PNG start frame exits 1.
   - Seeds run sends no image and logs no frame.
   - A ten-node fixture shaped like today's real world runs n002 to n010 through `--only`, one node at a time, each followed by its probe.
+- **The traces rule spares what the grant brings.** As first worded, the traces sentence covered the grant's own arrival ("Let it rain", "Run a river") and fought rule 4. It now applies only to something named "as already there that the frame does not show (not what the grant itself brings)".
