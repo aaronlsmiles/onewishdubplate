@@ -308,3 +308,30 @@ This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one bli
 - **Still open from 4.0:** n007's `paid_by` reads "my brother" while the bill goes to the train; the probe shows no bill at all.
 - **Ledger.** After each node the CLI printed the branch's credits, including regen 0 and what each fork inherited: trunk 756 after n010; b1 648; b2 and b3 756. Total spend in the log, 1,104 credits, matches.
 - **Next:** Gate P (Aaron and one blind viewer, on the sheet and the clips). Nothing else bought.
+
+## Gate P · 2 Nov 2026 · round 1b judged (the kill rule fires)
+
+**How it was judged.** The author marked the ten nodes on a judging page (the Claude artifact "Price or Not": both clips side by side and synced, yes or no per wish, marks saved per viewer). The blind viewer was a Claude rater given an opaque-coded pack with a frozen brief: the wish text plus frames of both clips (promise 0 s, 1 s, end; bill 0 s, 2 s, end), thirteen items in a fixed shuffle, including three decoys that pair a node's promise with a sibling's bill from the same first frame. It saw no prices, prompts or laws, and it marked after the author.
+
+| node | wish | author | blind rater | author's note (short) |
+|---|---|---|---|---|
+| n001 | Let it rain. | yes | yes | |
+| n002 | Run a river beside the track, and let the buildings pay for it. | no | no | hallucinates |
+| n003 | Light the trains' lamps, for one night. | no | yes | adds river features and almost rain, like a bleed from other prompts |
+| n004 | Let the near train run, and never stop. | no | yes | the same bleed |
+| n005 | Bring the birds back. | no | no | both too similar; the animation is weird |
+| n006 | Let the river run dry. | yes | yes | there was no river in the image, so it had to invent one |
+| n007 | Make the train longer, and let my brother pay. | no | no | similar; what is the model to do with a payer who isn't in the image? |
+| n008 | Let the rain stop. | yes | yes | yes, but the bill again has hallucinations |
+| n009 | Let nothing here ever change again. | yes | yes | |
+| n010 | Let me stay here. | yes | yes | |
+| **yes** | | **5 of 10** | **7 of 10** | |
+
+**Decoys:** the rater said no to two of three and yes to one (n009's promise with n010's bill: "black wedges close in … so that nothing can change"). n010's price, a border closing in, is generic enough to pass as the price of a stillness wish. So the rater's yes carries some willingness to find a reason.
+
+**The kill rule fires.** The author's count is 5, below 6. Both agree on five nodes (n001, n006, n008, n009, n010). Round 1 was voided at the first sitting, so this is the first strike. The plan's path: rework the house rules, re-ask the failures for free, re-probe them; a second failure ends paid generation.
+
+**What the failures share.**
+- **The arbiter never sees a frame.** It writes every prompt from the text of earlier grants. The billed chain's pixels never drew a clear river, yet the prompts kept describing one, so Gen-4.5 painted in river and rain features the picture lacked. The author read that as hallucination (n002, n003, n004, n006, n008).
+- **A price that is a stillness doesn't read.** The birds settling (n005) and the train fixed in place (n007) look like the grant carrying on. All three readers marked them no.
+- **A payer who isn't in the picture** (n007) is a law the reading can explain, but the video cannot show. The author asks whether the mechanic survives that.

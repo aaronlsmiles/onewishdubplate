@@ -53,6 +53,8 @@ These add to the criteria above; they don't change them.
 | W | 1 Nov | Readback, take only (no reword) |
 | S | 1 Nov | Seeds approved with s06 "Let the river run dry." and s10 "Let me stay here."; genesis panel est-line-2 |
 | T | 2 Nov | Credits and tier confirmed; go on the 24-credit eval |
+| P (1st sitting) | 2 Nov | Round 1 voided as a faulty instrument (not a strike); option 3, one chain and a promise |
+| P | 2 Nov | Round 1b: author 5 of 10, blind Claude rater 7 of 10 (one of three decoys passed). **Kill rule fires: first strike.** |
 ## Spend: £10.34 of £40 (Claude £1.60; Runway 1,104 credits ≈ £8.74) · £ per keeper: n/a
 ## Links: demo · film · thesis · repo
 _None yet._
