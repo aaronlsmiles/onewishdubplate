@@ -5,7 +5,7 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { FrameError, cropGenesis, firstFrame, lastFrame } from "../src/frames.ts";
+import { ARBITER_IMAGE_MAX, FrameError, arbiterFrame, cropGenesis, firstFrame, lastFrame } from "../src/frames.ts";
 
 const CLIP = fileURLToPath(new URL("./fixtures/clip-2s.mp4", import.meta.url));
 const GENESIS = fileURLToPath(new URL("../../world/frames/genesis.png", import.meta.url));
@@ -103,5 +103,41 @@ describe("cropGenesis", () => {
     const sha = (p: string) => createHash("sha256").update(readFileSync(p)).digest("hex");
     expect(sha(out)).toBe(sha(GENESIS));
     expect(sha(GENESIS)).toBe("f7ee27341e704f48c61e5d3ec570d56992cde585abdd3db9a844d25c587bf753");
+  });
+});
+
+describe("arbiterFrame (sub-plan B3: the frame the arbiter looks at)", () => {
+  const sha = (b: Buffer) => createHash("sha256").update(b).digest("hex");
+
+  it("sends a PNG under 5 MB of base64 as it is, with its repo path and the file's sha256", async () => {
+    const bytes = readFileSync(GENESIS);
+    expect(bytes.toString("base64").length).toBeLessThan(ARBITER_IMAGE_MAX);
+    const got = await arbiterFrame(GENESIS, "world/frames/genesis.png");
+    expect(got.frame).toEqual({ path: "world/frames/genesis.png", media_type: "image/png", data: bytes.toString("base64") });
+    expect(got.sha256).toBe(sha(bytes));
+  });
+
+  it("downscales a PNG whose base64 is 5 MB or more to a JPEG 1280 wide; the sha256 stays the file's", async () => {
+    const dir = tmp();
+    const big = join(dir, "big.png");
+    // Noise does not compress: 2048x1152 rgb24 is about 7 MB of PNG, over 9 MB of base64.
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "nullsrc=s=2048x1152,geq=random(1)*255:random(2)*255:random(3)*255", "-frames:v", "1", "-pix_fmt", "rgb24", big]);
+    const bytes = readFileSync(big);
+    expect(bytes.toString("base64").length).toBeGreaterThanOrEqual(ARBITER_IMAGE_MAX);
+    const got = await arbiterFrame(big, "world/frames/big.png");
+    expect(got.frame.path).toBe("world/frames/big.png");
+    expect(got.frame.media_type).toBe("image/jpeg");
+    expect(got.frame.data.length).toBeLessThan(ARBITER_IMAGE_MAX);
+    expect(got.sha256).toBe(sha(bytes));
+    const jpg = join(dir, "sent.jpg");
+    writeFileSync(jpg, Buffer.from(got.frame.data, "base64"));
+    expect(readFileSync(jpg).subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]));
+    expect(size(jpg)).toBe("1280,720");
+  });
+
+  it("refuses a file that is not a PNG (FrameError)", async () => {
+    const dir = tmp();
+    writeFileSync(join(dir, "x.png"), "not a png");
+    await expect(arbiterFrame(join(dir, "x.png"), "world/frames/x.png")).rejects.toBeInstanceOf(FrameError);
   });
 });

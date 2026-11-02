@@ -11,24 +11,24 @@ import { GENESIS_FRAME_LINE } from "../src/laws.ts";
 import type { CliDeps } from "../src/cli.ts";
 import { nodeOf } from "../src/graph.ts";
 import { ledger } from "../src/ledger.ts";
-import type { ArbiterOut, World } from "../src/schema.ts";
+import type { ArbiterOut, Node, World } from "../src/schema.ts";
 import { apply } from "../src/apply.ts";
 import { DEFAULT_GENESIS, newWorld, parseWorld, serializeWorld } from "../src/world-core.ts";
 import { saveWorld } from "../src/world-store.ts";
-import { fakeClient, textResponse, userText } from "./fake-client.ts";
+import { fakeClient, textResponse, userImage, userText } from "./fake-client.ts";
 import type { FakeClient } from "./fake-client.ts";
-import { BANNED, clock, fixture } from "./fixtures.ts";
+import { BANNED, clock, fixture, framePathOf, writeFakeFrames } from "./fixtures.ts";
 import { stampsAt, threeWishes } from "./build.ts";
 
-function render(w: World, node: string, lane: LaneName, kind: Kind): World {
-  const plan = planRender(w, node, lane, kind, false);
+function render(w: World, node: string, lane: LaneName, kind: Kind, regen = false): World {
+  const plan = planRender(w, node, lane, kind, regen);
   return recordRender(w, plan, { task_id: `t-${node}-${lane}`, credits: plan.seconds * 12 });
 }
 
-/** The three-wish world with both probes rendered on n001 and n002 (paid clips that rewish must keep). */
-function probedWorld(): World {
+/** The three-wish world with both probes rendered on each node given (paid clips that rewish must keep). */
+function probedWorld(ids: string[] = ["n001", "n002"]): World {
   let w = threeWishes();
-  for (const n of ["n001", "n002"]) for (const l of ["wished", "billed"] as const) w = render(w, n, l, "probe");
+  for (const n of ids) for (const l of ["wished", "billed"] as const) w = render(w, n, l, "probe");
   return w;
 }
 
@@ -49,6 +49,7 @@ async function setup(client: FakeClient, world: World = probedWorld(), over: Par
   mkdirSync(join(cwd, "world"));
   const worldPath = join(cwd, "world/world.json");
   await saveWorld(worldPath, world);
+  writeFakeFrames(cwd, world); // the frames each wish shows the arbiter (sub-plan B3)
   const out: string[] = [];
   const err: string[] = [];
   const deps: CliDeps = {
@@ -94,7 +95,7 @@ function answer(taken: string, kind: "standing" | "once", grant: string, price: 
 /**
  * Shaped like the real world: a once grant (n003), a fork (n005 from n004), an accrete after it
  * (n006), two forks from one parent (n007 and n008 from n006) and an accrete after those (n009).
- * Every wish is made on the trunk, as seeds run made them. n001 and n002 have probes.
+ * Every wish is made on the trunk, as seeds run made them. Every node has its probes.
  */
 function realShaped(): World {
   const wishes: Array<[string, ArbiterOut]> = [
@@ -112,7 +113,7 @@ function realShaped(): World {
   wishes.forEach(([text, a], i) => {
     w = apply(w, { branch: "trunk", wish: { text, paid_by: null, term: null }, arbiter: a, stamps: stampsAt(60 * i, a.price.at_seconds), source: "seed" }).world;
   });
-  for (const n of ["n001", "n002"]) for (const l of ["wished", "billed"] as const) w = render(w, n, l, "probe");
+  for (const n of w.nodes) for (const l of ["wished", "billed"] as const) w = render(w, n.id, l, "probe");
   return w;
 }
 
@@ -120,6 +121,27 @@ function realShaped(): World {
 function replayClient(w: World, from: string, over: Record<string, Partial<ArbiterOut>> = {}): FakeClient {
   const i = w.nodes.findIndex((n) => n.id === from);
   return fakeClient(w.nodes.slice(i).map((n) => textResponse({ ...n.arbiter, reasoning: `rewished: ${n.arbiter.reasoning}`, ...over[n.id] })));
+}
+
+/**
+ * Asks every node again, a run at a time from the first node not yet asked, re-probing both lanes of
+ * each node a run asked before the next run (one chain, sub-plan B3: a node's start frame is its
+ * parent's billed clip of the current answer). Needs a client whose answers mark "rewished: ".
+ * Returns each run's starting node and exit code.
+ */
+async function stepThrough(t: Awaited<ReturnType<typeof setup>>, flag: "--from" | "--only"): Promise<Array<[string, number]>> {
+  const runs: Array<[string, number]> = [];
+  const asked = (n: Node) => n.arbiter.reasoning.startsWith("rewished: ");
+  for (let next = t.read().nodes.find((n) => !asked(n)); next; next = t.read().nodes.find((n) => !asked(n))) {
+    runs.push([next.id, await main(["rewish", flag, next.id, "--witness", "readback", "--yes"], t.deps)]);
+    let w = t.read();
+    const stale = w.nodes.filter((n) => asked(n) && n.lanes.billed.probe?.answer_at !== n.witnessed_at);
+    if (stale.length === 0) break; // nothing was asked: stop rather than loop
+    for (const n of stale) for (const l of ["wished", "billed"] as const) w = render(w, n.id, l, "probe", true);
+    await saveWorld(join(t.cwd, "world/world.json"), w);
+    writeFakeFrames(t.cwd, w);
+  }
+  return runs;
 }
 
 describe("engine rewish: guards", () => {
@@ -165,13 +187,13 @@ describe("engine rewish: guards", () => {
 
 describe("engine rewish: more guards (fix round 2)", () => {
   it("a real run's --witness must be the world's mode (exit 2, naming both); --dry may differ", async () => {
-    const t = await setup(clientFor(["n001", "n002", "n003"]));
-    expect(await main(["rewish", "--from", "n001", "--witness", "silent", "--yes"], t.deps)).toBe(2);
+    const t = await setup(clientFor(["n003"]));
+    expect(await main(["rewish", "--from", "n003", "--witness", "silent", "--yes"], t.deps)).toBe(2);
     expect(t.err.at(-1)).toContain("--witness silent");
     expect(t.err.at(-1)).toContain("readback");
     expect(t.out).toEqual([]);
     expect(t.client.calls).toHaveLength(0);
-    expect(await main(["rewish", "--from", "n001", "--witness", "silent", "--dry", "--yes"], t.deps)).toBe(0);
+    expect(await main(["rewish", "--from", "n003", "--witness", "silent", "--dry", "--yes"], t.deps)).toBe(0);
     expect(t.bytes()).toBe(t.before);
   });
 
@@ -192,18 +214,14 @@ describe("engine rewish: more guards (fix round 2)", () => {
   it("keeps R7: a world.json changed during the run (a render or --adopt) stops it (exit 1), and the change stands", async () => {
     const t = await setup(clientFor([]));
     const worldPath = join(t.cwd, "world/world.json");
-    const inner = clientFor(["n001", "n002", "n003"]);
+    const inner = clientFor(["n001"]);
     let changed = "";
-    let n = 0;
     t.deps.client = () => ({
       calls: inner.calls,
       create: async (p) => {
-        n += 1;
-        if (n === 2) {
-          const w = parseWorld(readFileSync(worldPath, "utf8"));
-          writeFileSync(worldPath, serializeWorld(render(w, "n003", "wished", "probe")));
-          changed = readFileSync(worldPath, "utf8");
-        }
+        const w = parseWorld(readFileSync(worldPath, "utf8"));
+        writeFileSync(worldPath, serializeWorld(render(w, "n003", "wished", "probe")));
+        changed = readFileSync(worldPath, "utf8");
         return inner.create(p);
       },
     });
@@ -211,8 +229,8 @@ describe("engine rewish: more guards (fix round 2)", () => {
     expect(t.bytes()).toBe(changed);
     const msg = t.err.join("\n");
     expect(msg).toContain("world.json changed while rewish ran");
-    expect(msg).toContain("Nothing was saved for n002 or after it; the nodes before it are saved");
-    expect(msg).toContain("--from n002");
+    expect(msg).toContain("Nothing was saved for n001 or after it.");
+    expect(msg).toContain("--from n001");
   });
 
   it("an error outside the arbiter call names the node it stopped at", async () => {
@@ -229,29 +247,44 @@ describe("engine rewish: more guards (fix round 2)", () => {
 });
 
 describe("engine rewish: a world shaped like the real one", () => {
-  for (const from of ["n001", "n009"]) {
-    it(`replays from ${from}: branches byte-equal, earlier nodes byte-equal, forks before --from rebuilt`, async () => {
+  // One chain (sub-plan B3): a run asks --from, then stops (exit 2) at the next node, whose parent's
+  // billed clip now predates its new answer; from the last node it finishes.
+  for (const [from, code] of [["n001", 2], ["n009", 0]] as const) {
+    it(`replays from ${from}: branches byte-equal, other nodes byte-equal, forks before --from rebuilt`, async () => {
       const w = realShaped();
       expect(w.branches.map((b) => [b.id, b.from_node])).toEqual([["trunk", null], ["b1", "n004"], ["b2", "n006"], ["b3", "n006"]]);
       const t = await setup(replayClient(w, from), w);
-      expect(await main(["rewish", "--from", from, "--witness", "readback", "--yes"], t.deps)).toBe(0);
+      expect(await main(["rewish", "--from", from, "--witness", "readback", "--yes"], t.deps)).toBe(code);
+      expect(t.client.calls).toHaveLength(1);
       const now = t.read();
       expect(JSON.stringify(now.branches)).toBe(JSON.stringify(parseWorld(t.before).branches));
       const before = parseWorld(t.before);
-      const i = before.nodes.findIndex((n) => n.id === from);
-      for (const n of before.nodes.slice(0, i)) expect(JSON.stringify(nodeOf(now, n.id))).toBe(JSON.stringify(n));
-      for (const n of before.nodes.slice(i)) {
-        const m = nodeOf(now, n.id);
-        expect([m.branch, m.parent, m.lanes]).toEqual([n.branch, n.parent, n.lanes]);
-        expect(m.arbiter.reasoning.startsWith("rewished: ")).toBe(true);
-      }
+      for (const n of before.nodes.filter((x) => x.id !== from)) expect(JSON.stringify(nodeOf(now, n.id))).toBe(JSON.stringify(n));
+      const m = nodeOf(now, from);
+      const n = nodeOf(before, from);
+      expect([m.branch, m.parent, m.lanes]).toEqual([n.branch, n.parent, n.lanes]);
+      expect(m.arbiter.reasoning.startsWith("rewished: ")).toBe(true);
     });
   }
 
   it("each request's frame line describes the frame the wish starts from: the head's billed clip, or the genesis", async () => {
     const w = realShaped();
     const t = await setup(replayClient(w, "n001"), w);
-    expect(await main([...RUN, "--yes"], t.deps)).toBe(0);
+    // n005 and n006 share the parent n004, and n007, n008 and n009 share n006: a run goes on past a
+    // sibling, whose parent's clip is still current, and stops at the first node whose parent it re-asked.
+    expect(await stepThrough(t, "--from")).toEqual([
+      ["n001", 2],
+      ["n002", 2],
+      ["n003", 2],
+      ["n004", 2],
+      ["n005", 2],
+      ["n007", 0],
+    ]);
+    expect(t.client.calls).toHaveLength(9);
+    // Each request showed its parent's billed frame, re-probed after the parent was asked again.
+    expect(t.client.calls.map((c) => framePathOf(userImage(c)?.data ?? ""))).toEqual(
+      w.nodes.map((n) => (n.parent === null ? "world/frames/genesis.png" : `world/frames/${n.parent}-billed-probe-1-last.png`)),
+    );
     const frame = (i: number) => /^Frame: (.*)$/m.exec(userText(t.client.calls[i] as ArbiterParams))?.[1];
     expect(frame(0)).toBe(GENESIS_FRAME_LINE);
     // n004 after the once grant n003: n003's grant and price.
@@ -279,8 +312,8 @@ describe("engine rewish: a world shaped like the real one", () => {
 
   it("a contradicts-only change stops (exit 3)", async () => {
     const w = realShaped();
-    const t = await setup(replayClient(w, "n001", { n007: { contradicts: "n001" } }), w);
-    expect(await main([...RUN, "--yes"], t.deps)).toBe(3);
+    const t = await setup(replayClient(w, "n007", { n007: { contradicts: "n001" } }), w);
+    expect(await main(["rewish", "--from", "n007", "--witness", "readback", "--yes"], t.deps)).toBe(3);
     const msg = t.err.join("\n");
     expect(msg).toContain("old: verdict fork, contradicts n002");
     expect(msg).toContain("new: verdict fork, contradicts n001");
@@ -288,69 +321,69 @@ describe("engine rewish: a world shaped like the real one", () => {
   });
 });
 
-describe("engine rewish: a full run", () => {
-  it("re-asks every node in order, in place: structure and lanes kept, answers and stamps replaced", async () => {
-    const t = await setup(clientFor(["n001", "n002", "n003"]));
-    expect(await main([...RUN, "--yes"], t.deps)).toBe(0);
-    expect(t.client.calls).toHaveLength(3);
+describe("engine rewish: a run (one chain: --from asks one node, then stops at the next)", () => {
+  it("re-asks --from in place: structure and lanes kept, answer and stamps replaced; stops at the next node (exit 2)", async () => {
+    const t = await setup(clientFor(["n001"]));
+    expect(await main([...RUN, "--yes"], t.deps)).toBe(2);
+    expect(t.client.calls).toHaveLength(1);
     const w = t.read();
     expect(w.branches).toEqual(t.old.branches);
     expect(w.genesis).toEqual(t.old.genesis);
-    for (const was of t.old.nodes) {
-      const now = nodeOf(w, was.id);
-      expect({ id: now.id, branch: now.branch, parent: now.parent, order: now.order, wish: now.wish }).toEqual({
-        id: was.id,
-        branch: was.branch,
-        parent: was.parent,
-        order: was.order,
-        wish: was.wish,
-      });
-      expect(now.lanes).toEqual(was.lanes); // paid clips are never dropped
-      expect(now.status).toBe(was.status);
-      expect(now.source).toBe(was.source);
-      expect(now.arbiter.reasoning.startsWith("rewished: ")).toBe(true);
-      expect(now.witnessed_at).not.toBe(was.witnessed_at);
-    }
-    expect(nodeOf(w, "n001").status).toBe("probed");
-    // The fork was asked on the branch it was made on (the trunk, its parent's), so it saw n001 standing.
-    expect(userText(t.client.calls[2] as ArbiterParams)).toContain("- n001 | grant: Rain falls across the yard.");
-    // The new stamps follow the new answers: t_price = witnessed_at + price.at_seconds.
-    const n2 = nodeOf(w, "n002");
-    expect(Date.parse(n2.t_price) - Date.parse(n2.witnessed_at)).toBe(n2.arbiter.price.at_seconds * 1000);
+    const was = nodeOf(t.old, "n001");
+    const now = nodeOf(w, "n001");
+    expect({ id: now.id, branch: now.branch, parent: now.parent, order: now.order, wish: now.wish }).toEqual({
+      id: was.id,
+      branch: was.branch,
+      parent: was.parent,
+      order: was.order,
+      wish: was.wish,
+    });
+    expect(now.lanes).toEqual(was.lanes); // paid clips are never dropped
+    expect(now.status).toBe("probed");
+    expect(now.source).toBe(was.source);
+    expect(now.arbiter.reasoning.startsWith("rewished: ")).toBe(true);
+    expect(now.witnessed_at).not.toBe(was.witnessed_at);
+    // The new stamps follow the new answer: t_price = witnessed_at + price.at_seconds.
+    expect(Date.parse(now.t_price) - Date.parse(now.witnessed_at)).toBe(now.arbiter.price.at_seconds * 1000);
+    for (const id of ["n002", "n003"]) expect(JSON.stringify(nodeOf(w, id))).toBe(JSON.stringify(nodeOf(t.old, id)));
     // Logs: its own transcript and answers, and labelled rows in the shared call log.
     const runs = readdirSync(join(t.cwd, "runs"));
     const transcript = runs.find((f) => /^rewish-readback-\d{8}T\d{6}Z\.md$/.test(f));
     expect(transcript).toBeDefined();
     expect(readFileSync(join(t.cwd, "runs", transcript ?? ""), "utf8").startsWith("# Rewish · readback\n")).toBe(true);
-    expect(readFileSync(join(t.cwd, "runs/rewish-answers.jsonl"), "utf8").trim().split("\n")).toHaveLength(3);
-    const calls = readFileSync(join(t.cwd, "runs/arbiter-calls.jsonl"), "utf8");
-    for (const n of ["n001", "n002", "n003"]) expect(calls).toContain(`"label":"rewish:readback:${n}"`);
+    expect(readFileSync(join(t.cwd, "runs/rewish-answers.jsonl"), "utf8").trim().split("\n")).toHaveLength(1);
+    expect(readFileSync(join(t.cwd, "runs/arbiter-calls.jsonl"), "utf8")).toContain('"label":"rewish:readback:n001"');
     expect(runs).not.toContain("seeds-answers.jsonl");
-    // The clips of n001 and n002 now predate their answers: the closing line says to re-probe in order.
-    expect(t.out.at(-1)).toContain("clips now predate their answers: n001, n002");
-    expect(t.out.at(-1)).toContain("re-probe in order from n001");
+    expect(t.err.join("\n")).toContain("rewish stopped at n002: probe n001 first");
     expect(() => planRender(w, "n002", "billed", "probe", true)).toThrow("re-probe n001's billed lane first");
   });
 
-  it("sends the arbiter the requests seeds run sent: the ledger line counts no clip credits", async () => {
-    const t = await setup(clientFor(["n001", "n002", "n003"]));
+  it("from the last node it finishes (exit 0); the fork is asked on the branch it was made on; the closing line names the stale clips", async () => {
+    const t = await setup(clientFor(["n003"]), probedWorld(["n001", "n002", "n003"]));
+    expect(await main(["rewish", "--from", "n003", "--witness", "readback", "--yes"], t.deps)).toBe(0);
+    // The fork was asked on the trunk (its parent's branch), so it saw n001 standing.
+    expect(userText(t.client.calls[0] as ArbiterParams)).toContain("- n001 | grant: Rain falls across the yard.");
+    expect(t.out.at(-1)).toContain("clips now predate their answers: n003");
+  });
+
+  it("sends the arbiter the request seeds run sent: the ledger line counts no clip credits", async () => {
+    const t = await setup(clientFor(["n003"]));
     expect(ledger(t.old, "trunk").credits).toBeGreaterThan(0); // the old world has paid clips
-    expect(await main([...RUN, "--yes"], t.deps)).toBe(0);
-    // A lane-free replay: the wishes before each node, with no clips at all.
+    expect(await main(["rewish", "--from", "n003", "--witness", "readback", "--yes"], t.deps)).toBe(0);
+    // A lane-free replay: the wishes before the node, with no clips at all.
     const bare = threeWishes();
-    t.client.calls.forEach((params, i) => {
-      const l = ledger({ ...bare, nodes: bare.nodes.slice(0, i) }, "trunk");
-      const line = `Ledger: wishes ${l.wishes}, standing charges ${l.standing}, charge-wishes ${l.charge_wishes}, credits 0`;
-      expect(l.credits).toBe(0);
-      expect(userText(params)).toContain(line);
-    });
+    const l = ledger({ ...bare, nodes: bare.nodes.slice(0, 2) }, "trunk");
+    expect(l.credits).toBe(0);
+    expect(userText(t.client.calls[0] as ArbiterParams)).toContain(
+      `Ledger: wishes ${l.wishes}, standing charges ${l.standing}, charge-wishes ${l.charge_wishes}, credits 0`,
+    );
     expect(nodeOf(t.read(), "n002").lanes).toEqual(nodeOf(t.old, "n002").lanes); // lanes still carried onto the saved world
   });
 
   it("nodes before --from keep their answers byte for byte, and are not asked", async () => {
-    const t = await setup(clientFor(["n002", "n003"]));
-    expect(await main(["rewish", "--from", "n002", "--witness", "readback", "--yes"], t.deps)).toBe(0);
-    expect(t.client.calls).toHaveLength(2);
+    const t = await setup(clientFor(["n002"]));
+    expect(await main(["rewish", "--from", "n002", "--witness", "readback", "--yes"], t.deps)).toBe(2);
+    expect(t.client.calls).toHaveLength(1);
     const w = t.read();
     expect(JSON.stringify(nodeOf(w, "n001"))).toBe(JSON.stringify(nodeOf(t.old, "n001")));
     expect(nodeOf(w, "n002").arbiter.reasoning.startsWith("rewished: ")).toBe(true);
@@ -359,11 +392,11 @@ describe("engine rewish: a full run", () => {
   });
 
   it("--dry runs against the injected client and leaves world.json byte-identical", async () => {
-    const t = await setup(clientFor(["n001", "n002", "n003"]));
-    expect(await main([...RUN, "--dry", "--yes"], t.deps)).toBe(0);
-    expect(t.out[0]).toContain("rewish --dry: 3 arbiter calls");
+    const t = await setup(clientFor(["n003"]));
+    expect(await main(["rewish", "--from", "n003", "--witness", "readback", "--dry", "--yes"], t.deps)).toBe(0);
+    expect(t.out[0]).toContain("rewish --dry: 1 arbiter calls");
     expect(t.out[0]).toContain("world/world.json is not touched");
-    expect(t.client.calls).toHaveLength(3);
+    expect(t.client.calls).toHaveLength(1);
     expect(t.bytes()).toBe(t.before);
     const runs = readdirSync(join(t.cwd, "runs"));
     expect(runs.some((f) => /^rewish-dry-readback-\d{8}T\d{6}Z\.md$/.test(f))).toBe(true);
@@ -373,22 +406,15 @@ describe("engine rewish: a full run", () => {
 
 describe("engine rewish: a change of structure stops it", () => {
   it("a verdict change stops at that node (exit 3), saving nothing for it or after it, and names old and new", async () => {
-    const t = await setup(clientFor(["n001", "n002"], { n002: { verdict: "fork", contradicts: "n001" } }));
-    expect(await main([...RUN, "--yes"], t.deps)).toBe(3);
-    expect(t.client.calls).toHaveLength(2); // never asked for n003
-    const w = t.read();
-    // n001 was re-asked and saved before the stop: what was paid for is kept.
-    expect(nodeOf(w, "n001").arbiter.reasoning.startsWith("rewished: ")).toBe(true);
-    expect(nodeOf(w, "n001").lanes).toEqual(nodeOf(t.old, "n001").lanes);
-    // n002 and n003 are as they were on disk.
-    for (const id of ["n002", "n003"]) expect(JSON.stringify(nodeOf(w, id))).toBe(JSON.stringify(nodeOf(t.old, id)));
-    expect(w.branches).toEqual(t.old.branches);
+    const t = await setup(clientFor(["n002"], { n002: { verdict: "fork", contradicts: "n001" } }));
+    expect(await main(["rewish", "--from", "n002", "--witness", "readback", "--yes"], t.deps)).toBe(3);
+    expect(t.client.calls).toHaveLength(1); // never asked for n003
+    expect(t.bytes()).toBe(t.before);
     const msg = t.err.join("\n");
     expect(msg).toContain("rewish stopped at n002");
     expect(msg).toContain("old: verdict accrete, contradicts none, debt once");
     expect(msg).toContain("new: verdict fork, contradicts n001, debt once");
     expect(msg).toContain("Aaron's call");
-    expect(msg).toContain("the nodes before it are saved");
     expect(msg).toContain("Resume with: engine rewish --from n002 --witness readback --yes");
     const transcript = readdirSync(join(t.cwd, "runs")).find((f) => f.startsWith("rewish-readback-"));
     const text = readFileSync(join(t.cwd, "runs", transcript ?? "missing"), "utf8");
@@ -403,14 +429,12 @@ describe("engine rewish: a change of structure stops it", () => {
     expect(t.err.join("\n")).toContain("new: verdict accrete, contradicts none, debt once");
   });
 
-  it("an arbiter failure stops the run (exit 1) and keeps the nodes already saved", async () => {
+  it("an arbiter failure stops the run (exit 1) and saves nothing for that node", async () => {
     const bad = { ...fresh("accrete-lamps"), price: { ...fixture("accrete-lamps").price, at_seconds: 4 } };
-    const client = fakeClient([textResponse(fresh("accrete-rain")), textResponse(bad), textResponse(bad)]);
+    const client = fakeClient([textResponse(bad), textResponse(bad)]);
     const t = await setup(client);
-    expect(await main([...RUN, "--yes"], t.deps)).toBe(1);
-    const w = t.read();
-    expect(nodeOf(w, "n001").arbiter.reasoning.startsWith("rewished: ")).toBe(true);
-    expect(JSON.stringify(nodeOf(w, "n002"))).toBe(JSON.stringify(nodeOf(t.old, "n002")));
+    expect(await main(["rewish", "--from", "n002", "--witness", "readback", "--yes"], t.deps)).toBe(1);
+    expect(t.bytes()).toBe(t.before);
     expect(t.err.join("\n")).toContain("rewish stopped at n002");
     expect(t.err.join("\n")).toContain("--from n002");
   });

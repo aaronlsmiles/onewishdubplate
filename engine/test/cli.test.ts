@@ -9,15 +9,16 @@ import type { ArbiterClient } from "../src/arbiter.ts";
 import { loadBannedFromEnv } from "../src/banned-node.ts";
 import { WitnessClosed, askTake, main } from "../src/cli.ts";
 import type { CliDeps } from "../src/cli.ts";
-import { parseWorld } from "../src/world-core.ts";
+import { DEFAULT_GENESIS, newWorld, parseWorld } from "../src/world-core.ts";
 import { echoClient, fakeClient, responseFixture, textResponse, userText } from "./fake-client.ts";
-import { BANNED, clock, fixture, wish } from "./fixtures.ts";
+import { BANNED, clock, fixture, wish, writeFakeFrames } from "./fixtures.ts";
 
 const SEEDS = fileURLToPath(new URL("../../seeds.yaml", import.meta.url));
 
 function setup(client: ArbiterClient, confirm: () => Promise<void> = async () => {}, over: Partial<CliDeps> = {}) {
   const cwd = mkdtempSync(join(tmpdir(), "owd-cli-"));
   copyFileSync(SEEDS, join(cwd, "seeds.yaml"));
+  writeFakeFrames(cwd, newWorld(DEFAULT_GENESIS)); // the genesis frame a first wish shows the arbiter (sub-plan B3)
   const out: string[] = [];
   const err: string[] = [];
   const deps: CliDeps = {

@@ -50,9 +50,20 @@ export function fakeClient(responses: ArbiterResponse[]): FakeClient {
   };
 }
 
+/** The user turn's text: the whole content, or its text block when an image comes first (sub-plan B3). */
 export function userText(params: ArbiterParams): string {
   const c = params.messages[0]?.content;
-  return typeof c === "string" ? c : "";
+  if (typeof c === "string") return c;
+  const t = c?.find((b) => b.type === "text");
+  return t?.type === "text" ? t.text : "";
+}
+
+/** The user turn's image block source, or undefined when the turn is text only. */
+export function userImage(params: ArbiterParams): { media_type: string; data: string } | undefined {
+  const c = params.messages[0]?.content;
+  if (typeof c === "string" || c === undefined) return undefined;
+  const b = c.find((x) => x.type === "image");
+  return b?.type === "image" && b.source.type === "base64" ? { media_type: b.source.media_type, data: b.source.data } : undefined;
 }
 
 /** A valid accrete for whatever wish the user turn carries: the price is taken from the wish itself. */

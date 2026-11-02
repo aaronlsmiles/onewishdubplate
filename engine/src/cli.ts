@@ -14,12 +14,13 @@ import {
   callArbiter,
   wishIsBanned,
 } from "./arbiter.ts";
-import type { ArbiterClient, ArbiterRequest } from "./arbiter.ts";
+import type { ArbiterClient, ArbiterFrame, ArbiterRequest } from "./arbiter.ts";
 import { BannedListError, bannedHits, maskBanned, maskDeep } from "./banned.ts";
 import { loadBannedFromEnv } from "./banned-node.ts";
-import { LANES, PlanError, RENDER_MODEL, RegenCapError, SlotFilledError, planRender, recordRender } from "./chain.ts";
+import { LANES, PlanError, RENDER_MODEL, RegenCapError, SlotFilledError, planRender, recordRender, wishFrame } from "./chain.ts";
 import type { Kind, LaneName, RenderPlan, Rendered } from "./chain.ts";
-import { FrameError, firstFrame, lastFrame } from "./frames.ts";
+import { FrameError, arbiterFrame, firstFrame, lastFrame } from "./frames.ts";
+import type { LoadedFrame } from "./frames.ts";
 import { head, nodeOf, ownNodes } from "./graph.ts";
 import { GENESIS_FRAME_LINE } from "./laws.ts";
 import { loadLaws } from "./laws-node.ts";
@@ -101,6 +102,9 @@ const USAGE = `usage:
   --yes  required for any command that makes paid calls; without it the cost is printed and nothing runs
   seeds run without --dry writes the canonical world/world.json, one seed after another on the trunk;
          it refuses a world that already has nodes (--force moves it aside first, unless it has clips)
+  frames  wish and rewish show the arbiter the frame the wish starts from (the branch head's billed last frame,
+          or the genesis frame), and refuse while that clip predates its node's answer: probe the head first.
+          seeds run is text only: it is the round-0 tool and runs before any frame exists.
   rewish  re-asks the arbiter for <node> and every node after it, in order and in place, with the current laws
           and house rules (readback taken automatically). Clips, lanes and status are kept. It stops (exit 3,
           nothing saved for that node or after it) if an answer would change a node's verdict, contradicts or
@@ -164,8 +168,26 @@ function frameLine(world: World, branch: string): string {
   return `${GENESIS_FRAME_LINE} The frame starts where ${h.id}'s billed clip ended: ${h.arbiter.grant.text} Then: ${h.arbiter.price.text}`;
 }
 
-function request(world: World, branch: string, wish: Wish, mode: WitnessMode): ArbiterRequest {
-  return { wish, mode, standing: standingGrants(world, branch), frameLine: frameLine(world, branch), totals: ledger(world, branch) };
+function request(world: World, branch: string, wish: Wish, mode: WitnessMode, frame?: ArbiterFrame): ArbiterRequest {
+  const req = { wish, mode, standing: standingGrants(world, branch), frameLine: frameLine(world, branch), totals: ledger(world, branch) };
+  return frame === undefined ? req : { ...req, frame };
+}
+
+/**
+ * The frame a wish on `branch` starts from, loaded for the arbiter to look at (sub-plan B3).
+ * `world` must hold the lanes (the saved world), so the head's billed clip can be checked.
+ * Throws FrameNotCurrent or PlanError (exit 2), or FrameError.
+ */
+async function startFrame(deps: CliDeps, world: World, branch: string): Promise<LoadedFrame> {
+  const path = wishFrame(world, branch);
+  const abs = resolve(deps.cwd, path);
+  if (!existsSync(abs)) throw new PlanError(`${path} is not on disk: the arbiter looks at the frame the wish starts from`);
+  return arbiterFrame(abs, path);
+}
+
+/** What the logs keep of a frame: its repo path and sha256, never the data. */
+function frameRecord(f: LoadedFrame): { frame: { path: string; sha256: string } } {
+  return { frame: { path: f.frame.path, sha256: f.sha256 } };
 }
 
 function totalsLine(world: World, branchId: string): string {
@@ -268,6 +290,14 @@ async function cmdWish(args: string[], deps: CliDeps, banned: RegExp[]): Promise
     deps.err("readback needs a terminal; use --witness silent");
     return EXIT.usage;
   }
+  let frame: LoadedFrame;
+  try {
+    frame = await startFrame(deps, world, values.branch);
+  } catch (e) {
+    if (!(e instanceof PlanError || e instanceof FrameError)) throw e;
+    deps.err(e.message);
+    return e instanceof PlanError ? EXIT.usage : EXIT.failed;
+  }
   const laws = loadLaws();
   const client = deps.client();
   const callsPath = resolve(deps.cwd, "runs/arbiter-calls.jsonl");
@@ -281,10 +311,10 @@ async function cmdWish(args: string[], deps: CliDeps, banned: RegExp[]): Promise
     const w = await witness(
       mode,
       () =>
-        callArbiter(client, request(world, values.branch, wish, mode), {
+        callArbiter(client, request(world, values.branch, wish, mode, frame.frame), {
           laws,
           banned,
-          onCall: (row) => appendJsonl(callsPath, maskDeep({ label: "wish", ...row }, banned)),
+          onCall: (row) => appendJsonl(callsPath, maskDeep({ label: "wish", ...frameRecord(frame), ...row }, banned)),
         }),
       { now: deps.now, confirm: (out) => deps.confirm(wish, out) },
     );
@@ -330,6 +360,8 @@ interface AskLog {
   label: string;
   /** What identifies the wish in the answers log, first in each row ({ seed } or { node }). */
   tag: Record<string, string>;
+  /** The frame the request shows (rewish): its path and sha256 go into both logs. Seeds run has none. */
+  frame?: LoadedFrame;
   onCall: () => void;
   now: () => Date;
 }
@@ -340,6 +372,7 @@ interface AskLog {
  * taken automatically: no one is at the terminal.
  */
 function askLogged(client: ArbiterClient, req: ArbiterRequest, log: AskLog): Promise<Witnessed> {
+  const frame = log.frame === undefined ? {} : frameRecord(log.frame);
   return witness(
     log.mode,
     () =>
@@ -348,12 +381,12 @@ function askLogged(client: ArbiterClient, req: ArbiterRequest, log: AskLog): Pro
         banned: log.banned,
         onCall: (row) => {
           log.onCall();
-          appendJsonl(log.callsPath, maskDeep({ label: log.label, ...row }, log.banned));
+          appendJsonl(log.callsPath, maskDeep({ label: log.label, ...frame, ...row }, log.banned));
         },
         onAnswer: (answer, attempt, violations) =>
           appendJsonl(
             log.answersPath,
-            maskDeep({ ...log.tag, mode: log.mode, attempt, violations: violations.map((v) => v.field), answer }, log.banned),
+            maskDeep({ ...log.tag, mode: log.mode, ...frame, attempt, violations: violations.map((v) => v.field), answer }, log.banned),
           ),
       }),
     { now: log.now, confirm: async () => {} },
@@ -477,6 +510,7 @@ async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Pro
       for (const seed of seeds) {
         const wish = seedWish(seed);
         try {
+          // Text only, no frame: seeds run is the round-0 tool and runs before any frame exists (sub-plan B3).
           const w = await askLogged(client, request(world, TRUNK, wish, mode), {
             laws,
             banned,
@@ -628,6 +662,16 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
     deps.err(`${finalNode.id} has a final; rewish refuses once a final exists from ${from} on (its clip would no longer match its answer).`);
     return EXIT.refused;
   }
+  // Sub-plan B3: the arbiter looks at the frame each wish starts from. The first is loaded before the
+  // cost line (free): the nodes before --from are as on disk, and so is its parent's billed clip.
+  let opening: LoadedFrame;
+  try {
+    opening = await startFrame(deps, { ...old, nodes: nodes.slice(0, start) }, madeOn(old, nodes[start]!));
+  } catch (e) {
+    if (!(e instanceof PlanError || e instanceof FrameError)) throw e;
+    deps.err(e.message);
+    return e instanceof PlanError ? EXIT.usage : EXIT.failed;
+  }
   const calls = nodes.length - start;
   const worst = calls * CALLS_PER_ANSWER_WORST;
   const taken = mode === "readback" ? ", taken automatically" : "";
@@ -656,6 +700,8 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
   let scratch = newWorld(old.genesis);
   /** The world as it would be saved after the nodes replayed so far (their lanes carried over): the rest as they were. */
   const view = (): World => ({ ...old, nodes: [...scratch.nodes.map((n) => withPaid(n, old)), ...nodes.slice(scratch.nodes.length)] });
+  /** The nodes replayed so far with their lanes: what the next wish's start frame is looked up in. */
+  const replayed = (): World => ({ ...old, nodes: scratch.nodes.map((n) => withPaid(n, old)) });
   /** Where a stopped run stands, and how to go on. */
   const stopTail = (id: string, i: number): string =>
     `Nothing was saved for ${id} or after it${real && i > start ? "; the nodes before it are saved" : ""}. Resume with: engine rewish --from ${id} --witness ${mode}${values.dry ? " --dry" : ""} --yes`;
@@ -678,9 +724,21 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
         scratch = keepBranches(r.world, old);
         continue;
       }
+      // A node after --from starts from its parent's billed frame, whose clip predates the parent's new
+      // answer until the parent is probed again: the run stops there.
+      let frame = opening;
+      if (i > start) {
+        try {
+          frame = await startFrame(deps, replayed(), branch);
+        } catch (e) {
+          if (!(e instanceof PlanError)) throw e;
+          stop = { code: EXIT.usage, lines: [`rewish stopped at ${was.id}: ${e.message}.`, stopTail(was.id, i)] };
+          break;
+        }
+      }
       let w: Witnessed;
       try {
-        w = await askLogged(client, request(scratch, branch, was.wish, mode), {
+        w = await askLogged(client, request(scratch, branch, was.wish, mode, frame.frame), {
           laws,
           banned,
           mode,
@@ -688,6 +746,7 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
           answersPath,
           label: `${prefix}:${mode}:${was.id}`,
           tag: { node: was.id },
+          frame,
           onCall: () => {
             made += 1;
           },

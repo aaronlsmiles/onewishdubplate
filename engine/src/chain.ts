@@ -14,7 +14,7 @@
  * point's billed frame. The first node's lanes both start from the genesis frame. D10: at_seconds
  * is playback only; it never reaches Runway.
  */
-import { nodeOf } from "./graph.ts";
+import { head, nodeOf } from "./graph.ts";
 import type { Clip, Lane, Node, World } from "./schema.ts";
 import type { VideoModel } from "./runway.ts";
 
@@ -44,6 +44,16 @@ export class PlanError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "PlanError";
+  }
+}
+
+/** The node a wish starts from has no current billed clip to look at (sub-plan B3). The CLI exits 2. */
+export class FrameNotCurrent extends PlanError {
+  readonly node: string;
+  constructor(node: string) {
+    super(`probe ${node} first: the arbiter looks at its billed last frame`);
+    this.name = "FrameNotCurrent";
+    this.node = node;
   }
 }
 
@@ -149,6 +159,21 @@ function frameIn(world: World, node: Node, kind: Kind): string {
   if (clip?.answer_at !== parent.witnessed_at) {
     throw new PlanError(`re-probe ${parent.id}'s billed lane first: its clip predates its current answer`);
   }
+  return billed.frame_out;
+}
+
+/**
+ * The frame a wish on `branch` starts from, which the arbiter is shown (sub-plan B3): the branch
+ * head's billed frame_out, or the genesis frame before any wish. A fork's first wish is made on
+ * its parent's branch, whose head is the fork's from_node. As in frameIn, the head's billed clip
+ * (its final once it has one, else its probe) must show its current answer; FrameNotCurrent if not.
+ */
+export function wishFrame(world: World, branch: string): string {
+  const h = head(world, branch);
+  if (h === null) return world.genesis.frame;
+  const billed = h.lanes.billed;
+  const clip = billed.final ?? billed.probe;
+  if (billed.frame_out === undefined || clip?.answer_at !== h.witnessed_at) throw new FrameNotCurrent(h.id);
   return billed.frame_out;
 }
 

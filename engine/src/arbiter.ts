@@ -42,12 +42,27 @@ export function anthropicClient(sdk: Anthropic = newSdk()): ArbiterClient {
   return { create: (params) => sdk.beta.messages.create(params) };
 }
 
+/**
+ * The frame the wish starts from, shown to the arbiter as an image before the text (sub-plan B3).
+ * `path` is the frame's repo path, for the logs (with its sha256); only the media type and the
+ * base64 data go to the API.
+ */
+export interface ArbiterFrame {
+  path: string;
+  media_type: "image/png" | "image/jpeg";
+  /** base64 */
+  data: string;
+}
+
 export interface ArbiterRequest {
   wish: Wish;
   mode: WitnessMode;
   standing: StandingGrant[];
+  /** The frame in words; with an image it is the image's caption. */
   frameLine: string;
   totals: Totals;
+  /** Absent: the turn is text only (seeds run, round 0, before any frame exists). */
+  frame?: ArbiterFrame;
 }
 
 export class ArbiterDeclined extends Error {
@@ -133,7 +148,15 @@ export function buildUserTurn(req: ArbiterRequest): string {
   ].join("\n");
 }
 
-export function buildParams(laws: string, userTurn: string): ArbiterParams {
+/** With a frame, the user turn is the image block (base64), then the text; without one, the text alone. */
+export function buildParams(laws: string, userTurn: string, frame?: ArbiterFrame): ArbiterParams {
+  const content =
+    frame === undefined
+      ? userTurn
+      : [
+          { type: "image" as const, source: { type: "base64" as const, media_type: frame.media_type, data: frame.data } },
+          { type: "text" as const, text: userTurn },
+        ];
   return {
     model: ARBITER_MODEL,
     max_tokens: 16000,
@@ -142,7 +165,7 @@ export function buildParams(laws: string, userTurn: string): ArbiterParams {
     thinking: { type: "adaptive" },
     output_config: { effort: "high", format: { type: "json_schema", schema: ARBITER_JSON_SCHEMA } },
     system: systemBlock(laws),
-    messages: [{ role: "user", content: userTurn }],
+    messages: [{ role: "user", content }],
   };
 }
 
@@ -295,7 +318,8 @@ export async function callArbiter(client: ArbiterClient, raw: ArbiterRequest, op
   let turn = userTurn;
   let last: Violation[] = [];
   for (let attempt = 1; attempt <= 2; attempt++) {
-    const params = buildParams(opts.laws, turn);
+    // The re-call shows the same frame: only the text gains the violations.
+    const params = buildParams(opts.laws, turn, req.frame);
     const res = await client.create(params);
     opts.onCall?.({
       model: res.model,

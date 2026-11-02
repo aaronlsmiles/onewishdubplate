@@ -16,7 +16,7 @@ import { GENESIS_FRAME_LINE, systemText } from "../src/laws.ts";
 import { loadLaws } from "../src/laws-node.ts";
 import { ARBITER_JSON_SCHEMA } from "../src/strict-schema.ts";
 import type { StandingGrant } from "../src/apply.ts";
-import { fakeClient, request, responseFixture, textResponse, userText } from "./fake-client.ts";
+import { fakeClient, request, responseFixture, textResponse, userImage, userText } from "./fake-client.ts";
 import { BANNED, fixture, rawFixture, wish } from "./fixtures.ts";
 
 const laws = loadLaws();
@@ -41,6 +41,39 @@ describe("buildParams", () => {
       system: [{ type: "text", text: systemText(laws), cache_control: { type: "ephemeral" } }],
       messages: [{ role: "user", content: "turn" }],
     });
+  });
+});
+
+describe("buildParams with a frame (sub-plan B3)", () => {
+  const frame = { path: "world/frames/n001-billed-probe-1-last.png", media_type: "image/png" as const, data: "iVBORw0K" };
+
+  it("puts the frame first as a base64 image block, then the text turn; the system block is unchanged", () => {
+    const p = buildParams(laws, "turn", frame);
+    expect(p.messages).toEqual([
+      {
+        role: "user",
+        content: [
+          { type: "image", source: { type: "base64", media_type: "image/png", data: "iVBORw0K" } },
+          { type: "text", text: "turn" },
+        ],
+      },
+    ]);
+    expect(p.system).toEqual(buildParams(laws, "turn").system);
+    expect(JSON.stringify(p)).not.toContain(frame.path); // the path is for the logs, never the API
+  });
+
+  it("sends the image on the re-call too", async () => {
+    const client = fakeClient([textResponse(fixture("invalid-taken-from")), textResponse(fixture("accrete-rain"))]);
+    await callArbiter(client, request({ frame }), { laws, banned: BANNED });
+    expect(client.calls).toHaveLength(2);
+    for (const c of client.calls) expect(userImage(c)).toEqual({ media_type: "image/png", data: "iVBORw0K" });
+    expect(userText(client.calls[1]!)).toContain("Your previous answer broke these rules:");
+  });
+
+  it("a request without a frame stays text only", async () => {
+    const client = fakeClient([textResponse(fixture("accrete-rain"))]);
+    await callArbiter(client, request(), { laws, banned: BANNED });
+    expect(client.calls[0]?.messages[0]?.content).toBe(buildUserTurn(request()));
   });
 });
 

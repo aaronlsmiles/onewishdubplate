@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { PlanError, RegenCapError, finalRegenSeed, nodeStatus, planRender, recordRender, secondsFor, seedFor } from "../src/chain.ts";
+import {
+  FrameNotCurrent,
+  PlanError,
+  RegenCapError,
+  finalRegenSeed,
+  nodeStatus,
+  planRender,
+  recordRender,
+  secondsFor,
+  seedFor,
+  wishFrame,
+} from "../src/chain.ts";
 import type { Kind, LaneName } from "../src/chain.ts";
 import { nodeOf } from "../src/graph.ts";
 import { ledger } from "../src/ledger.ts";
@@ -303,5 +314,50 @@ describe("seedFor", () => {
     }
     expect(seedFor("n001", 0)).not.toBe(seedFor("n002", 0));
     expect(seedFor("n001", 0)).toBe(1025600226); // FNV-1a over "n001:0": pinned, so seeds never drift
+  });
+});
+
+describe("wishFrame (sub-plan B3: the frame the arbiter looks at)", () => {
+  it("is the genesis frame before any wish", () => {
+    expect(wishFrame({ ...threeWishes(), nodes: [] }, "trunk")).toBe("world/frames/genesis.png");
+  });
+
+  it("is the branch head's billed frame_out", () => {
+    const w = both(both(threeWishes(), "n001", "probe"), "n002", "probe");
+    expect(wishFrame(w, "trunk")).toBe("world/frames/n002-billed-probe-0-last.png");
+  });
+
+  it("follows a re-probe and a final: frame_out is the newest billed render", () => {
+    let w = both(both(threeWishes(), "n001", "probe"), "n002", "probe");
+    w = render(w, "n002", "billed", "probe", true);
+    expect(wishFrame(w, "trunk")).toBe("world/frames/n002-billed-probe-1-last.png");
+    w = render(both(w, "n001", "final"), "n002", "billed", "final");
+    expect(wishFrame(w, "trunk")).toBe("world/frames/n002-billed-final-0-last.png");
+  });
+
+  it("a fork's first wish (made on its parent's branch) looks at the from_node's billed frame", () => {
+    const w = both(both(both(threeWishes(), "n001", "probe"), "n002", "probe"), "n003", "probe");
+    // b1 opened at n003 from n002; a wish on b1 now starts from n003, and n003's own wish started from n002.
+    expect(wishFrame(w, "b1")).toBe("world/frames/n003-billed-probe-0-last.png");
+    expect(wishFrame({ ...w, nodes: w.nodes.slice(0, 2) }, "trunk")).toBe("world/frames/n002-billed-probe-0-last.png");
+  });
+
+  it("refuses a head with no billed clip, or one older than its current answer", () => {
+    const w = both(threeWishes(), "n001", "probe");
+    expect(() => wishFrame(w, "trunk")).toThrow("probe n002 first: the arbiter looks at its billed last frame");
+    const stale = { ...w, nodes: w.nodes.map((n) => (n.id === "n001" ? { ...n, witnessed_at: "2026-11-02T11:00:00.000Z" } : n)) };
+    const e = (() => {
+      try {
+        return wishFrame({ ...stale, nodes: stale.nodes.slice(0, 1) }, "trunk");
+      } catch (x) {
+        return x;
+      }
+    })();
+    expect(e).toBeInstanceOf(FrameNotCurrent);
+    expect((e as FrameNotCurrent).node).toBe("n001");
+    expect((e as Error).message).toBe("probe n001 first: the arbiter looks at its billed last frame");
+    // A wished-lane clip alone is not enough: only the billed lane chains.
+    const wishedOnly = render(threeWishes(), "n001", "wished", "probe");
+    expect(() => wishFrame({ ...wishedOnly, nodes: wishedOnly.nodes.slice(0, 1) }, "trunk")).toThrow("probe n001 first");
   });
 });
