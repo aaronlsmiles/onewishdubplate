@@ -126,40 +126,76 @@ export interface Spent {
 }
 
 /**
+ * The HTTP statuses on a submit that mean Runway refused the request before making a task: bad
+ * request, auth, not found, too large, unprocessable, rate-limited. Only these count 0. Any other
+ * 4xx (408, 409, ...) may have come after the task was made, so it holds the estimate like a 5xx.
+ */
+export const REFUSED_SUBMIT_STATUSES: readonly number[] = [400, 401, 403, 404, 413, 422, 429];
+
+/** True when a submit_error with this status means no task exists (see REFUSED_SUBMIT_STATUSES). */
+export function submitRefused(status: unknown): boolean {
+  return typeof status === "number" && REFUSED_SUBMIT_STATUSES.includes(status);
+}
+
+const MONEY_FIELDS = ["our_estimate", "estimated_cost_credits", "cost_credits"] as const;
+
+/**
  * What the log says was spent, call by call (rows joined on call_id):
  * - a `final` row with a numeric cost_credits counts that cost;
- * - a `submit_error` with an HTTP 4xx status counts 0 (Runway refused it; no task exists);
- * - anything else with a `pre` row (no final, a final with no cost, a 5xx or network submit error,
- *   a timeout, a poll error) holds its estimate, because the task may exist and be billed.
- * Rows without a matching pre row (the studio's `fetch`) are ignored. A pre row without a numeric
- * our_estimate throws SpendLogError: an unknown cost cannot be held.
+ * - a `submit_error` whose status is in REFUSED_SUBMIT_STATUSES counts 0 (Runway refused it; no task exists);
+ * - anything else with a `pre` row (no final, a final with no cost, another 4xx, a 5xx or network
+ *   submit error, a timeout, a poll error) holds max(our_estimate, the created row's
+ *   estimated_cost_credits), because the task may exist and be billed.
+ * Rows without a matching pre row (the studio's `fetch`) are ignored. SpendLogError (the CLI
+ * refuses, exit 3) for: a pre row without a string call_id or a numeric our_estimate; a negative
+ * our_estimate, estimated_cost_credits or cost_credits on any row; a call with both a created row
+ * and a submit_error (the engine never writes both, so the log cannot be trusted to count it).
  */
 export function spentCredits(rows: readonly SpendRow[]): Spent {
   const est = new Map<string, number>();
+  const cap = new Map<string, number>();
   const cost = new Map<string, number>();
-  const refused = new Set<string>();
+  const created = new Set<string>();
+  const submitErrors = new Map<string, unknown>();
   rows.forEach((r, i) => {
+    const where = `runs/runway-calls.jsonl row ${i + 1}`;
+    for (const f of MONEY_FIELDS) {
+      const v = r[f];
+      if (typeof v === "number" && !(v >= 0)) throw new SpendLogError(`${where}: ${f} is negative (${v}).`);
+    }
+    if (r.event === "pre" && typeof r.call_id !== "string") {
+      throw new SpendLogError(`${where}: a pre row has no string call_id.`);
+    }
     const id = typeof r.call_id === "string" ? r.call_id : null;
     if (id === null) return;
     if (r.event === "pre") {
       if (typeof r.our_estimate !== "number") {
-        throw new SpendLogError(`runs/runway-calls.jsonl row ${i + 1}: a pre row has no numeric our_estimate.`);
+        throw new SpendLogError(`${where}: a pre row has no numeric our_estimate.`);
       }
       est.set(id, r.our_estimate);
+    } else if (r.event === "created") {
+      created.add(id);
+      if (typeof r.estimated_cost_credits === "number") cap.set(id, r.estimated_cost_credits);
     } else if (r.event === "final" && typeof r.cost_credits === "number") {
       cost.set(id, r.cost_credits);
-    } else if (r.event === "submit_error" && typeof r.status === "number" && r.status >= 400 && r.status < 500) {
-      refused.add(id);
+    } else if (r.event === "submit_error") {
+      submitErrors.set(id, r.status);
     }
   });
+  for (const id of submitErrors.keys()) {
+    if (created.has(id)) {
+      throw new SpendLogError(`runs/runway-calls.jsonl: call ${id} has both a created row and a submit_error; it cannot be counted.`);
+    }
+  }
   let credits = 0;
   let reserved = 0;
   for (const [id, e] of est) {
     const c = cost.get(id);
     if (c !== undefined) credits += c;
-    else if (!refused.has(id)) {
-      credits += e;
-      reserved += e;
+    else if (!submitRefused(submitErrors.get(id))) {
+      const held = Math.max(e, cap.get(id) ?? 0);
+      credits += held;
+      reserved += held;
     }
   }
   return { credits, calls: est.size, reserved };

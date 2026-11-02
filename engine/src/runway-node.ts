@@ -8,9 +8,10 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeSync, fsyncSync, closeSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import RunwayML, { APIConnectionError, APIError, TaskFailedError, TaskTimedOutError } from "@runwayml/sdk";
+import type { ClientOptions } from "@runwayml/sdk";
 import { appendJsonl } from "./log.ts";
-import { DATA_URI_MAX, EXIT_FAILED, EXIT_PENDING, RequestError, parseSpendLog, spentCredits } from "./runway.ts";
-import type { ImageToVideoBody, RunwayClient, Spent, SucceededTask } from "./runway.ts";
+import { DATA_URI_MAX, EXIT_FAILED, EXIT_PENDING, RequestError, parseSpendLog, spentCredits, submitRefused } from "./runway.ts";
+import type { ImageToVideoBody, RunwayClient, Spent, SpendRow, SucceededTask } from "./runway.ts";
 
 /** Where every paid Runway call is logged, relative to the repo root (committed, as P47 chose). */
 export const SPEND_LOG = "runs/runway-calls.jsonl";
@@ -18,9 +19,12 @@ export const ENDPOINT = "/image_to_video";
 /** How long the CLI waits for a video task: the studio's VIDEO_TIMEOUT (L37), 30 minutes. A timeout never cancels. */
 export const VIDEO_TIMEOUT_MS = 30 * 60 * 1000;
 
-/** The real client. The SDK reads RUNWAYML_API_SECRET; the poll GETs keep the SDK's default retries. */
-export function runwaySdk(): RunwayClient {
-  return new RunwayML();
+/**
+ * The real client. The SDK reads RUNWAYML_API_SECRET; the poll GETs keep the SDK's default retries.
+ * `options` is for tests only (an apiKey of "test" and a mocked fetch); the CLI passes none.
+ */
+export function runwaySdk(options?: ClientOptions): RunwayClient {
+  return new RunwayML(options);
 }
 
 /** SHA-256 of the canonical JSON (sorted keys, no spaces, non-ASCII kept): the studio's sha256_json. */
@@ -57,14 +61,13 @@ export function logRow(path: string, row: Record<string, unknown>): void {
   appendJsonl(path, row);
 }
 
-/** The rows in the spend log; none if it does not exist yet. */
-export function readSpendLog(path: string): Record<string, unknown>[] {
-  if (!existsSync(path)) return [];
-  return parseSpendLog(readFileSync(path, "utf8"));
-}
-
-export function spentSoFar(path: string): Spent {
-  return spentCredits(readSpendLog(path));
+/**
+ * The spend log read once: its rows (none if it does not exist yet) and what they spent. Throws
+ * SpendLogError when a line cannot be read or counted.
+ */
+export function readSpend(path: string): { rows: SpendRow[]; spent: Spent } {
+  const rows = existsSync(path) ? parseSpendLog(readFileSync(path, "utf8")) : [];
+  return { rows, spent: spentCredits(rows) };
 }
 
 /** Fetch an output URL to `dest` (written as dest.part, fsynced, then renamed). No credentials go to the CDN. */
@@ -107,6 +110,8 @@ export interface PaidCallDeps {
   cwd: string;
   err: (line: string) => void;
   download: (url: string, dest: string) => Promise<void>;
+  /** Milliseconds now, for waited_seconds (Date.now when absent). */
+  clock?: () => number;
 }
 
 export interface PaidCall {
@@ -141,6 +146,7 @@ function short(e: unknown): string {
  */
 export async function paidImageToVideo(deps: PaidCallDeps, call: PaidCall): Promise<PaidResult> {
   const callId = randomUUID().replace(/-/g, "").slice(0, 12);
+  const clock = deps.clock ?? Date.now;
   deps.err(`→ submit ${call.label} (${ENDPOINT}); our estimate: ${call.est} credits`);
   logRow(deps.log, {
     event: "pre",
@@ -158,6 +164,7 @@ export async function paidImageToVideo(deps: PaidCallDeps, call: PaidCall): Prom
   });
   // No retries on the POST: the SDK sends no idempotency key, so a retry could create a second task.
   const pending = deps.runway.imageToVideo.create(call.body, { maxRetries: 0 });
+  const sentAt = clock();
   const done = pending.waitForTaskOutput({ timeout: VIDEO_TIMEOUT_MS });
   done.catch(() => {}); // a failed submit rejects this too; it is handled once, below
   let tid: string;
@@ -169,7 +176,8 @@ export async function paidImageToVideo(deps: PaidCallDeps, call: PaidCall): Prom
   } catch (e) {
     const status = e instanceof APIError && typeof e.status === "number" ? e.status : 0;
     logRow(deps.log, { event: "submit_error", call_id: callId, status, error: short(e) });
-    if (status === 0 || e instanceof APIConnectionError) {
+    // Only the refused statuses prove no task exists; anything else may have made (and billed) one.
+    if (!submitRefused(status) || e instanceof APIConnectionError) {
       deps.err("The request may have reached Runway: check the dashboard before sending it again.");
     }
     throw new CallStopped(`submit failed (${status === 0 ? "no HTTP status" : `HTTP ${status}`}): ${short(e)}`, EXIT_FAILED);
@@ -203,8 +211,9 @@ export async function paidImageToVideo(deps: PaidCallDeps, call: PaidCall): Prom
       throw new CallStopped(`task ${tid} ${d.status}`, EXIT_FAILED);
     }
     if (e instanceof TaskTimedOutError) {
-      logRow(deps.log, { event: "timeout", call_id: callId, task_id: tid, waited_seconds: VIDEO_TIMEOUT_MS / 1000 });
-      deps.err(`task ${tid} still running after ${VIDEO_TIMEOUT_MS / 1000}s; NOT cancelled. ${fetchHint(tid, call.out)}`);
+      const waited = Math.round(clock() - sentAt) / 1000;
+      logRow(deps.log, { event: "timeout", call_id: callId, task_id: tid, waited_seconds: waited });
+      deps.err(`task ${tid} still running after ${waited}s; NOT cancelled. ${fetchHint(tid, call.out)}`);
       throw new CallStopped(`task ${tid} still running`, EXIT_PENDING);
     }
     const status = e instanceof APIError && typeof e.status === "number" ? e.status : null;

@@ -33,10 +33,9 @@ import {
   SpendRefused,
   imageToVideoBody,
   requireYes,
-  spentCredits,
   videoCredits,
 } from "./runway.ts";
-import type { ImageToVideoBody, RunwayClient } from "./runway.ts";
+import type { ImageToVideoBody, RunwayClient, SpendRow } from "./runway.ts";
 import {
   CallStopped,
   SPEND_LOG,
@@ -44,9 +43,8 @@ import {
   fileSha256,
   paidImageToVideo,
   pngDataUri,
-  readSpendLog,
+  readSpend,
   runwaySdk,
-  spentSoFar,
 } from "./runway-node.ts";
 import { WISH_MAX_CHARS, Wish as WishSchema, World as WorldSchema, WitnessMode, stripControls } from "./schema.ts";
 import type { ArbiterOut, Wish, World } from "./schema.ts";
@@ -478,10 +476,11 @@ function maxCreditsArg(v: string | undefined): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-/** The credits already logged, or null after printing why the log cannot be counted. */
-function spentOrNull(deps: CliDeps): number | null {
+/** The spend log read once (rows and credits spent), or null after printing why it cannot be counted. */
+function spendOrNull(deps: CliDeps): { rows: SpendRow[]; spent: number } | null {
   try {
-    return spentSoFar(resolve(deps.cwd, SPEND_LOG)).credits;
+    const { rows, spent } = readSpend(resolve(deps.cwd, SPEND_LOG));
+    return { rows, spent: spent.credits };
   } catch (e) {
     if (!(e instanceof SpendLogError)) throw e;
     deps.err(`${e.message} The hard stop cannot be checked, so nothing runs.`);
@@ -572,16 +571,9 @@ async function cmdRender(args: string[], deps: CliDeps, banned: RegExp[]): Promi
       return EXIT.failed;
     }
   }
-  let rows: Record<string, unknown>[];
-  let spent: number;
-  try {
-    rows = readSpendLog(resolve(deps.cwd, SPEND_LOG));
-    spent = spentCredits(rows).credits;
-  } catch (e) {
-    if (!(e instanceof SpendLogError)) throw e;
-    deps.err(`${e.message} The hard stop cannot be checked, so nothing runs.`);
-    return EXIT.refused;
-  }
+  const log = spendOrNull(deps);
+  if (log === null) return EXIT.refused;
+  const { rows, spent } = log;
   // A slot already sent once (failed, timed out or lost on download) is a new paid call: it needs a reason.
   for (const p of plans) {
     const earlier = rows.find((r) => {
@@ -704,8 +696,9 @@ async function cmdEval(args: string[], deps: CliDeps, banned: RegExp[]): Promise
   }
   const body = imageToVideoBody({ model: RENDER_MODEL, promptImage: pngDataUri(input), promptText: EVAL_PROMPT, duration: SECONDS.probe, seed: EVAL_SEED });
   const est = videoCredits(RENDER_MODEL, SECONDS.probe);
-  const spent = spentOrNull(deps);
-  if (spent === null) return EXIT.refused;
+  const log = spendOrNull(deps);
+  if (log === null) return EXIT.refused;
+  const { spent } = log;
   try {
     requireYes({ yes: values.yes, maxCredits, spent, hardStop: HARD_STOP_CREDITS }, est, `eval (one ${SECONDS.probe} s ${RENDER_MODEL} probe on the genesis frame)`, deps.err);
   } catch (e) {

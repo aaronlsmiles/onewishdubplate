@@ -1,8 +1,8 @@
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { APIConnectionError, BadRequestError, InternalServerError } from "@runwayml/sdk";
-import { describe, expect, it } from "vitest";
+import { APIConnectionError, APIError, BadRequestError, InternalServerError } from "@runwayml/sdk";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   COST,
   DEFAULT_MAX_CREDITS,
@@ -25,8 +25,9 @@ import {
   downloadTo,
   paidImageToVideo,
   pngDataUri,
+  readSpend,
+  runwaySdk,
   sha256Json,
-  spentSoFar,
 } from "../src/runway-node.ts";
 import type { PaidCall, PaidCallDeps } from "../src/runway-node.ts";
 import { dataUrl, fakeRunway } from "./fake-runway.ts";
@@ -152,6 +153,45 @@ describe("spentCredits (what the hard stop counts)", () => {
     expect(s).toEqual({ credits: 48, calls: 4, reserved: 48 });
   });
 
+  it("counts 0 only for 400, 401, 403, 404, 413, 422 and 429; any other 4xx (408, 409, 418) holds the estimate", () => {
+    for (const status of [400, 401, 403, 404, 413, 422, 429]) {
+      expect(spentCredits([pre("a", 24), { event: "submit_error", call_id: "a", status }]).credits).toBe(0);
+    }
+    for (const status of [408, 409, 418, 451]) {
+      expect(spentCredits([pre("a", 24), { event: "submit_error", call_id: "a", status }])).toEqual({ credits: 24, calls: 1, reserved: 24 });
+    }
+  });
+
+  it("a held call reserves the larger of our estimate and the API's estimated_cost_credits", () => {
+    const held = (estimated: unknown) =>
+      spentCredits([pre("a", 24), { event: "created", call_id: "a", task_id: "t", estimated_cost_credits: estimated }, { event: "timeout", call_id: "a", task_id: "t" }]);
+    expect(held(120)).toEqual({ credits: 120, calls: 1, reserved: 120 });
+    expect(held(10)).toEqual({ credits: 24, calls: 1, reserved: 24 });
+    expect(held(null)).toEqual({ credits: 24, calls: 1, reserved: 24 });
+    // A final with a cost still counts the cost, whatever the cap said.
+    expect(
+      spentCredits([pre("a", 24), { event: "created", call_id: "a", estimated_cost_credits: 120 }, { event: "final", call_id: "a", cost_credits: 24 }]).credits,
+    ).toBe(24);
+  });
+
+  it("refuses a pre row whose call_id is missing or not a string", () => {
+    expect(() => spentCredits([{ event: "pre", our_estimate: 24 }])).toThrow(SpendLogError);
+    expect(() => spentCredits([{ event: "pre", call_id: 7, our_estimate: 24 }])).toThrow("call_id");
+  });
+
+  it("refuses a negative our_estimate, estimated_cost_credits or cost_credits", () => {
+    expect(() => spentCredits([pre("a", -24)])).toThrow(SpendLogError);
+    expect(() => spentCredits([pre("a", 24), { event: "created", call_id: "a", estimated_cost_credits: -1 }])).toThrow("negative");
+    expect(() => spentCredits([pre("a", 24), { event: "final", call_id: "a", cost_credits: -24 }])).toThrow("negative");
+    expect(() => spentCredits([{ event: "fetch", task_id: "t", cost_credits: -5 }])).toThrow("negative");
+  });
+
+  it("refuses (does not zero or hold) a submit_error for a call that also has a created row", () => {
+    const rows = [pre("a", 24), { event: "created", call_id: "a", task_id: "t" }, { event: "submit_error", call_id: "a", status: 400 }];
+    expect(() => spentCredits(rows)).toThrow(SpendLogError);
+    expect(() => spentCredits([rows[0] ?? {}, rows[2] ?? {}, rows[1] ?? {}])).toThrow("both a created row and a submit_error");
+  });
+
   it("ignores rows with no matching pre (the studio's fetch rows)", () => {
     expect(spentCredits([{ event: "fetch", task_id: "t", cost_credits: 60 }]).credits).toBe(0);
   });
@@ -166,8 +206,15 @@ describe("spentCredits (what the hard stop counts)", () => {
     expect(() => parseSpendLog("[1]\n")).toThrow("line 1 is not a JSON object");
   });
 
-  it("spentSoFar reads nothing from a log that does not exist yet", () => {
-    expect(spentSoFar(join(mkdtempSync(join(tmpdir(), "owd-rw-")), "none.jsonl"))).toEqual({ credits: 0, calls: 0, reserved: 0 });
+  it("readSpend reads nothing from a log that does not exist yet", () => {
+    expect(readSpend(join(mkdtempSync(join(tmpdir(), "owd-rw-")), "none.jsonl"))).toEqual({ rows: [], spent: { credits: 0, calls: 0, reserved: 0 } });
+  });
+
+  it("readSpend reads the log once and returns its rows with what they spent", () => {
+    const dir = mkdtempSync(join(tmpdir(), "owd-rw-"));
+    const rows = [pre("a", 24), { event: "final", call_id: "a", cost_credits: 20 }];
+    writeFileSync(join(dir, "log.jsonl"), rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
+    expect(readSpend(join(dir, "log.jsonl"))).toEqual({ rows, spent: { credits: 20, calls: 1, reserved: 0 } });
   });
 });
 
@@ -299,10 +346,21 @@ describe("paidImageToVideo (the CLI path)", () => {
 
   it("a timeout writes the studio's timeout row and exits 4; the task is not cancelled", async () => {
     const t = paid([{ kind: "timeout" }]);
+    let ms = 1_000_000;
+    t.deps.clock = () => (ms += 900_250); // submit, then the wait ends 900.25 s later
     await expect(paidImageToVideo(t.deps, t.call)).rejects.toMatchObject({ code: 4 });
     expect(t.rows().map((r) => r.event)).toEqual(["pre", "created", "timeout"]);
-    expect(t.rows()[2]).toMatchObject({ task_id: "task-1", waited_seconds: 1800 });
+    expect(t.rows()[2]).toMatchObject({ task_id: "task-1", waited_seconds: 900.25 });
     expect(t.err.join("\n")).toContain("NOT cancelled");
+    expect(t.err.join("\n")).toContain("still running after 900.25s");
+  });
+
+  it("logs the real time waited, not the constant", async () => {
+    const t = paid([{ kind: "timeout" }]);
+    await paidImageToVideo(t.deps, t.call).catch(() => {});
+    const waited = t.rows()[2]?.waited_seconds;
+    expect(typeof waited).toBe("number");
+    expect(waited).toBeLessThan(60);
   });
 
   it("a poll error exits 4 with a poll_error row", async () => {
@@ -334,6 +392,19 @@ describe("paidImageToVideo (the CLI path)", () => {
     expect(t.err.join("\n")).toContain("check the dashboard before sending it again");
   });
 
+  it("any 4xx outside the refused set (408, 409) is held and prints the same dashboard line", async () => {
+    for (const status of [408, 409]) {
+      const t = paid([{ kind: "submit-error", error: APIError.generate(status, { error: "x" }, "x", new Headers()) }]);
+      await expect(paidImageToVideo(t.deps, t.call)).rejects.toMatchObject({ code: 1 });
+      expect(t.rows()[1]).toMatchObject({ event: "submit_error", status });
+      expect(spentCredits(t.rows()).credits).toBe(24);
+      expect(t.err.join("\n")).toContain("check the dashboard before sending it again");
+    }
+    const t = paid([{ kind: "submit-error", error: new BadRequestError(400, { error: "bad" }, "bad", new Headers()) }]);
+    await paidImageToVideo(t.deps, t.call).catch(() => {});
+    expect(t.err.join("\n")).not.toContain("check the dashboard");
+  });
+
   it("a failed download keeps the paid row with download_error and the task id, and exits 1", async () => {
     const t = paid([{ kind: "ok", output: ["https://example.invalid/x.mp4"], cost: 24 }], async () => {
       throw new Error("HTTP 403");
@@ -363,5 +434,75 @@ describe("downloadTo", () => {
     await downloadTo(dataUrl(CLIP), dest);
     expect(readFileSync(dest)).toEqual(CLIP);
     await expect(downloadTo("data:video/mp4;base64,", join(dir, "b.mp4"))).rejects.toThrow("empty body");
+  });
+});
+
+describe("the real SDK client, with a mocked fetch (no network)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  type Sent = { method: string; url: string };
+  function mockFetch(answer: (req: Sent) => Response): { fetch: typeof fetch; sent: Sent[] } {
+    const sent: Sent[] = [];
+    const f = (async (input: string | URL | Request, init?: RequestInit) => {
+      const req = { method: String(init?.method ?? "GET"), url: String(input) };
+      sent.push(req);
+      return answer(req);
+    }) as typeof fetch;
+    return { fetch: f, sent };
+  }
+  const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  const sdk = (f: typeof fetch) => runwaySdk({ apiKey: "test", baseURL: "https://runway.invalid", fetch: f });
+
+  it("createTask makes exactly one POST on a 502 and on a 408 (maxRetries 0), never a retry", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    for (const status of [502, 408]) {
+      const m = mockFetch(() => json(status, { error: "try later" }));
+      const p = createTask(sdk(m.fetch), BODY).catch((e: unknown) => e);
+      await vi.advanceTimersByTimeAsync(60_000); // room for any retry backoff the SDK might schedule
+      const e = await p;
+      expect(e).toBeInstanceOf(APIError);
+      expect((e as APIError).status).toBe(status);
+      expect(m.sent).toEqual([{ method: "POST", url: "https://runway.invalid/v1/image_to_video" }]);
+    }
+  });
+
+  it("paidImageToVideo on a 502: one POST, nothing else, even after the wait helper's timer runs", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const m = mockFetch(() => json(502, { error: "bad gateway" }));
+    const t = paid([]);
+    t.deps.runway = sdk(m.fetch);
+    const p = paidImageToVideo(t.deps, t.call).catch((e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(await p).toMatchObject({ code: 1 });
+    expect(m.sent.map((s) => s.method)).toEqual(["POST"]);
+    expect(t.rows()[1]).toMatchObject({ event: "submit_error", status: 502 });
+    expect(spentCredits(t.rows()).credits).toBe(24);
+  });
+
+  it("a success is one POST, then GETs only (the SDK's waitForTaskOutput)", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    let polls = 0;
+    const m = mockFetch((req) => {
+      if (req.method === "POST") return json(200, { id: "task-sdk", estimatedCost: { credits: 24 } });
+      polls += 1;
+      return polls < 2
+        ? json(200, { id: "task-sdk", status: "RUNNING", createdAt: "2026-11-02T10:00:00.000Z", progress: 0.5 })
+        : json(200, { id: "task-sdk", status: "SUCCEEDED", createdAt: "2026-11-02T10:00:00.000Z", output: ["https://cdn.invalid/x.mp4"], cost: { credits: 24 } });
+    });
+    const fetched: string[] = [];
+    const t = paid([], async (url) => {
+      fetched.push(url);
+    });
+    t.deps.runway = sdk(m.fetch);
+    const p = paidImageToVideo(t.deps, t.call);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(await p).toMatchObject({ task_id: "task-sdk", cost_credits: 24 });
+    expect(m.sent[0]).toEqual({ method: "POST", url: "https://runway.invalid/v1/image_to_video" });
+    expect(m.sent.slice(1).map((s) => s.method)).toEqual(["GET", "GET"]);
+    expect(m.sent.slice(1).every((s) => s.url === "https://runway.invalid/v1/tasks/task-sdk")).toBe(true);
+    expect(fetched).toEqual(["https://cdn.invalid/x.mp4"]);
+    expect(t.rows().map((r) => r.event)).toEqual(["pre", "created", "final"]);
   });
 });
