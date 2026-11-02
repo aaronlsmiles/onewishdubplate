@@ -20,7 +20,7 @@ Card: P02 · Started: 1 Nov 2026 · Public slug: onewishdubplate (cleared 1 Nov 
 | 1 | 2 Nov 2026 | Probes: ten nodes, both lanes, 2 s | 20 calls, 480 credits charged (480 estimated), all exit 0; ink held, no text; controller's pre-read 1 yes / 5 partly / 4 no: the billed lane chains on its own and never carries the wish, and 2 s ends where the prices begin | no: voided at Gate P (faulty instrument, not a strike) | £3.80 |
 | rewish | 2 Nov 2026 | `engine rewish --from n001` under one chain (sub-plan B2), readback, 13 Opus calls (3 re-calls on `taken_from`) | Structure unchanged at all ten nodes, clips kept; prices 7 inevitable / 3 plausible / 0 arbitrary; `price.at_seconds` 1 (n001, n003, n004, n010) or 2; all 20 prompts pass the timing, start-frame, ending, length and name checks; round 1's probes voided at Gate P (not a strike) | yes (answers for the re-probe) | £0.48 |
 | 1b | 2 Nov 2026 | Re-probe under one chain: ten nodes, both lanes (wished 2 s, billed 3 s, regen 1) | 20 calls, 600 credits charged (600 estimated), all exit 0; both lanes of each node share the parent's billed frame and a seed; ink held, no text; controller's pre-read 5 yes / 4 partly / 1 no (n007 no; n002, n004, n005, n009 partly) | Gate P pending | £4.75 |
-| 2 | 2 Nov 2026 | Sub-plan B3, the arbiter sees the frame: `rewish --only` then `render --probe --regen`, node by node, n002–n009 (12 Opus calls with the start frame as an image; 16 Gen-4.5 calls, regen 2) | 480 credits charged (480 estimated), all renders exit 0; structure unchanged; no hallucinated river or rain; no stillness prices; n010 not re-asked (`taken_from` failed twice, stopword-only wish); controller's pre-read 7 yes (2 weak) / 2 no (n004, n006) over n001–n009 | Gate P (last) pending | £4.30 |
+| 2 | 2 Nov 2026 | Sub-plan B3, the arbiter sees the frame: `rewish --only` then `render --probe --regen`, node by node, n002–n010 (13 Opus calls with the start frame as an image; 18 Gen-4.5 calls, regen 2) | 540 credits charged (540 estimated), all renders exit 0; structure unchanged; no hallucinated river or rain; no stillness prices; n010 re-asked on its third run, after the re-call hint fix c50331c; controller's pre-read 8 yes (3 weak) / 2 no (n004, n006) | Gate P (last) pending | £4.83 |
 ## Run log
 | Date | Task | From | To | Why |
 |---|---|---|---|---|
@@ -41,7 +41,7 @@ Card: P02 · Started: 1 Nov 2026 · Public slug: onewishdubplate (cleared 1 Nov 
 | 2 Nov | 4.1 round 1 probes (paid) | Opus 5.5 · medium | as planned | |
 | 2 Nov | 4.2b rewish (paid) | Opus 5.5 · medium | as planned | |
 | 2 Nov | 4.2b re-probe (paid) | Opus 5.5 · medium | as planned | |
-| 2 Nov | 4.2c last round (paid) | Opus 5.5 · medium | as planned | n010's re-ask exited 1 twice (`taken_from`); the controller allowed one re-run, no more. |
+| 2 Nov | 4.2c last round (paid) | Opus 5.5 · medium | as planned | n010's re-ask exited 1 twice (`taken_from`); after the re-call hint fix c50331c (Aaron's go) its third run passed and was probed. |
 ## Decided after the freeze
 These add to the criteria above; they don't change them.
 - **The room's monthly ceiling: 2,000 credits** (about £16, 40 visitor wishes), a D1 month counter beside the daily caps; past it the room says so and makes no call. One var, `OWD_MONTHLY_CREDITS`.
@@ -57,8 +57,8 @@ These add to the criteria above; they don't change them.
 | T | 2 Nov | Credits and tier confirmed; go on the 24-credit eval |
 | P (1st sitting) | 2 Nov | Round 1 voided as a faulty instrument (not a strike); option 3, one chain and a promise |
 | P | 2 Nov | Round 1b: author 5 of 10, blind Claude rater 7 of 10 (one of three decoys passed). **Kill rule fires: first strike.** |
-## Spend: £14.64 of £40 (Claude £2.10; Runway 1,584 credits ≈ £12.54) · £ per keeper: n/a
+## Spend: £15.17 of £40 (Claude £2.15; Runway 1,644 credits ≈ £13.02) · £ per keeper: n/a
 ## Links: demo · film · thesis · repo
 _None yet._
 ## Next
-Done 2 Nov: round 2, the last paid round (LOG.md "Round 2"): n002–n009 re-asked with the start frame and re-probed, 480 credits, all renders exit 0; n010 not re-asked (`taken_from` failed twice); contact sheet `world/clips/round2-contact-sheet.jpg` (key beside it); controller's pre-read 7 yes / 2 no over n001–n009. Next, **Gate P's second and last sitting**: Aaron's marks and the blind rater with a fresh coded pack and fresh decoys; how n010 counts is Aaron's call. A second failure ends paid generation. Nothing else bought.
+Done 2 Nov: round 2, the last paid round (LOG.md "Round 2"): n002–n010 re-asked with the start frame and re-probed, 540 credits, all renders exit 0 (n010 after the re-call hint fix c50331c); contact sheet `world/clips/round2-contact-sheet.jpg` (key beside it); controller's pre-read 8 yes / 2 no. Next, **Gate P's second and last sitting**: Aaron's marks and the blind rater with a fresh coded pack and fresh decoys. A second failure ends paid generation. Nothing else bought.

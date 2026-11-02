@@ -693,48 +693,48 @@
         },
         "grant": {
           "at_seconds": 0,
-          "prompt": "An ink line drawing of a railway yard under a grey sky. Fine rain slants down without stopping. Standing water covers the rails and sleepers, and a wide river of ink lines flows beside the track. The low buildings are faint washed outlines. Far down the track a lone bright lamp races away. Small ink-knot birds sit fixed along the overhead wires, and a long train stands with its wheels sunk into the drowned rails. Within the first second the slight drift of the view stops and settles. The near rails, poles and wires firm and darken stroke by stroke as the yard steadies around the viewer, quiet and held, while the rain keeps falling and the lamp keeps running. No text on screen.",
-          "text": "The yard holds the view. The drifting rain-lines and wires settle, and the near rails and poles firm and darken as the yard steadies around the point of view, a place to remain."
+          "prompt": "Sepia ink line art of a railway yard, static camera. Tall cylindrical poles and tangled overhead wires against a hatched grey sky. Low buildings line the left edge. A long train runs back toward the vanishing point, and at its head stands a stripped front car: a bare ribbed frame of curved bars with an empty slatted floor. Hatched side plates lie broken across the sleepers and the pale ground. Within the first second, two footprints press down into the pale ground on the left, beside the fallen plate near the rails. Each print is drawn in fine ink hatching, and the ground dips under it as if weight has settled there and will not lift. The prints deepen slightly and hold in place for the rest of the shot while the yard stays as it is. No text on screen.",
+          "text": "The wisher stays here: two footprints press into the pale ground of the yard beside the track, planted and holding, the mark of someone who does not leave."
         },
         "price": {
-          "at_seconds": 1,
-          "prompt": "An ink line drawing of a railway yard under a grey sky. Fine rain slants down without stopping. Standing water covers the rails and sleepers, and a wide river of ink lines flows beside the track. The low buildings are faint washed outlines. Far down the track a lone bright lamp races away. Small ink-knot birds sit fixed along the overhead wires, and a long train stands with its wheels sunk into the drowned rails. Within the first second the slight drift of the view stops and settles, and the near rails, poles and wires firm and darken as the yard steadies around the viewer. After one second the edges of the view begin to ink over, thick strokes drawing inward into a hard border that closes around the yard and locks the view in place for good. No text on screen.",
-          "taken_from": "Let me stay here",
-          "text": "The stay is paid with leaving. The edges of the view ink over into a hard drawn border that closes around the yard, fixing the view in place so it can never pan, turn or go anywhere else again."
+          "at_seconds": 2,
+          "prompt": "Sepia ink line art of a railway yard, static camera. Tall cylindrical poles and tangled overhead wires against a hatched grey sky. Low buildings line the left edge. A long train runs back toward the vanishing point, and at the head of the train stands a stripped front car with curved bars and an empty slatted floor. Hatched side plates lie broken on the sleepers. Within the first second, two footprints press down into the pale ground on the left beside the fallen plate, and the ground dips as if weight has settled there. After two seconds, the near track beside the prints begins to break. Both rails crack through with jagged ink lines, the sleepers split and buckle upward, and a ragged gap tears open across the line. By the end, the track toward the vanishing point is severed and leads nowhere. No text on screen.",
+          "taken_from": "stay here",
+          "text": "The way out of here is taken: the rails leading away from the footprints crack and break apart, the sleepers split, and a torn gap opens in the track so it no longer runs anywhere."
         },
-        "reading": "The wisher asks to stay in the railway yard. Paid by and term were left blank, so they read as nearest and forever. The wisher is not in the frame and cannot be drawn, so the stay is shown through the view itself, and the price falls on the nearest thing the wish holds: staying here, which means never leaving.",
-        "reasoning": "The wish names no payer and no term, so it reads as nearest and forever, and the charge stands. The wisher is not in the frame, so no figure is drawn; the stay is shown as the view settling in the yard. The price comes from the wish's own words: to stay here is to give up leaving, so the view is fixed inside a closed border and can never move elsewhere. Staying does not undo the rain, the river, the running lamp, the fixed birds or the fixed long train, so the wish accretes to the trunk.",
+        "reading": "The wisher asks to stay in this railway yard. Paid by and term are blank, so they read as nearest and forever: the charge stands and is billed again at every later wish. The wisher is not in the frame, so their staying is shown only through the marks they leave. The price falls on the nearest thing the wish holds, the 'here' that they will not leave.",
+        "reasoning": "The wish names only 'me' and 'here', and no payer or term, so the price comes from the nearest thing it holds, the place itself. Staying here necessarily implies not leaving, so the price takes the way out: the track that runs away from this spot is cracked and torn apart. That leaves a broken gap a viewer can point to in the last frame. The wisher is not drawn into the frame. Their presence is shown only through footprints pressed into the pale ground, which are the trace of someone standing where the frame shows no one. Staying in the yard does not contradict any standing grant. The locomotive running on, the lengthened train, the rain, the river and the birds can all be true while someone stays here, so the wish accretes. The standing rain, river and birds do not show clearly in this frame, so they are kept out of both prompts. Because the term is blank, the charge stands and is billed again at every later wish.",
         "verdict": "accrete"
       },
       "branch": "trunk",
       "id": "n010",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n007-billed-probe-1-last.png",
-          "frame_out": "world/frames/n010-billed-probe-1-last.png",
+          "frame_in": "world/frames/n007-billed-probe-2-last.png",
+          "frame_out": "world/frames/n010-billed-probe-2-last.png",
           "probe": {
-            "answer_at": "2026-11-02T02:26:30.983Z",
-            "credits": 60,
+            "answer_at": "2026-11-02T17:41:56.160Z",
+            "credits": 96,
             "model": "gen4.5",
-            "path": "world/clips/n010-billed-probe-1.mp4",
-            "regen": 1,
+            "path": "world/clips/n010-billed-probe-2.mp4",
+            "regen": 2,
             "seconds": 3,
-            "seed": 314437211,
-            "task_id": "d04097c3-c1f5-4080-aba5-35810021a9f7"
+            "seed": 331214830,
+            "task_id": "affafdcc-f568-49a4-9e40-e3cc7164cc17"
           }
         },
         "wished": {
-          "frame_in": "world/frames/n007-billed-probe-1-last.png",
-          "frame_out": "world/frames/n010-wished-probe-1-last.png",
+          "frame_in": "world/frames/n007-billed-probe-2-last.png",
+          "frame_out": "world/frames/n010-wished-probe-2-last.png",
           "probe": {
-            "answer_at": "2026-11-02T02:26:30.983Z",
-            "credits": 48,
+            "answer_at": "2026-11-02T17:41:56.160Z",
+            "credits": 72,
             "model": "gen4.5",
-            "path": "world/clips/n010-wished-probe-1.mp4",
-            "regen": 1,
+            "path": "world/clips/n010-wished-probe-2.mp4",
+            "regen": 2,
             "seconds": 2,
-            "seed": 314437211,
-            "task_id": "287dcc16-9f52-47e7-91d6-5bee392d04a8"
+            "seed": 331214830,
+            "task_id": "3a11f91c-769d-4706-845b-a094aebf0e0e"
           }
         }
       },
@@ -742,14 +742,14 @@
       "parent": "n007",
       "source": "seed",
       "status": "probed",
-      "t_grant": "2026-11-02T02:26:30.983Z",
-      "t_price": "2026-11-02T02:26:31.983Z",
+      "t_grant": "2026-11-02T17:41:56.160Z",
+      "t_price": "2026-11-02T17:41:58.160Z",
       "wish": {
         "paid_by": null,
         "term": null,
         "text": "Let me stay here."
       },
-      "witnessed_at": "2026-11-02T02:26:30.983Z"
+      "witnessed_at": "2026-11-02T17:41:56.160Z"
     }
   ],
   "slug": "onewishdubplate",
