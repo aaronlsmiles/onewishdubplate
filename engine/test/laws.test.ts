@@ -30,8 +30,8 @@ describe("laws", () => {
     expect(rules).toContain('only a wish that says neither reads as "nearest" / "forever"');
     // 2. both video prompts end with the sentence
     expect(rules).toContain('End both video prompts with the sentence "No text on screen."');
-    // 3. the lane's current state
-    expect(rules).toContain("Describe the world as the standing prices have left it");
+    // 3. the lane's current state: replaced in sub-plan B3 by the rule to draw only what the frame shows
+    expect(rules).toContain("You are shown the frame this wish starts from. Draw only what it shows");
     // 4. no ledger numbers
     expect(rules).toContain("Do not state ledger numbers in reasoning; the code counts them.");
     // 5. no witness mode
@@ -52,14 +52,23 @@ describe("laws", () => {
     expect(text).toContain("Both are under 900 characters, with no text on screen and no names.");
     expect(text).toContain("- grant.at_seconds is always 0. price.at_seconds is 1 or 2: the whole second at which the price starts to take hold.");
     expect(text).not.toContain("from 1 to 4");
-    expect(text).toContain(
-      "- Describe the world as the standing prices have left it (the billed world as it stands before this wish), not the untouched first frame.",
-    );
     expect(text).not.toContain("the lane's current state");
     expect(text).toContain(
       "- price.prompt says in words when the price takes hold, for example 'after one second' or 'after two seconds', matching price.at_seconds.",
     );
     expect(text).toContain("- The grant arrives within the first second in both prompts, so a two-second clip shows it whole.");
+  });
+
+  it("sub-plan B3: draw only what the shown frame holds, and a price is a new visible change", () => {
+    const text = systemText(loadLaws());
+    expect(text).toContain(
+      "- You are shown the frame this wish starts from. Draw only what it shows, naming its objects as they look there. A standing grant or price that the frame does not show stays out of both prompts; the ledger still counts it.",
+    );
+    expect(text).toContain(
+      "- The price is a new visible change that the grant alone does not have: something taken, broken, emptied, worn or burned away, which a viewer can point to in the last frame. Never a slowing, a stillness, a settling, or the grant simply carrying on.",
+    );
+    expect(text).not.toContain("Describe the world as the standing prices have left it");
+    expect(text).not.toContain("not the untouched first frame");
   });
 
   it("marks the system block as a cache breakpoint", () => {
