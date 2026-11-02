@@ -81,28 +81,30 @@
       "lanes": {
         "billed": {
           "frame_in": "world/frames/genesis.png",
-          "frame_out": "world/frames/n001-billed-probe-0-last.png",
+          "frame_out": "world/frames/n001-billed-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:21:59.345Z",
+            "credits": 60,
             "model": "gen4.5",
-            "path": "world/clips/n001-billed-probe-0.mp4",
-            "regen": 0,
-            "seconds": 2,
-            "seed": 1025600226,
-            "task_id": "dbd4bfad-e538-498a-b4ef-69b84e03a258"
+            "path": "world/clips/n001-billed-probe-1.mp4",
+            "regen": 1,
+            "seconds": 3,
+            "seed": 1042377845,
+            "task_id": "9f257de8-552f-461d-97f7-35597bb71026"
           }
         },
         "wished": {
           "frame_in": "world/frames/genesis.png",
-          "frame_out": "world/frames/n001-wished-probe-0-last.png",
+          "frame_out": "world/frames/n001-wished-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:21:59.345Z",
+            "credits": 48,
             "model": "gen4.5",
-            "path": "world/clips/n001-wished-probe-0.mp4",
-            "regen": 0,
+            "path": "world/clips/n001-wished-probe-1.mp4",
+            "regen": 1,
             "seconds": 2,
-            "seed": 1025600226,
-            "task_id": "3226430f-628f-4424-bfeb-2b0448f45874"
+            "seed": 1042377845,
+            "task_id": "6f95c6b5-e20e-4d6b-8262-3058e2392244"
           }
         }
       },
@@ -148,29 +150,31 @@
       "id": "n002",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n001-billed-probe-0-last.png",
-          "frame_out": "world/frames/n002-billed-probe-0-last.png",
+          "frame_in": "world/frames/n001-billed-probe-1-last.png",
+          "frame_out": "world/frames/n002-billed-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:22:15.438Z",
+            "credits": 60,
             "model": "gen4.5",
-            "path": "world/clips/n002-billed-probe-0.mp4",
-            "regen": 0,
-            "seconds": 2,
-            "seed": 2046647731,
-            "task_id": "5aff29b2-7c49-462d-9dbb-d4e211fd9719"
+            "path": "world/clips/n002-billed-probe-1.mp4",
+            "regen": 1,
+            "seconds": 3,
+            "seed": 2029870112,
+            "task_id": "271f9f19-bf77-4420-a337-d61eed28583f"
           }
         },
         "wished": {
-          "frame_in": "world/frames/n001-wished-probe-0-last.png",
-          "frame_out": "world/frames/n002-wished-probe-0-last.png",
+          "frame_in": "world/frames/n001-billed-probe-1-last.png",
+          "frame_out": "world/frames/n002-wished-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:22:15.438Z",
+            "credits": 48,
             "model": "gen4.5",
-            "path": "world/clips/n002-wished-probe-0.mp4",
-            "regen": 0,
+            "path": "world/clips/n002-wished-probe-1.mp4",
+            "regen": 1,
             "seconds": 2,
-            "seed": 2046647731,
-            "task_id": "53e305b9-ffd6-4a6b-a519-f756982cce50"
+            "seed": 2029870112,
+            "task_id": "ef16ec63-6268-4465-ac62-0653325a8864"
           }
         }
       },
@@ -216,29 +220,31 @@
       "id": "n003",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n002-billed-probe-0-last.png",
-          "frame_out": "world/frames/n003-billed-probe-0-last.png",
+          "frame_in": "world/frames/n002-billed-probe-1-last.png",
+          "frame_out": "world/frames/n003-billed-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:22:37.706Z",
+            "credits": 60,
             "model": "gen4.5",
-            "path": "world/clips/n003-billed-probe-0.mp4",
-            "regen": 0,
-            "seconds": 2,
-            "seed": 2743304724,
-            "task_id": "8fa70b31-36c8-47ad-9217-137e366dee46"
+            "path": "world/clips/n003-billed-probe-1.mp4",
+            "regen": 1,
+            "seconds": 3,
+            "seed": 2760082343,
+            "task_id": "b767ef2c-a66a-4529-afe2-883f8b71707a"
           }
         },
         "wished": {
-          "frame_in": "world/frames/n002-wished-probe-0-last.png",
-          "frame_out": "world/frames/n003-wished-probe-0-last.png",
+          "frame_in": "world/frames/n002-billed-probe-1-last.png",
+          "frame_out": "world/frames/n003-wished-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:22:37.706Z",
+            "credits": 48,
             "model": "gen4.5",
-            "path": "world/clips/n003-wished-probe-0.mp4",
-            "regen": 0,
+            "path": "world/clips/n003-wished-probe-1.mp4",
+            "regen": 1,
             "seconds": 2,
-            "seed": 2743304724,
-            "task_id": "198598ee-14ba-4657-b718-d50eb41051f7"
+            "seed": 2760082343,
+            "task_id": "ff596b05-39c8-4d5d-9482-f16bb7efe369"
           }
         }
       },
@@ -284,29 +290,31 @@
       "id": "n004",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n003-billed-probe-0-last.png",
-          "frame_out": "world/frames/n004-billed-probe-0-last.png",
+          "frame_in": "world/frames/n003-billed-probe-1-last.png",
+          "frame_out": "world/frames/n004-billed-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:23:00.681Z",
+            "credits": 60,
             "model": "gen4.5",
-            "path": "world/clips/n004-billed-probe-0.mp4",
-            "regen": 0,
-            "seconds": 2,
-            "seed": 3764352229,
-            "task_id": "67c50648-d2eb-4f10-b2ad-f3e79a43e105"
+            "path": "world/clips/n004-billed-probe-1.mp4",
+            "regen": 1,
+            "seconds": 3,
+            "seed": 3747574610,
+            "task_id": "c3b477e3-f405-4d30-b5c3-23490f069902"
           }
         },
         "wished": {
-          "frame_in": "world/frames/n003-wished-probe-0-last.png",
-          "frame_out": "world/frames/n004-wished-probe-0-last.png",
+          "frame_in": "world/frames/n003-billed-probe-1-last.png",
+          "frame_out": "world/frames/n004-wished-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:23:00.681Z",
+            "credits": 48,
             "model": "gen4.5",
-            "path": "world/clips/n004-wished-probe-0.mp4",
-            "regen": 0,
+            "path": "world/clips/n004-wished-probe-1.mp4",
+            "regen": 1,
             "seconds": 2,
-            "seed": 3764352229,
-            "task_id": "673658d0-33a3-4117-84de-34050d37657a"
+            "seed": 3747574610,
+            "task_id": "6af88c24-918d-4e00-90e9-33ea73d6c20e"
           }
         }
       },
@@ -352,29 +360,31 @@
       "id": "n005",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n004-billed-probe-0-last.png",
-          "frame_out": "world/frames/n005-billed-probe-0-last.png",
+          "frame_in": "world/frames/n004-billed-probe-1-last.png",
+          "frame_out": "world/frames/n005-billed-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:23:22.244Z",
+            "credits": 60,
             "model": "gen4.5",
-            "path": "world/clips/n005-billed-probe-0.mp4",
-            "regen": 0,
-            "seconds": 2,
-            "seed": 4191287390,
-            "task_id": "db7dcccf-10fb-4a55-84ca-14450bd7aca6"
+            "path": "world/clips/n005-billed-probe-1.mp4",
+            "regen": 1,
+            "seconds": 3,
+            "seed": 4208065009,
+            "task_id": "5ebfd923-a287-4bb0-bf3a-e29c8144f6e6"
           }
         },
         "wished": {
-          "frame_in": "world/frames/n004-wished-probe-0-last.png",
-          "frame_out": "world/frames/n005-wished-probe-0-last.png",
+          "frame_in": "world/frames/n004-billed-probe-1-last.png",
+          "frame_out": "world/frames/n005-wished-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:23:22.244Z",
+            "credits": 48,
             "model": "gen4.5",
-            "path": "world/clips/n005-wished-probe-0.mp4",
-            "regen": 0,
+            "path": "world/clips/n005-wished-probe-1.mp4",
+            "regen": 1,
             "seconds": 2,
-            "seed": 4191287390,
-            "task_id": "487cfb7f-f756-4592-a418-1adb5b0528d4"
+            "seed": 4208065009,
+            "task_id": "afa6f47a-efc6-4a90-9d4f-a3d14167350c"
           }
         }
       },
@@ -420,29 +430,31 @@
       "id": "n006",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n005-billed-probe-0-last.png",
-          "frame_out": "world/frames/n006-billed-probe-0-last.png",
+          "frame_in": "world/frames/n005-billed-probe-1-last.png",
+          "frame_out": "world/frames/n006-billed-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:23:45.612Z",
+            "credits": 60,
             "model": "gen4.5",
-            "path": "world/clips/n006-billed-probe-0.mp4",
-            "regen": 0,
-            "seconds": 2,
-            "seed": 896579247,
-            "task_id": "be22b09d-5d00-4752-872a-61ebfa04714b"
+            "path": "world/clips/n006-billed-probe-1.mp4",
+            "regen": 1,
+            "seconds": 3,
+            "seed": 879801628,
+            "task_id": "e41949db-ef42-4b13-ae3b-6b59e893096f"
           }
         },
         "wished": {
-          "frame_in": "world/frames/n005-wished-probe-0-last.png",
-          "frame_out": "world/frames/n006-wished-probe-0-last.png",
+          "frame_in": "world/frames/n005-billed-probe-1-last.png",
+          "frame_out": "world/frames/n006-wished-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:23:45.612Z",
+            "credits": 48,
             "model": "gen4.5",
-            "path": "world/clips/n006-wished-probe-0.mp4",
-            "regen": 0,
+            "path": "world/clips/n006-wished-probe-1.mp4",
+            "regen": 1,
             "seconds": 2,
-            "seed": 896579247,
-            "task_id": "83b29f5b-ef7a-4210-962c-5a334b9f5836"
+            "seed": 879801628,
+            "task_id": "e85f5dab-5d2c-489d-9b84-25ee2189a023"
           }
         }
       },
@@ -488,29 +500,31 @@
       "id": "n007",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n005-billed-probe-0-last.png",
-          "frame_out": "world/frames/n007-billed-probe-0-last.png",
+          "frame_in": "world/frames/n005-billed-probe-1-last.png",
+          "frame_out": "world/frames/n007-billed-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:24:07.770Z",
+            "credits": 60,
             "model": "gen4.5",
-            "path": "world/clips/n007-billed-probe-0.mp4",
-            "regen": 0,
-            "seconds": 2,
-            "seed": 3201224640,
-            "task_id": "d38d2185-e812-48ed-a215-3e0a0db2abfc"
+            "path": "world/clips/n007-billed-probe-1.mp4",
+            "regen": 1,
+            "seconds": 3,
+            "seed": 3218002259,
+            "task_id": "d3a0f463-74fb-4628-850b-d3e34f2786b5"
           }
         },
         "wished": {
-          "frame_in": "world/frames/n005-wished-probe-0-last.png",
-          "frame_out": "world/frames/n007-wished-probe-0-last.png",
+          "frame_in": "world/frames/n005-billed-probe-1-last.png",
+          "frame_out": "world/frames/n007-wished-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:24:07.770Z",
+            "credits": 48,
             "model": "gen4.5",
-            "path": "world/clips/n007-wished-probe-0.mp4",
-            "regen": 0,
+            "path": "world/clips/n007-wished-probe-1.mp4",
+            "regen": 1,
             "seconds": 2,
-            "seed": 3201224640,
-            "task_id": "42e1aaaa-684c-42b6-a8ce-0f766d819435"
+            "seed": 3218002259,
+            "task_id": "ce545cad-102f-4cba-8b67-aa079f67ad88"
           }
         }
       },
@@ -556,29 +570,31 @@
       "id": "n008",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n007-billed-probe-0-last.png",
-          "frame_out": "world/frames/n008-billed-probe-0-last.png",
+          "frame_in": "world/frames/n007-billed-probe-1-last.png",
+          "frame_out": "world/frames/n008-billed-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:24:31.922Z",
+            "credits": 60,
             "model": "gen4.5",
-            "path": "world/clips/n008-billed-probe-0.mp4",
-            "regen": 0,
-            "seconds": 2,
-            "seed": 1290813633,
-            "task_id": "1b175955-e4fd-45c4-871b-70a77d6fedf8"
+            "path": "world/clips/n008-billed-probe-1.mp4",
+            "regen": 1,
+            "seconds": 3,
+            "seed": 1274036014,
+            "task_id": "5a8c74fd-1970-4d85-9f4b-44aa8a144ca4"
           }
         },
         "wished": {
-          "frame_in": "world/frames/n007-wished-probe-0-last.png",
-          "frame_out": "world/frames/n008-wished-probe-0-last.png",
+          "frame_in": "world/frames/n007-billed-probe-1-last.png",
+          "frame_out": "world/frames/n008-wished-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:24:31.922Z",
+            "credits": 48,
             "model": "gen4.5",
-            "path": "world/clips/n008-wished-probe-0.mp4",
-            "regen": 0,
+            "path": "world/clips/n008-wished-probe-1.mp4",
+            "regen": 1,
             "seconds": 2,
-            "seed": 1290813633,
-            "task_id": "ad202b8d-6dca-4056-b731-9d127b64d90b"
+            "seed": 1274036014,
+            "task_id": "874ecaee-248b-438e-9496-dae47d8049fc"
           }
         }
       },
@@ -624,29 +640,31 @@
       "id": "n009",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n007-billed-probe-0-last.png",
-          "frame_out": "world/frames/n009-billed-probe-0-last.png",
+          "frame_in": "world/frames/n007-billed-probe-1-last.png",
+          "frame_out": "world/frames/n009-billed-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:25:27.215Z",
+            "credits": 60,
             "model": "gen4.5",
-            "path": "world/clips/n009-billed-probe-0.mp4",
-            "regen": 0,
-            "seconds": 2,
-            "seed": 1717748794,
-            "task_id": "8454579f-43ea-40d1-a236-ee1dc9a2156a"
+            "path": "world/clips/n009-billed-probe-1.mp4",
+            "regen": 1,
+            "seconds": 3,
+            "seed": 1734526413,
+            "task_id": "714fb25f-542c-44d6-bcc0-ce4bf63818c1"
           }
         },
         "wished": {
-          "frame_in": "world/frames/n007-wished-probe-0-last.png",
-          "frame_out": "world/frames/n009-wished-probe-0-last.png",
+          "frame_in": "world/frames/n007-billed-probe-1-last.png",
+          "frame_out": "world/frames/n009-wished-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:25:27.215Z",
+            "credits": 48,
             "model": "gen4.5",
-            "path": "world/clips/n009-wished-probe-0.mp4",
-            "regen": 0,
+            "path": "world/clips/n009-wished-probe-1.mp4",
+            "regen": 1,
             "seconds": 2,
-            "seed": 1717748794,
-            "task_id": "c8c965d3-5fb8-40c6-be82-2b0edb0ce54b"
+            "seed": 1734526413,
+            "task_id": "fd3eda52-858d-4fbc-9501-d745a91f9c14"
           }
         }
       },
@@ -692,29 +710,31 @@
       "id": "n010",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n007-billed-probe-0-last.png",
-          "frame_out": "world/frames/n010-billed-probe-0-last.png",
+          "frame_in": "world/frames/n007-billed-probe-1-last.png",
+          "frame_out": "world/frames/n010-billed-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:26:30.983Z",
+            "credits": 60,
             "model": "gen4.5",
-            "path": "world/clips/n010-billed-probe-0.mp4",
-            "regen": 0,
-            "seconds": 2,
-            "seed": 297659592,
-            "task_id": "a18a4423-1f7c-49a7-91a2-4dd0cfcb07f4"
+            "path": "world/clips/n010-billed-probe-1.mp4",
+            "regen": 1,
+            "seconds": 3,
+            "seed": 314437211,
+            "task_id": "d04097c3-c1f5-4080-aba5-35810021a9f7"
           }
         },
         "wished": {
-          "frame_in": "world/frames/n007-wished-probe-0-last.png",
-          "frame_out": "world/frames/n010-wished-probe-0-last.png",
+          "frame_in": "world/frames/n007-billed-probe-1-last.png",
+          "frame_out": "world/frames/n010-wished-probe-1-last.png",
           "probe": {
-            "credits": 24,
+            "answer_at": "2026-11-02T02:26:30.983Z",
+            "credits": 48,
             "model": "gen4.5",
-            "path": "world/clips/n010-wished-probe-0.mp4",
-            "regen": 0,
+            "path": "world/clips/n010-wished-probe-1.mp4",
+            "regen": 1,
             "seconds": 2,
-            "seed": 297659592,
-            "task_id": "ded00d08-f221-4ca1-ab75-d0f04d3be572"
+            "seed": 314437211,
+            "task_id": "287dcc16-9f52-47e7-91d6-5bee392d04a8"
           }
         }
       },

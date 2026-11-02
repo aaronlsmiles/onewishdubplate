@@ -254,3 +254,57 @@ Judgement is the price against law 2: **I** inevitable, **P** plausible, **A** a
 - **Hard to film:** n010's grant is the view settling and the near lines darkening, almost no motion; the wished lane may read as no change. n009's grant is everything halting (a freeze reads as nothing). n004's price must peel a moving train in 2 s.
 - **Still open from 4.0:** n007's `paid_by` reads "my brother" while the bill goes to the train.
 - **Next:** the re-probe, `render n001 --probe --regen --reason "round 1 re-probe: one chain (sub-plan B2)" --yes`, then n002 … n010 in order (60 credits a node, ~600). Nothing else bought.
+
+## Round 1 re-probe · 2 Nov 2026 · one chain (wished 2 s, billed 3 s)
+
+**What ran.** `engine render <node> --probe --regen --reason "round 1 re-probe: one chain (sub-plan B2)" --yes` for n001 to n010 in order, one node at a time, on Aaron's go, with the banned list set and `--max-credits` at its default. Before each paid node the same command without `--yes` printed `render <node> probe (wished 2 s + billed 3 s, gen4.5): estimate ~60 credits (≈ $0.60)` and refused, exit 3; no other refusal anywhere. After each node `world/world.json` showed it `probed` with regen 1 on both lanes before the next began. 20 Gen-4.5 image-to-video calls: wished 2 s, billed 3 s. Both lanes of every node started from the parent's billed probe-1 last frame (genesis for n001): the two calls of each node share `input_sha256` in the spend log, and the wished and billed first frames match (PSNR 39–42 dB, encoding noise only). Each node's two lanes share a seed. No `--force`, `--adopt` or `--final`; all ten exited 0; no failures, no resends. Round 1's regen-0 clips and rows stay as they were.
+
+**Spend.** **600 credits charged against 600 estimated** (24 a wished call, 36 a billed call, every call SUCCEEDED). `runs/runway-calls.jsonl` holds `pre`, `created` and `final` rows for all 20 new calls. Runway total in the log is now **1,104 credits** (eval 24 + round 1 480 + re-probe 600), about £8.74 at the eval's rate (24 credits ≈ £0.19); this round about £4.75. Every clip's `answer_at` equals its node's `witnessed_at`.
+
+**Waits.** 46–74 s per call from task created to final (wished mean 51 s, billed mean 61 s); the round took about 20 minutes wall clock (02:29 to 02:50 UTC).
+
+| node | branch | exit | credits | task ids (wished / billed) | wait s (w / b) |
+|---|---|---|---|---|---|
+| n001 | trunk | 0 | 60 | 6f95c6b5 / 9f257de8 | 50 / 62 |
+| n002 | trunk | 0 | 60 | ef16ec63 / 271f9f19 | 57 / 54 |
+| n003 | trunk | 0 | 60 | ff596b05 / b767ef2c | 60 / 62 |
+| n004 | trunk | 0 | 60 | 6af88c24 / c3b477e3 | 50 / 74 |
+| n005 | trunk | 0 | 60 | afa6f47a / 5ebfd923 | 50 / 58 |
+| n006 | b1 | 0 | 60 | e85f5dab / e41949db | 52 / 56 |
+| n007 | trunk | 0 | 60 | ce545cad / d3a0f463 | 49 / 58 |
+| n008 | b2 | 0 | 60 | 874ecaee / 5a8c74fd | 46 / 71 |
+| n009 | b3 | 0 | 60 | fd3eda52 / 714fb25f | 48 / 62 |
+| n010 | trunk | 0 | 60 | 287dcc16 / d04097c3 | 50 / 54 |
+
+**Contact sheet** (local, gitignored with the clips): `world/clips/round1b-contact-sheet.jpg`, key in `world/clips/round1b-contact-sheet.txt`. One row a node, n001 at the top; columns: the shared first frame, the wished last frame, the billed frame at 2.0 s, the billed last frame. Regen-1 clips only.
+
+### Per node: the controller's pre-read
+
+This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one blind viewer's. The question: does the right-hand (billed) probe read as "the price" of the left-hand (wished) one?
+
+| node | wish | wished lane shows | billed at 2 s | billed at the end | pre-read | why |
+|---|---|---|---|---|---|---|
+| n001 | Let it rain. | Heavy black slanting rain strokes and white drops over the genesis yard. | Rain as dense hatching in the sky; pale pools spread between and beside the rails. | The pools join into standing water; the rails run into it toward the vanishing point. | **yes** | Same rain, then its water floods the track: the flood reads as what the rain cost. |
+| n002 | Run a river beside the track, and let the buildings pay for it. | A pale speckled river band at the lower left; the buildings unchanged. | A gabled building drawn in at the left, the river curving past its foot. | The building stands larger and firmer, ink drips hanging from its eaves into the river. | **partly** | The drips gesture at bleeding, but the building gains presence instead of washing out. |
+| n003 | Light the trains' lamps, for one night. | The near train turns its lit face to us, lamps blazing with radiating strokes and a beam on the ground. | Two great white lamps; the trains already pale ghost outlines around them. | The trains are faint hollow outlines around two bright lamps, light on the water. | **yes** | The lamps visibly eat the trains: the plainest price in the round. |
+| n004 | Let the near train run, and never stop. | The trains gone; one small lamp far off; the near track a dark wet band. | Two small lamps in the distance; loose black strokes trail across the water. | The lamps far down the line; the trailing strokes fading. | **partly** | The trailing strokes are the price, but the train's body was already hollow (n003), so left and right both end as distant lamps. |
+| n005 | Bring the birds back. | Dark birds sweep in across the sky, and the two trains come back close with blazing lamps. | Pale birds perched in a row along the wire. | The same row of perched birds; no visible fusing into knots. | **partly** | Left flies, right sits, which is the difference, but the grant itself ends with birds settling, so sitting does not read as a cost. |
+| n006 (b1) | Let the river run dry. | The river channel becomes a dark hatched trench beside the track. | The banks split into jagged torn edges along the channel. | A long jagged scar down the channel, pale inside. | **yes** | The crack is a clear second event the left never has. |
+| n007 | Make the train longer, and let my brother pay. | A long line of carriages draws in along the right. | The same long train, big wheels at the right edge, rain strokes back. | Almost the same; a little white wash under the front wheels. | **no** | The grant fills the whole 3 s; nothing reads as the train fixed in place (a stillness does not film). |
+| n008 (b2) | Let the rain stop. | The sky goes pale and still; white splash streaks on the ground. | The sky over the yard becomes a solid black mass of hanging white drops. | The black held rain stays pressing over the wires and roofs. | **yes** | Pale stopped sky left, the unfallen rain hanging right: unmistakable. |
+| n009 (b3) | Let nothing here ever change again. | Not a freeze: a lamp glow brightens at the vanishing point and white water lines flow along the track. | The sky drains to cream paper with cloud edges; ripple rings in the water. | Almost everything washed to bare white paper; ripple rings at the foot. | **partly** | A large change only on the right, but it reads as the yard brightening, not losing its light, and the ripples contradict the stillness. |
+| n010 | Let me stay here. | Hardly changed: the rain thins a little; reads as no change. | Black brushed ink wedges close in from the left and right corners. | The wedges frame the view as a hard border. | **yes** | The border closing round the view is plain, and the left has nothing like it. |
+
+**Count (controller's pre-read): 5 yes, 4 partly, 1 no** (round 1 under two chains: 1 / 5 / 4). Counting "partly" as no, 5 of 10, one under the kill rule's 6; counting every "partly", 9. Gate P decides on n002, n004, n005 and n009.
+
+### Findings
+
+- **One chain works as an instrument.** Every node's two lanes start on the same frame, so the right is the left plus something. Where the price is a new visible event (flood, lamps eating trains, a crack, held rain, a border) it reads at once. Where the price is a stillness or a loss of motion (n007 fixed in place, n005 birds that cannot rise) or sits close to the grant's own end state (n004, n005), the 3 s probe shows the grant and little else.
+- **Timing.** The model mostly kept "after one second / two seconds": prices were visible by the 2.0 s frame at n001, n003, n006, n008, n010. n007's grant took the whole clip.
+- **Ink held.** Line drawing throughout, no photo-realism, no noise, no text on screen in any of the 40 sheet frames (checked close on n008's held-rain sky and the genesis signage). Colour: a warm sepia-grey cast came in with n003's lamp glow and stays to n010 on both lanes; n009's billed lane goes to cream and white paper; n008 and n010 add solid black fills, in keeping with ink.
+- **How the chain carries.** The billed state accretes visibly: the flood from n001, n002's gabled building with its eave drips, the bright lamps from n003, n005's perched birds and the rain hatching are all still there at n010. n006, n007, n008, n009 and n010 open on the frames their spec says (n005's and n007's billed ends). The wished lane drifts within its 2 s but no longer matters downstream.
+- **n003's once-only lamps carry on in the chain**, as the rewish foresaw: two great lamps at n003's end, distant lamps through n004–n006, the lamp turning into n007's lengthening train's head, and a glow at the vanishing point in n009's wished lane. n005's wished lane even brings both lamps back blazing, though no prompt asks for them.
+- **The hard-to-film nodes:** n009's freeze does not read as a freeze (the wished lane gains a brightening lamp and flowing water), and its price reads as brightening; n010's settling view reads as no change on the left, which here helps, because the right's border is the only event.
+- **Still open from 4.0:** n007's `paid_by` reads "my brother" while the bill goes to the train; the probe shows no bill at all.
+- **Ledger.** After each node the CLI printed the branch's credits, including regen 0 and what each fork inherited: trunk 756 after n010; b1 648; b2 and b3 756. Total spend in the log, 1,104 credits, matches.
+- **Next:** Gate P (Aaron and one blind viewer, on the sheet and the clips). Nothing else bought.
