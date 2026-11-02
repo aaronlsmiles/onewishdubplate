@@ -61,3 +61,14 @@ For each node k in n002, n003, n004, n005, n006, n007, n008, n009, n010, in that
 - Then: a new session on the judging page, Aaron's marks, the blind rater with a fresh coded pack and fresh decoys, and Gate P's second and last sitting.
 
 **Known risk, carried forward:** a final starts from its parent's final last frame, which is not the probe frame the arbiter looked at. Finals keep the probe's prompt and seed. If Gate F shows drift from that, the answer is a frame-aware re-ask before the finals; it is not built now.
+
+## Departures
+
+- **`wish` has no `--dry`.** The engine never had one, so "real and `--dry`" lands on `wish` (real) and `rewish` (real and `--dry`); both send the frame.
+- **Frames on disk.** A start frame missing from disk refuses with exit 2 ("<path> is not on disk"). A file that is not a PNG fails with exit 1 (`FrameError`). The 5 MB limit is 5 × 1024 × 1024 base64 characters, strictly under. The JPEG path is `ffmpeg -vf scale=1280:-2 -q:v 2` piped to memory (no temp file), and a JPEG still at or over the limit fails with exit 1.
+- **What the logs keep.** Both logs keep `frame: { path, sha256 }`, where `sha256` is the file on disk even when a downscaled JPEG was sent. The media type is not logged.
+- **When the stale check runs.** `rewish` checks the first asked node's frame before the cost line (free). `wish` checks it after loading the world, which comes after the `--yes` check. No call is made either way.
+- **`--from` goes past siblings.** It stops at the first node whose parent's billed clip is stale, as specified, so it goes on past a sibling whose parent it did not re-ask. In a world shaped like the real one, `--from n005` asks n005 and n006 (both children of n004), then stops at n007.
+- **`--only`'s finals refusal checks the node alone.** A child's final needs its parent's billed final, so a node with a child that has a final already has a final itself.
+- **Rewish tests rewritten.** B2's multi-node rewish tests could no longer run as written, because `--from` can't ask two chained nodes. They now ask a single node, or step through every node, re-probing between runs.
+- **Rule overlap, left in place.** The B2 rule "…from the same still frame: the world as the standing prices have left it before this wish…" is kept, as the spec says. It sits next to the new rule, which leaves unseen standing prices out of the prompts. The reviewer should decide whether its clause needs rewording.

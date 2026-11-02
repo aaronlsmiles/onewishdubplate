@@ -17,7 +17,7 @@ import {
 import type { ArbiterClient, ArbiterFrame, ArbiterRequest } from "./arbiter.ts";
 import { BannedListError, bannedHits, maskBanned, maskDeep } from "./banned.ts";
 import { loadBannedFromEnv } from "./banned-node.ts";
-import { LANES, PlanError, RENDER_MODEL, RegenCapError, SlotFilledError, planRender, recordRender, wishFrame } from "./chain.ts";
+import { FrameNotCurrent, LANES, PlanError, RENDER_MODEL, RegenCapError, SlotFilledError, planRender, recordRender, wishFrame } from "./chain.ts";
 import type { Kind, LaneName, RenderPlan, Rendered } from "./chain.ts";
 import { FrameError, arbiterFrame, firstFrame, lastFrame } from "./frames.ts";
 import type { LoadedFrame } from "./frames.ts";
@@ -90,6 +90,7 @@ const USAGE = `usage:
   engine seeds run <seeds.yaml> --witness readback|silent|both --dry [--out DIR] --yes
   engine seeds run <seeds.yaml> --witness readback|silent [--world PATH] [--force] --yes
   engine rewish --from <node> --witness readback|silent [--dry] [--world PATH] [--out DIR] --yes
+  engine rewish --only <node> --witness readback|silent [--dry] [--world PATH] [--out DIR] --yes
   engine ledger [--branch ID] [--world PATH]
   engine render <node> --probe|--final [--lane wished|billed|both] [--regen] [--reason "..."] [--world PATH] [--max-credits N] --yes
   engine render <node> --probe|--final [--lane wished|billed|both] --adopt [--task-id ID] [--world PATH]
@@ -110,7 +111,10 @@ const USAGE = `usage:
           nothing saved for that node or after it) if an answer would change a node's verdict, contradicts or
           debt kind: that is Aaron's call. A real run asks in the world's own witness mode, refuses once a final
           exists from <node> on, and stops if world.json changes under it. --dry makes the same paid Claude calls
-          and writes nothing to world.json.
+          and writes nothing to world.json. Each node shows the arbiter its parent's billed last frame, so --from
+          stops (exit 2) at the first node whose parent's clip predates its answer: in practice the node after
+          one it re-asked. --only <node> re-asks that node alone (the same replay and guards; nodes after it
+          untouched): run it once per node, in order, each followed by its probe. --only and --from exclude each other.
   render  Gen-4.5, 12 credits a second; both lanes by default, and both start from the parent's billed frame
           (one chain: only the billed lane chains on). --probe: wished 2 s + billed 3 s (60 credits);
           --final: 5 s each (120). --regen needs --reason, and so does repeating a call the spend log already has.
@@ -604,12 +608,21 @@ function rewishSeed(n: Node): Seed {
   };
 }
 
+/** The next step when a node's start frame is a clip older than its parent's answer (sub-plan B3). */
+function probeFirst(e: FrameNotCurrent, id: string): string {
+  return `probe ${e.node} first, then rewish --only ${id}: the arbiter looks at ${e.node}'s billed last frame`;
+}
+
 /**
  * `engine rewish` (sub-plan B2): replay the world from genesis. Nodes before --from are re-applied
  * with their answers and stamps unchanged; from --from on, each wish is asked again exactly as
  * `seeds run` asked it, on the branch it was made on, and applied. The new node must keep the old
  * one's id, branch, parent, verdict, contradicts and debt kind, or the run stops there (exit 3).
  * A real run saves after every node, so a stop part-way keeps what was paid for.
+ * Sub-plan B3: each request shows the frame its wish starts from, its parent's billed last frame,
+ * which must be a clip of the parent's current answer; --from stops (exit 2) at the first node whose
+ * isn't (in practice the node after one it re-asked). --only asks exactly one node, with the same
+ * replay and guards, and leaves the nodes after it untouched.
  */
 async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {
   const { values, positionals } = parse({
@@ -617,6 +630,7 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
     allowPositionals: true,
     options: {
       from: { type: "string" },
+      only: { type: "string" },
       witness: { type: "string" },
       dry: { type: "boolean", default: false },
       out: { type: "string", default: "runs" },
@@ -624,11 +638,17 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
       yes: { type: "boolean", default: false },
     },
   });
-  const from = values.from;
+  if (values.from !== undefined && values.only !== undefined) {
+    deps.err("--only and --from cannot be used together: --only asks one node, --from asks it and the nodes after it");
+    return EXIT.usage;
+  }
+  const from = values.only ?? values.from;
   if (from === undefined || positionals.length > 0) {
     deps.err(USAGE);
     return EXIT.usage;
   }
+  const only = values.only !== undefined;
+  const flag = only ? "--only" : "--from";
   const modeArg = WitnessMode.safeParse(values.witness);
   if (!modeArg.success) {
     deps.err("--witness must be readback or silent");
@@ -650,6 +670,8 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
     deps.err(`no node "${from}"`);
     return EXIT.usage;
   }
+  /** One past the last node asked: --only asks one. */
+  const end = only ? start + 1 : nodes.length;
   if (real && mode !== old.genesis.mode) {
     deps.err(
       `--witness ${mode} is not this world's witness mode (${old.genesis.mode}); a real rewish asks in the world's own mode. --dry may use either.`,
@@ -657,9 +679,11 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
     return EXIT.usage;
   }
   // A final shows the answer it was rendered from; asking again under it would leave it wrong.
-  const finalNode = nodes.slice(start).find((n) => LANES.some((l) => n.lanes[l].final !== undefined));
+  const finalNode = nodes.slice(start, end).find((n) => LANES.some((l) => n.lanes[l].final !== undefined));
   if (finalNode) {
-    deps.err(`${finalNode.id} has a final; rewish refuses once a final exists from ${from} on (its clip would no longer match its answer).`);
+    deps.err(
+      `${finalNode.id} has a final; rewish refuses once a final exists ${only ? "on" : "from"} ${from}${only ? "" : " on"} (its clip would no longer match its answer).`,
+    );
     return EXIT.refused;
   }
   // Sub-plan B3: the arbiter looks at the frame each wish starts from. The first is loaded before the
@@ -669,15 +693,15 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
     opening = await startFrame(deps, { ...old, nodes: nodes.slice(0, start) }, madeOn(old, nodes[start]!));
   } catch (e) {
     if (!(e instanceof PlanError || e instanceof FrameError)) throw e;
-    deps.err(e.message);
+    deps.err(e instanceof FrameNotCurrent ? probeFirst(e, from) : e.message);
     return e instanceof PlanError ? EXIT.usage : EXIT.failed;
   }
-  const calls = nodes.length - start;
+  const calls = end - start;
   const worst = calls * CALLS_PER_ANSWER_WORST;
   const taken = mode === "readback" ? ", taken automatically" : "";
   deps.out(
     real
-      ? `rewish: ${calls} arbiter calls (${ARBITER_MODEL}), about ${usd(calls)}; worst case ${worst} calls (one re-call each), about ${usd(worst)}. No Runway call; ${from} and every node after it are asked again in order, in place in ${values.world} (${mode}${taken}); clips are kept.`
+      ? `rewish: ${calls} arbiter calls (${ARBITER_MODEL}), about ${usd(calls)}; worst case ${worst} calls (one re-call each), about ${usd(worst)}. No Runway call; ${only ? `${from} alone is asked again; the nodes after it are untouched` : `${from} and every node after it are asked again in order, stopping at the first whose parent's billed frame predates its answer`}, in place in ${values.world} (${mode}${taken}); clips are kept.`
       : `rewish --dry: ${calls} arbiter calls (${ARBITER_MODEL}), about ${usd(calls)}; worst case ${worst} calls (one re-call each), about ${usd(worst)}. Text only: no Runway call, but it makes paid Claude calls; ${values.world} is not touched.`,
   );
   if (!values.yes) {
@@ -704,13 +728,14 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
   const replayed = (): World => ({ ...old, nodes: scratch.nodes.map((n) => withPaid(n, old)) });
   /** Where a stopped run stands, and how to go on. */
   const stopTail = (id: string, i: number): string =>
-    `Nothing was saved for ${id} or after it${real && i > start ? "; the nodes before it are saved" : ""}. Resume with: engine rewish --from ${id} --witness ${mode}${values.dry ? " --dry" : ""} --yes`;
+    `Nothing was saved for ${id} or after it${real && i > start ? "; the nodes before it are saved" : ""}. Resume with: engine rewish ${flag} ${id} --witness ${mode}${values.dry ? " --dry" : ""} --yes`;
   const entries: Entry[] = [];
   let made = 0;
   let stop: { code: number; lines: string[] } | null = null;
   let current = { id: from, i: start };
   try {
     for (const [i, was] of nodes.entries()) {
+      if (i >= end) break;
       current = { id: was.id, i };
       const branch = madeOn(old, was);
       const visitor = was.visitor ? { visitor: was.visitor } : {};
@@ -732,7 +757,21 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
           frame = await startFrame(deps, replayed(), branch);
         } catch (e) {
           if (!(e instanceof PlanError)) throw e;
-          stop = { code: EXIT.usage, lines: [`rewish stopped at ${was.id}: ${e.message}.`, stopTail(was.id, i)] };
+          if (!(e instanceof FrameNotCurrent)) {
+            stop = { code: EXIT.usage, lines: [`rewish stopped at ${was.id}: ${e.message}.`, stopTail(was.id, i)] };
+            break;
+          }
+          const asked = nodes.slice(start, i).map((n) => n.id).join(", ");
+          stop = {
+            code: EXIT.usage,
+            lines: [
+              `rewish stopped at ${was.id}: ${probeFirst(e, was.id)}.`,
+              real
+                ? `Saved: ${asked} (asked again; clips now predate their answers). Nothing was saved for ${was.id} or after it.`
+                : `--dry: nothing was saved (asked: ${asked}).`,
+              `Next: engine render ${e.node} --probe --regen --reason "..." --yes, then engine rewish --only ${was.id} --witness ${mode} --yes`,
+            ],
+          };
           break;
         }
       }
@@ -792,17 +831,18 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
   } catch (e) {
     stop = { code: EXIT.failed, lines: [`rewish stopped at ${current.id}: ${errorLine(e)}`, stopTail(current.id, current.i)] };
   }
+  const which = only ? `${from} only` : `from ${from} in order`;
   const head = {
     title: `# Rewish · ${mode}`,
     intro: real
-      ? `Asked again in place in ${values.world}, from ${from} in order; lanes, status and source kept. No Runway call.`
-      : `Dry: ${values.world} is not touched; asked again from ${from} in order. No Runway call.`,
+      ? `Asked again in place in ${values.world}, ${which}; lanes, status and source kept. No Runway call.`
+      : `Dry: ${values.world} is not touched; asked again ${which}. No Runway call.`,
   };
   const written = closeRun(deps, banned, path, () => renderTranscript(mode, entries, view(), made, deps.now(), { real, head }), `wrote ${path}`, stop?.lines ?? []);
   if (stop) return stop.code;
   if (!written) return EXIT.failed;
   if (!real) {
-    deps.out(`rewish --dry: ${calls} nodes asked again from ${from}; ${values.world} not touched`);
+    deps.out(`rewish --dry: ${calls} nodes asked again, ${which}; ${values.world} not touched`);
     return EXIT.ok;
   }
   // Every clip from --from on now shows an older answer; planRender refuses to chain from them.
@@ -811,9 +851,9 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
     .filter((n) => LANES.some((l) => [n.lanes[l].probe, n.lanes[l].final].some((c) => c !== undefined && c.answer_at !== n.witnessed_at)))
     .map((n) => n.id);
   deps.out(
-    `${values.world}: ${calls} nodes asked again from ${from}; structure unchanged, clips kept` +
+    `${values.world}: ${calls} nodes asked again, ${which}; structure unchanged, clips kept` +
       (stale.length > 0
-        ? `; clips now predate their answers: ${stale.join(", ")}. Before any child renders, re-probe in order from ${from} (engine render <node> --probe --regen --reason "..." --yes, one node after another).`
+        ? `; clips now predate their answers: ${stale.join(", ")}. Before any child is asked or rendered, re-probe in order from ${from} (engine render <node> --probe --regen --reason "..." --yes, one node after another).`
         : ""),
   );
   return EXIT.ok;

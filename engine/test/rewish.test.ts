@@ -354,7 +354,10 @@ describe("engine rewish: a run (one chain: --from asks one node, then stops at t
     expect(readFileSync(join(t.cwd, "runs/rewish-answers.jsonl"), "utf8").trim().split("\n")).toHaveLength(1);
     expect(readFileSync(join(t.cwd, "runs/arbiter-calls.jsonl"), "utf8")).toContain('"label":"rewish:readback:n001"');
     expect(runs).not.toContain("seeds-answers.jsonl");
-    expect(t.err.join("\n")).toContain("rewish stopped at n002: probe n001 first");
+    const msg = t.err.join("\n");
+    expect(msg).toContain("rewish stopped at n002: probe n001 first, then rewish --only n002");
+    expect(msg).toContain("Saved: n001");
+    expect(msg).toContain('Next: engine render n001 --probe --regen --reason "..." --yes, then engine rewish --only n002 --witness readback --yes');
     expect(() => planRender(w, "n002", "billed", "probe", true)).toThrow("re-probe n001's billed lane first");
   });
 
@@ -437,5 +440,86 @@ describe("engine rewish: a change of structure stops it", () => {
     expect(t.bytes()).toBe(t.before);
     expect(t.err.join("\n")).toContain("rewish stopped at n002");
     expect(t.err.join("\n")).toContain("--from n002");
+  });
+});
+
+describe("engine rewish --only (sub-plan B3: one node at a time, interleaved with its probe)", () => {
+  const ONLY = (id: string) => ["rewish", "--only", id, "--witness", "readback", "--yes"];
+
+  it("asks exactly one node in place, showing its parent's billed frame; every other node stays byte for byte", async () => {
+    const t = await setup(clientFor(["n002"]), probedWorld(["n001", "n002", "n003"]));
+    expect(await main(ONLY("n002"), t.deps)).toBe(0);
+    expect(t.out[0]).toContain("rewish: 1 arbiter calls");
+    expect(t.out[0]).toContain("n002 alone is asked again");
+    expect(t.client.calls).toHaveLength(1);
+    expect(framePathOf(userImage(t.client.calls[0]!)?.data ?? "")).toBe("world/frames/n001-billed-probe-0-last.png");
+    const w = t.read();
+    for (const id of ["n001", "n003"]) expect(JSON.stringify(nodeOf(w, id))).toBe(JSON.stringify(nodeOf(t.old, id)));
+    expect(nodeOf(w, "n002").arbiter.reasoning.startsWith("rewished: ")).toBe(true);
+    expect(nodeOf(w, "n002").lanes).toEqual(nodeOf(t.old, "n002").lanes);
+    expect(w.branches).toEqual(t.old.branches);
+    expect(t.out.at(-1)).toContain("clips now predate their answers: n002");
+    expect(readFileSync(join(t.cwd, "runs/rewish-answers.jsonl"), "utf8").trim().split("\n")).toHaveLength(1);
+    // n003 now starts from a clip of n002's old answer: it refuses until n002 is probed again.
+    expect(await main(ONLY("n003"), t.deps)).toBe(2);
+    expect(t.err.at(-1)).toBe("probe n002 first, then rewish --only n003: the arbiter looks at n002's billed last frame");
+    expect(t.client.calls).toHaveLength(1);
+  });
+
+  it("refuses (exit 2) before the cost line and any call while the parent's billed frame is stale", async () => {
+    const w = probedWorld(["n001", "n002"]);
+    w.nodes[0] = { ...w.nodes[0]!, witnessed_at: "2026-11-02T11:00:00.000Z" };
+    const t = await setup(clientFor([]), w);
+    expect(await main(ONLY("n002"), t.deps)).toBe(2);
+    expect(t.err.at(-1)).toBe("probe n001 first, then rewish --only n002: the arbiter looks at n001's billed last frame");
+    expect(t.out).toEqual([]);
+    expect(t.client.calls).toHaveLength(0);
+    expect(t.bytes()).toBe(t.before);
+  });
+
+  it("a change of structure stops it (exit 3): nothing saved, and the resume line uses --only", async () => {
+    const t = await setup(clientFor(["n002"], { n002: { verdict: "fork", contradicts: "n001" } }), probedWorld(["n001", "n002", "n003"]));
+    expect(await main(ONLY("n002"), t.deps)).toBe(3);
+    expect(t.bytes()).toBe(t.before);
+    const msg = t.err.join("\n");
+    expect(msg).toContain("old: verdict accrete, contradicts none, debt once");
+    expect(msg).toContain("new: verdict fork, contradicts n001, debt once");
+    expect(msg).toContain("Aaron's call");
+    expect(msg).toContain("Resume with: engine rewish --only n002 --witness readback --yes");
+  });
+
+  it("--only and --from together exit 2; an unknown --only exits 2; neither exits 2", async () => {
+    const t = await setup(clientFor([]));
+    expect(await main(["rewish", "--only", "n002", "--from", "n002", "--witness", "readback", "--yes"], t.deps)).toBe(2);
+    expect(t.err.at(-1)).toContain("--only and --from");
+    expect(await main(ONLY("n404"), t.deps)).toBe(2);
+    expect(t.err.at(-1)).toBe('no node "n404"');
+    expect(await main(["rewish", "--witness", "readback", "--yes"], t.deps)).toBe(2);
+    expect(t.client.calls).toHaveLength(0);
+    expect(t.out).toEqual([]);
+  });
+
+  it("keeps the guards: the finals refusal (exit 3), --dry leaves world.json byte-identical, no --yes refuses", async () => {
+    const withFinal = render(render(probedWorld(["n001", "n002"]), "n001", "billed", "final"), "n002", "billed", "final");
+    const f = await setup(clientFor([]), withFinal);
+    expect(await main(ONLY("n002"), f.deps)).toBe(3);
+    expect(f.err.at(-1)).toContain("n002 has a final");
+    const t = await setup(clientFor(["n002"]));
+    expect(await main(["rewish", "--only", "n002", "--witness", "readback"], t.deps)).toBe(3);
+    expect(t.err.at(-1)).toBe("Refusing without --yes.");
+    expect(await main(["rewish", "--only", "n002", "--witness", "readback", "--dry", "--yes"], t.deps)).toBe(0);
+    expect(t.client.calls).toHaveLength(1);
+    expect(t.bytes()).toBe(t.before);
+  });
+
+  it("interleaved with probes, asks every node of a world shaped like the real one, one run each", async () => {
+    const w = realShaped();
+    const t = await setup(replayClient(w, "n001"), w);
+    expect(await stepThrough(t, "--only")).toEqual(w.nodes.map((n) => [n.id, 0]));
+    expect(t.client.calls).toHaveLength(9);
+    expect(t.client.calls.map((c) => framePathOf(userImage(c)?.data ?? ""))).toEqual(
+      w.nodes.map((n) => (n.parent === null ? "world/frames/genesis.png" : `world/frames/${n.parent}-billed-probe-1-last.png`)),
+    );
+    expect(JSON.stringify(t.read().branches)).toBe(JSON.stringify(w.branches));
   });
 });
