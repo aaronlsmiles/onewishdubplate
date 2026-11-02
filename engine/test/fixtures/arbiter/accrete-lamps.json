@@ -12,7 +12,7 @@
     "text": "The overhead wires give up their charge to the lamps and sag between the poles.",
     "taken_from": "the trains' lamps",
     "prompt": "The overhead wires slacken one span at a time and droop low between the poles as the lamps brighten; the camera holds still. No text on screen.",
-    "at_seconds": 3
+    "at_seconds": 1
   },
   "debt": { "kind": "once" },
   "reasoning": "Lamps on trains draw on the wires above them, the nearest thing the wish implies. The wish names one night, so the price is paid once."

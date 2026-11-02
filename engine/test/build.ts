@@ -28,7 +28,7 @@ export function outWith(
 export function threeWishes(): World {
   let w = newWorld(DEFAULT_GENESIS);
   w = apply(w, { branch: "trunk", wish: wish("Let it rain."), arbiter: fixture("accrete-rain"), stamps: stampsAt(0, 2), source: "seed" }).world;
-  w = apply(w, { branch: "trunk", wish: wish("Light the trains' lamps, for one night."), arbiter: fixture("accrete-lamps"), stamps: stampsAt(60, 3), source: "seed" }).world;
-  w = apply(w, { branch: "trunk", wish: wish("Let the rain stop."), arbiter: fixture("fork-rain-stops"), stamps: stampsAt(120, 3), source: "seed" }).world;
+  w = apply(w, { branch: "trunk", wish: wish("Light the trains' lamps, for one night."), arbiter: fixture("accrete-lamps"), stamps: stampsAt(60, 1), source: "seed" }).world;
+  w = apply(w, { branch: "trunk", wish: wish("Let the rain stop."), arbiter: fixture("fork-rain-stops"), stamps: stampsAt(120, 1), source: "seed" }).world;
   return w;
 }

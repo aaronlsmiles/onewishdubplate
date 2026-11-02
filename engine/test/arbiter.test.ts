@@ -139,11 +139,24 @@ describe("validate", () => {
     expect(v).toEqual([{ field: "price.taken_from", message: '"the lighthouse" is not words from the wish or from a standing grant' }]);
   });
 
-  it("rejects at_seconds outside 1..4 or not whole", () => {
+  it("passes price.at_seconds 1 and 2 (sub-plan B2: the billed probe is 3 s, so at least 1 s of price shows)", () => {
     const out = fixture("accrete-rain");
-    for (const at of [0, 5, 2.5]) {
+    for (const at of [1, 2]) {
+      expect(validate({ ...out, price: { ...out.price, at_seconds: at } }, request(), BANNED)).toEqual([]);
+    }
+  });
+
+  it("the valid fixture answers keep price.at_seconds at 1 or 2", () => {
+    for (const name of ["accrete-rain", "accrete-lamps", "fork-rain-stops"]) {
+      expect([1, 2]).toContain(fixture(name).price.at_seconds);
+    }
+  });
+
+  it("rejects price.at_seconds other than a whole 1 or 2, naming the rule", () => {
+    const out = fixture("accrete-rain");
+    for (const at of [0, 3, 4, 1.5]) {
       const v = validate({ ...out, price: { ...out.price, at_seconds: at } }, request(), BANNED);
-      expect(v.map((x) => x.field)).toEqual(["price.at_seconds"]);
+      expect(v).toEqual([{ field: "price.at_seconds", message: `${at} is not 1 or 2 (house rule: price.at_seconds is 1 or 2)` }]);
     }
   });
 

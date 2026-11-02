@@ -8,7 +8,7 @@ describe("stamp", () => {
     expect(stamp(fixture("accrete-lamps"), T0)).toEqual({
       witnessed_at: "2026-11-02T10:00:00.000Z",
       t_grant: "2026-11-02T10:00:00.000Z",
-      t_price: "2026-11-02T10:00:03.000Z",
+      t_price: "2026-11-02T10:00:01.000Z",
     });
   });
 });

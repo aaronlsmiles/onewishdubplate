@@ -193,9 +193,10 @@ export function validate(out: ArbiterOut, req: ArbiterRequest, banned: readonly 
       message: `fields.term is "${out.fields.term}" but debt.kind is "${out.debt.kind}"; a named term is "once", and only a "forever" term is "standing"`,
     });
   }
+  // Sub-plan B2: the billed probe is 3 s, so a price at 1 or 2 s always shows for at least a second.
   const at = out.price.at_seconds;
-  if (!Number.isInteger(at) || at < 1 || at > 4) {
-    v.push({ field: "price.at_seconds", message: `${at} is not a whole number from 1 to 4` });
+  if (at !== 1 && at !== 2) {
+    v.push({ field: "price.at_seconds", message: `${at} is not 1 or 2 (house rule: price.at_seconds is 1 or 2)` });
   }
   const ids = new Set(req.standing.map((g) => g.id));
   if (out.verdict === "fork") {

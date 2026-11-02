@@ -40,6 +40,20 @@ describe("laws", () => {
     expect(rules).toContain("name the most direct one in contradicts and list the others in reasoning");
   });
 
+  it("sub-plan B2: one chain and a promise; both prompts start from the world before this wish, and the price comes at 1 or 2 s", () => {
+    const text = systemText(loadLaws());
+    expect(text).toContain(
+      "- grant.prompt and price.prompt each describe one continuous 5-second motion from the same still frame: the world as the standing prices have left it before this wish.",
+    );
+    expect(text).toContain("grant.prompt shows the grant arriving.");
+    expect(text).toContain(
+      "price.prompt shows the same grant arriving in the same way and then, from price.at_seconds, the price taking hold; it never describes the grant as already there at the start.",
+    );
+    expect(text).toContain("Both are under 900 characters, with no text on screen and no names.");
+    expect(text).toContain("- grant.at_seconds is always 0. price.at_seconds is 1 or 2: the whole second at which the price starts to take hold.");
+    expect(text).not.toContain("from 1 to 4");
+  });
+
   it("marks the system block as a cache breakpoint", () => {
     const laws = loadLaws();
     expect(systemBlock(laws)).toEqual([{ type: "text", text: systemText(laws), cache_control: { type: "ephemeral" } }]);
