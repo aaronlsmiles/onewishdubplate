@@ -44,15 +44,20 @@ export interface TranscriptHead {
   intro: string;
 }
 
-/** `real`: a seeds run that wrote world/world.json (the canonical world), not a dry round 0. */
+export interface TranscriptOptions {
+  /** A seeds run that wrote world/world.json (the canonical world), not a dry round 0. */
+  real?: boolean;
+  /** Title and first paragraph for a run that is not a seeds run (rewish). */
+  head?: TranscriptHead;
+}
+
 export function renderTranscript(
   mode: WitnessMode,
   entries: Entry[],
   world: World,
   calls: number,
   at: Date,
-  real = false,
-  head?: TranscriptHead,
+  { real = false, head }: TranscriptOptions = {},
 ): string {
   const rows = world.branches.map((b) => {
     const t = ledger(world, b.id);

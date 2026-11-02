@@ -56,8 +56,9 @@ import type { Seed } from "./seeds.ts";
 import { renderTranscript } from "./transcript.ts";
 import type { Entry } from "./transcript.ts";
 import { readbackText, witness } from "./witness.ts";
+import type { Witnessed } from "./witness.ts";
 import { apply, standingGrants } from "./apply.ts";
-import { DEFAULT_GENESIS, TRUNK, newWorld, serializeWorld } from "./world-core.ts";
+import { DEFAULT_GENESIS, TRUNK, newWorld, parseWorld, serializeWorld } from "./world-core.ts";
 import { loadWorld, saveWorld } from "./world-store.ts";
 
 export const EXIT = { ok: 0, failed: 1, usage: 2, refused: 3, pending: 4 } as const;
@@ -103,7 +104,9 @@ const USAGE = `usage:
   rewish  re-asks the arbiter for <node> and every node after it, in order and in place, with the current laws
           and house rules (readback taken automatically). Clips, lanes and status are kept. It stops (exit 3,
           nothing saved for that node or after it) if an answer would change a node's verdict, contradicts or
-          debt kind: that is Aaron's call. --dry makes the same paid Claude calls and writes nothing to world.json.
+          debt kind: that is Aaron's call. A real run asks in the world's own witness mode, refuses once a final
+          exists from <node> on, and stops if world.json changes under it. --dry makes the same paid Claude calls
+          and writes nothing to world.json.
   render  Gen-4.5, 12 credits a second; both lanes by default, and both start from the parent's billed frame
           (one chain: only the billed lane chains on). --probe: wished 2 s + billed 3 s (60 credits);
           --final: 5 s each (120). --regen needs --reason, and so does repeating a call the spend log already has.
@@ -305,6 +308,65 @@ async function cmdWish(args: string[], deps: CliDeps, banned: RegExp[]): Promise
   }
 }
 
+/** Where one batch run (seeds run, rewish) logs its arbiter calls and answers. */
+interface AskLog {
+  laws: string;
+  banned: RegExp[];
+  mode: WitnessMode;
+  callsPath: string;
+  answersPath: string;
+  /** The label on each row of the call log. */
+  label: string;
+  /** What identifies the wish in the answers log, first in each row ({ seed } or { node }). */
+  tag: Record<string, string>;
+  onCall: () => void;
+  now: () => Date;
+}
+
+/**
+ * One wish asked in a batch: the arbiter call with every call and every parsed answer logged
+ * (masked before it is written, so a rejected answer never stores a banned word). Readback is
+ * taken automatically: no one is at the terminal.
+ */
+function askLogged(client: ArbiterClient, req: ArbiterRequest, log: AskLog): Promise<Witnessed> {
+  return witness(
+    log.mode,
+    () =>
+      callArbiter(client, req, {
+        laws: log.laws,
+        banned: log.banned,
+        onCall: (row) => {
+          log.onCall();
+          appendJsonl(log.callsPath, maskDeep({ label: log.label, ...row }, log.banned));
+        },
+        onAnswer: (answer, attempt, violations) =>
+          appendJsonl(
+            log.answersPath,
+            maskDeep({ ...log.tag, mode: log.mode, attempt, violations: violations.map((v) => v.field), answer }, log.banned),
+          ),
+      }),
+    { now: log.now, confirm: async () => {} },
+  );
+}
+
+/**
+ * A batch run's tail: write its transcript (masked) even if the run stopped part-way, so what was
+ * paid for is kept, then print the stop lines. A failed write never hides the stop: both are
+ * reported. Returns false when the transcript could not be written.
+ */
+function closeRun(deps: CliDeps, banned: RegExp[], path: string, text: () => string, wrote: string, stopLines: readonly string[]): boolean {
+  let writeError: unknown = null;
+  try {
+    writeFileSync(path, maskBanned(text(), banned), "utf8");
+    deps.out(wrote);
+  } catch (e) {
+    writeError = e;
+  }
+  for (const line of stopLines) deps.err(maskBanned(line, banned));
+  if (writeError) deps.err(`transcript not written (${errnoCode(writeError)}): ${path}`);
+  return writeError === null;
+}
+
 /** True once any lane of any node holds a clip: rendered (paid) work that a flag must not move aside. */
 function hasClips(world: World): boolean {
   return world.nodes.some((n) => LANES.some((l) => n.lanes[l].probe !== undefined || n.lanes[l].final !== undefined));
@@ -404,25 +466,19 @@ async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Pro
       for (const seed of seeds) {
         const wish = seedWish(seed);
         try {
-          const w = await witness(
+          const w = await askLogged(client, request(world, TRUNK, wish, mode), {
+            laws,
+            banned,
             mode,
-            () =>
-              callArbiter(client, request(world, TRUNK, wish, mode), {
-                laws,
-                banned,
-                onCall: (row) => {
-                  made += 1;
-                  appendJsonl(callsPath, maskDeep({ label: `${prefix}:${mode}:${seed.id}`, ...row }, banned));
-                },
-                // Masked before it is written: a rejected answer never stores a banned word.
-                onAnswer: (answer, attempt, violations) =>
-                  appendJsonl(
-                    answersPath,
-                    maskDeep({ seed: seed.id, mode, attempt, violations: violations.map((v) => v.field), answer }, banned),
-                  ),
-              }),
-            { now: deps.now, confirm: async () => {} },
-          );
+            callsPath,
+            answersPath,
+            label: `${prefix}:${mode}:${seed.id}`,
+            tag: { seed: seed.id },
+            onCall: () => {
+              made += 1;
+            },
+            now: deps.now,
+          });
           const applied = apply(world, { branch: TRUNK, wish, arbiter: w.out, stamps: w.stamps, source: "seed" });
           world = applied.world;
           // A real run saves after every seed, so a stop part-way keeps every answer already paid for.
@@ -439,18 +495,15 @@ async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Pro
     } catch (e) {
       stop = { seed: "?", error: e };
     }
-    // Written even if the round stops part-way, so what was paid for is kept. A failed write
-    // never hides the error that stopped the round: both are reported.
-    let writeError: unknown = null;
-    try {
-      writeFileSync(path, maskBanned(renderTranscript(mode, entries, world, made, deps.now(), real), banned), "utf8");
-      deps.out(`wrote ${path} (${ownNodes(world, TRUNK).length} on the trunk, ${world.branches.length - 1} forks)`);
-    } catch (e) {
-      writeError = e;
-    }
-    if (stop) deps.err(maskBanned(`round stopped at ${stop.seed} (${mode}): ${errorLine(stop.error)}`, banned));
-    if (writeError) deps.err(`transcript not written (${errnoCode(writeError)}): ${path}`);
-    if (stop || writeError) return EXIT.failed;
+    const written = closeRun(
+      deps,
+      banned,
+      path,
+      () => renderTranscript(mode, entries, world, made, deps.now(), { real }),
+      `wrote ${path} (${ownNodes(world, TRUNK).length} on the trunk, ${world.branches.length - 1} forks)`,
+      stop ? [`round stopped at ${stop.seed} (${mode}): ${errorLine(stop.error)}`] : [],
+    );
+    if (stop || !written) return EXIT.failed;
     if (real) deps.out(`${values.world}: ${world.nodes.length} nodes, ${world.branches.length} branches`);
   }
   return EXIT.ok;
@@ -543,12 +596,26 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
     deps.err(`no world at ${values.world}`);
     return EXIT.failed;
   }
-  const old = await loadWorld(worldPath);
+  // R7: what is on disk now; each save first checks the file is still what rewish last wrote.
+  let onDisk = readFileSync(worldPath, "utf8");
+  const old = parseWorld(onDisk);
   const nodes = [...old.nodes].sort((a, b) => a.order - b.order);
   const start = nodes.findIndex((n) => n.id === from);
   if (start < 0) {
     deps.err(`no node "${from}"`);
     return EXIT.usage;
+  }
+  if (real && mode !== old.genesis.mode) {
+    deps.err(
+      `--witness ${mode} is not this world's witness mode (${old.genesis.mode}); a real rewish asks in the world's own mode. --dry may use either.`,
+    );
+    return EXIT.usage;
+  }
+  // A final shows the answer it was rendered from; asking again under it would leave it wrong.
+  const finalNode = nodes.slice(start).find((n) => LANES.some((l) => n.lanes[l].final !== undefined));
+  if (finalNode) {
+    deps.err(`${finalNode.id} has a final; rewish refuses once a final exists from ${from} on (its clip would no longer match its answer).`);
+    return EXIT.refused;
   }
   const calls = nodes.length - start;
   const worst = calls * CALLS_PER_ANSWER_WORST;
@@ -578,15 +645,21 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
   let scratch = newWorld(old.genesis);
   /** The world as it would be saved after the nodes replayed so far (their lanes carried over): the rest as they were. */
   const view = (): World => ({ ...old, nodes: [...scratch.nodes.map((n) => withPaid(n, old)), ...nodes.slice(scratch.nodes.length)] });
+  /** Where a stopped run stands, and how to go on. */
+  const stopTail = (id: string, i: number): string =>
+    `Nothing was saved for ${id} or after it${real && i > start ? "; the nodes before it are saved" : ""}. Resume with: engine rewish --from ${id} --witness ${mode}${values.dry ? " --dry" : ""} --yes`;
   const entries: Entry[] = [];
   let made = 0;
   let stop: { code: number; lines: string[] } | null = null;
+  let current = { id: from, i: start };
   try {
     for (const [i, was] of nodes.entries()) {
+      current = { id: was.id, i };
       const branch = madeOn(old, was);
+      const visitor = was.visitor ? { visitor: was.visitor } : {};
       if (i < start) {
         const stamps = { witnessed_at: was.witnessed_at, t_grant: was.t_grant, t_price: was.t_price };
-        const r = apply(scratch, { branch, wish: was.wish, arbiter: was.arbiter, stamps, source: was.source, ...(was.visitor ? { visitor: was.visitor } : {}) });
+        const r = apply(scratch, { branch, wish: was.wish, arbiter: was.arbiter, stamps, source: was.source, ...visitor });
         if (!sameStructure(was, r.node)) {
           deps.err(`replaying ${was.id} did not rebuild it as it was (${structureLine(r.node)}); nothing was asked or saved.`);
           return EXIT.failed;
@@ -594,59 +667,60 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
         scratch = keepBranches(r.world, old);
         continue;
       }
-      let w;
+      let w: Witnessed;
       try {
-        w = await witness(
+        w = await askLogged(client, request(scratch, branch, was.wish, mode), {
+          laws,
+          banned,
           mode,
-          () =>
-            callArbiter(client, request(scratch, branch, was.wish, mode), {
-              laws,
-              banned,
-              onCall: (row) => {
-                made += 1;
-                appendJsonl(callsPath, maskDeep({ label: `${prefix}:${mode}:${was.id}`, ...row }, banned));
-              },
-              // Masked before it is written: a rejected answer never stores a banned word.
-              onAnswer: (answer, attempt, violations) =>
-                appendJsonl(
-                  answersPath,
-                  maskDeep({ node: was.id, mode, attempt, violations: violations.map((v) => v.field), answer }, banned),
-                ),
-            }),
-          { now: deps.now, confirm: async () => {} },
-        );
+          callsPath,
+          answersPath,
+          label: `${prefix}:${mode}:${was.id}`,
+          tag: { node: was.id },
+          onCall: () => {
+            made += 1;
+          },
+          now: deps.now,
+        });
       } catch (e) {
         entries.push({ seed: rewishSeed(was), error: errorLine(e) });
-        stop = {
-          code: EXIT.failed,
-          lines: [
-            `rewish stopped at ${was.id}: ${errorLine(e)}`,
-            `Nothing was saved for ${was.id} or after it${real && i > start ? `; the nodes before it are saved` : ""}. Resume with: engine rewish --from ${was.id} --witness ${mode}${values.dry ? " --dry" : ""} --yes`,
-          ],
-        };
+        stop = { code: EXIT.failed, lines: [`rewish stopped at ${was.id}: ${errorLine(e)}`, stopTail(was.id, i)] };
         break;
       }
-      const r = apply(scratch, { branch, wish: was.wish, arbiter: w.out, stamps: w.stamps, source: was.source, ...(was.visitor ? { visitor: was.visitor } : {}) });
+      const r = apply(scratch, { branch, wish: was.wish, arbiter: w.out, stamps: w.stamps, source: was.source, ...visitor });
       if (!sameStructure(was, r.node)) {
         entries.push({ seed: rewishSeed(was), error: `the new answer changes the structure (${structureLine(r.node)}); not applied` });
         stop = {
           code: EXIT.refused,
           lines: [
-            `rewish stopped at ${was.id}: the new answer changes the world's structure, so nothing was saved for ${was.id} or after it.`,
+            `rewish stopped at ${was.id}: the new answer changes the world's structure.`,
             `  old: ${structureLine(was)}`,
             `  new: ${structureLine(r.node)}`,
             "This is Aaron's call.",
+            stopTail(was.id, i),
           ],
+        };
+        break;
+      }
+      if (real && readFileSync(worldPath, "utf8") !== onDisk) {
+        entries.push({ seed: rewishSeed(was), error: "world.json changed while rewish ran; not saved" });
+        stop = {
+          code: EXIT.failed,
+          lines: [`rewish stopped at ${was.id}: world.json changed while rewish ran (a render or --adopt ran meanwhile); the change stands.`, stopTail(was.id, i)],
         };
         break;
       }
       scratch = keepBranches(r.world, old);
       entries.push({ seed: rewishSeed(was), node: withPaid(nodeOf(scratch, was.id), old) });
       // Saved after every node, so a stop part-way keeps every answer already paid for.
-      if (real) await saveWorld(worldPath, view());
+      if (real) {
+        const next = view();
+        await saveWorld(worldPath, next);
+        onDisk = serializeWorld(next);
+      }
     }
   } catch (e) {
-    stop = { code: EXIT.failed, lines: [`rewish stopped: ${errorLine(e)}`] };
+    stop = { code: EXIT.failed, lines: [`rewish stopped at ${current.id}: ${errorLine(e)}`, stopTail(current.id, current.i)] };
   }
   const head = {
     title: `# Rewish · ${mode}`,
@@ -654,17 +728,9 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
       ? `Asked again in place in ${values.world}, from ${from} in order; lanes, status and source kept. No Runway call.`
       : `Dry: ${values.world} is not touched; asked again from ${from} in order. No Runway call.`,
   };
-  let writeError: unknown = null;
-  try {
-    writeFileSync(path, maskBanned(renderTranscript(mode, entries, view(), made, deps.now(), real, head), banned), "utf8");
-    deps.out(`wrote ${path}`);
-  } catch (e) {
-    writeError = e;
-  }
-  if (stop) for (const line of stop.lines) deps.err(maskBanned(line, banned));
-  if (writeError) deps.err(`transcript not written (${errnoCode(writeError)}): ${path}`);
+  const written = closeRun(deps, banned, path, () => renderTranscript(mode, entries, view(), made, deps.now(), { real, head }), `wrote ${path}`, stop?.lines ?? []);
   if (stop) return stop.code;
-  if (writeError) return EXIT.failed;
+  if (!written) return EXIT.failed;
   deps.out(
     real
       ? `${values.world}: ${calls} nodes asked again from ${from}; structure unchanged, clips kept`
