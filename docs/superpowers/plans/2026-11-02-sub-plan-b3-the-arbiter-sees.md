@@ -1,0 +1,63 @@
+# Sub-plan B3: the arbiter sees the frame (after the first strike, 2 Nov 2026)
+
+**Why.** Gate P (LOG.md, "Gate P · 2 Nov 2026"): the author marked 5 of 10 and the blind rater 7 of 10, so the kill rule fired. It is the first strike. The two causes:
+
+1. **The arbiter has never seen a frame.** It writes prompts from the text of earlier grants. The billed chain's pixels never drew a clear river, but the prompts kept describing one, so Gen-4.5 painted in rivers and rain the frame lacked. The author read that as hallucination (n002, n003, n004, n006, n008).
+2. **Prices that are a stillness don't read** (n005, the birds settle; n007, the train is fixed). They look like the grant carrying on.
+
+**Aaron's decision (2 Nov):** rework, then the last round. A second failure ends paid generation, and the card ships as text and stills.
+
+**What changes:**
+- The arbiter gets the frame the wish starts from as an image.
+- Two house rules change: draw only what the frame shows, and a price is a new visible event.
+- Re-asking goes one node at a time, interleaved with its probe: under one chain, n003's starting frame exists only once n002's new probe has landed.
+
+n001 passed with both readers. It keeps its answer and its clip.
+
+## Task 1: the frame goes to the arbiter
+
+Files: `engine/src/arbiter.ts` (the request and the message content), `engine/src/cli.ts` (`request`, `cmdWish`, `cmdRewish`), tests. Check the image content block's shape against the installed `@anthropic-ai/sdk` types in `node_modules`, not from memory.
+
+- `ArbiterRequest` gains an optional `frame: { path: string; media_type: "image/png" | "image/jpeg"; data: string /* base64 */ }`. When it is present, the user turn is an image block, then the existing text. The system block (laws and house rules, cached) is unchanged.
+- **Which frame:** for a wish on a branch, the start frame is the branch head's billed lane `frame_out`, or `world.genesis.frame` when the branch has no nodes. The head's billed clip must be current: its `answer_at` equals the head's `witnessed_at`, the rule `planRender` already applies. If it isn't, refuse with exit 2: "probe <head> first: the arbiter looks at its billed last frame".
+- **Size:** send the PNG as it is if its base64 is under 5 MB. Otherwise downscale with ffmpeg to 1280 wide as JPEG. Test both paths.
+- `wish` (real and `--dry`) and `rewish` send the frame. `seeds run` stays text-only: it is the round-0 tool and runs before any frame exists. Say so in its usage text and in a comment.
+- The Frame text line stays, as a caption for the image.
+- The answers log (`*-answers.jsonl`) and the arbiter-calls log record the frame's repo path and sha256, never the base64.
+- Tests (fake client): the request carries the image block and the right frame for the root, for a trunk node and for a fork's first wish (its `from_node`'s billed frame); a stale head refuses; the JPEG path above 5 MB; the logs carry the path and sha, not the data.
+
+## Task 2: house rules
+
+Files: `engine/src/laws.ts`, laws tests.
+
+- **Replace** "Describe the world as the standing prices have left it (the billed world as it stands before this wish), not the untouched first frame." with: "You are shown the frame this wish starts from. Draw only what it shows, naming its objects as they look there. A standing grant or price that the frame does not show stays out of both prompts; the ledger still counts it."
+- **Add:** "The price is a new visible change that the grant alone does not have: something taken, broken, emptied, worn or burned away, which a viewer can point to in the last frame. Never a slowing, a stillness, a settling, or the grant simply carrying on."
+- The other rules stay. Tests check that both texts are present and the replaced one is gone.
+
+## Task 3: `rewish --only <node>`
+
+Files: `engine/src/cli.ts`, `engine/test/rewish.test.ts`, the usage text.
+
+- `engine rewish --only <node> --witness readback --yes [--dry]` re-asks exactly one node in place, with the same replay, structure check, R7 reload, mode check, finals refusal, transcript and logs as `--from`. It sends the node's start frame (Task 1). Nodes after it are untouched; their clips now predate a changed parent and refuse to chain until each is asked and probed in turn.
+- `--from` with frames: each asked node needs its parent's billed frame to be current. At the first node whose parent frame is stale, stop with exit 2, saying what was saved and naming the next step: "probe <parent> first, then rewish --only <node>". In practice `--from` asks one node and stops, which is right.
+- `--only` and `--from` are mutually exclusive (exit 2).
+- Tests: `--only` asks one node and leaves the rest byte for byte; it refuses when the parent's billed frame is stale; `--from` stops at the first stale parent with what was saved; a structure change under `--only` stops with exit 3.
+
+## Gate
+
+At each task's end, `npm test`, `npm run check`, `npm run lint` and `p02-scan` must pass, and each task gets its own commit. One spec reviewer and one quality reviewer then read all three tasks together, followed by fixes and a re-review. No paid call happens inside this plan.
+
+## Running it (the controller, after review and Aaron's go)
+
+For each node k in n002, n003, n004, n005, n006, n007, n008, n009, n010, in that order:
+
+```bash
+"${ENV[@]}" npm run engine -- rewish --only k --witness readback --yes
+"${ENV[@]}" npm run engine -- render k --probe --regen --reason "round 2: the arbiter sees the frame (sub-plan B3)" --yes
+```
+
+- Stop on any structure change (Aaron's call) and on any failed render.
+- Cost: about 9 × $0.07 of Claude, and 9 × 60 = 540 credits.
+- Then: a new session on the judging page, Aaron's marks, the blind rater with a fresh coded pack and fresh decoys, and Gate P's second and last sitting.
+
+**Known risk, carried forward:** a final starts from its parent's final last frame, which is not the probe frame the arbiter looked at. Finals keep the probe's prompt and seed. If Gate F shows drift from that, the answer is a frame-aware re-ask before the finals; it is not built now.
