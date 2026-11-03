@@ -71,7 +71,7 @@ describe('the happy path: a reading, a take, two drafts, two clips', () => {
     expect(lanes.billed.url).toMatch(/^https:\/\/media\.studionephele\.com\/onewishdubplate\/room\/v001-billed-[0-9a-f]{32}\.mp4$/);
     for (const lane of ['wished', 'billed']) {
       const key = lanes[lane]!.url.replace('https://media.studionephele.com/', '');
-      expect(h.r2.objects.get(key)).toEqual({ bytes: CLIP_BYTES, contentType: 'video/mp4', cacheControl: 'public, max-age=31536000, immutable' });
+      expect(h.r2.objects.get(key)).toEqual({ bytes: CLIP_BYTES, contentType: 'video/mp4', cacheControl: 'public, max-age=3600' });
     }
 
     const before = engineLedger(canonical, 'trunk');

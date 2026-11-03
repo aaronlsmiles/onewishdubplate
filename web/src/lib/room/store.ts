@@ -6,7 +6,7 @@ import { DATA_URI_MAX } from '@owd/engine/runway';
 /** The slice of an R2 bucket binding the room uses. The Worker's MEDIA binding satisfies it; tests pass a Map. */
 export interface R2Like {
   get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null>;
-  put(key: string, value: ReadableStream | ArrayBuffer, options?: { httpMetadata?: { contentType?: string; cacheControl?: string } }): Promise<unknown>;
+  put(key: string, value: ReadableStream | ArrayBuffer | Blob, options?: { httpMetadata?: { contentType?: string; cacheControl?: string } }): Promise<unknown>;
 }
 export const isR2 = (v: unknown): v is R2Like =>
   typeof v === 'object' && v !== null && typeof (v as R2Like).get === 'function' && typeof (v as R2Like).put === 'function';
@@ -64,18 +64,22 @@ export function startFrame(media: R2Like): Promise<StartFrame | null> {
   return p;
 }
 
-/** A draft is a few MB (2–3 s at 1280×720); this is far above that and far below a Worker's memory. */
-export const CLIP_MAX_BYTES = 64 * 1024 * 1024;
-export const CLIP_HTTP = { contentType: 'video/mp4', cacheControl: 'public, max-age=31536000, immutable' } as const;
+/** A draft is a few MB (2–3 s at 1280×720); this is far above that, and small enough that a clip with no length
+ *  can be held whole in a Worker's memory. */
+export const CLIP_MAX_BYTES = 16 * 1024 * 1024;
+/** Room clips are cached for an hour, not for ever: they are unreviewed visitor work, and a takedown (the clip deleted
+ *  from R2) must stop being served within the hour. */
+export const CLIP_HTTP = { contentType: 'video/mp4', cacheControl: 'public, max-age=3600' } as const;
 
 /** Workerd's FixedLengthStream, injected so Node tests can stand one in. */
 export type FixedLength = (length: number) => TransformStream<Uint8Array, Uint8Array>;
 
 export type StoreResult = 'stored' | 'too-large' | 'unavailable';
 
-/** Streams a finished draft from Runway's output URL into R2 at `key`. With a Content-Length the body streams through a
- *  FixedLengthStream (R2 needs a known length); without one it is read whole, but never past CLIP_MAX_BYTES. A fetch
- *  that fails is 'unavailable', so the next poll tries again; a clip over the cap is 'too-large', which fails the lane. */
+/** Streams a finished draft from Runway's output URL into R2 at `key`. Only a body that says its length, and is not
+ *  encoded, streams through a FixedLengthStream (R2 needs a known length, and an encoded body's decoded length is not
+ *  its Content-Length). Any other body is read into a Blob, never past CLIP_MAX_BYTES. A fetch that fails is
+ *  'unavailable', so the next poll tries again; a clip over the cap is 'too-large', which fails the lane. */
 export async function storeClip(media: R2Like, key: string, url: string, doFetch: typeof fetch, fixedLength: FixedLength): Promise<StoreResult> {
   if (!/^https:\/\//.test(url)) return 'unavailable';
   let res: Response;
@@ -94,13 +98,14 @@ export async function storeClip(media: R2Like, key: string, url: string, doFetch
     await res.body.cancel().catch(() => {});
     return 'too-large';
   }
-  if (length !== null) {
+  if (length !== null && res.headers.get('content-encoding') === null) {
     const { readable, writable } = fixedLength(length);
     // The put reads while the pipe writes; awaiting either alone first would stall the other.
     await Promise.all([media.put(key, readable, { httpMetadata: { ...CLIP_HTTP } }), res.body.pipeTo(writable)]);
     return 'stored';
   }
   const reader = res.body.getReader();
+  // The chunks go into the Blob as they are: no second, joined copy of the clip is made.
   const chunks: Uint8Array[] = [];
   let total = 0;
   for (;;) {
@@ -113,12 +118,6 @@ export async function storeClip(media: R2Like, key: string, url: string, doFetch
     }
     chunks.push(value);
   }
-  const bytes = new Uint8Array(total);
-  let at = 0;
-  for (const c of chunks) {
-    bytes.set(c, at);
-    at += c.byteLength;
-  }
-  await media.put(key, bytes.buffer, { httpMetadata: { ...CLIP_HTTP } });
+  await media.put(key, new Blob(chunks as BlobPart[], { type: CLIP_HTTP.contentType }), { httpMetadata: { ...CLIP_HTTP } });
   return 'stored';
 }

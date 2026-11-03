@@ -139,7 +139,29 @@ describe('storing a draft', () => {
     const fl = (n: number) => ((asked = n), fixedLength(n));
     expect(await storeClip(r2, 'onewishdubplate/room/k.mp4', 'https://out.example/a.mp4', serve({ 'content-length': '1000' }), fl)).toBe('stored');
     expect(asked).toBe(1000);
-    expect(r2.objects.get('onewishdubplate/room/k.mp4')).toEqual({ bytes, contentType: 'video/mp4', cacheControl: 'public, max-age=31536000, immutable' });
+    expect(r2.objects.get('onewishdubplate/room/k.mp4')).toEqual({ bytes, contentType: 'video/mp4', cacheControl: 'public, max-age=3600' });
+  });
+  it('reads an encoded body whole, whatever its Content-Length says, and never streams it at that length', async () => {
+    const r2 = fakeR2();
+    let asked = 0;
+    const fl = (n: number) => ((asked = n), fixedLength(n));
+    // A gzip body's Content-Length is the encoded size; the fetch hands over the decoded bytes.
+    expect(await storeClip(r2, 'k', 'https://out.example/a.mp4', serve({ 'content-length': '400', 'content-encoding': 'gzip' }), fl)).toBe('stored');
+    expect(asked).toBe(0);
+    expect(r2.objects.get('k')).toEqual({ bytes, contentType: 'video/mp4', cacheControl: 'public, max-age=3600' });
+  });
+  it('caps a clip at 16 MiB, with a length or without one', async () => {
+    expect(CLIP_MAX_BYTES).toBe(16 * 1024 * 1024);
+    const r2 = fakeR2();
+    const big = () => new ReadableStream<Uint8Array>({
+      start(c) {
+        for (let i = 0; i < 17; i++) c.enqueue(new Uint8Array(1024 * 1024));
+        c.close();
+      },
+    });
+    expect(await storeClip(r2, 'k', 'https://out.example/a.mp4', stand(() => new Response(big(), { status: 200 })), fixedLength)).toBe('too-large');
+    expect(await storeClip(r2, 'k', 'https://out.example/a.mp4', stand(() => new Response(big(), { status: 200, headers: { 'content-encoding': 'br', 'content-length': '10' } })), fixedLength)).toBe('too-large');
+    expect(r2.objects.has('k')).toBe(false);
   });
   it('reads a body of unknown length whole, up to the cap', async () => {
     const r2 = fakeR2();
