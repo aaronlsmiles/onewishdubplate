@@ -7,6 +7,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { UUID_RE } from './cf-api.ts';
 import { CAP_VARS } from '../src/lib/room/db.ts';
+import { PREFIX_VAR, ROOM_PREFIXES } from '../src/lib/room/prefix.ts';
 import { CRONS, D1_NAMES, HOSTS, NAMES, normTeamDomain, OPEN_VAR, R2_BINDING, R2_BUCKET, ROOM_PATHS, type Stage } from './gen-wrangler.ts';
 import { identifierValues, idPattern } from './ids.ts';
 import { isMain } from './is-main.ts';
@@ -103,6 +104,10 @@ export function checkStage(dist: string, stage: Stage, ids: string[] = [], wrang
   // The kill switch, when set, is "1" (open) or "0" (closed). The Worker reads anything else as closed, but a typo
   // should stop the deploy rather than quietly close the room.
   if (OPEN_VAR in vars && vars[OPEN_VAR] !== '0' && vars[OPEN_VAR] !== '1') fails.push(`vars.${OPEN_VAR} is not 0 or 1`);
+  // Each stage writes its drafts under its own prefix, and only there: staging's takedowns and tests never reach production's.
+  if (vars[PREFIX_VAR] !== ROOM_PREFIXES[stage]) fails.push(`vars.${PREFIX_VAR} must be ${ROOM_PREFIXES[stage]} for ${stage}`);
+  // Source maps would carry the server code, comments and all, to Cloudflare's dashboard; the room never uploads them.
+  if (w.upload_source_maps === true) fails.push('upload_source_maps must not be true');
   // The e2e's test keys are opt-in for a local build only (F5 call 53): never in vars, never in a file, never in server code. The same holds for the
   // overrides that point the arbiter and Runway at the e2e's fake servers: a stage build must reach only the real APIs.
   if ('LOCAL_ACCESS_JWKS' in vars) fails.push('vars carry the local test keys');

@@ -21,6 +21,8 @@ export interface RoomEnv {
   OWD_ROOM_OPEN?: unknown;
   /** The R2 binding for the start frame and the visitors' drafts (bucket stilldrawn-media). */
   MEDIA?: unknown;
+  /** Where this stage writes the drafts in that bucket (prefix.ts): onewishdubplate/room/ or onewishdubplate/room-staging/. */
+  OWD_ROOM_PREFIX?: unknown;
   /** Worker secrets, read from the env at run time only (never import.meta.env): the two API keys and the banned list,
    *  one pattern per line. */
   ANTHROPIC_API_KEY?: unknown;

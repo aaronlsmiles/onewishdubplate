@@ -22,7 +22,8 @@ import { acceptableJson, readBody } from './origin';
 import { RunwayCallError, type RoomRunway } from './runway';
 import { isR2, startFrame, storeClip, type FixedLength, type R2Like } from './store';
 import { MESSAGES, visitorDayLine, type ErrorCode } from './messages';
-import { ledger, roomClipUrl, roomWorldFromRows, ROOM_KEY_PREFIX, ROOM_START, standingGrants, laneBranch, type RoomWorld } from './world';
+import { ledger, roomClipUrl, roomWorldFromRows, ROOM_START, standingGrants, laneBranch, type RoomWorld } from './world';
+import { roomPrefixFrom, type RoomPrefix } from './prefix';
 
 // ---- Messages -------------------------------------------------------------------------------------------------
 
@@ -114,7 +115,7 @@ interface Open {
 }
 
 /** The room is open only when the switch says "1" and everything the paid path needs is there: the banned list, both
- *  keys, D1 and R2. Anything missing closes it with the same 503, and the log names which part (never a value). */
+ *  keys, D1, R2 and the stage's clip prefix. Anything missing closes it with the same 503, and the log names which part (never a value). */
 function openRoom(d: WishDeps): Open | null {
   if (d.env.OWD_ROOM_OPEN !== '1') return null;
   const db = dbOf(d.env);
@@ -122,8 +123,9 @@ function openRoom(d: WishDeps): Open | null {
   const list = bannedFrom(d.env);
   const arbiter = d.arbiter(d.env);
   const runway = d.runway(d.env);
-  const missing = [!db && 'DB', !media && 'MEDIA', !list && 'OWD_BANNED', !arbiter && 'ANTHROPIC_API_KEY', !runway && 'RUNWAYML_API_SECRET'].filter(Boolean);
-  if (missing.length || !db || !media || !list || !arbiter || !runway) {
+  const prefix = roomPrefixFrom(d.env);
+  const missing = [!db && 'DB', !media && 'MEDIA', !list && 'OWD_BANNED', !arbiter && 'ANTHROPIC_API_KEY', !runway && 'RUNWAYML_API_SECRET', !prefix && 'OWD_ROOM_PREFIX'].filter(Boolean);
+  if (missing.length || !db || !media || !list || !arbiter || !runway || !prefix) {
     for (const part of missing) warnOnce(`missing ${part}`);
     return null;
   }
@@ -272,7 +274,8 @@ function lanesView(row: VisitorRow): Record<Lane, { status: LaneState | null; ur
   const one = (lane: Lane) => {
     const status = laneState(row, lane);
     const key = row[`${lane}_clip_key`];
-    return status === 'succeeded' && key && row.status !== 'hidden' ? { status, url: roomClipUrl(key) } : { status };
+    const url = status === 'succeeded' && key && row.status !== 'hidden' ? roomClipUrl(key) : null;
+    return url ? { status, url } : { status };
   };
   return { wished: one('wished'), billed: one('billed') };
 }
@@ -440,7 +443,7 @@ const RUNNING: Record<string, LaneState> = { PENDING: 'pending', THROTTLED: 'pen
 
 /** One poll of one lane at Runway. Every failure here leaves the lane as it was, so the next poll tries again, except
  *  a task that FAILED or was CANCELLED (the lane fails and keeps its credits) and a clip over the size cap. */
-async function pollLane(row: VisitorRow, lane: Lane, runway: RoomRunway, media: R2Like, db: D1Like, d: WishDeps): Promise<void> {
+async function pollLane(row: VisitorRow, lane: Lane, runway: RoomRunway, media: R2Like, prefix: RoomPrefix, db: D1Like, d: WishDeps): Promise<void> {
   const cols = laneCols(lane);
   const taskId = row[`${lane}_task_id`];
   if (!taskId || laneTerminal(laneState(row, lane))) return;
@@ -463,7 +466,7 @@ async function pollLane(row: VisitorRow, lane: Lane, runway: RoomRunway, media: 
   if (!task.output) return;
   // The key is made once and stored before the upload, so a retried poll writes the same object. Only a lane with no
   // key takes one; any other poller reads that key back and writes to it.
-  const key = row[`${lane}_clip_key`] ?? (await claimClipKey(db, row.id, lane, `${ROOM_KEY_PREFIX}${row.id}-${lane}-${d.randomHex()}.mp4`));
+  const key = row[`${lane}_clip_key`] ?? (await claimClipKey(db, row.id, lane, `${prefix}${row.id}-${lane}-${d.randomHex()}.mp4`));
   if (!key) return;
   let stored;
   try {
@@ -510,10 +513,12 @@ async function advance(db: D1Like, row: VisitorRow, d: WishDeps): Promise<Visito
   if (pastDeadline(row, now)) return (await expireRendering(db, row.id)) ?? (await getRow(db, row.id));
   const runway = d.runway(d.env);
   const media = isR2(d.env.MEDIA) ? d.env.MEDIA : null;
-  if (!runway || !media) return row;
+  // Without its stage's prefix the Worker has nowhere it may write a clip, so it does not poll.
+  const prefix = roomPrefixFrom(d.env);
+  if (!runway || !media || !prefix) return row;
   const claimed = await claimPoll(db, row.id, now, POLL_GAP_MS);
   if (!claimed) return row;
-  await Promise.all(LANES.map((lane) => pollLane(claimed, lane, runway, media, db, d)));
+  await Promise.all(LANES.map((lane) => pollLane(claimed, lane, runway, media, prefix, db, d)));
   return settle(db, row.id);
 }
 

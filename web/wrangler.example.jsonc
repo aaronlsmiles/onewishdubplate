@@ -4,7 +4,8 @@
 // salt, the API keys and the banned list are Worker secrets (wrangler secret put), not vars. The OWD_CAP_* vars are the room's
 // ceilings (db.ts: readings, credits and arbiter calls); a stage sets its own with OWD_CAP_<NAME>[_STAGING] in the environment (staging can set 1).
 // OWD_ROOM_OPEN is the kill switch: "1" opens the wish path; it is "0" unless OWD_ROOM_OPEN[_STAGING] says 1. MEDIA is the
-// R2 binding to the shared media bucket (the start frame and the visitors' drafts).
+// R2 binding to the shared media bucket (the start frame and the visitors' drafts); OWD_ROOM_PREFIX is where each stage
+// writes its drafts in it (fixed per stage; check-stage refuses any other).
 // main is src/worker.ts: the adapter's fetch handler plus the room pass, which the cron runs every 15 minutes.
 {
   "main": "./src/worker.ts",
@@ -62,7 +63,8 @@
     "OWD_CAP_CREDITS_DAY": "500",
     "OWD_CAP_CREDITS_MONTH": "2000",
     "OWD_CAP_CALLS_DAY": "20",
-    "OWD_ROOM_OPEN": "0"
+    "OWD_ROOM_OPEN": "0",
+    "OWD_ROOM_PREFIX": "onewishdubplate/room/"
   },
   "env": {
     "staging": {
@@ -112,7 +114,8 @@
         "OWD_CAP_CREDITS_DAY": "500",
         "OWD_CAP_CREDITS_MONTH": "2000",
         "OWD_CAP_CALLS_DAY": "20",
-        "OWD_ROOM_OPEN": "0"
+        "OWD_ROOM_OPEN": "0",
+        "OWD_ROOM_PREFIX": "onewishdubplate/room-staging/"
       }
     }
   }

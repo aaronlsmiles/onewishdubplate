@@ -6,6 +6,7 @@ import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CAP_VARS, DEFAULT_CAPS, type Caps } from '../src/lib/room/db.ts';
+import { PREFIX_VAR, ROOM_PREFIXES } from '../src/lib/room/prefix.ts';
 import { isMain } from './is-main.ts';
 
 export type Stage = 'staging' | 'production';
@@ -17,7 +18,7 @@ export const HOSTS: Record<Stage, string> = { production: 'onewishdubplate.studi
 export const ROOM_PATHS = ['/room', '/room/*', '/api/*'];
 export const D1_NAMES: Record<Stage, string> = { production: 'onewishdubplate-room', staging: 'onewishdubplate-room-staging' };
 /** The shared media bucket behind media.studionephele.com: the start frame is read from it and the visitors' drafts
- *  are written to it, under onewishdubplate/room/. Both stages use it (the keys are random, so they cannot collide). */
+ *  are written to it, each stage under its own prefix (OWD_ROOM_PREFIX, src/lib/room/prefix.ts). */
 export const R2_BINDING = 'MEDIA';
 export const R2_BUCKET = 'stilldrawn-media';
 /** The kill switch's var: "1" opens the wish path, anything else closes it. Closed unless the stage says otherwise. */
@@ -56,7 +57,9 @@ function block(stage: Stage, ids: StageIds) {
     assets: { binding: 'ASSETS', directory: './dist/client', not_found_handling: '404-page', run_worker_first: ROOM_PATHS },
     ...(ids.d1Id ? { d1_databases: [{ binding: 'DB', database_name: D1_NAMES[stage], database_id: ids.d1Id, migrations_dir: 'migrations' }] } : {}),
     r2_buckets: [{ binding: R2_BINDING, bucket_name: R2_BUCKET }],
-    ...(ids.teamDomain && ids.policyAud ? { vars: { TEAM_DOMAIN: ids.teamDomain, POLICY_AUD: ids.policyAud, ...capVars(ids.caps), [OPEN_VAR]: ids.open ?? '0' } } : {}),
+    ...(ids.teamDomain && ids.policyAud
+      ? { vars: { TEAM_DOMAIN: ids.teamDomain, POLICY_AUD: ids.policyAud, ...capVars(ids.caps), [OPEN_VAR]: ids.open ?? '0', [PREFIX_VAR]: ROOM_PREFIXES[stage] } }
+      : {}),
   };
 }
 

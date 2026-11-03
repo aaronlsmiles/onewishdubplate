@@ -87,6 +87,11 @@ describe('the caps', () => {
     const c = renderConfig({ production: ids, staging: ids });
     expect(c.vars).toMatchObject({ OWD_CAP_READINGS_VISITOR: '2', OWD_CAP_READINGS_ALL: '10', OWD_CAP_CREDITS_DAY: '500', OWD_CAP_CREDITS_MONTH: '2000', OWD_CAP_CALLS_DAY: '20' });
   });
+  it('writes each stage its own clip prefix, and nothing in the environment changes it', () => {
+    const c = renderConfig(idsFromEnv({ OWD_TEAM_DOMAIN: 'fixture', OWD_POLICY_AUD: 'a'.repeat(64), OWD_POLICY_AUD_STAGING: 'b'.repeat(64), OWD_ROOM_PREFIX: 'x/', OWD_ROOM_PREFIX_STAGING: 'y/' }));
+    expect(c.vars).toMatchObject({ OWD_ROOM_PREFIX: 'onewishdubplate/room/' });
+    expect(c.env.staging.vars).toMatchObject({ OWD_ROOM_PREFIX: 'onewishdubplate/room-staging/' });
+  });
   it('writes the arbiter-call cap per stage, with a _STAGING override', () => {
     const e = idsFromEnv({ OWD_TEAM_DOMAIN: 'fixture', OWD_POLICY_AUD: 'a'.repeat(64), OWD_POLICY_AUD_STAGING: 'b'.repeat(64), OWD_CAP_CALLS_DAY_STAGING: '2' });
     const c = renderConfig(e);

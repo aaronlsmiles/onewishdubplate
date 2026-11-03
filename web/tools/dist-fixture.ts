@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { CRONS, D1_NAMES, HOSTS, NAMES, R2_BINDING, R2_BUCKET, ROOM_PATHS, type Stage } from './gen-wrangler.ts';
+import { PREFIX_VAR, ROOM_PREFIXES } from '../src/lib/room/prefix.ts';
 
 /** Fixture values for the room's bindings: a stage's own D1 and Access audience, and the account's team. */
 export const FIXTURE_IDS = {
@@ -24,7 +25,9 @@ export function makeDist(stage: Stage, files: Record<string, string> = {}, wrang
     d1_databases: [{ binding: 'DB', database_name: D1_NAMES[stage], database_id: FIXTURE_IDS.d1[stage] }],
     r2_buckets: [{ binding: R2_BINDING, bucket_name: R2_BUCKET }],
     triggers: { crons: CRONS },
-    vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud[stage] }, ...wrangler,
+    ...wrangler,
+    // The stage's clip prefix is always there unless a test sets it: a test that swaps the vars is about something else.
+    vars: { [PREFIX_VAR]: ROOM_PREFIXES[stage], ...((wrangler.vars as Record<string, unknown> | undefined) ?? { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud[stage] }) },
   }));
   return dir;
 }

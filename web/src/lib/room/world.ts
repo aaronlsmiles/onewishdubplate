@@ -9,16 +9,18 @@ import { ledger as engineLedger } from '@owd/engine/ledger';
 import { ArbiterOut, Wish, type Clip, type Lane, type Totals, type World } from '@owd/engine/schema';
 import { stamp } from '@owd/engine/witness';
 import type { VisitorRow } from './db';
+import { isRoomKey } from './prefix';
 
 /** Every visitor wish starts from this node's billed final last frame (call 73), on this branch. */
 export const ROOM_START = 'n010';
 export const ROOM_START_BRANCH = 'trunk';
 /** A visitor fork's branch id is this and its number in replay order (vb1, vb2, ...). */
 export const VISITOR_BRANCH_PREFIX = 'vb';
-/** Where the room's clips live in R2 and on the media host. Keys carry 128 random bits, so a public URL can't be guessed. */
+/** Where the room's clips live on the media host, under a stage's prefix (prefix.ts). Keys carry 128 random bits, so a
+ *  public URL can't be guessed. */
 export const MEDIA_ORIGIN = 'https://media.studionephele.com/';
-export const ROOM_KEY_PREFIX = 'onewishdubplate/room/';
-export const roomClipUrl = (key: string): string => MEDIA_ORIGIN + key;
+/** A room clip's public URL, or null for a key that is not directly under a room prefix (it is never shown). */
+export const roomClipUrl = (key: string): string | null => (isRoomKey(key) ? MEDIA_ORIGIN + key : null);
 
 /** One lane of a visitor wish, as the world needs it: the credits it still counts and the clip it has, if any. */
 export interface VisitorLane {
@@ -71,9 +73,10 @@ export interface RoomWorld {
 function draft(v: VisitorWish, lane: LaneName, frameIn: string): Lane {
   const l = v.lanes[lane];
   if (l.credits === 0 && !l.succeeded) return { frame_in: frameIn };
+  const url = l.clipKey ? roomClipUrl(l.clipKey) : null;
   const clip: Clip = {
     path: l.clipKey ?? '',
-    ...(l.clipKey ? { url: roomClipUrl(l.clipKey) } : {}),
+    ...(url ? { url } : {}),
     task_id: '',
     model: RENDER_MODEL,
     seconds: secondsFor('probe', lane),

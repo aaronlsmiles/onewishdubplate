@@ -22,6 +22,7 @@
     "OWD_CAP_CREDITS_MONTH": "100000",
     "OWD_CAP_CALLS_DAY": "1000",
     "OWD_ROOM_OPEN": "1",
+    "OWD_ROOM_PREFIX": "onewishdubplate/room/",
     "LOCAL_ANTHROPIC_BASE": "http://127.0.0.1:4390",
     "LOCAL_RUNWAY_BASE": "http://127.0.0.1:4390"
   }

@@ -118,6 +118,8 @@ describe('POST /api/reading refusals', () => {
     ['no Runway key', { RUNWAYML_API_SECRET: '' }],
     ['no R2 binding', { MEDIA: undefined }],
     ['no D1 binding', { DB: undefined }],
+    ['no clip prefix', { OWD_ROOM_PREFIX: undefined }],
+    ['a clip prefix that is not a stage\'s', { OWD_ROOM_PREFIX: 'onewishdubplate/v1/' }],
   ])('is closed (503) with %s, and calls and reserves nothing', async (_n, over) => {
     const closed = harness(over as never);
     expect(await reading(closed, wish('Let snow fall.'))).toEqual({ status: 503, body: refusal('closed') });
@@ -860,6 +862,32 @@ describe('one bad row', () => {
     expect((rm.body.visitors as { id: string }[]).map((v) => v.id)).toEqual(['v002']);
     expect(warn).toHaveBeenCalledWith('room', 'row skipped in the replay', 'v001');
     warn.mockRestore();
+  });
+});
+
+describe("each stage's clip prefix", () => {
+  it('writes a staging draft under onewishdubplate/room-staging/, and its URL is there too', async () => {
+    const h = harness({ OWD_ROOM_PREFIX: 'onewishdubplate/room-staging/' });
+    await reading(h, wish('Let snow fall.'));
+    await take(h, 'v001');
+    finish(h.runway, 'wished', 'SUCCEEDED');
+    finish(h.runway, 'billed', 'SUCCEEDED');
+    h.clock.now += 3000;
+    const lanes = (await task(h, 'v001')).body.lanes as Record<string, { url: string }>;
+    expect(lanes.wished.url).toMatch(/^https:\/\/media\.studionephele\.com\/onewishdubplate\/room-staging\/v001-wished-[0-9a-f]{32}\.mp4$/);
+    expect([...h.r2.objects.keys()].filter((k) => k.includes('/v001-')).every((k) => k.startsWith('onewishdubplate/room-staging/'))).toBe(true);
+  });
+
+  it('polls nothing without a prefix, so no clip is written anywhere else', async () => {
+    const h = harness();
+    await reading(h, wish('Let snow fall.'));
+    await take(h, 'v001');
+    finish(h.runway, 'wished', 'SUCCEEDED');
+    h.clock.now += 3000;
+    const bare = { ...h.d, env: { ...h.env, OWD_ROOM_PREFIX: undefined } };
+    await read(h, getTask('v001', A, bare));
+    expect(h.runway.retrieves).toEqual([]);
+    expect([...h.r2.objects.keys()].filter((k) => k.includes('/v001-'))).toEqual([]);
   });
 });
 

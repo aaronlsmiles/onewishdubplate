@@ -185,7 +185,7 @@ export function harness(envOver: Partial<RoomEnv> = {}): Harness {
   const runway = fakeRunway();
   const download = fakeDownload();
   const clock = { now: NOW };
-  const env: RoomEnv = { OWD_ROOM_OPEN: '1', DB: db, MEDIA: r2, ...SECRETS, ...envOver };
+  const env: RoomEnv = { OWD_ROOM_OPEN: '1', OWD_ROOM_PREFIX: 'onewishdubplate/room/', DB: db, MEDIA: r2, ...SECRETS, ...envOver };
   let hex = 0;
   const d: WishDeps = {
     env,
