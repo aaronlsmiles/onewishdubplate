@@ -51,7 +51,8 @@ export const Lane = z.object({
 export type Lane = z.infer<typeof Lane>;
 
 /**
- * Line breaks and tabs become spaces; every other control character (C0, DEL, C1) is removed, and so is every format
+ * Line breaks, tabs and every space separator (\p{Zs}: the hair and narrow no-break spaces among them, which look like no
+ * space at all) become a plain U+0020, as does the blank braille pattern (U+2800); every other control character (C0, DEL, C1) is removed, and so is every format
  * character (\p{Cf}: zero-width and bidi controls, the soft hyphen, the BOM, tag characters) and every default-ignorable
  * code point (joiners, variation selectors, the Hangul fillers), so stored and shown text never hides one.
  *
@@ -61,7 +62,7 @@ export type Lane = z.infer<typeof Lane>;
  * (banned.ts) strips them all, so the banned list reads the text without them either way.
  */
 export function stripControls(s: string): string {
-  const cps = Array.from(s.replace(/[\t\n\v\f\r\u2028\u2029]/g, " "));
+  const cps = Array.from(s.replace(/[\t\n\v\f\r\u2028\u2029\u2800\p{Zs}]/gu, " "));
   let out = "";
   let last = "";
   cps.forEach((c, i) => {
