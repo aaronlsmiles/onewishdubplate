@@ -533,3 +533,21 @@ This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one bli
   - The Access JWT gate gives a salted email hash. `/room` and `/api/*` are server-rendered and get 401 without a token; non-GET requests need the same origin.
   - The deploy tooling is renamed to `OWD_`, and `check-stage` refuses secrets in `vars`.
   - Web tests went from 90 to 512, and the scan exits 0. A local `wrangler dev` smoke test: `/` 200, `/room` and `/api/whoami` 401.
+- **D2, the D1 tables and `db.ts`** (`a6c4db7`, Sonnet 5.5 · high). Caps are atomic two-counter batches (conditional upserts and a token); `seq` is gapless in one `INSERT … SELECT`; status moves are guarded by the current status; refunds are idempotent. Web tests: 660.
+- **The Worker duration, checked** (Cloudflare's limits page): no wall-clock limit while the client stays connected, so a reading is one synchronous request.
+- **The controller's rulings before D3** (`3330339`): freshness is taken before the arbiter call; a witnessed wish stays even if its drafts fail; credits over-count, never under; room clips get random keys.
+- **D3, the wish path** (`a441ebc`, `a4e48e1`, `5ec25be`, Opus 5.5 · high):
+  - reading, take, task poll and room endpoints, with plain messages for every refusal;
+  - `engine/src/request.ts` shared with the CLI;
+  - the Anthropic SDK checked under local workerd against fakes.
+- **D3's follow-up** (`c5e2683`, `428f3a9`): the budget is pre-checked at the reading; `POST /api/leave`; any page load and a 15-minute cron finish up to 3 drafts and sweep stuck takes; `promoted_as`; the closed-room log printed once. Web tests: 779.
+- **The rulings for D4** (`e468983`): visitor forks get `vb` ids; no email hash in the canonical world; the "Room" branch is found by name; the scrubber spans the longer visitor draft; upstream overrides work in a local build only.
+- **D4b** (`b90b17e`, `0f6f07c`, `3811580`): `engine branch new` and `engine witness`. Promotions render finals only, 120 credits; Aaron's readback stands in for the probe. A resume log means a rerun never pays twice, and `engine export` refuses an email hash. Engine tests: 370.
+- **D4a, the room page** (`21783eb`, `35ebbb0`, `2b62801`, `276efd9`):
+  - the wishbox, with a no-script form path;
+  - the visitors' lane on the tab, with the replay at `/` unchanged;
+  - the gold take line;
+  - a CSP with no inline content;
+  - an e2e against local fakes (104 passed).
+
+  Web tests: 853.
