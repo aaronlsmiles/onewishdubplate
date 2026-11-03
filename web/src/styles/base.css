@@ -36,7 +36,8 @@ button:hover { background: var(--raised); }
 @media (min-width: 1280px) { .column { padding-left: 0; padding-right: 0; } }
 .title-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--gap); padding: 24px 0 var(--gap); }
 .title-row h1 { font-size: 24px; font-weight: 600; line-height: 1.25; }
-.finding { min-height: 21px; color: var(--muted); }
+/* The finding is the screen's answer: ink at 16, the step under the h1. */
+.finding { min-height: 24px; margin-top: 2px; font-size: 16px; color: var(--text); }
 .slot { border: 1px solid var(--border); background: var(--surface); padding: var(--gap); margin-top: var(--gap); }
 .slot h2 { font-size: 16px; font-weight: 600; }
 .slot .note { color: var(--faint); font-size: 12px; margin-top: 4px; }

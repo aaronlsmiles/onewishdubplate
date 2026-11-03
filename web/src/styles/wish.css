@@ -76,14 +76,15 @@
 .standing .w { font-weight: 600; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .standing .p { color: var(--muted); flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.reading-text { margin-top: 8px; font-size: 16px; line-height: 1.5; max-width: 72ch; }
+/* Measures in ch run long in Geist (72ch set about 88 characters): these hold the reading near 72 characters a line and the reasoning near 75. */
+.reading-text { margin-top: 8px; font-size: 16px; line-height: 1.5; max-width: 60ch; }
 .fields { margin: var(--gap) 0 0; }
 .fields > div { display: grid; grid-template-columns: 112px 1fr; gap: 8px; padding: 6px 0; border-top: 1px solid var(--rule); }
 .fields > div:last-child { border-bottom: 1px solid var(--rule); }
 .fields dt { color: var(--muted); }
 .fields dd { margin: 0; }
 .reading mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--text); text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.reasoning { margin-top: 4px; max-width: 72ch; color: var(--muted); }
+.reasoning { margin-top: 4px; max-width: 60ch; color: var(--muted); }
 
 .provenance { container-type: inline-size; }
 .provenance table { width: 100%; border-collapse: collapse; margin-top: 8px; }
