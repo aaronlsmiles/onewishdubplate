@@ -207,11 +207,14 @@ export function planRender(world: World, nodeId: string, lane: LaneName, kind: K
   if (!slot && regen) {
     throw new PlanError(`${nodeId} has no ${kind} on the ${lane} lane to regenerate`);
   }
-  if (kind === "final" && !node.lanes[lane].probe) {
+  // A promoted visitor wish was previewed by the visitor's own room drafts (engine witness, sub-plan D4b), so its
+  // finals need no probe: D12's probe-first rule is for the seed wishes, whose probes Aaron judges at Gate P.
+  const previewed = node.source === "visitor";
+  if (kind === "final" && !previewed && !node.lanes[lane].probe) {
     throw new PlanError(`${nodeId} needs its probe on the ${lane} lane before its final (D12)`);
   }
   // The final takes its probe's seed and previews it: a probe from an older answer previews the wrong prompt.
-  if (kind === "final" && node.lanes[lane].probe?.answer_at !== node.witnessed_at) {
+  if (kind === "final" && !previewed && node.lanes[lane].probe?.answer_at !== node.witnessed_at) {
     throw new PlanError(`re-probe ${nodeId}'s ${lane} lane first: its probe predates its current answer`);
   }
   if (regen && kind === "final" && slot && slot.regen >= FINAL_REGEN_MAX) {

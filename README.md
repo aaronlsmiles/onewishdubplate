@@ -52,6 +52,38 @@ npm run engine -- ledger
 
 Every paid command prints what it will spend (typical and worst case) and refuses without `--yes`. The paid commands also need `OWD_BANNED_FILE`: a file of regexes to keep out of prompts and outputs; an empty file is fine. One regex per line, kept outside the repo; without the variable they exit 3, and so does a pattern that matches the empty string. Readback is the project's mode and the default: the CLI shows you the reading and the two fields (who pays, for how long), and only typing `take` stamps the wish. One wish is one wish, so a wish cannot be reworded once it has been read back; closing the input stamps nothing. Readback needs a terminal. `--witness silent` (stamp at call completion, reading to the log only) is still built, for comparison.
 
+## The room: promoting a visitor's wish
+
+Visitors' wishes live in the room's D1 (and their drafts in R2) until Aaron promotes one into the canonical world. `engine witness` does it on his go. It spends about 1 arbiter call (about 5 cents) and 120 Runway credits, and writes to the room's D1 (marks the row), so it never runs unattended.
+
+```
+engine branch new --name <name> --from <node> [--world PATH]
+engine witness <visitor-node> --stage staging|production [--world PATH] [--max-credits N] --yes
+```
+
+1. **Pick the wish.** It must be `done` (both drafts finished) and not promoted. Anything else gets a plain error and nothing is spent.
+2. **Run it under `op run`,** which supplies `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (to read the row and mark it), `ANTHROPIC_API_KEY` and `RUNWAYML_API_SECRET`, plus `OWD_BANNED_FILE`. The hub's `tools/onewishdubplate.env.op` holds the references:
+
+   ```
+   op run --env-file="$HOME/projects/studio/tools/onewishdubplate.env.op" -- \
+     npm run engine -- witness v003 --stage production --max-credits 120 --yes
+   ```
+
+   Without `--yes`, or when the estimate is over `--max-credits`, it prints the estimate and stops before any network call.
+3. **What it does,** in order:
+   - reads that row from the stage's D1 (the row's id, status, lanes and wish; never the email hash);
+   - finds the branch named "Room", or opens it from n010 the first time (`engine branch new` is the same code);
+   - re-asks the arbiter with the visitor's words (who pays, for how long) at that branch's head, against the head's real billed last frame. You read the reading in the terminal and type `take`; there is no reword, and a declined readback leaves the row and `world/world.json` untouched;
+   - stores the node with `source: "visitor"` and no `visitor` field: `world.json` goes public, so the email hash never enters it, and `engine export` refuses a world that holds one;
+   - renders both lanes' finals (5 s each, 120 credits) through `engine render`'s path and its spend gate (no probe: the visitor's room drafts were the preview);
+   - marks the row `promoted`, `promoted_as = <the new node>`, with an UPDATE that needs it to be `done` and unpromoted;
+   - exports to `web/.world-export`.
+4. **If it stops part-way** (a render fails, the API refuses the mark), run the same command again. `runs/witness.jsonl` remembers the node, so the second run asks the arbiter nothing, renders only what is missing and marks the row.
+5. **Then Aaron** (the command prints this list too):
+   - mirror the new finals: `uv run --with boto3 python tools/media.py plan`, then under the R2 env `tools/media.py upload` and `tools/media.py manifest`;
+   - rebuild the page's data: `npm run world -w web` (reads the export and MEDIA.md; writes `web/src/data/world.json`, the thumbs and the stills);
+   - deploy: `web/tools/deploy-staging.sh`, check it, then `GO_LIVE=yes web/tools/deploy-production.sh` (Gate G rules apply).
+
 ## Status
 
 See [STATUS.md](STATUS.md).

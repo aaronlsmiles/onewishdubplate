@@ -38,3 +38,12 @@ describe('the D1 names in the shell scripts are D1_NAMES', () => {
     expect(all(s)).toEqual(want);
   });
 });
+
+// engine witness (engine/src/promote.ts) reads the room's D1 over the same API; it cannot import gen-wrangler (the
+// engine stays free of the web app), so it keeps its own two names. They must be these.
+describe('engine witness names the same D1 databases', () => {
+  it('promote.ts D1_NAMES equals D1_NAMES', async () => {
+    const { D1_NAMES: engine } = await import('../../engine/src/promote.ts');
+    expect(engine).toEqual(D1_NAMES);
+  });
+});

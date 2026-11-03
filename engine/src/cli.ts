@@ -17,7 +17,7 @@ import {
 import type { ArbiterClient, ArbiterRequest } from "./arbiter.ts";
 import { BannedListError, bannedHits, maskBanned, maskDeep } from "./banned.ts";
 import { loadBannedFromEnv } from "./banned-node.ts";
-import { FrameNotCurrent, LANES, PlanError, RENDER_MODEL, RegenCapError, SlotFilledError, planRender, recordRender, wishFrame } from "./chain.ts";
+import { FrameNotCurrent, LANES, PlanError, RENDER_MODEL, RegenCapError, SlotFilledError, planRender, recordRender, secondsFor, wishFrame } from "./chain.ts";
 import type { Kind, LaneName, RenderPlan, Rendered } from "./chain.ts";
 import { FrameError, arbiterFrame, firstFrame, lastFrame } from "./frames.ts";
 import type { LoadedFrame } from "./frames.ts";
@@ -58,9 +58,13 @@ import type { Entry } from "./transcript.ts";
 import { readbackText, witness } from "./witness.ts";
 import { arbiterRequest } from "./request.ts";
 import type { Witnessed } from "./witness.ts";
-import { apply } from "./apply.ts";
+import { addBranch, apply } from "./apply.ts";
 import { DEFAULT_GENESIS, TRUNK, newWorld, parseWorld, serializeWorld } from "./world-core.ts";
 import { loadWorld, saveWorld } from "./world-store.ts";
+import { D1_NAMES, MarkRefused, ROOM_BRANCH, ROOM_FROM, STAGES, VISITOR_ID, WITNESS_LOG, d1IdFor, fetchRow, markPromoted, pendingFor, refusalFor, wishOf } from "./promote.ts";
+import type { PromotableRow } from "./promote.ts";
+import { cfFromEnv } from "../../web/tools/cf-api.ts";
+import type { Cf } from "../../web/tools/cf-api.ts";
 
 export const EXIT = { ok: 0, failed: 1, usage: 2, refused: 3, pending: 4 } as const;
 const COST_PER_CALL_USD = 0.05; // D11: about 5 cents a wish
@@ -83,6 +87,8 @@ export interface CliDeps {
   runway: () => RunwayClient;
   /** Fetch an output URL to a file (outputs expire in 24-48 h, so at once). */
   download: (url: string, dest: string) => Promise<void>;
+  /** The Cloudflare API client for the room's D1 (engine witness); built only after its --yes. Tests give fake-cf's. */
+  cf?: () => Cf;
 }
 
 const USAGE = `usage:
@@ -96,6 +102,8 @@ const USAGE = `usage:
   engine render <node> --probe|--final [--lane wished|billed|both] --adopt [--task-id ID] [--world PATH]
   engine eval [--world PATH] [--max-credits N] --yes
   engine export [--world PATH] [--out DIR]
+  engine branch new --name <name> --from <node> [--world PATH]
+  engine witness <visitor-node> --stage staging|production [--world PATH] [--max-credits N] --yes
 
   --witness  readback is the project's mode and the default: you read the reading, then type take to stamp it
              (one wish: it can't be changed once read). silent stamps at call completion and is kept for comparison.
@@ -123,6 +131,16 @@ const USAGE = `usage:
            frame, a clip fetched with the studio's fetch). Only a clip whose own final or fetch row is the
            newest write to its path, from the slot's current input, is adopted. --task-id ID picks one task.
   eval    one 2 s Gen-4.5 probe on the genesis frame (24 credits); world.json is not touched
+  branch new  opens a named branch at <node> with no wish and no contradiction: the next b id, owing what a fork
+          at that node would owe. A name that exists is refused.
+  witness  promotes a visitor's wish from the room into the canonical world, on Aaron's go: reads the row from that
+          stage's D1 (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID; run it under op run), which must be done, with both
+          drafts finished, and not promoted; finds the branch named "${ROOM_BRANCH}" (made at ${ROOM_FROM} the first time);
+          re-asks the arbiter with the visitor's words at that branch's head, against its real billed last frame
+          (readback at the terminal, take only); renders both lanes' finals (5 s each, 120 credits); marks the row
+          promoted; exports to web/.world-export. The node's source is visitor and it holds no email hash. A run
+          that stops after the arbiter's answer is carried on by running the same command again: it asks and spends
+          nothing twice (runs/witness.jsonl). Then Aaron mirrors the finals, rebuilds web/src/data/world.json and deploys.
   --max-credits  refuse any paid Runway command whose estimate is above N (default ${DEFAULT_MAX_CREDITS})
   Hard stop: no Runway call runs once the credits in ${SPEND_LOG} plus its estimate would pass ${HARD_STOP_CREDITS}.
   OWD_BANNED_FILE: a file of regexes to keep out of prompts and outputs; an empty file is fine.
@@ -881,6 +899,41 @@ async function cmdLedger(args: string[], deps: CliDeps): Promise<number> {
   return EXIT.ok;
 }
 
+async function cmdBranch(args: string[], deps: CliDeps): Promise<number> {
+  const [sub, ...rest] = args;
+  if (sub !== "new") {
+    deps.err(USAGE);
+    return EXIT.usage;
+  }
+  const { values, positionals } = parse({
+    args: rest,
+    allowPositionals: true,
+    options: { name: { type: "string" }, from: { type: "string" }, world: { type: "string", default: "world/world.json" } },
+  });
+  if (values.name === undefined || values.from === undefined || positionals.length > 0) {
+    deps.err(USAGE);
+    return EXIT.usage;
+  }
+  const worldPath = resolve(deps.cwd, values.world);
+  if (!existsSync(worldPath)) {
+    deps.err(`no world at ${values.world}`);
+    return EXIT.failed;
+  }
+  let opened;
+  try {
+    opened = addBranch(await loadWorld(worldPath), { name: values.name, from: values.from });
+  } catch (e) {
+    deps.err(e instanceof Error ? e.message : String(e));
+    return EXIT.usage;
+  }
+  await saveWorld(worldPath, opened.world);
+  const b = opened.branch;
+  deps.out(`branch ${b.id} "${b.name}" opened at ${values.from}`);
+  const i = b.inherited;
+  deps.out(`  owing: wishes ${i.wishes} · standing ${i.standing} · charge-wishes ${i.charge_wishes} · credits ${i.credits}`);
+  return EXIT.ok;
+}
+
 /** 2026-11-02T10:00:00.000Z -> 20261102T100000Z, for file names. */
 function fileStamp(at: Date): string {
   return at.toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
@@ -1483,6 +1536,12 @@ async function cmdExport(args: string[], deps: CliDeps, banned: RegExp[]): Promi
     return EXIT.failed;
   }
   const world = await loadWorld(worldPath); // parses against World
+  // world.json goes public: the room's email hash never belongs in it (sub-plan D4b). engine witness never writes one.
+  const hashed = world.nodes.filter((n) => n.visitor !== undefined).map((n) => n.id);
+  if (hashed.length > 0) {
+    deps.err(`${hashed.join(", ")} carry a visitor email hash; the exported world never holds one, so nothing was exported`);
+    return EXIT.refused;
+  }
   const text = serializeWorld(world);
   if (bannedHits(text, banned).length > 0) {
     deps.err(`${values.world} uses a word the project keeps out; nothing was exported`);
@@ -1544,6 +1603,222 @@ async function cmdExport(args: string[], deps: CliDeps, banned: RegExp[]): Promi
   return EXIT.ok;
 }
 
+/** A Cloudflare or environment failure, in one line (cf-api masks ids in its own messages). */
+function cfLine(e: unknown): string {
+  return `Cloudflare: ${e instanceof Error ? e.message : String(e)}`;
+}
+
+async function cmdWitness(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {
+  const { values, positionals } = parse({
+    args,
+    allowPositionals: true,
+    options: {
+      stage: { type: "string" },
+      world: { type: "string", default: "world/world.json" },
+      "max-credits": { type: "string" },
+      yes: { type: "boolean", default: false },
+    },
+  });
+  const rowId = positionals[0];
+  if (rowId === undefined || positionals.length > 1 || !VISITOR_ID.test(rowId)) {
+    deps.err(USAGE);
+    return EXIT.usage;
+  }
+  const stage = STAGES.find((s) => s === values.stage);
+  if (stage === undefined) {
+    deps.err("--stage must be staging or production");
+    return EXIT.usage;
+  }
+  const maxCredits = maxCreditsArg(values["max-credits"]);
+  if (maxCredits === null) {
+    deps.err("--max-credits must be a positive number");
+    return EXIT.usage;
+  }
+  const worldPath = resolve(deps.cwd, values.world);
+  if (!existsSync(worldPath)) {
+    deps.err(`no world at ${values.world}`);
+    return EXIT.failed;
+  }
+  let world = await loadWorld(worldPath);
+  const logPath = resolve(deps.cwd, WITNESS_LOG);
+  let pending;
+  try {
+    pending = pendingFor(logPath, stage, rowId);
+  } catch (e) {
+    deps.err(e instanceof Error ? e.message : String(e));
+    return EXIT.failed;
+  }
+  // A run that stopped after the arbiter's answer: the node is in the world already.
+  let node: Node | undefined;
+  if (pending !== null) {
+    node = world.nodes.find((n) => n.id === pending.node);
+    if (node === undefined) {
+      deps.err(`${WITNESS_LOG} says ${rowId} became ${pending.node}, but ${values.world} has no such node; nothing was done`);
+      return EXIT.failed;
+    }
+  } else if (!deps.interactive) {
+    deps.err("readback needs a terminal; engine witness is take only");
+    return EXIT.usage;
+  }
+  const todo: LaneName[] = node === undefined ? [...LANES] : LANES.filter((l) => node?.lanes[l].final === undefined);
+  const est = todo.reduce((sum, l) => sum + videoCredits(RENDER_MODEL, secondsFor("final", l)), 0);
+  if (node === undefined) {
+    deps.out(
+      `engine witness: one paid arbiter call (${ARBITER_MODEL}), about ${usd(1)}; worst case ${CALLS_PER_ANSWER_WORST} calls, about ${usd(CALLS_PER_ANSWER_WORST)}; then both finals.`,
+    );
+  } else {
+    deps.out(`engine witness: ${rowId} is already ${node.id} in the world (a run stopped part-way); no arbiter call, ${todo.length === 0 ? "no render" : `render ${todo.join(" + ")}`}.`);
+  }
+  const log = spendOrNull(deps);
+  if (log === null) return EXIT.refused;
+  try {
+    requireYes(
+      { yes: values.yes, maxCredits, spent: log.spent, hardStop: HARD_STOP_CREDITS },
+      est,
+      `witness ${rowId} (${stage}: finals ${todo.length === 0 ? "already rendered" : todo.map((l) => `${l} ${secondsFor("final", l)} s`).join(" + ")}, ${RENDER_MODEL})`,
+      deps.err,
+    );
+  } catch (e) {
+    if (e instanceof SpendRefused) return EXIT.refused;
+    throw e;
+  }
+  // From here the room's D1 is read, and only the row asked for.
+  let cf: Cf;
+  let dbId: string;
+  let row: PromotableRow | null;
+  try {
+    if (deps.cf === undefined) throw new Error("no Cloudflare client");
+    cf = deps.cf();
+    dbId = await d1IdFor(cf, stage);
+    row = await fetchRow(cf, dbId, rowId);
+  } catch (e) {
+    deps.err(cfLine(e));
+    return EXIT.failed;
+  }
+  const why = refusalFor(row, rowId, stage);
+  if (why !== null || row === null) {
+    deps.err(why ?? `${rowId} is not in the ${stage} room.`);
+    return EXIT.failed;
+  }
+  let branchName = ROOM_BRANCH;
+  if (node === undefined) {
+    let wish: Wish;
+    try {
+      wish = wishOf(row);
+    } catch (e) {
+      deps.err(e instanceof Error ? e.message : String(e));
+      return EXIT.failed;
+    }
+    if (wishIsBanned(wish, banned)) {
+      deps.err(new WishBanned().message);
+      return EXIT.usage;
+    }
+    // The canonical branch is found by its name, never by an assumed id. It is opened here, in memory, and saved only
+    // with the taken wish, so a declined readback leaves world.json exactly as it was.
+    let room = world.branches.find((b) => b.name === ROOM_BRANCH);
+    if (room === undefined) {
+      if (!world.nodes.some((n) => n.id === ROOM_FROM)) {
+        deps.err(`no node ${ROOM_FROM} to open the "${ROOM_BRANCH}" branch from`);
+        return EXIT.failed;
+      }
+      const opened = addBranch(world, { name: ROOM_BRANCH, from: ROOM_FROM });
+      world = opened.world;
+      room = opened.branch;
+      deps.out(`branch ${room.id} "${ROOM_BRANCH}" will open at ${ROOM_FROM}`);
+    }
+    const roomId = room.id;
+    let frame: LoadedFrame;
+    try {
+      frame = await startFrame(deps, world, roomId);
+    } catch (e) {
+      if (!(e instanceof PlanError || e instanceof FrameError)) throw e;
+      deps.err(e.message);
+      return e instanceof PlanError ? EXIT.usage : EXIT.failed;
+    }
+    const laws = loadLaws();
+    const client = deps.client();
+    const callsPath = resolve(deps.cwd, "runs/arbiter-calls.jsonl");
+    try {
+      openForAppend(resolve(deps.cwd, "runs"), [callsPath, logPath]);
+    } catch (e) {
+      deps.err(`cannot write the run log in runs (${errnoCode(e)})`);
+      return EXIT.failed;
+    }
+    try {
+      const w = await witness(
+        "readback",
+        () =>
+          callArbiter(client, arbiterRequest(world, roomId, wish, "readback", frame.frame), {
+            laws,
+            banned,
+            onCall: (r) => appendJsonl(callsPath, maskDeep({ label: "witness", row: rowId, ...frameRecord(frame), ...r }, banned)),
+          }),
+        { now: deps.now, confirm: (out) => deps.confirm(wish, out) },
+      );
+      // A promoted wish is a visitor's, and the canonical world goes public: source visitor, and no email hash.
+      const applied = apply(world, { branch: roomId, wish, arbiter: w.out, stamps: w.stamps, source: "visitor" });
+      world = applied.world;
+      node = applied.node;
+      branchName = applied.branch.name;
+      await saveWorld(worldPath, world);
+      appendJsonl(logPath, { event: "witnessed", stage, row: rowId, node: node.id, branch: applied.branch.id });
+      const a = w.out;
+      deps.out(`Verdict: ${a.verdict}${a.contradicts ? ` (contradicts ${a.contradicts})` : ""} -> node ${node.id} on ${applied.branch.id}`);
+      if (applied.branch.id !== roomId) {
+        deps.err(`note: the arbiter read this wish as a contradiction, so ${node.id} opened ${applied.branch.id} from the head of "${ROOM_BRANCH}" and is not on it.`);
+      }
+      deps.out(`Grant at ${w.stamps.t_grant}: ${a.grant.text}`);
+      deps.out(`Price at ${w.stamps.t_price}: ${a.price.text} (taken from "${a.price.taken_from}", ${a.debt.kind})`);
+      deps.out(totalsLine(world, applied.branch.id));
+    } catch (e) {
+      if (e instanceof ArbiterDeclined || e instanceof ArbiterInvalid || e instanceof WitnessClosed) {
+        deps.err(`${e.message}; ${rowId} is untouched and world.json is unchanged`);
+        return EXIT.failed;
+      }
+      if (e instanceof WishBanned) {
+        deps.err(e.message);
+        return EXIT.usage;
+      }
+      throw e;
+    }
+  } else {
+    branchName = world.branches.find((b) => b.id === node?.branch)?.name ?? node.branch;
+  }
+  // Finals on both lanes, through the render path and its spend gate (the gate above already took the hard stop).
+  if (todo.length > 0) {
+    const code = await cmdRender(
+      [node.id, "--final", "--lane", todo.length === 2 ? "both" : (todo[0] as LaneName), "--world", worldPath, "--max-credits", String(maxCredits), "--yes"],
+      deps,
+      banned,
+    );
+    if (code !== EXIT.ok) {
+      deps.err(`witness stopped: ${node.id} is in the world but its finals are not all rendered, and ${rowId} is not marked. Fix the cause and run the same command again: it asks and spends nothing twice.`);
+      return code;
+    }
+  }
+  try {
+    await markPromoted(cf, dbId, rowId, node.id);
+  } catch (e) {
+    deps.err(e instanceof MarkRefused ? e.message : cfLine(e));
+    deps.err(`${rowId} is NOT marked promoted in ${stage}. The finals are rendered and ${node.id} is in the world: run the same command again to mark it (it asks and spends nothing).`);
+    return EXIT.failed;
+  }
+  appendJsonl(logPath, { event: "marked", stage, row: rowId, node: node.id });
+  deps.out(`${rowId} is promoted as ${node.id} (${stage}'s D1 says so).`);
+  const exported = await cmdExport(["--world", worldPath, "--out", "web/.world-export"], deps, banned);
+  if (exported !== EXIT.ok) {
+    deps.err(`${rowId} is promoted as ${node.id}, but the export failed: fix the cause, then run engine export --out web/.world-export`);
+    return exported;
+  }
+  deps.out("");
+  deps.out(`Next, for Aaron (${node.id} is on "${branchName}"):`);
+  deps.out(`  1. Mirror the new finals: uv run --with boto3 python tools/media.py plan, then, under the R2 env, tools/media.py upload and tools/media.py manifest`);
+  deps.out("  2. Rebuild web/src/data/world.json and the stills: npm run world -w web");
+  deps.out(`  3. Deploy: web/tools/deploy-staging.sh, check, then GO_LIVE=yes web/tools/deploy-production.sh (${D1_NAMES[stage]} is already marked)`);
+  deps.out("  The runbook is in README.md, \"Promoting a wish\".");
+  return EXIT.ok;
+}
+
 export async function main(argv: string[], deps: CliDeps): Promise<number> {
   const [cmd, ...rest] = argv;
   // The paid commands, and export (the public copy of the world), need the banned list.
@@ -1553,7 +1828,8 @@ export async function main(argv: string[], deps: CliDeps): Promise<number> {
     cmd === "rewish" ||
     cmd === "render" ||
     cmd === "eval" ||
-    cmd === "export";
+    cmd === "export" ||
+    cmd === "witness";
   let banned: RegExp[] = [];
   if (needsList) {
     // Loaded once, before the --yes check: no paid command runs without the list.
@@ -1573,6 +1849,8 @@ export async function main(argv: string[], deps: CliDeps): Promise<number> {
     if (cmd === "render") return await cmdRender(rest, deps, banned);
     if (cmd === "eval") return await cmdEval(rest, deps, banned);
     if (cmd === "export") return await cmdExport(rest, deps, banned);
+    if (cmd === "branch") return await cmdBranch(rest, deps);
+    if (cmd === "witness") return await cmdWitness(rest, deps, banned);
   } catch (e) {
     if (!(e instanceof UsageError)) throw e;
     deps.err(e.message);
@@ -1618,6 +1896,7 @@ if (entry !== undefined && import.meta.url === pathToFileURL(entry).href) {
     interactive: process.stdin.isTTY === true,
     runway: () => runwaySdk(),
     download: (url, dest) => downloadTo(url, dest),
+    cf: () => cfFromEnv(),
   }).then(
     (code) => {
       process.exitCode = code;
