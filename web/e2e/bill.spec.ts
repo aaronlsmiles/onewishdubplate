@@ -1,10 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
-import type { World } from '@owd/engine/schema';
 import { ledgerAt } from '../src/lib/facts';
-
-// Read from disk: Playwright's loader does not take the JSON import that src/lib/world.ts uses.
-const world = JSON.parse(readFileSync(new URL('../src/data/world.json', import.meta.url), 'utf8')) as World;
+import { expect, test, world } from './helpers';
 
 const num = (s: string | null) => Number((s ?? '').replace(/,/g, ''));
 
@@ -34,7 +29,7 @@ test('Opens owing appears on n006, n008 and n009 only, with the parent branch’
     const owing = page.locator(`[data-bill] [data-for="${n.id}"] [data-owing]`);
     if ((await owing.count()) === 0) continue;
     seen.push(n.id);
-    const b = world.branches.find((x: { id: string }) => x.id === n.branch)!;
+    const b = world.branches.find((x) => x.id === n.branch)!;
     const from = world.nodes.find((x) => x.id === b.from_node)!;
     const expected = ledgerAt(world, from.branch, from.id);
     for (const key of ['wishes', 'standing', 'charge_wishes', 'credits'] as const) {

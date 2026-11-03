@@ -1,12 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
-import type { World } from '@owd/engine/schema';
+import type { Page } from '@playwright/test';
+import { expect, test, world } from './helpers';
 
-const world = JSON.parse(readFileSync(new URL('../src/data/world.json', import.meta.url), 'utf8')) as World;
-const tab = (page: import('@playwright/test').Page) => page.locator('svg.tab-svg:visible');
-const selectedId = (page: import('@playwright/test').Page) => page.locator('svg.tab-svg:visible [aria-pressed="true"]').getAttribute('data-node');
+const tab = (page: Page) => page.locator('svg.tab-svg:visible');
+const selectedId = (page: Page) => page.locator('svg.tab-svg:visible [aria-pressed="true"]').getAttribute('data-node');
 
-function watch(page: import('@playwright/test').Page): string[] {
+function watch(page: Page): string[] {
   const errors: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -52,12 +50,61 @@ test('every wish is selectable by keyboard alone', async ({ page }) => {
   await key('End'); await pick('n010');
 });
 
+test('the Tab key reaches the tab, on the selected wish, and leaves it again', async ({ page }) => {
+  await page.goto('/');
+  let reached = false;
+  for (let i = 0; i < 12 && !reached; i += 1) {
+    await page.keyboard.press('Tab');
+    reached = await page.evaluate(() => !!document.activeElement?.closest('svg.tab-svg') && document.activeElement?.hasAttribute('data-node') === true);
+  }
+  expect(reached).toBe(true);
+  expect(await page.evaluate(() => (document.activeElement as HTMLElement).dataset.node)).toBe('n010');
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => !!document.activeElement?.closest('svg.tab-svg'))).toBe(false);
+});
+
+/** Sample the selected wish's loop and report any point inside a text box of the visible tab. */
+function loopCrossings(page: Page, id: string) {
+  return page.evaluate((id) => {
+    const visible = [...document.querySelectorAll('svg.tab-svg')].find((s) => getComputedStyle(s).display !== 'none') as SVGSVGElement;
+    const loop = visible.querySelector(`[data-node="${id}"] path.loop`) as SVGPathElement;
+    const boxes = [...visible.querySelectorAll('text')].map((t) => t.getBBox());
+    const hits: string[] = [];
+    const total = loop.getTotalLength();
+    for (let i = 0; i <= 200; i += 1) {
+      const p = loop.getPointAtLength((total * i) / 200);
+      for (const b of boxes) if (p.x >= b.x - 1 && p.x <= b.x + b.width + 1 && p.y >= b.y - 1 && p.y <= b.y + b.height + 1) hits.push(`${p.x.toFixed(0)},${p.y.toFixed(0)}`);
+    }
+    return hits;
+  }, id);
+}
+
+test('the selection loop never crosses text, whichever wish is selected and at every tab width', async ({ page }, info) => {
+  const widths = info.project.name === 'phone' ? [390] : [1440, 1024, 900, 700];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    for (const n of world.nodes) {
+      await tab(page).locator(`[data-node="${n.id}"]`).click();
+      expect(await loopCrossings(page, n.id), `${n.id} at ${width}`).toEqual([]);
+    }
+  }
+});
+
 test('?plain=1 survives selection changes', async ({ page }) => {
   await page.goto('/?plain=1');
   await tab(page).locator('[data-node="n004"]').click();
   expect(new URL(page.url()).search).toBe('?plain=1&w=n004');
   await page.reload();
   expect(await selectedId(page)).toBe('n004');
+});
+
+test('a link to a wish paints that wish before any script runs', async ({ page }) => {
+  await page.route('**/_astro/**', (r) => (r.request().url().endsWith('.js') ? r.abort() : r.continue()));
+  await page.goto('/?w=n003');
+  expect(await selectedId(page)).toBe('n003');
+  await expect(page.locator('.wish-head [data-for]:visible h2')).toHaveText("Light the trains' lamps, for one night.");
+  await expect(page.locator('video[data-clip="wished"]')).toHaveAttribute('src', /n003-wished/);
 });
 
 test('the page never scrolls sideways, whichever wish is open', async ({ page }) => {
@@ -68,7 +115,7 @@ test('the page never scrolls sideways, whichever wish is open', async ({ page })
   }
 });
 
-test('Play the chain plays the trunk in order, and Escape stops it', async ({ page }) => {
+test('Play the chain plays the trunk in order, and pressing it again stops it', async ({ page }) => {
   test.setTimeout(60_000);
   const errors = watch(page);
   await page.goto('/');
@@ -79,10 +126,72 @@ test('Play the chain plays the trunk in order, and Escape stops it', async ({ pa
   await expect(button).toHaveText('Stop the chain');
   expect(await selectedId(page)).toBe('n001');
   await expect.poll(() => selectedId(page), { timeout: 30_000 }).toBe('n002');
-  await page.keyboard.press('Escape');
+  await button.click();
   await expect(button).toHaveText('Play the chain');
   expect(await page.evaluate(() => [...document.querySelectorAll('video')].every((v) => v.paused))).toBe(true);
+  // And Escape stops it too.
+  await button.click();
+  await expect(button).toHaveText('Stop the chain');
+  await page.keyboard.press('Escape');
+  await expect(button).toHaveText('Play the chain');
   expect(errors).toEqual([]);
+});
+
+test.describe('layout by width', () => {
+  test('1440: the wish starts on the first screen, and the tab is about 440 px tall', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'desktop only');
+    await page.goto('/');
+    const tabBox = (await page.locator('.tab').boundingBox())!;
+    expect(tabBox.height).toBeLessThanOrEqual(460);
+    const h2 = (await page.locator('.wish-head [data-for]:visible h2').boundingBox())!;
+    const clips = (await page.locator('.clips video').first().boundingBox())!;
+    expect(h2.y + h2.height).toBeLessThan(900);
+    expect(clips.y).toBeLessThan(900 - 100);
+    // Two rows of two end together.
+    const bottom = async (sel: string) => (await page.locator(sel).boundingBox())!.y + (await page.locator(sel).boundingBox())!.height;
+    expect(Math.abs((await bottom('.reading')) - (await bottom('.provenance')))).toBeLessThanOrEqual(2);
+  });
+
+  test('1024: the tab and the wish sit side by side; 768: they stack; no dead strip, no sideways scroll', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'sets its own viewports');
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.goto('/');
+    const t = (await page.locator('.tab').boundingBox())!;
+    const p = (await page.locator('.player').boundingBox())!;
+    expect(p.x).toBeGreaterThanOrEqual(t.x + t.width);
+    expect(Math.abs(p.x + p.width - (1024 - 24))).toBeLessThanOrEqual(2); // the wish reaches the right-hand margin
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    await page.setViewportSize({ width: 768, height: 900 });
+    const t2 = (await page.locator('.tab').boundingBox())!;
+    const p2 = (await page.locator('.player').boundingBox())!;
+    expect(p2.y).toBeGreaterThanOrEqual(t2.y + t2.height);
+    expect(p2.width).toBeGreaterThan(660);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    // The visible SVG is drawn at its own width, not scaled down.
+    const scale = await page.evaluate(() => {
+      const s = [...document.querySelectorAll('svg.tab-svg')].find((x) => getComputedStyle(x).display !== 'none') as SVGSVGElement;
+      return s.getBoundingClientRect().width / Number(s.getAttribute('width'));
+    });
+    expect(scale).toBeGreaterThanOrEqual(0.99);
+  });
+
+  test('1440 and 390: the tab is drawn at its own size', async ({ page }) => {
+    await page.goto('/');
+    const scale = await page.evaluate(() => {
+      const s = [...document.querySelectorAll('svg.tab-svg')].find((x) => getComputedStyle(x).display !== 'none') as SVGSVGElement;
+      return s.getBoundingClientRect().width / Number(s.getAttribute('width'));
+    });
+    expect(scale).toBeGreaterThanOrEqual(0.99);
+  });
+});
+
+test('the standing prices in the bill are controls that select their wish', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-bill] [data-for]:visible [data-select="n004"]').click();
+  expect(await selectedId(page)).toBe('n004');
+  // One line each: the row is no taller than a control.
+  const heights = await page.locator('[data-bill] [data-for]:visible .standing li').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+  for (const h of heights) expect(h).toBeLessThanOrEqual(46);
 });
 
 test('on a phone, choosing a wish scrolls to it and the way back is offered', async ({ page }, info) => {

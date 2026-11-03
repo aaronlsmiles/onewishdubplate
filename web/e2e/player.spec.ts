@@ -1,15 +1,14 @@
-import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test, world } from './helpers';
 
-const world = JSON.parse(readFileSync(new URL('../src/data/world.json', import.meta.url), 'utf8'));
-const atSeconds = (id: string): number => world.nodes.find((n: { id: string }) => n.id === id).arbiter.price.at_seconds;
+const FRAME = 1 / 24;
+const atSeconds = (id: string): number => world.nodes.find((n) => n.id === id)!.arbiter.price.at_seconds;
 
-async function ready(page: import('@playwright/test').Page) {
+async function ready(page: Page) {
   await page.goto('/');
   await page.waitForFunction(() => [...document.querySelectorAll('video')].every((v) => v.readyState >= 1), null, { timeout: 30_000 });
 }
-const times = (page: import('@playwright/test').Page) =>
-  page.evaluate(() => [...document.querySelectorAll('video')].map((v) => v.currentTime));
+const times = (page: Page) => page.evaluate(() => [...document.querySelectorAll('video')].map((v) => v.currentTime));
 
 test('both clips start at 0 together and the gold tick sits at price.at_seconds', async ({ page }) => {
   await ready(page);
@@ -27,40 +26,78 @@ test('both clips start at 0 together and the gold tick sits at price.at_seconds'
 
 test('playing keeps the bill with the promise, fills the tick at the price and flashes that wish on the tab', async ({ page }) => {
   await ready(page);
+  // Watch for the flash class on n010's price line, and for the event.
+  await page.evaluate(() => {
+    (window as unknown as { flashed: boolean }).flashed = false;
+    for (const el of document.querySelectorAll('path.price[data-price-of="n010"]')) {
+      new MutationObserver(() => { if ((el as Element).classList.contains('is-flash')) (window as unknown as { flashed: boolean }).flashed = true; }).observe(el, { attributes: true, attributeFilter: ['class'] });
+    }
+  });
   const taken = page.evaluate(() => new Promise<string>((res) => document.addEventListener('owd:price-taken', (e) => res((e as CustomEvent).detail.node), { once: true })));
   await page.locator('[data-play]').click();
   expect(await taken).toBe('n010');
   await expect(page.locator('[data-tick]')).toHaveClass(/is-taken/);
-  const [a, b] = await times(page);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { flashed: boolean }).flashed)).toBe(true);
+  // The bill follows the promise to within a frame (plus a little for the two decoders being read at different instants).
+  for (let i = 0; i < 3; i += 1) {
+    const [a, b] = await times(page);
+    expect(Math.abs(a! - b!)).toBeLessThanOrEqual(FRAME + 0.02);
+    await page.waitForTimeout(250);
+  }
+  const [a] = await times(page);
   expect(a).toBeGreaterThanOrEqual(atSeconds('n010') - 0.05);
-  expect(Math.abs(a! - b!)).toBeLessThan(0.2);
   await page.locator('[data-play]').click(); // pause
   await expect(page.locator('[data-play]')).toHaveText('Play');
 });
 
-test('keys: Space plays and pauses, comma and full stop step a frame, Home restarts', async ({ page }) => {
+test('keys act inside the player only: comma and full stop step a frame, Space plays and pauses, Home restarts', async ({ page }) => {
   await ready(page);
-  await page.locator('[data-play]').focus();
-  await page.locator('body').click({ position: { x: 5, y: 300 } });
+  // Focus elsewhere: Space does not play, and the page keeps it.
+  await page.locator('h1').evaluate((el) => { el.setAttribute('tabindex', '-1'); (el as HTMLElement).focus(); });
+  await page.keyboard.press('Space');
+  await expect(page.locator('[data-play]')).toHaveText('Play');
   await page.keyboard.press('.');
-  const [a] = await times(page);
-  expect(a).toBeCloseTo(1 / 24, 1);
+  expect(await times(page)).toEqual([0, 0]);
+  // Focus inside the player.
+  await page.locator('.wish-head h2:visible').evaluate((el) => { el.setAttribute('tabindex', '-1'); (el as HTMLElement).focus(); });
+  await page.keyboard.press('.');
+  expect((await times(page))[0]).toBeCloseTo(FRAME, 3);
   await page.keyboard.press('.');
   await page.keyboard.press(',');
-  expect((await times(page))[0]).toBeCloseTo(1 / 24, 1);
+  expect((await times(page))[0]).toBeCloseTo(FRAME, 3);
   await page.keyboard.press('Space');
   await expect(page.locator('[data-play]')).toHaveText('Pause');
   await page.keyboard.press('Space');
   await expect(page.locator('[data-play]')).toHaveText('Play');
   await page.keyboard.press('Home');
   expect(await times(page)).toEqual([0, 0]);
+  // The range input carries the position for assistive technology, and the readout is not a live region.
+  await expect(page.locator('[data-scrub]')).toHaveAttribute('aria-valuetext', /^0\.0 s of \d\.\d s$/);
+  expect(await page.locator('[data-time]').evaluate((el) => el.tagName)).toBe('SPAN');
 });
 
 test('choosing another wish loads its pair at 0', async ({ page }) => {
   await ready(page);
-  await page.locator('svg:visible [data-node="n003"]').click();
+  await page.locator('svg.tab-svg:visible [data-node="n003"]').click();
   await expect(page.locator('video[data-clip="wished"]')).toHaveAttribute('src', /n003-wished-final-0\.mp4$/);
   await expect(page.locator('video[data-clip="billed"]')).toHaveAttribute('src', /n003-billed-final-0\.mp4$/);
   await expect(page.getByRole('heading', { level: 2, name: 'Light the trains\' lamps, for one night.' })).toBeVisible();
   expect(await times(page)).toEqual([0, 0]);
+});
+
+test('a clip that will not load says so in one line and Play is off', async ({ page }) => {
+  await page.route('https://media.studionephele.com/**', (r) => r.abort());
+  await page.goto('/');
+  await expect(page.locator('[data-error]')).toBeVisible();
+  await expect(page.locator('[data-play]')).toBeDisabled();
+});
+
+test.describe('without script', () => {
+  test.use({ javaScriptEnabled: false });
+  test('the clips keep their native controls and the scripted controls stay hidden', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('video[data-clip="wished"]')).toHaveAttribute('controls', '');
+    await expect(page.locator('video[data-clip="billed"]')).toHaveAttribute('controls', '');
+    for (const sel of ['[data-play]', '[data-scrub]', '[data-time]', '[data-keys-note]']) await expect(page.locator(sel)).toBeHidden();
+  });
 });

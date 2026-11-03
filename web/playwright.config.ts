@@ -4,7 +4,8 @@ export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
   reporter: 'list',
-  use: { baseURL: 'http://localhost:4322' },
+  // Reduced motion: scrolling to a chosen wish is instant, so a click never chases a page that is still moving.
+  use: { baseURL: 'http://localhost:4322', reducedMotion: 'reduce' },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
     { name: 'phone', use: { viewport: { width: 390, height: 844 } } },

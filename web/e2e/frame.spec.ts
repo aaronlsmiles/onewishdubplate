@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './helpers';
 
 test('the frame loads clean, fits the viewport and switches theme', async ({ page }) => {
   const errors: string[] = [];
@@ -12,15 +12,19 @@ test('the frame loads clean, fits the viewport and switches theme', async ({ pag
   expect(overflow).toBeLessThanOrEqual(0);
 
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.screenshot({ path: `shots/${test.info().project.name}-light.png`, fullPage: true });
-
   const toggle = page.locator('[data-theme-toggle]');
   await expect(toggle).toBeVisible();
   await toggle.click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await toggle.click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-
-  await page.screenshot({ path: `shots/${test.info().project.name}.png`, fullPage: true });
   expect(errors).toEqual([]);
+});
+
+test('the top bar sits on the same column as the page', async ({ page }) => {
+  await page.goto('/');
+  const left = (sel: string) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().left);
+  const right = (sel: string) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().right);
+  expect(Math.abs((await left('.brand')) - (await left('h1')))).toBeLessThanOrEqual(1);
+  expect(Math.abs((await right('[data-theme-toggle]')) - (await right('.tab')))).toBeLessThanOrEqual(1);
 });
