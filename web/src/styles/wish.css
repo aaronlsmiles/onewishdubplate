@@ -96,8 +96,8 @@
 .back { display: none; color: var(--muted); font-size: 12px; margin-bottom: 8px; width: fit-content; }
 @media (max-width: 959px) { .back { display: inline-block; padding: 8px 0; } }
 .provenance th.num, .provenance td.num { text-align: right; padding-right: 20px; }
-/* Stacked, the label column and the values all start at the left (a numeric cell is right-aligned only in the wide table). */
-@container (max-width: 640px) { .provenance td.num, .provenance th.num { padding-right: 0; text-align: left; } }
+/* Stacked, the label column starts at the left (the numbers keep to the right). */
+@container (max-width: 640px) { .provenance td.num { padding-right: 0; } .provenance td::before, .provenance th[scope="row"]::before { text-align: left; } }
 @media (max-width: 640px) { .standing .pick { min-height: 44px; } }
 /* Below 640 px a standing price gets two lines, not one (the full text stays in the title and the DOM). */
 @media (max-width: 640px) {

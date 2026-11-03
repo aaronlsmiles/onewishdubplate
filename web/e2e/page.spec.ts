@@ -232,9 +232,9 @@ for (const plain of [false, true]) {
   }
 }
 
-test('provenance stacked: the label column and the values start at the left', async ({ page }) => {
+test('provenance stacked: the label column starts at the left, the numbers keep to the right', async ({ page }) => {
   await page.goto('/');
-  const aligns = await page.locator('[data-provenance] [data-for]:visible td.num').evaluateAll((els) => els.map((e) => getComputedStyle(e).textAlign));
-  expect(aligns.length).toBeGreaterThan(0);
-  for (const a of aligns) expect(['left', 'start']).toContain(a);
+  const cells = await page.locator('[data-provenance] [data-for]:visible td.num').evaluateAll((els) => els.map((e) => ({ label: getComputedStyle(e, '::before').textAlign, value: getComputedStyle(e).textAlign })));
+  expect(cells.length).toBeGreaterThan(0);
+  for (const c of cells) { expect(['left', 'start']).toContain(c.label); expect(['right', 'end']).toContain(c.value); }
 });
