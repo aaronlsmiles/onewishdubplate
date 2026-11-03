@@ -795,6 +795,45 @@ describe('the room pass', () => {
   });
 });
 
+describe('one bad row', () => {
+  it('is skipped in the replay and logged by id; the room, the page data and the next take keep working', async () => {
+    const h = harness();
+    await reading(h, wish('Let snow fall.'));
+    await take(h, 'v001');
+    // A row that no longer parses (a bug, or a schema that moved on).
+    h.db.raw.exec(`UPDATE visitor_nodes SET arbiter_json = '{"verdict":"ok"}', status = 'done' WHERE id = 'v001'`);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const rm = await room(h, B);
+    expect(rm.status).toBe(200);
+    expect(rm.body.visitors).toEqual([]);
+    expect(rm.body.ledger).toEqual(engineLedger(canonical, 'trunk'));
+    expect(warn).toHaveBeenCalledWith('room', 'row skipped in the replay', 'v001');
+    // A reading still works, on the lane as it replays, and records the real head so its take is fresh.
+    const r = await reading(h, wish('Let rain fall.'), B);
+    expect(r.body).toMatchObject({ ok: true, id: 'v002' });
+    expect((await getRow(h.db, 'v002'))?.lane_head_seq).toBe(1);
+    expect((await take(h, 'v002', B)).status).toBe(200);
+    warn.mockRestore();
+  });
+
+  it('a row apply() refuses is left out, and the rows after it still land', async () => {
+    const h = harness();
+    await reading(h, wish('Let snow fall.'));
+    await take(h, 'v001');
+    await reading(h, wish('Let rain fall.'), B);
+    await take(h, 'v002', B);
+    // v001 parses, but its stamp cannot be made from what is stored: applying it throws.
+    h.db.raw.exec(`UPDATE visitor_nodes SET witnessed_at = 'not a time' WHERE id = 'v001'`);
+    for (const id of ['v001', 'v002']) h.db.raw.exec(`UPDATE visitor_nodes SET status = 'done', wished_status = 'failed', billed_status = 'failed' WHERE id = '${id}'`);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const rm = await room(h);
+    expect(rm.status).toBe(200);
+    expect((rm.body.visitors as { id: string }[]).map((v) => v.id)).toEqual(['v002']);
+    expect(warn).toHaveBeenCalledWith('room', 'row skipped in the replay', 'v001');
+    warn.mockRestore();
+  });
+});
+
 describe('promotion', () => {
   it('keeps a promoted wish in the lane, with the canonical node it became', async () => {
     const h = harness();

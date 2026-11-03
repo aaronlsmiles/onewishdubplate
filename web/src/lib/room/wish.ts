@@ -22,7 +22,7 @@ import { acceptableJson, readBody } from './origin';
 import { RunwayCallError, type RoomRunway } from './runway';
 import { isR2, startFrame, storeClip, type FixedLength, type R2Like } from './store';
 import { MESSAGES, visitorDayLine, type ErrorCode } from './messages';
-import { ledger, roomClipUrl, roomWorld, ROOM_KEY_PREFIX, ROOM_START, standingGrants, laneBranch, visitorFromRow, type RoomWorld } from './world';
+import { ledger, roomClipUrl, roomWorldFromRows, ROOM_KEY_PREFIX, ROOM_START, standingGrants, laneBranch, type RoomWorld } from './world';
 
 // ---- Messages -------------------------------------------------------------------------------------------------
 
@@ -153,7 +153,16 @@ const leftToday = async (db: D1Like, caps: Caps, hash: string, now: number): Pro
  *  freshness a reading records is exactly the lane the arbiter was shown. */
 async function snapshot(db: D1Like, world: World): Promise<{ rw: RoomWorld; headSeq: number }> {
   const rows = await takenRows(db);
-  return { rw: roomWorld(world, rows.map(visitorFromRow)), headSeq: rows.at(-1)?.seq ?? 0 };
+  // The head is the last taken seq, skipped rows included: it is what the take's freshness check compares in SQL.
+  return { rw: replay(world, rows), headSeq: rows.at(-1)?.seq ?? 0 };
+}
+
+/** The room's world from the lane's rows, with any row that could not be replayed logged by id (a bug, not the
+ *  visitor's doing) and left out. */
+function replay(world: World, rows: readonly VisitorRow[]): RoomWorld {
+  const rw = roomWorldFromRows(world, rows);
+  for (const id of rw.skipped) console.warn('room', 'row skipped in the replay', id);
+  return rw;
 }
 
 // ---- POST /api/reading ----------------------------------------------------------------------------------------
@@ -609,7 +618,17 @@ export interface RoomData {
 /** The api's body, from the pieces. */
 function payloadOf(d: WishDeps, rw: RoomWorld, rows: VisitorRow[], mine: VisitorRow | null, left: number, caps: Caps) {
   const node = (id: string) => rw.world.nodes.find((n) => n.id === id);
-  const shown = rows.filter((r) => r.status === 'done' || r.status === 'promoted');
+  const placed = new Set(rw.visitors.map((v) => v.id));
+  const shown = rows.filter((r) => (r.status === 'done' || r.status === 'promoted') && placed.has(r.id));
+  const own = (r: VisitorRow | null) => {
+    if (!r || !['read', 'taken', 'rendering'].includes(r.status)) return null;
+    try {
+      return rowView(r, node(r.id)?.branch, node(r.id)?.parent ?? null);
+    } catch {
+      console.warn('room', 'row unreadable', r.id);
+      return null;
+    }
+  };
   return {
     ok: true as const,
     open: openRoom(d) !== null,
@@ -623,7 +642,7 @@ function payloadOf(d: WishDeps, rw: RoomWorld, rows: VisitorRow[], mine: Visitor
     left,
     per_day: caps.readingsVisitor,
     // The visitor's own unfinished row, so the page can pick up where they were (a reading to take, drafts rendering).
-    mine: mine && ['read', 'taken', 'rendering'].includes(mine.status) ? rowView(mine, node(mine.id)?.branch, node(mine.id)?.parent ?? null) : null,
+    mine: own(mine),
   };
 }
 
@@ -632,7 +651,7 @@ export async function roomData(viewer: Viewer, d: WishDeps): Promise<RoomData | 
   if (!db) return null;
   const caps = capsFromEnv(d.env);
   const rows = await takenRows(db);
-  const rw = roomWorld(d.world, rows.map(visitorFromRow));
+  const rw = replay(d.world, rows);
   const latest = await latestRowFor(db, viewer.emailHash);
   // Anyone's drafts move on after this response, so the page never waits on Runway.
   d.waitUntil?.(roomPass(d).catch((err: unknown) => warn('pass', err)));

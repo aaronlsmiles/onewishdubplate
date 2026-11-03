@@ -62,6 +62,8 @@ export interface RoomWorld {
   lane: string;
   /** The visitor nodes in seq order, with the branch each landed on. */
   visitors: { id: string; branch: string }[];
+  /** Rows left out of the replay because they could not be read or applied: a bug, which must not take the room down. */
+  skipped: string[];
 }
 
 /** The draft a lane counts: a probe clip carrying the lane's credits (so the engine's ledger counts them) and, once it
@@ -84,7 +86,7 @@ function draft(v: VisitorWish, lane: LaneName, frameIn: string): Lane {
 }
 
 /** The canonical world with the visitor wishes replayed, in seq order. Deterministic: the same rows give the same world. */
-export function roomWorld(canonical: World, visitors: readonly VisitorWish[]): RoomWorld {
+export function roomWorld(canonical: World, visitors: readonly VisitorWish[], unread: readonly string[] = []): RoomWorld {
   const start = head(canonical, ROOM_START_BRANCH);
   // The lane hangs off n010 on the trunk. If the trunk ever grows past it, the room needs its own branch from n010,
   // which is a decision, not something to guess here.
@@ -94,15 +96,23 @@ export function roomWorld(canonical: World, visitors: readonly VisitorWish[]): R
   let lane = ROOM_START_BRANCH;
   let forks = 0;
   const placed: { id: string; branch: string }[] = [];
+  const skipped = [...unread];
   for (const v of [...visitors].sort((a, b) => a.seq - b.seq)) {
     // A visitor fork is vb1, vb2, ... in replay order. The canonical world's own branch ids (b1, b2, ..., and the
     // "Room" branch a promotion adds) are counted on a different series, so a promotion can never renumber one.
     const fork = v.arbiter.verdict === 'fork';
+    let r;
+    try {
+      r = apply(world, {
+        branch: lane, wish: v.wish, arbiter: v.arbiter, stamps: stamp(v.arbiter, new Date(v.witnessedAt)), source: 'visitor', id: v.id,
+        ...(fork ? { branchId: `${VISITOR_BRANCH_PREFIX}${forks + 1}` } : {}),
+      });
+    } catch {
+      // A row apply() refuses is left out, and the lane carries on from where it was.
+      skipped.push(v.id);
+      continue;
+    }
     if (fork) forks += 1;
-    const r = apply(world, {
-      branch: lane, wish: v.wish, arbiter: v.arbiter, stamps: stamp(v.arbiter, new Date(v.witnessedAt)), source: 'visitor', id: v.id,
-      ...(fork ? { branchId: `${VISITOR_BRANCH_PREFIX}${forks}` } : {}),
-    });
     // Both drafts start from n010's frame, whatever the lane's head: apply() would chain from the parent's billed frame.
     const node = { ...r.node, lanes: { wished: draft(v, 'wished', frameIn), billed: draft(v, 'billed', frameIn) } };
     node.status = node.lanes.wished.probe || node.lanes.billed.probe ? 'probed' : 'unrendered';
@@ -110,7 +120,22 @@ export function roomWorld(canonical: World, visitors: readonly VisitorWish[]): R
     lane = r.branch.id;
     placed.push({ id: v.id, branch: r.branch.id });
   }
-  return { world, lane, visitors: placed };
+  return { world, lane, visitors: placed, skipped };
+}
+
+/** The room's world from stored rows. A row that does not parse is left out (named in `skipped`), as is one apply()
+ *  refuses, so one bad row costs only itself. */
+export function roomWorldFromRows(canonical: World, rows: readonly VisitorRow[]): RoomWorld {
+  const visitors: VisitorWish[] = [];
+  const unread: string[] = [];
+  for (const row of rows) {
+    try {
+      visitors.push(visitorFromRow(row));
+    } catch {
+      unread.push(row.id);
+    }
+  }
+  return roomWorld(canonical, visitors, unread);
 }
 
 /** The lane's branch: where the next visitor wish goes. */
