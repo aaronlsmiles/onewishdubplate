@@ -94,6 +94,7 @@
 .provenance th, .provenance td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-top: 1px solid var(--rule); font-weight: 400; }
 .provenance thead th { color: var(--muted); font-size: 12px; border-top: 0; }
 .provenance tbody th a { font-weight: 600; }
+.provenance .unrecorded { color: var(--muted); }
 .provenance code.id { font-size: 12px; overflow-wrap: anywhere; word-break: break-all; }
 @container (max-width: 640px) {
   .provenance thead { display: none; }

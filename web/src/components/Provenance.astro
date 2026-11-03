@@ -28,7 +28,7 @@ import { world } from '../lib/world';
               <th role="rowheader" scope="row" data-label="Clip"><a href={r.url}>{r.caption}</a></th>
               <td role="cell" class="num" data-label="Seconds">{r.seconds}</td>
               <td role="cell" class="num" data-label="Seed"><code class="id">{r.seed}</code></td>
-              <td role="cell" data-label="Runway task id"><code class="id">{r.taskId}</code></td>
+              <td role="cell" data-label="Runway task id">{r.taskId ? <code class="id">{r.taskId}</code> : <span class="unrecorded">Not recorded</span>}</td>
               <td role="cell" class="num" data-label="Credits">{figure(r.credits)}</td>
               <td role="cell" data-label="Regenerated">{regenText(r.regen, r.reason)}</td>
               <td role="cell" data-label="sha256"><code class="id">{r.sha256}</code></td>
