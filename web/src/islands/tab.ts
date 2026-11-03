@@ -42,7 +42,19 @@ if (root) {
     });
   }
 
+  /** The sticky pane scrolls inside itself when its drawing is taller than the window: keep the selected wish in view there. */
+  const keepInView = (id: string) => {
+    if (root.scrollHeight <= root.clientHeight + 1) return;
+    const svg = svgs.find((s) => getComputedStyle(s).display !== 'none');
+    const g = svg && nodeIn(svg, id);
+    if (!g) return;
+    const pane = root.getBoundingClientRect(), box = g.getBoundingClientRect(), pad = 12;
+    if (box.top < pane.top + pad) root.scrollTop -= pane.top + pad - box.top;
+    else if (box.bottom > pane.bottom - pad) root.scrollTop += box.bottom - (pane.bottom - pad);
+  };
+
   onSelected((id) => {
+    keepInView(id);
     for (const svg of svgs) {
       for (const g of svg.querySelectorAll<SVGGElement>('[data-node]')) {
         const on = g.dataset.node === id;

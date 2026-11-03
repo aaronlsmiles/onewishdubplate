@@ -13,8 +13,9 @@
   .stage > .tab { margin-bottom: 0; }
   .wish .clips { grid-template-columns: 1fr; }
 }
-/* The tab pane stays in view while the wish scrolls, but only when the window is tall enough to hold all of it (a taller sticky pane would hide its last wishes). */
-@media (min-width: 960px) and (max-width: 1099px) and (min-height: 900px) { .stage > .tab { position: sticky; top: var(--gap); } }
+/* The tab pane stays in view while the wish scrolls. It is never taller than the window: when its drawing is (a short window, or the plain-words note above it), the pane scrolls inside itself,
+   and the selected wish is kept in view there (islands/tab.ts), so no wish is ever hidden. */
+@media (min-width: 960px) and (max-width: 1099px) { .stage > .tab { position: sticky; top: var(--gap); max-height: calc(100vh - 2 * var(--gap)); overflow-y: auto; overscroll-behavior: contain; } }
 @media (min-width: 1100px) {
   /* Two rows of two that match in height: the player with the bill, the reading with the provenance. A shorter bill keeps its own height. */
   .wish { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-areas: "player bill" "reading provenance"; align-items: stretch; }

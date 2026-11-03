@@ -202,3 +202,32 @@ test('on a phone, choosing a wish scrolls to it and the way back is offered', as
   await page.locator('.back').click();
   await expect(page.locator('#tab-h')).toBeInViewport();
 });
+
+for (const plain of [false, true]) {
+  for (const [width, height] of [[1024, 900], [1099, 900], [1024, 700]] as const) {
+    test(`the sticky tab pane never hides a wish (${width}x${height}, layer ${plain ? 'on' : 'off'})`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'desktop', 'sets its own viewports');
+      await page.setViewportSize({ width, height });
+      await page.goto(plain ? '/?plain=1' : '/');
+      const inside = async (sel: string) => {
+        const el = page.locator(sel).first();
+        await el.scrollIntoViewIfNeeded();
+        const [b, pane] = await Promise.all([el.boundingBox(), page.locator('.tab').boundingBox()]);
+        expect(b && pane).toBeTruthy();
+        expect(b!.y).toBeGreaterThanOrEqual(pane!.y - 1);
+        expect(b!.y + b!.height).toBeLessThanOrEqual(pane!.y + pane!.height + 1);
+        expect(b!.y).toBeGreaterThanOrEqual(0);
+        expect(b!.y + b!.height).toBeLessThanOrEqual(height);
+      };
+      // The pane is never taller than the window.
+      expect((await page.locator('.tab').boundingBox())!.height).toBeLessThanOrEqual(height);
+      // Scroll the page down: the pane stays, and n010 and the trunk's totals are reachable and visible in it.
+      await page.mouse.wheel(0, 3000);
+      await inside('svg.tab-svg:visible [data-node="n010"]');
+      await inside('svg.tab-svg:visible g.totals[data-lane="trunk"]');
+      // Choosing the last fork keeps that wish in view too.
+      await page.locator('svg.tab-svg:visible [data-node="n009"]').click();
+      await inside('svg.tab-svg:visible [data-node="n009"]');
+    });
+  }
+}
