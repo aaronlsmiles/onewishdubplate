@@ -551,3 +551,33 @@ This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one bli
   - an e2e against local fakes (104 passed).
 
   Web tests: 853.
+- **Reviews of D1–D4 (Opus 5.5 · high, three in parallel):** spec COMPLIANT WITH FIXES; quality APPROVE WITH FIXES; security SHIP WITH FIXES. Both the quality and security reviewers reproduced the same bug: a second take of one row at the budget edge failed a take already paid for. The triage is in sub-plan D (`8ca877f`).
+- **R1, backend** (`91030fd`…`820409f`, Opus 5.5 · high): 17 items. They include:
+  - guarded status moves;
+  - no unpaid take entering the world;
+  - clip keys written once;
+  - a 30-minute rendering deadline;
+  - the banned check folding before matching, with mixed-script words refused;
+  - a room-wide daily cap of 20 arbiter calls;
+  - takedown (`hidden`, `engine room hide`, `media.py room-delete`, a one-hour cache on room clips);
+  - a staging clip prefix;
+  - quoted grants in the arbiter's turn.
+- **R2, page and boundaries** (`e3d7c25`…`8140ffa`, Sonnet 5.5 · high):
+  - island fixes;
+  - `cf-api` moved to the engine;
+  - one `ledgerAt`;
+  - emoji kept intact when a wish is cleaned;
+  - the takedown race closed inside the update.
+- **Re-review (Opus 5.5 · high): NOT READY, one line from ready.** The Cloudflare Vite plugin writes source maps by default, so the new deploy check refused every stage build (fail-closed). It also found seven small items, among them look-alike letters outside Cyrillic and Greek, and "5µm" refused as mixed-script.
+- **R3** (`b748173`…`fec88f5`, Sonnet 5.5 · high):
+  - `upload_source_maps: false`, proved by a staging build with 0 maps and a negative control;
+  - a second, skeleton pass in the banned check;
+  - unusual spaces stored as plain spaces;
+  - a mixed-script check on the arbiter's output;
+  - `take_broke` answering 409;
+  - a refund that survives a D1 error;
+  - takedown by row prefix;
+  - the room-wide refusal keeping the visitor's count.
+
+  The controller re-ran the unit suites, the check and the scan after R3: engine 446 (1 skipped), web 906, check 0, scan 0. The agent reports room e2e 116, replay e2e 90, worst-case 29 and media 10.
+- **The room's build side is done.** Nothing has been paid for or deployed. D5 waits on Gate A.
