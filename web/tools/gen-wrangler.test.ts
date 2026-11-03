@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { capsFromEnv, idsFromEnv, normTeamDomain, renderConfig, ROOM_PATHS } from './gen-wrangler.ts';
+import { capsFromEnv, idsFromEnv, normTeamDomain, openFromEnv, renderConfig, ROOM_PATHS } from './gen-wrangler.ts';
 
 const PLACEHOLDERS = {
   production: { d1Id: '<D1_DATABASE_ID>', teamDomain: '<TEAM_DOMAIN>', policyAud: '<POLICY_AUD>' },
@@ -98,5 +98,22 @@ describe('the caps', () => {
     expect(() => capsFromEnv({ OWD_CAP_READINGS_ALL_STAGING: 'ten-secret' }, '_STAGING')).toThrow(/OWD_CAP_READINGS_ALL_STAGING must be a whole number$/);
     expect(() => capsFromEnv({ OWD_CAP_CREDITS_DAY: '-5' }, '')).toThrow();
     expect(() => capsFromEnv({ OWD_CAP_CREDITS_DAY: '1.5' }, '')).toThrow();
+  });
+});
+
+describe('the media bucket and the kill switch', () => {
+  const ids = { teamDomain: 'fixture.cloudflareaccess.com', policyAud: 'a'.repeat(64) };
+  it('binds MEDIA to the shared media bucket in both stages, ids or not', () => {
+    for (const c of [renderConfig({ production: {}, staging: {} }), renderConfig({ production: ids, staging: ids })])
+      for (const e of [c, c.env.staging]) expect(e.r2_buckets).toEqual([{ binding: 'MEDIA', bucket_name: 'stilldrawn-media' }]);
+  });
+  it('writes the room closed unless the stage opens it', () => {
+    const c = renderConfig(idsFromEnv({ OWD_TEAM_DOMAIN: 'fixture', OWD_POLICY_AUD: 'a'.repeat(64), OWD_POLICY_AUD_STAGING: 'b'.repeat(64), OWD_ROOM_OPEN_STAGING: '1' }));
+    expect([c.vars?.OWD_ROOM_OPEN, c.env.staging.vars?.OWD_ROOM_OPEN]).toEqual(['0', '1']);
+  });
+  it('reads a blank as closed and refuses anything but 0 or 1, naming the variable', () => {
+    expect(openFromEnv({ OWD_ROOM_OPEN: ' ' }, '')).toBe('0');
+    expect(openFromEnv({ OWD_ROOM_OPEN: ' 1 ' }, '')).toBe('1');
+    expect(() => openFromEnv({ OWD_ROOM_OPEN_STAGING: 'true' }, '_STAGING')).toThrow(/^OWD_ROOM_OPEN_STAGING must be 0 or 1$/);
   });
 });

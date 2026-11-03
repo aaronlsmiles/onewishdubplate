@@ -16,6 +16,12 @@ export const HOSTS: Record<Stage, string> = { production: 'onewishdubplate.studi
  *  /room/*. The prerendered replay at / is served from the assets. */
 export const ROOM_PATHS = ['/room', '/room/*', '/api/*'];
 export const D1_NAMES: Record<Stage, string> = { production: 'onewishdubplate-room', staging: 'onewishdubplate-room-staging' };
+/** The shared media bucket behind media.studionephele.com: the start frame is read from it and the visitors' drafts
+ *  are written to it, under onewishdubplate/room/. Both stages use it (the keys are random, so they cannot collide). */
+export const R2_BINDING = 'MEDIA';
+export const R2_BUCKET = 'stilldrawn-media';
+/** The kill switch's var: "1" opens the wish path, anything else closes it. Closed unless the stage says otherwise. */
+export const OPEN_VAR = 'OWD_ROOM_OPEN';
 
 
 /** The Access team as the Worker's TEAM_DOMAIN holds it: no scheme or path, lower case, and a bare team name gets
@@ -28,7 +34,7 @@ export function normTeamDomain(v: string | undefined): string | undefined {
 
 /** Caps as the Worker's vars hold them: whole numbers as strings. Unset ones take db.ts's defaults. */
 export type CapVars = Partial<Record<keyof Caps, string>>;
-export interface StageIds { d1Id?: string; teamDomain?: string; policyAud?: string; caps?: CapVars }
+export interface StageIds { d1Id?: string; teamDomain?: string; policyAud?: string; caps?: CapVars; open?: '0' | '1' }
 
 /** The four cap vars for a stage: its own value where given, else the default. They are written beside the Access vars
  *  so a stage's ceiling is visible in its config (staging can set 1). */
@@ -44,7 +50,8 @@ function block(stage: Stage, ids: StageIds) {
     routes: [{ pattern: HOSTS[stage], custom_domain: true }],
     assets: { binding: 'ASSETS', directory: './dist/client', not_found_handling: '404-page', run_worker_first: ROOM_PATHS },
     ...(ids.d1Id ? { d1_databases: [{ binding: 'DB', database_name: D1_NAMES[stage], database_id: ids.d1Id, migrations_dir: 'migrations' }] } : {}),
-    ...(ids.teamDomain && ids.policyAud ? { vars: { TEAM_DOMAIN: ids.teamDomain, POLICY_AUD: ids.policyAud, ...capVars(ids.caps) } } : {}),
+    r2_buckets: [{ binding: R2_BINDING, bucket_name: R2_BUCKET }],
+    ...(ids.teamDomain && ids.policyAud ? { vars: { TEAM_DOMAIN: ids.teamDomain, POLICY_AUD: ids.policyAud, ...capVars(ids.caps), [OPEN_VAR]: ids.open ?? '0' } } : {}),
   };
 }
 
@@ -82,10 +89,26 @@ export function capsFromEnv(env: NodeJS.ProcessEnv, suffix: '' | '_STAGING'): Ca
   return out;
 }
 
+/** A stage's kill switch from the environment: OWD_ROOM_OPEN for production, OWD_ROOM_OPEN_STAGING for staging. Blank
+ *  is closed; anything but 0 or 1 throws, naming the variable. */
+export function openFromEnv(env: NodeJS.ProcessEnv, suffix: '' | '_STAGING'): '0' | '1' {
+  const name = OPEN_VAR + suffix;
+  const v = env[name]?.trim();
+  if (!v) return '0';
+  if (v !== '0' && v !== '1') throw new Error(`${name} must be 0 or 1`);
+  return v;
+}
+
 export function idsFromEnv(env: NodeJS.ProcessEnv = process.env): Record<Stage, StageIds> {
   return {
-    production: { d1Id: trimId(env.OWD_D1_ID), teamDomain: normTeamDomain(env.OWD_TEAM_DOMAIN), policyAud: normPolicyAud(env.OWD_POLICY_AUD), caps: capsFromEnv(env, '') },
-    staging: { d1Id: trimId(env.OWD_D1_ID_STAGING), teamDomain: normTeamDomain(env.OWD_TEAM_DOMAIN), policyAud: normPolicyAud(env.OWD_POLICY_AUD_STAGING), caps: capsFromEnv(env, '_STAGING') },
+    production: {
+      d1Id: trimId(env.OWD_D1_ID), teamDomain: normTeamDomain(env.OWD_TEAM_DOMAIN), policyAud: normPolicyAud(env.OWD_POLICY_AUD),
+      caps: capsFromEnv(env, ''), open: openFromEnv(env, ''),
+    },
+    staging: {
+      d1Id: trimId(env.OWD_D1_ID_STAGING), teamDomain: normTeamDomain(env.OWD_TEAM_DOMAIN), policyAud: normPolicyAud(env.OWD_POLICY_AUD_STAGING),
+      caps: capsFromEnv(env, '_STAGING'), open: openFromEnv(env, '_STAGING'),
+    },
   };
 }
 

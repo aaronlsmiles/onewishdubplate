@@ -18,6 +18,22 @@ class T(unittest.TestCase):
         self.assertEqual(media.status_for("n006-billed-final-1.mp4", cur), "current")
         self.assertEqual(media.status_for("n006-billed-final-0.mp4", cur), "superseded")
 
+    def test_frame_key_and_checks(self):
+        import tempfile
+        self.assertEqual(media.frame_key("n010-billed-last.jpg"), "onewishdubplate/v1/frames/n010-billed-last.jpg")
+        with tempfile.TemporaryDirectory() as d:
+            good = Path(d) / "n010-billed-last.jpg"
+            good.write_bytes(b"\xff\xd8\xff\xe0rest")
+            self.assertEqual(media.frame_item(str(good)).size, 8)
+            png = Path(d) / "n010-billed-last.png"
+            png.write_bytes(b"\x89PNG")
+            with self.assertRaises(SystemExit):
+                media.frame_item(str(png))
+            fake = Path(d) / "n011-billed-last.jpg"
+            fake.write_bytes(b"\x89PNG")
+            with self.assertRaises(SystemExit):
+                media.frame_item(str(fake))
+
 
 if __name__ == "__main__":
     unittest.main()

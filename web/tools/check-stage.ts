@@ -7,7 +7,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { UUID_RE } from './cf-api.ts';
 import { CAP_VARS } from '../src/lib/room/db.ts';
-import { D1_NAMES, HOSTS, NAMES, normTeamDomain, ROOM_PATHS, type Stage } from './gen-wrangler.ts';
+import { D1_NAMES, HOSTS, NAMES, normTeamDomain, OPEN_VAR, R2_BINDING, R2_BUCKET, ROOM_PATHS, type Stage } from './gen-wrangler.ts';
 import { identifierValues, idPattern } from './ids.ts';
 import { isMain } from './is-main.ts';
 import { AUD_RE, TEAM_RE } from '../src/lib/room/access.ts';
@@ -77,6 +77,9 @@ export function checkStage(dist: string, stage: Stage, ids: string[] = [], wrang
   // The room's bindings: this stage's own D1 and Access audience, never the other stage's.
   const dbs: { binding?: string; database_id?: string }[] = Array.isArray(w.d1_databases) ? w.d1_databases : [];
   if (dbs.length !== 1 || dbs[0]?.binding !== 'DB') fails.push('the Worker needs exactly one D1 binding, DB');
+  // The media bucket, and only it: the start frame is read from it and the drafts are written to it.
+  const r2: { binding?: string; bucket_name?: string }[] = Array.isArray(w.r2_buckets) ? w.r2_buckets : [];
+  if (r2.length !== 1 || r2[0]?.binding !== R2_BINDING || r2[0]?.bucket_name !== R2_BUCKET) fails.push(`the Worker needs exactly one R2 binding, ${R2_BINDING} to ${R2_BUCKET}`);
   const e = opts.expect ?? {};
   const norm = (v?: string) => v?.trim().toLowerCase();
   if (dbs.length === 1 && !UUID_RE.test(String(dbs[0]?.database_id ?? ''))) fails.push('d1 database_id is not a UUID');
@@ -91,6 +94,9 @@ export function checkStage(dist: string, stage: Stage, ids: string[] = [], wrang
   }
   // A cap var that is set must be a whole number (db.ts reads anything else as 0, which would close the room).
   for (const name of Object.values(CAP_VARS)) if (name in vars && !/^\d{1,9}$/.test(String(vars[name]))) fails.push(`vars.${name} is not a whole number`);
+  // The kill switch, when set, is "1" (open) or "0" (closed). The Worker reads anything else as closed, but a typo
+  // should stop the deploy rather than quietly close the room.
+  if (OPEN_VAR in vars && vars[OPEN_VAR] !== '0' && vars[OPEN_VAR] !== '1') fails.push(`vars.${OPEN_VAR} is not 0 or 1`);
   // The e2e's test keys are opt-in for a local build only (F5 call 53): never in vars, never in a file, never in server code.
   if ('LOCAL_ACCESS_JWKS' in vars) fails.push('vars carry the local test keys');
   // A secret is a Worker secret (wrangler secret put), never a plain var: vars are readable in the dashboard and in

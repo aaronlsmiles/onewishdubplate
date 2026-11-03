@@ -271,6 +271,12 @@ describe('the room bindings', () => {
   it('passes the stage with its own D1, team and audience', () => {
     for (const s of ['staging', 'production'] as const) expect(checkStage(makeDist(s), s, [], undefined, { expect: expectFor(s) })).toEqual([]);
   });
+  it('passes the kill switch at 0 or 1', () => {
+    for (const v of ['0', '1']) {
+      const vars = { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, OWD_ROOM_OPEN: v };
+      expect(checkStage(makeDist('staging', {}, { vars }), 'staging', [], undefined, { expect: expectFor('staging') })).toEqual([]);
+    }
+  });
   it('passes a config that carries the cap vars as whole numbers, 0 included', () => {
     const vars = { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, OWD_CAP_READINGS_VISITOR: '1', OWD_CAP_READINGS_ALL: '10', OWD_CAP_CREDITS_DAY: '0', OWD_CAP_CREDITS_MONTH: '2000' };
     expect(checkStage(makeDist('staging', {}, { vars }), 'staging', [], undefined, { expect: expectFor('staging') })).toEqual([]);
@@ -284,6 +290,10 @@ describe('the room bindings', () => {
     ["production's audience on staging", { vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.production } }, 'vars.POLICY_AUD is not the staging audience'],
     ['a cap that is not a number', { vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, OWD_CAP_CREDITS_DAY: 'lots' } }, 'vars.OWD_CAP_CREDITS_DAY is not a whole number'],
     ['the test keys', { vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, LOCAL_ACCESS_JWKS: '{}' } }, 'vars carry the local test keys'],
+    ['no R2 binding', { r2_buckets: [] }, 'the Worker needs exactly one R2 binding, MEDIA to stilldrawn-media'],
+    ['another bucket', { r2_buckets: [{ binding: 'MEDIA', bucket_name: 'other-bucket' }] }, 'the Worker needs exactly one R2 binding, MEDIA to stilldrawn-media'],
+    ['a second bucket', { r2_buckets: [{ binding: 'MEDIA', bucket_name: 'stilldrawn-media' }, { binding: 'X', bucket_name: 'x' }] }, 'the Worker needs exactly one R2 binding, MEDIA to stilldrawn-media'],
+    ['a kill switch that is not 0 or 1', { vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, OWD_ROOM_OPEN: 'yes' } }, 'vars.OWD_ROOM_OPEN is not 0 or 1'],
   ])('fails %s', (_n, wrangler, msg) => {
     expect(checkStage(makeDist('staging', {}, wrangler), 'staging', [], undefined, { expect: expectFor('staging') })).toContain(msg);
   });

@@ -3,6 +3,8 @@
 // vars are added by the generator only once their ids exist. Never put real ids or secrets in this file: the
 // salt, the API keys and the banned list are Worker secrets (wrangler secret put), not vars. The OWD_CAP_* vars are the room's
 // ceilings (db.ts); a stage sets its own with OWD_CAP_<NAME>[_STAGING] in the environment (staging can set 1).
+// OWD_ROOM_OPEN is the kill switch: "1" opens the wish path; it is "0" unless OWD_ROOM_OPEN[_STAGING] says 1. MEDIA is the
+// R2 binding to the shared media bucket (the start frame and the visitors' drafts).
 {
   "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-10-16",
@@ -40,13 +42,20 @@
       "migrations_dir": "migrations"
     }
   ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "stilldrawn-media"
+    }
+  ],
   "vars": {
     "TEAM_DOMAIN": "<TEAM_DOMAIN>",
     "POLICY_AUD": "<POLICY_AUD>",
     "OWD_CAP_READINGS_VISITOR": "2",
     "OWD_CAP_READINGS_ALL": "10",
     "OWD_CAP_CREDITS_DAY": "500",
-    "OWD_CAP_CREDITS_MONTH": "2000"
+    "OWD_CAP_CREDITS_MONTH": "2000",
+    "OWD_ROOM_OPEN": "0"
   },
   "env": {
     "staging": {
@@ -77,13 +86,20 @@
           "migrations_dir": "migrations"
         }
       ],
+      "r2_buckets": [
+        {
+          "binding": "MEDIA",
+          "bucket_name": "stilldrawn-media"
+        }
+      ],
       "vars": {
         "TEAM_DOMAIN": "<TEAM_DOMAIN>",
         "POLICY_AUD": "<POLICY_AUD_STAGING>",
         "OWD_CAP_READINGS_VISITOR": "2",
         "OWD_CAP_READINGS_ALL": "10",
         "OWD_CAP_CREDITS_DAY": "500",
-        "OWD_CAP_CREDITS_MONTH": "2000"
+        "OWD_CAP_CREDITS_MONTH": "2000",
+        "OWD_ROOM_OPEN": "0"
       }
     }
   }

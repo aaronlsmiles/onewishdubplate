@@ -2,6 +2,10 @@
 
     uv run --with boto3 python tools/media.py plan|verify|manifest
     op run --env-file=<r2 env> -- uv run --with boto3 python tools/media.py upload
+    uv run python tools/media.py frame-plan world/frames/n010-billed-last.jpg
+    op run --env-file=<r2 env> -- uv run --with boto3 python tools/media.py frame world/frames/n010-billed-last.jpg
+
+`frame` uploads the room's start frame (sub-plan D) to onewishdubplate/v1/frames/<name>, immutable like the clips.
 
 Ported from the StillDrawn explorer's pipeline/stilldrawn_web/media.py.
 """
@@ -37,6 +41,51 @@ class Item:
 
 def key_for(filename: str) -> str:
     return f"{PREFIX}clips/{filename}"
+
+
+FRAME = re.compile(r"^n\d+-billed-last\.jpg$")
+
+
+def frame_key(filename: str) -> str:
+    return f"{PREFIX}frames/{filename}"
+
+
+def frame_item(arg: str) -> Item:
+    """The start frame to upload: a JPEG named <node>-billed-last.jpg (FF D8 FF first), or a stop naming what is wrong."""
+    path = Path(arg).resolve()
+    if not FRAME.match(path.name):
+        sys.exit(f"STOP: {path.name} is not named <node>-billed-last.jpg")
+    if not path.is_file():
+        sys.exit(f"STOP: {arg} does not exist")
+    with open(path, "rb") as f:
+        if f.read(3) != b"\xff\xd8\xff":
+            sys.exit(f"STOP: {path.name} is not a JPEG")
+    return Item(path, path.stat().st_size, sha(path))
+
+
+def cmd_frame_plan(it: Item):
+    print(f"{it.size:>10}  {it.sha256}  {frame_key(it.path.name)}")
+    print(f"MEDIA.md row: | `{frame_key(it.path.name)}` | {it.size} | `{it.sha256}` |")
+
+
+def cmd_frame(it: Item):
+    """One object, as cmd_upload writes a clip: skipped if the same bytes are there, a stop if different ones are."""
+    client, bucket, key = r2_client(), os.environ.get("R2_BUCKET", "stilldrawn-media"), frame_key(it.path.name)
+    assert key.startswith(PREFIX)
+    try:
+        head = client.head_object(Bucket=bucket, Key=key)
+    except Exception as e:
+        if getattr(e, "response", {}).get("Error", {}).get("Code") not in ("404", "NoSuchKey", "NotFound"):
+            raise
+        head = None
+    if head is not None:
+        if head["ContentLength"] == it.size and head.get("Metadata", {}).get("sha256") == it.sha256:
+            print(f"skipped {key} (already there, same sha256)")
+            return
+        sys.exit(f"STOP: {key} exists and differs; objects are immutable, nothing overwritten")
+    with open(it.path, "rb") as body:
+        client.put_object(Bucket=bucket, Key=key, Body=body, ContentType="image/jpeg", CacheControl=CACHE, Metadata={"sha256": it.sha256})
+    print(f"uploaded {key} ({it.size} bytes, sha256 {it.sha256})")
 
 
 def parse_name(filename: str) -> dict:
@@ -165,4 +214,9 @@ def cmd_manifest(its):
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "plan"
-    {"plan": cmd_plan, "upload": cmd_upload, "verify": cmd_verify, "manifest": cmd_manifest}[cmd](items())
+    if cmd in ("frame", "frame-plan"):
+        if len(sys.argv) != 3:
+            sys.exit(f"usage: media.py {cmd} <world/frames/<node>-billed-last.jpg>")
+        {"frame": cmd_frame, "frame-plan": cmd_frame_plan}[cmd](frame_item(sys.argv[2]))
+    else:
+        {"plan": cmd_plan, "upload": cmd_upload, "verify": cmd_verify, "manifest": cmd_manifest}[cmd](items())

@@ -13,6 +13,7 @@ playwright-report
 
 # Last frames and exported frames/posters: local, mirrored to R2 (Phase 4.4); genesis.png stays tracked
 world/frames/*-last.png
+world/frames/*-last.jpg
 web/.world-export/
 
 # Worlds moved aside by seeds run --force: local only
