@@ -7,8 +7,6 @@ import { clipKey, clipUrl, finalClip, LANE_NAMES } from './media';
 import type { LaneName } from './media';
 
 export const CREDITS_LABEL = "Runway credits on this branch's clips, every take included";
-/** What charge-wishes counts (the engine's `charge_wishes`: for each standing price, the later wishes it is billed at). */
-export const CHARGE_LABEL = "Charge-wishes count each standing price once for every later wish it is billed at";
 
 export { figure } from './format';
 

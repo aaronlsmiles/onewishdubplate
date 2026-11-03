@@ -1,5 +1,5 @@
 ---
-import { CHARGE_LABEL, CREDITS_LABEL, billView, figure } from '../lib/bill';
+import { CREDITS_LABEL, billView, figure } from '../lib/bill';
 import { DEFAULT_NODE } from '../lib/state';
 import { branchLabel } from '../lib/wishes';
 import { world } from '../lib/world';
@@ -25,7 +25,7 @@ const lines = [
           </div>
         ))}
       </dl>
-      <p class="note">{CHARGE_LABEL}. {CREDITS_LABEL}.</p>
+      <p class="note">{CREDITS_LABEL}.</p>
       {v.owing && (
         <div class="owing" data-owing>
           <h3>Opens owing</h3>

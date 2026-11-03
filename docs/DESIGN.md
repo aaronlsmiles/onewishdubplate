@@ -57,7 +57,7 @@ Everything else stays ink and grey. Clicking a wish selects it; the arrow keys w
      - The moment the price takes hold: a gold tick on the scrubber at `price.at_seconds`. When playback crosses it, the tick fills and this wish's price line on the tab flashes gold once. This is the only time gold moves.
      - Keys: Space plays and pauses, the comma and full-stop keys step a frame, Home restarts.
    - **Right (one-third): the bill.** This is the ledger for the selected wish's branch up to this wish:
-     - wishes, standing, charge-wishes and credits, in tabular figures and right-aligned, with one note saying what charge-wishes and credits count;
+     - wishes, standing, charge-wishes and credits, in tabular figures and right-aligned;
      - the standing prices listed by wish, each with its one-line price text;
      - a fork's first wish adds an "opens owing" row with the inherited totals.
 
