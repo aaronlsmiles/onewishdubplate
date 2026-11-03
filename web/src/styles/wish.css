@@ -51,6 +51,8 @@
 /* The gold tick: where the price takes hold. Hollow until playback has crossed it, then filled. */
 .scrub .tick { position: absolute; top: 50%; left: calc(var(--f) * (100% - var(--thumb)) + var(--thumb) / 2); width: 10px; height: 10px; transform: translate(-50%, -50%) rotate(45deg); border: 2px solid var(--gold-line); background: var(--surface); pointer-events: none; transition: background-color var(--fast) var(--ease); }
 .scrub .tick.is-taken { background: var(--gold); }
+.clip-error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px var(--gap); margin-top: 8px; font-weight: 600; }
+.clip-error button { font-weight: 400; }
 .tick-note, .keys-note { color: var(--muted); font-size: 12px; margin-top: 8px; display: flex; gap: 8px; align-items: center; }
 .tick-key { width: 8px; height: 8px; border: 2px solid var(--gold-line); transform: rotate(45deg); flex: none; }
 @media (max-width: 640px) { .keys-note { display: none; } .transport { gap: 8px; } }

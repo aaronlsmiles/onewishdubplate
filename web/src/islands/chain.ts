@@ -11,7 +11,8 @@ if (btn && ids.length) {
   let at = -1;
   let timer = 0;
 
-  const label = () => { btn.textContent = running ? 'Stop the chain' : 'Play the chain'; };
+  // While it runs, the button says where the chain is: "Stop the chain · 3 of 7".
+  const label = () => { btn.textContent = running ? `Stop the chain · ${Math.max(1, at + 1)} of ${ids.length}` : 'Play the chain'; };
 
   function stop(): void {
     if (!running) return;
@@ -29,6 +30,7 @@ if (btn && ids.length) {
       return;
     }
     at = i;
+    label();
     requestSelect(ids[i]!);
     document.dispatchEvent(new CustomEvent('owd:player', { detail: { type: 'play' } }));
   }
@@ -36,6 +38,7 @@ if (btn && ids.length) {
   btn.addEventListener('click', () => {
     if (running) return stop();
     running = true;
+    at = -1;
     label();
     // Always from the trunk's first wish. Where the wish sits below the tab, bring it into view once, as the chain starts.
     if (matchMedia(`(max-width: ${STACKED_MAX}px)`).matches) document.querySelector('[data-player]')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });

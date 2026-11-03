@@ -123,7 +123,7 @@ test('Play the chain plays the trunk in order, and pressing it again stops it', 
   const button = page.locator('[data-chain]');
   await expect(button).toHaveText('Play the chain');
   await button.click();
-  await expect(button).toHaveText('Stop the chain');
+  await expect(button).toHaveText('Stop the chain · 1 of 7');
   expect(await selectedId(page)).toBe('n001');
   await expect.poll(() => selectedId(page), { timeout: 30_000 }).toBe('n002');
   await button.click();
@@ -131,7 +131,7 @@ test('Play the chain plays the trunk in order, and pressing it again stops it', 
   expect(await page.evaluate(() => [...document.querySelectorAll('video')].every((v) => v.paused))).toBe(true);
   // And Escape stops it too.
   await button.click();
-  await expect(button).toHaveText('Stop the chain');
+  await expect(button).toHaveText(/^Stop the chain · \d of \d$/);
   await page.keyboard.press('Escape');
   await expect(button).toHaveText('Play the chain');
   expect(errors).toEqual([]);
