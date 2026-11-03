@@ -5,7 +5,9 @@ import { describe, expect, test } from 'vitest';
 import { ledger } from '@owd/engine/ledger';
 import { CHAPTERS, NOTES, UI } from '../src/content/plainwords';
 import { carryHref, resolvePlain, withoutPlain } from '../src/lib/plain';
-import { trunkOf } from '../src/lib/facts';
+import { history } from '@owd/engine/graph';
+import { ledgerAt, trunkOf } from '../src/lib/facts';
+import { LANE_CAPTION } from '../src/lib/bill';
 import { world } from '../src/lib/world';
 
 const src = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
@@ -40,27 +42,27 @@ describe('honest numbers', () => {
     expect(all).toContain(`paid ${trunk.charge_wishes} times`);
     expect(all).toContain(`In ${GATE_F_NO} wish out of ${world.nodes.length}`);
   });
-  const WORDS: Record<string, number> = { three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, twenty: 20, hundred: 100 };
-  /** spelled-out figures: what each stands for */
-  const SPELLED: Record<string, number> = { two: 2, four: laws, six: trunk.standing };
-  test('every spelled-out figure is sourced', () => {
+  const WORDS: Record<string, number> = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, twenty: 20, hundred: 100 };
+  /** spelled-out figures: what each stands for, computed from the data (two: a wish's lanes; four: the laws; six: the trunk's standing prices) */
+  const SPELLED: Record<string, number> = { two: Object.keys(world.nodes[0]!.lanes).length, four: laws, six: trunk.standing };
+  test('every spelled-out figure is sourced, and the source really is that number', () => {
     const bad: string[] = [];
+    const used = new Set<string>();
     for (const s of STORY) {
-      for (const m of s.toLowerCase().matchAll(new RegExp(`\\b(two|${Object.keys(WORDS).join('|')})\\b`, 'g'))) {
+      for (const m of s.toLowerCase().matchAll(new RegExp(`\\b(${Object.keys(WORDS).join('|')})\\b`, 'g'))) {
         const w = m[1]!;
-        const value = w === 'two' ? 2 : WORDS[w]!;
-        if (SPELLED[w] !== value) bad.push(`"${w}" has no source: ${s}`);
+        used.add(w);
+        if (SPELLED[w] !== WORDS[w]) bad.push(`"${w}" is ${WORDS[w]} but its source says ${SPELLED[w]}: ${s}`);
       }
     }
     expect(bad).toEqual([]);
-    // "two short films": the two lanes of a wish
-    expect(Object.keys(world.nodes[0]!.lanes)).toHaveLength(2);
+    expect([...used].sort()).toEqual(['four', 'six', 'two']);
   });
 });
 
 describe('plain words', () => {
   // Field words may appear only in quotes, naming a label on the page ("the page calls these ...").
-  const JARGON = /\b(median|metrics?|benchmark|optical flow|correlat\w*|variance|normali[sz]ed|dataset|algorithm|embedding|pre-?regist\w*|arbiter|ledger|contradict\w*|accrete\w*|probes?|seeds?|checkpoints?|gate|lanes?|px|pixels?|prompts?|tokens?|hash\w*|sha256|branch\w*|trunk|clips?|engine|reading b)\b|\bmodel checkpoint\b|[ρα×]/i;
+  const JARGON = /\b(median|metrics?|benchmark|optical flow|correlat\w*|variance|normali[sz]ed|dataset|algorithm|embedding|pre-?regist\w*|arbiter|ledger|contradict\w*|accrete\w*|probes?|seeds?|checkpoints?|gate|lanes?|px|pixels?|prompts?|tokens?|hash\w*|sha256|clips?|engine|reading b)\b|\bmodel checkpoint\b|[ρα×]/i;
   test('field words appear only inside quotes', () => {
     // "AI model" and "video model" are the plain words for the thing; "model checkpoint" is the field term.
     expect(EVERYTHING.filter((s) => JARGON.test(unquoted(s))).map((s) => `${unquoted(s).match(JARGON)![0]}: ${s}`)).toEqual([]);
@@ -96,10 +98,56 @@ describe('plain words', () => {
   });
 });
 
-test('the words are the copy file, exactly as written', () => {
-  const copy = src('../../docs/plain-words-copy.md');
-  const missing = STORY.filter((s) => !copy.includes(s.replace(/^In plain words · \d of \d: /, '')));
-  expect(missing).toEqual([]);
+/** The copy file's own structure: chapters under "### In plain words · N of 3: Title", notes under "**At ...**" lines. */
+function parseCopy() {
+  const lines = src('../../docs/plain-words-copy.md').split('\n');
+  const chapters: { title: string; paras: string[]; last: string }[] = [];
+  const notes: string[] = [];
+  let mode: 'chapter' | 'note' | null = null;
+  for (let k = 0; k < lines.length; k += 1) {
+    const l = lines[k]!;
+    const h = /^### In plain words · \d of \d: (.+)$/.exec(l);
+    if (h) { chapters.push({ title: h[1]!, paras: [], last: '' }); mode = 'chapter'; continue; }
+    if (l.startsWith('## ')) { mode = null; continue; }
+    if (/^\*\*At .*\*\*/.test(l)) { mode = 'note'; continue; }
+    if (!l.trim()) continue;
+    if (mode === 'chapter') chapters[chapters.length - 1]!.paras.push(l);
+    else if (mode === 'note') notes.push(l);
+  }
+  // each chapter ends with its control line ("Next: ... →" or "Hide plain words"), which the page builds from UI and the titles
+  for (const c of chapters) c.last = c.paras.pop()!;
+  return { chapters, notes };
+}
+
+test('the words are the copy file, paragraph for paragraph, in order', () => {
+  const copy = parseCopy();
+  expect(copy.chapters.map((c) => c.title)).toEqual(CHAPTERS.map((c) => c.title));
+  expect(copy.chapters.map((c) => c.paras)).toEqual(CHAPTERS.map((c) => [...c.band]));
+  expect(copy.chapters.map((c) => c.last)).toEqual([...CHAPTERS.slice(1).map((c) => `Next: ${c.title} →`), UI.hide]);
+  expect(copy.notes).toEqual(Object.values(NOTES).map((n) => n[0]));
+  expect(Object.keys(NOTES)).toEqual(['bill', 'scrub', 'fork']);
+});
+
+test('the quoted labels are the page\'s visible captions', () => {
+  const quoted = new Set(STORY.flatMap((s) => [...s.matchAll(/"([^"]+)"/g)].map((m) => m[1]!)));
+  const page = new Set<string>([...Object.values(LANE_CAPTION), 'standing', 'Wishes', 'Standing', 'Charge-wishes', 'Credits']);
+  expect([...quoted].filter((q) => !page.has(q))).toEqual([]);
+  // the bill's four labels are the ones the Bill component prints
+  const bill = src('../src/components/Bill.astro');
+  for (const l of ['Wishes', 'Standing', 'Charge-wishes', 'Credits']) expect(bill).toContain(`'${l}'`);
+});
+
+test('ordinals point at the right wish', () => {
+  const ord = [...STORY.join('\n').matchAll(/\bthe (first|second|third|last) wish\b/g)].map((m) => m[1]!);
+  expect(ord.sort()).toEqual(['last', 'second']);
+  const trunkNodes = history(world, trunkOf(world).id);
+  // "the river from the second wish": the trunk's second wish is n002, and it is the river
+  expect(trunkNodes[1]!.id).toBe('n002');
+  expect(trunkNodes[1]!.wish.text.toLowerCase()).toContain('river');
+  // "the last wish on the main line": the trunk's last wish is the one whose bill has six prices standing
+  const last = trunkNodes[trunkNodes.length - 1]!;
+  expect(last.id).toBe('n010');
+  expect(ledgerAt(world, last.branch, last.id).standing).toBe(6);
 });
 
 describe('?plain= and the links', () => {

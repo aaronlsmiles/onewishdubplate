@@ -65,3 +65,17 @@ test('Provenance is a real table, and only identifiers are set in the mono face'
   );
   expect(rogue).toEqual([]);
 });
+
+test('the "Taken from" underline is ink (the text colour), never gold', async ({ page }) => {
+  await page.goto('/');
+  const c = await page.locator('[data-reading] [data-for]:visible mark').first().evaluate((m) => {
+    const probe = document.createElement('i');
+    probe.style.color = 'var(--gold-line)';
+    document.body.append(probe);
+    const gold = getComputedStyle(probe).color;
+    probe.remove();
+    return { line: getComputedStyle(m).textDecorationColor, ink: getComputedStyle(document.body).color, gold };
+  });
+  expect(c.line).toBe(c.ink);
+  expect(c.line).not.toBe(c.gold);
+});
