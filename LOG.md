@@ -598,3 +598,24 @@ This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one bli
   - The deploy token cannot purge, so the takedown runbook has a dashboard purge step.
 - **Aaron's one real wish** ("I wish for a million dollars!") ran end to end. The double-submitted take charged once (60 credits). Both drafts succeeded and play on the visitors' lane. The cron finished the row. About £0.53.
 - **Next:** production, on Aaron's go on the invitee list.
+
+## D5 · 3 Nov 2026 · production and the first promotion
+
+- **Production is live behind Access** (`onewishdubplate.studionephele.com`, the invitee list, Aaron's go):
+  - the D1 created and migrated, the four secrets put;
+  - the real caps, with the room open;
+  - verify-live 13 of 13 in the new whole-host mode: before Gate G the home page is gated too;
+  - Access hands the production host the production key;
+  - the bundle holds 0 secrets, 0 maps and 0 banned patterns.
+- **Aaron upgraded to Workers Paid:** `/room` measured 30–103 ms of CPU against the Free plan's 10 ms.
+- **The first promotion.** v001 went to n011 on the canonical "Room" branch (b4, opened from n010). The readback was taken by Aaron, and the reading matched the room's. The finals hold the ink: banded notes pile up, and the rain turns them to blank pulp. About £0.99.
+- **The world grew to 11 nodes,** which broke tests pinned to the 10-node world. The agent's fixes:
+  - The worst-case fixture typed n011 and b4 by hand. These now collide with real ids and looped the column layout.
+  - The engine schema now refuses duplicate ids and self-forks.
+  - The fixture numbers its wishes after the real world's.
+  - Scenario tests build on `beforePromotions`.
+  - The goldens were redrawn after a look.
+  - The plain-words figures are tied to Aaron's own wishes.
+- **Checks:** engine 449, web 914, replay e2e 90, worst 29, room e2e 116; check 0; scan 0.
+- **Redeployed** staging and production: `?w=n011` plays the canonical finals, and `?w=v001` keeps the visitor's drafts with "as n011".
+- **For Aaron:** chapter 3 of the plain words says every branch comes from a wish that can't be true next to the old pile. "Room" isn't one of those: it was opened for the room, and n011 accretes. The strip now shows 11 wishes beside "I made 10". At 1440 the tab is about 485 px, and one more lane pushes the clips below the fold.
