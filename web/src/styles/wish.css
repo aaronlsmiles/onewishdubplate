@@ -66,9 +66,10 @@
 .owing { margin-top: var(--gap); padding: 0 0 var(--gap); border-bottom: 1px solid var(--border); }
 .owing h3 { margin-top: 0; }
 .standing { list-style: none; margin: 8px 0 0; padding: 0; }
-/* One line each: the wish (a control that selects it) then its price, cut with an ellipsis. The full text is in the title and the DOM. */
+/* One line each: the wish (a control that selects it) then its price, cut with an ellipsis, in two aligned columns. The price is what the list is for, so it gets 60%
+   (the wish's words are in full on the tab). The full text is in the title and the DOM. */
 .standing li { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--rule); }
-.standing .pick { display: flex; gap: 8px; align-items: baseline; flex: 0 1 50%; min-width: 0; min-height: 28px; padding: 0; border: 0; text-align: left; white-space: nowrap; }
+.standing .pick { display: flex; gap: 8px; align-items: baseline; flex: 0 0 40%; min-width: 0; min-height: 28px; padding: 0; border: 0; text-align: left; white-space: nowrap; }
 .standing .pick:hover { background: transparent; }
 .standing .pick:hover .w { text-decoration: underline; }
 .standing .n { color: var(--muted); flex: none; }
