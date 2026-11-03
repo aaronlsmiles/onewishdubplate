@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { keyAction, moveFocus } from '../src/lib/keys';
 import type { KeyAction, Orientation } from '../src/lib/keys';
-import { G, isKeptBranch, LOOP, layoutTab, loopPath, orderLanes, tabSvg, textBox, wrap } from '../src/lib/timeline';
+import { G, isKeptBranch, LOOP, layoutTab, loopPath, orderLanes, tabSvg, textBox, units, wrap } from '../src/lib/timeline';
 import { world as real } from '../src/lib/world';
 import { fixtureWorld, node } from './fixture';
 
@@ -206,6 +206,32 @@ describe('markup', () => {
     expect(wrap('one two three four', 8, 1)).toEqual(['one two…']);
     expect(wrap('abcdefghijklmnop qrs', 8, 3)).toEqual(['abcdefg…', 'qrs']);
     expect(wrap('', 8, 2)).toEqual([]);
+  });
+  it('breaks full-width text between characters, by the width it draws (an all-Chinese wish is one unspaced run)', () => {
+    const zh = '愿每一扇门都通向一座花园，愿雨声为整座房子打着节拍。';
+    const lines = wrap(zh, 14, 3);
+    expect(lines).toHaveLength(3);
+    for (const ln of lines) expect(units(ln)).toBeLessThanOrEqual(14);
+    expect(lines[2]!.endsWith('…')).toBe(true);
+    expect(wrap('愿雨', 14, 2)).toEqual(['愿雨']);
+    expect(wrap('Rain 雨 rain', 14, 2)).toEqual(['Rain 雨 rain']);
+  });
+  it('keeps a chain of ten nested forks inside the column drawing, at every column width (no tile past the edge, no negative hit width)', () => {
+    const w = fixtureWorld();
+    let from = 'a2';
+    for (let i = 1; i <= 10; i++) {
+      const id = `d${i}`;
+      w.branches.push({ id: `c${i}`, name: `fork at ${id}`, from_node: from, inherited: w.branches[0]!.inherited });
+      const n = node(id, `c${i}`, 10 + i, 'standing', 'a1');
+      n.parent = from;
+      w.nodes.push(n);
+      from = id;
+    }
+    for (const width of [324, 575, 730]) {
+      const l = layoutTab(w, { orientation: 'column', width });
+      for (const n of l.nodes) expect(n.x + G.thumbW, `${n.id} at ${width}`).toBeLessThanOrEqual(width);
+      expect(tabSvg(w, l, { selected: 'a1' })).not.toMatch(/width="-/);
+    }
   });
   it('wraps the wish words in the column', () => {
     expect(wrap('Run a river beside the track, and let the buildings pay for it.', 30, 2)).toEqual(['Run a river beside the track,', 'and let the buildings pay for…']);

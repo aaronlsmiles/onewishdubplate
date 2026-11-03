@@ -333,7 +333,12 @@ function layoutColumn(world: World, lanes: LaneInfo[], nav: Nav, width: number):
   const connectors: Body['connectors'] = [];
   const wide = width >= G.wideFrom;
   const trunkX = G.gutter + lanes[0]!.charges.length * G.linePitch + 8;
-  const laneX = (l: LaneInfo) => trunkX + l.depth * G.indent;
+  // Forks nest one indent deeper each; a deep chain (ten visitor forks) would carry its tiles and words past the drawing's edge (and a hit rect to a negative
+  // width), so the step shrinks just as far as it must for the deepest lane's tile and its twelve-character first line to fit. Ordinary depths keep the full step.
+  const deepest = Math.max(0, ...lanes.map((l) => l.depth));
+  const room = width - (wide ? G.totalsW + 12 : 0) - trunkX - (G.thumbW + 10 + Math.ceil(12 * G.charW) + 4);
+  const step = deepest > 0 ? Math.max(4, Math.min(G.indent, Math.floor(room / deepest))) : G.indent;
+  const laneX = (l: LaneInfo) => trunkX + l.depth * step;
   const info = new Map<string, { top: number }>(); // per lane: where its first row starts
   const nodeBox = new Map<string, PlacedNode>();
   let y = 8;
@@ -385,27 +390,41 @@ const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'
 const attr = (name: string, v: string | null): string => (v === null ? '' : ` data-${name}="${v}"`);
 const num = (n: number): string => String(Math.round(n * 10) / 10);
 
-/** Greedy wrap to at most `lines` lines of `max` characters. The last line is cut with an ellipsis, and so is a word too long for a line. */
+/** Full-width characters (CJK, kana, Hangul, full-width forms, emoji) draw about twice as wide as a Latin one at the tab's type size. */
+const WIDE = /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe6f\uff00-\uff60\uffe0-\uffe6]|\p{Extended_Pictographic}/u;
+const wideCh = (c: string): boolean => WIDE.test(c);
+/** How many Latin characters wide a string draws. */
+export const units = (s: string): number => { let n = 0; for (const c of s) n += wideCh(c) ? 2 : 1; return n; };
+/** The longest start of `s` that draws within `max` units. */
+const head = (s: string, max: number): string => { let n = 0; let out = ''; for (const c of s) { n += wideCh(c) ? 2 : 1; if (n > max) break; out += c; } return out; };
+
+/** Greedy wrap to at most `lines` lines of `max` Latin characters' width. The last line is cut with an ellipsis, and so is a word too long for a line.
+ *  A run of full-width characters has no spaces to break at, so it breaks between characters. */
 export function wrap(text: string, max: number, lines: number): string[] {
-  const cut = (w: string) => (w.length > max ? `${w.slice(0, Math.max(1, max - 1))}…` : w);
-  const words = text.split(/\s+/).filter(Boolean);
+  const cut = (w: string) => (units(w) > max ? `${head(w, Math.max(1, max - 1))}…` : w);
+  // Tokens: a space-separated word, or, in a word that holds full-width characters, one token per character that sets with no space before it.
+  const toks: { t: string; sp: boolean }[] = [];
+  for (const w of text.split(/\s+/).filter(Boolean)) {
+    if (!WIDE.test(w)) { toks.push({ t: w, sp: true }); continue; }
+    [...w].forEach((c, i) => toks.push({ t: c, sp: i === 0 }));
+  }
   const out: string[] = [];
   let cur = '';
-  for (let i = 0; i < words.length; i++) {
-    const w = words[i]!;
-    const next = cur ? `${cur} ${w}` : w;
-    if (next.length <= max) {
+  for (let i = 0; i < toks.length; i++) {
+    const { t, sp } = toks[i]!;
+    const next = cur ? `${cur}${sp ? ' ' : ''}${t}` : t;
+    if (units(next) <= max) {
       cur = next;
       continue;
     }
     if (out.length === lines - 1) {
       // No line left: what is here and the rest of the words become the last line, cut.
-      const rest = [cur, ...words.slice(i)].filter(Boolean).join(' ');
-      out.push(rest.length > max ? `${rest.slice(0, Math.max(1, max - 1)).trimEnd()}…` : rest);
+      const rest = [cur, ...toks.slice(i).map((k, j) => (k.sp && (j > 0 || cur) ? ' ' : '') + k.t)].join('').trim();
+      out.push(units(rest) > max ? `${head(rest, Math.max(1, max - 1)).trimEnd()}…` : rest);
       return out;
     }
     if (cur) out.push(cur);
-    cur = cut(w);
+    cur = cut(t);
   }
   if (cur) out.push(cur);
   return out;
