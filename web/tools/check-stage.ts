@@ -107,7 +107,8 @@ export function checkStage(dist: string, stage: Stage, ids: string[] = [], wrang
   // Each stage writes its drafts under its own prefix, and only there: staging's takedowns and tests never reach production's.
   if (vars[PREFIX_VAR] !== ROOM_PREFIXES[stage]) fails.push(`vars.${PREFIX_VAR} must be ${ROOM_PREFIXES[stage]} for ${stage}`);
   // Source maps would carry the server code, comments and all, to Cloudflare's dashboard; the room never uploads them.
-  if (w.upload_source_maps === true) fails.push('upload_source_maps must not be true');
+  // The adapter writes true when the input config leaves it unset, so the Worker config must say false outright.
+  if (w.upload_source_maps !== false) fails.push('upload_source_maps must be false');
   // The e2e's test keys are opt-in for a local build only (F5 call 53): never in vars, never in a file, never in server code. The same holds for the
   // overrides that point the arbiter and Runway at the e2e's fake servers: a stage build must reach only the real APIs.
   if ('LOCAL_ACCESS_JWKS' in vars) fails.push('vars carry the local test keys');
@@ -118,6 +119,10 @@ export function checkStage(dist: string, stage: Stage, ids: string[] = [], wrang
   // The server code is whatever sits next to the Worker config the deploy reads, wherever the adapter put it.
   const code = dirname(wranglerPath);
   for (const d of new Set([code, join(dist, 'server')])) if (existsSync(join(d, '.dev.vars'))) fails.push(`must not ship: ${relative(dist, join(d, '.dev.vars'))}`);
+  // ...and no .map file beside it either: the server code's maps are never part of a deploy.
+  const maps = new Set<string>();
+  for (const d of new Set([code, join(dist, 'server')])) if (existsSync(d)) for (const f of walk(d)) if (/\.map$/i.test(f)) maps.add(relative(dist, f));
+  for (const m of maps) fails.push(`must not ship: ${m}`);
   let scanned = 0;
   for (const f of walk(code)) {
     if (!/\.(mjs|js|cjs)$/.test(f)) continue;

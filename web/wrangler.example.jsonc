@@ -17,6 +17,7 @@
   "observability": {
     "enabled": true
   },
+  "upload_source_maps": false,
   "name": "onewishdubplate",
   "workers_dev": false,
   "preview_urls": false,

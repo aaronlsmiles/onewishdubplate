@@ -68,6 +68,8 @@ export function renderConfig(ids: Record<Stage, StageIds>) {
     compatibility_date: '2026-10-16',
     compatibility_flags: ['nodejs_compat', 'global_fetch_strictly_public'],
     observability: { enabled: true },
+    // The adapter writes upload_source_maps: true (and emits .map files) when the input config leaves it unset; the room never uploads them (check-stage refuses either). The staging env inherits it.
+    upload_source_maps: false,
     ...block('production', ids.production),
     env: { staging: block('staging', ids.staging) },
   };

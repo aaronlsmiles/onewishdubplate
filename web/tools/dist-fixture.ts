@@ -26,6 +26,8 @@ export function makeDist(stage: Stage, files: Record<string, string> = {}, wrang
     d1_databases: [{ binding: 'DB', database_name: D1_NAMES[stage], database_id: FIXTURE_IDS.d1[stage] }],
     r2_buckets: [{ binding: R2_BINDING, bucket_name: R2_BUCKET }],
     triggers: { crons: CRONS },
+    // What the adapter writes once the input config says false (it writes true when the input leaves it unset).
+    upload_source_maps: false,
     ...wrangler,
     // The stage's clip prefix is always there unless a test sets it: a test that swaps the vars is about something else.
     vars: { [PREFIX_VAR]: ROOM_PREFIXES[stage], ...((wrangler.vars as Record<string, unknown> | undefined) ?? { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud[stage] }) },

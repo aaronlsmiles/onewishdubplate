@@ -293,7 +293,9 @@ describe('the room bindings', () => {
     ["the other stage's clip prefix", { vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, OWD_ROOM_PREFIX: 'onewishdubplate/room/' } }, 'vars.OWD_ROOM_PREFIX must be onewishdubplate/room-staging/ for staging'],
     ['a clip prefix of its own', { vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, OWD_ROOM_PREFIX: 'onewishdubplate/' } }, 'vars.OWD_ROOM_PREFIX must be onewishdubplate/room-staging/ for staging'],
     ['no clip prefix', { vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, OWD_ROOM_PREFIX: undefined } }, 'vars.OWD_ROOM_PREFIX must be onewishdubplate/room-staging/ for staging'],
-    ['source maps uploaded', { upload_source_maps: true }, 'upload_source_maps must not be true'],
+    ['source maps uploaded', { upload_source_maps: true }, 'upload_source_maps must be false'],
+    ['source maps left unset', { upload_source_maps: undefined }, 'upload_source_maps must be false'],
+    ['source maps as a string', { upload_source_maps: 'false' }, 'upload_source_maps must be false'],
     ['a calls cap that is not a number', { vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, OWD_CAP_CALLS_DAY: '2.5' } }, 'vars.OWD_CAP_CALLS_DAY is not a whole number'],
     ['the test keys', { vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, LOCAL_ACCESS_JWKS: '{}' } }, 'vars carry the local test keys'],
     ['no R2 binding', { r2_buckets: [] }, 'the Worker needs exactly one R2 binding, MEDIA to stilldrawn-media'],
@@ -304,6 +306,20 @@ describe('the room bindings', () => {
     ['a kill switch that is not 0 or 1', { vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, OWD_ROOM_OPEN: 'yes' } }, 'vars.OWD_ROOM_OPEN is not 0 or 1'],
   ])('fails %s', (_n, wrangler, msg) => {
     expect(checkStage(makeDist('staging', {}, wrangler), 'staging', [], undefined, { expect: expectFor('staging') })).toContain(msg);
+  });
+  it.each(['entry.mjs.map', 'chunks/a.mjs.map', 'sub/B.MAP'])('fails a server build that emitted a source map (%s)', (name) => {
+    const dist = makeDist('staging');
+    mkdirSync(dirname(join(dist, 'server', name)), { recursive: true });
+    writeFileSync(join(dist, 'server', name), '{"version":3}');
+    expect(checkStage(dist, 'staging', [], undefined, { expect: expectFor('staging') })).toContain(`must not ship: ${join('server', name)}`);
+  });
+  it('fails a source map beside a Worker config that sits outside dist/server', () => {
+    const dist = makeDist('staging');
+    mkdirSync(join(dist, 'worker'), { recursive: true });
+    writeFileSync(join(dist, 'worker', 'wrangler.json'), readFileSync(join(dist, 'server', 'wrangler.json')));
+    writeFileSync(join(dist, 'worker', 'entry.mjs'), 'export default {};');
+    writeFileSync(join(dist, 'worker', 'entry.mjs.map'), '{}');
+    expect(checkStage(dist, 'staging', [], join(dist, 'worker', 'wrangler.json'), { expect: expectFor('staging') })).toContain(`must not ship: ${join('worker', 'entry.mjs.map')}`);
   });
   it('fails a build whose server code still holds the local key path', () => {
     const dist = makeDist('staging');

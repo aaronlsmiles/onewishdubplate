@@ -35,6 +35,12 @@ describe('renderConfig', () => {
       expect(e).not.toHaveProperty('vars');
     }
   });
+  it('turns source maps off at the top level, so the adapter does not write true; staging inherits it', () => {
+    const c = renderConfig({ production: {}, staging: {} });
+    expect(c.upload_source_maps).toBe(false);
+    // A key set inside env.staging would override the inherited one; none is needed.
+    expect(c.env.staging).not.toHaveProperty('upload_source_maps');
+  });
   it('never writes an account id', () => {
     expect(JSON.stringify(renderConfig(PLACEHOLDERS))).not.toMatch(/account_id/);
   });
