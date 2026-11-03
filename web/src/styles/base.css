@@ -29,7 +29,7 @@ button:hover { background: var(--raised); }
 .bar nav a { color: var(--muted); text-decoration: none; padding: 4px 0; }
 .bar nav a[aria-current="page"] { color: var(--text); box-shadow: 0 2px 0 var(--text); }
 .bar [data-theme-toggle] { margin-left: auto; white-space: nowrap; }
-@media (max-width: 640px) { .bar-in { gap: 4px 12px; flex-wrap: wrap; padding-block: 2px; } .bar nav { margin-left: 0; } .brand { font-size: 14px; } button, .control { padding: 0 8px; } }
+@media (max-width: 640px) { .bar-in { gap: 8px; } .bar nav { margin-left: 0; } .brand { font-size: 14px; } button, .control { padding: 0 8px; } }
 
 /* Centred column. */
 .column { max-width: var(--column); margin: 0 auto; padding: 0 var(--margin) 48px; }
@@ -53,3 +53,10 @@ button.primary { background: var(--text); color: var(--ground); border-color: va
 button.primary:hover { background: var(--muted); border-color: var(--muted); }
 
 [hidden] { display: none !important; }
+
+/* Phones: the bar stays one row. The two controls are compact: the theme shows just its value ("Theme: " stays in the accessible name). */
+@media (max-width: 640px) {
+  .bar [data-theme-toggle], .bar [data-plain-switch] { padding: 0 6px; font-size: 12px; }
+  .bar [data-theme-toggle] { border: 0; padding-right: 0; }
+  .bar .theme-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

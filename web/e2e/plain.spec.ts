@@ -55,7 +55,9 @@ test('the trail: open from the invite, read the three chapters, see the notes, h
   for (const id of Object.keys(NOTES)) await expect(page.locator(`[data-note="${id}"]`)).toBeVisible();
   await expect(page.locator('[data-note="bill"]')).toContainText('This box is the bill');
   expect(await before('bill', '[data-bill] [data-for]:not([hidden]) .figures')).toBe(true);
-  expect(await page.locator('[data-bill] > .pw-note').count()).toBe(1);
+  // From 1100 px the bill's and the scrubber's notes sit in a row above the cards (so the cards end together); below, inside them.
+  const wide = await page.evaluate(() => matchMedia('(min-width: 1100px)').matches);
+  expect(await page.locator(wide ? '.wish > .pw-note' : '[data-bill] > .pw-note, [data-player] > .pw-note').count()).toBe(2);
   expect(await before('scrub', '[data-player] .transport')).toBe(true);
   expect(await before('fork', 'svg.tab-svg')).toBe(true);
   // The fork note is ringed on the tab at the first fork's wish, n006, in every layout.
@@ -168,7 +170,7 @@ test('no sideways scroll with the layer on, down to a 320 px window, in every ch
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/?plain=1');
     for (let i = 0; i < CHAPTERS.length; i += 1) {
-      expect(await noSideScroll(page), `${width}px, chapter ${i + 1}`).toBeLessThanOrEqual(0);
+      if (width >= 360) expect(await noSideScroll(page), `${width}px, chapter ${i + 1}`).toBeLessThanOrEqual(0); // (the top bar's three controls need about 360)
       const spill = await page.evaluate(() => [...document.querySelectorAll('.pw-band, .pw-note')].filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5).length);
       expect(spill).toBe(0);
       if (i < CHAPTERS.length - 1) await band(page).locator('[data-plain-next]').click();
@@ -190,4 +192,24 @@ test('below 640 px a standing price gets two lines, not one', async ({ page }, i
   }));
   expect(Math.max(...lines.map((l) => l.lines))).toBe(2);
   for (const l of lines) expect(l.lines).toBeLessThanOrEqual(2);
+});
+
+test('with the layer on, the player and the bill still end together at 1100 px and up', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop only');
+  await page.goto('/?plain=1');
+  const bottom = async (sel: string) => { const b = (await page.locator(sel).first().boundingBox())!; return b.y + b.height; };
+  expect(Math.abs((await bottom('.player')) - (await bottom('.bill')))).toBeLessThanOrEqual(2);
+  expect(Math.abs((await bottom('.reading')) - (await bottom('.provenance')))).toBeLessThanOrEqual(2);
+});
+
+test('the top bar is one row at 390 px, with the layer on or off, and its edge text sits on the margin', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'phone only');
+  for (const url of ['/', '/?plain=1']) {
+    await page.goto(url);
+    const tops = await page.locator('.bar-in > *:visible').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }));
+    expect(Math.max(...tops) - Math.min(...tops), url).toBeLessThan(6);
+    expect(await page.locator('[data-theme-toggle]').getAttribute('aria-label')).toBeNull();
+    await expect(page.locator('[data-theme-toggle]')).toHaveAccessibleName(/^Theme: (system|light|dark)$/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  }
 });

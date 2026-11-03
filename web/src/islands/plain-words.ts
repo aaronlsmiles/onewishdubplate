@@ -136,12 +136,30 @@ function note(id: NoteId): HTMLElement {
   return n;
 }
 
+/** From 1100 px the wish is two rows of two, and a note inside a card would make it taller than its neighbour. There the bill's and the scrubber's notes
+ *  sit in a row of their own above the player and the bill, each over its card, and still before the thing they explain. Below 1100 they sit inside the card. */
+const WIDE = matchMedia('(min-width: 1100px)');
+
 /** Where each note goes: before the thing it explains, so it is read first. */
 const PLACE: Record<NoteId, () => { parent: Element; before: Element | null } | null> = {
-  bill: () => { const h = document.querySelector('[data-bill] > h2'); return h && { parent: h.parentElement!, before: h.nextElementSibling }; },
-  scrub: () => { const t = document.querySelector('[data-player] .transport'); return t && { parent: t.parentElement!, before: t }; },
+  bill: () => {
+    if (WIDE.matches) { const w = document.querySelector('.wish'); return w && { parent: w, before: w.firstElementChild }; }
+    const h = document.querySelector('[data-bill] > h2'); return h && { parent: h.parentElement!, before: h.nextElementSibling };
+  },
+  scrub: () => {
+    if (WIDE.matches) { const w = document.querySelector('.wish'); return w && { parent: w, before: w.firstElementChild }; }
+    const t = document.querySelector('[data-player] .transport'); return t && { parent: t.parentElement!, before: t };
+  },
   fork: () => { const h = document.querySelector('[data-tab] .tab-head'); return h && { parent: h.parentElement!, before: h.nextElementSibling }; },
 };
+
+function placeNotes() {
+  document.querySelectorAll('.pw-note').forEach((e) => e.remove());
+  for (const id of Object.keys(NOTES) as NoteId[]) {
+    const at = PLACE[id]();
+    if (at) at.parent.insertBefore(note(id), at.before);
+  }
+}
 
 /** A pencil loop round the first fork's wish on every tab variant, so the note's "here" has something to point at. */
 function markFork() {
@@ -203,13 +221,12 @@ function set(on: boolean, remember: boolean, from: 'invite' | 'band' | 'switch' 
   band = buildBand(() => set(false, true, 'band'), (i) => turn(i));
   document.querySelector('.title-row')?.after(band.el);
   band.show(0);
-  for (const id of Object.keys(NOTES) as NoteId[]) {
-    const at = PLACE[id]();
-    if (at) at.parent.insertBefore(note(id), at.before);
-  }
+  placeNotes();
   markFork();
   if (from) band.el.focus({ preventScroll: true });
 }
+
+WIDE.addEventListener('change', () => { if (band) placeNotes(); });
 
 if (invite && followBtn) {
   followBtn.addEventListener('click', () => set(true, true, 'invite'));

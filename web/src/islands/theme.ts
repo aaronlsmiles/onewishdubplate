@@ -15,7 +15,13 @@ const stored = (): Theme => {
 let theme = stored();
 
 for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
-  const label = () => { btn.textContent = `Theme: ${theme}`; };
+  // "Theme: " is its own span so a phone can show just the value while the accessible name stays whole.
+  const label = () => {
+    const w = document.createElement('span');
+    w.className = 'theme-word';
+    w.textContent = 'Theme: ';
+    btn.replaceChildren(w, document.createTextNode(theme));
+  };
   label();
   btn.hidden = false;
   btn.addEventListener('click', () => {
