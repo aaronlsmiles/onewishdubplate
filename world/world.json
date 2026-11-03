@@ -80,8 +80,18 @@
       "id": "n001",
       "lanes": {
         "billed": {
+          "final": {
+            "answer_at": "2026-11-02T02:21:59.345Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n001-billed-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 1042377845,
+            "task_id": "095c02e9-d7f2-4558-bbcf-e6c7f0a59631"
+          },
           "frame_in": "world/frames/genesis.png",
-          "frame_out": "world/frames/n001-billed-probe-1-last.png",
+          "frame_out": "world/frames/n001-billed-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T02:21:59.345Z",
             "credits": 60,
@@ -94,8 +104,18 @@
           }
         },
         "wished": {
+          "final": {
+            "answer_at": "2026-11-02T02:21:59.345Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n001-wished-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 1042377845,
+            "task_id": "50d12de7-98fa-46f1-af18-ae052d510874"
+          },
           "frame_in": "world/frames/genesis.png",
-          "frame_out": "world/frames/n001-wished-probe-1-last.png",
+          "frame_out": "world/frames/n001-wished-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T02:21:59.345Z",
             "credits": 48,
@@ -111,7 +131,7 @@
       "order": 1,
       "parent": null,
       "source": "seed",
-      "status": "probed",
+      "status": "final",
       "t_grant": "2026-11-02T02:21:59.345Z",
       "t_price": "2026-11-02T02:22:00.345Z",
       "wish": {
@@ -150,8 +170,18 @@
       "id": "n002",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n001-billed-probe-1-last.png",
-          "frame_out": "world/frames/n002-billed-probe-2-last.png",
+          "final": {
+            "answer_at": "2026-11-02T07:55:27.890Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n002-billed-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 2080202969,
+            "task_id": "b301da9c-37da-46eb-ba1b-031538889506"
+          },
+          "frame_in": "world/frames/n001-billed-final-0-last.png",
+          "frame_out": "world/frames/n002-billed-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T07:55:27.890Z",
             "credits": 96,
@@ -164,8 +194,18 @@
           }
         },
         "wished": {
-          "frame_in": "world/frames/n001-billed-probe-1-last.png",
-          "frame_out": "world/frames/n002-wished-probe-2-last.png",
+          "final": {
+            "answer_at": "2026-11-02T07:55:27.890Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n002-wished-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 2080202969,
+            "task_id": "6179900a-27f1-4765-a5a7-8469f1abc652"
+          },
+          "frame_in": "world/frames/n001-billed-final-0-last.png",
+          "frame_out": "world/frames/n002-wished-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T07:55:27.890Z",
             "credits": 72,
@@ -181,7 +221,7 @@
       "order": 2,
       "parent": "n001",
       "source": "seed",
-      "status": "probed",
+      "status": "final",
       "t_grant": "2026-11-02T07:55:27.890Z",
       "t_price": "2026-11-02T07:55:29.890Z",
       "wish": {
@@ -220,8 +260,18 @@
       "id": "n003",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n002-billed-probe-2-last.png",
-          "frame_out": "world/frames/n003-billed-probe-2-last.png",
+          "final": {
+            "answer_at": "2026-11-02T07:58:20.013Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n003-billed-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 2776859962,
+            "task_id": "90ed3b06-4584-4176-a153-024bbe73c7ce"
+          },
+          "frame_in": "world/frames/n002-billed-final-0-last.png",
+          "frame_out": "world/frames/n003-billed-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T07:58:20.013Z",
             "credits": 96,
@@ -234,8 +284,18 @@
           }
         },
         "wished": {
-          "frame_in": "world/frames/n002-billed-probe-2-last.png",
-          "frame_out": "world/frames/n003-wished-probe-2-last.png",
+          "final": {
+            "answer_at": "2026-11-02T07:58:20.013Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n003-wished-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 2776859962,
+            "task_id": "6d0aeed4-2739-43d1-8d04-e535cb93924d"
+          },
+          "frame_in": "world/frames/n002-billed-final-0-last.png",
+          "frame_out": "world/frames/n003-wished-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T07:58:20.013Z",
             "credits": 72,
@@ -251,7 +311,7 @@
       "order": 3,
       "parent": "n002",
       "source": "seed",
-      "status": "probed",
+      "status": "final",
       "t_grant": "2026-11-02T07:58:20.013Z",
       "t_price": "2026-11-02T07:58:21.013Z",
       "wish": {
@@ -290,8 +350,18 @@
       "id": "n004",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n003-billed-probe-2-last.png",
-          "frame_out": "world/frames/n004-billed-probe-2-last.png",
+          "final": {
+            "answer_at": "2026-11-02T08:00:55.122Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n004-billed-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 3730796991,
+            "task_id": "b9cdaf11-690a-47b8-a78e-7c212ac4158c"
+          },
+          "frame_in": "world/frames/n003-billed-final-0-last.png",
+          "frame_out": "world/frames/n004-billed-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T08:00:55.122Z",
             "credits": 96,
@@ -304,8 +374,18 @@
           }
         },
         "wished": {
-          "frame_in": "world/frames/n003-billed-probe-2-last.png",
-          "frame_out": "world/frames/n004-wished-probe-2-last.png",
+          "final": {
+            "answer_at": "2026-11-02T08:00:55.122Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n004-wished-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 3730796991,
+            "task_id": "5f1b7d10-9524-4d2d-b059-9747866a7e06"
+          },
+          "frame_in": "world/frames/n003-billed-final-0-last.png",
+          "frame_out": "world/frames/n004-wished-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T08:00:55.122Z",
             "credits": 72,
@@ -321,7 +401,7 @@
       "order": 4,
       "parent": "n003",
       "source": "seed",
-      "status": "probed",
+      "status": "final",
       "t_grant": "2026-11-02T08:00:55.122Z",
       "t_price": "2026-11-02T08:00:57.122Z",
       "wish": {
@@ -360,8 +440,18 @@
       "id": "n005",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n004-billed-probe-2-last.png",
-          "frame_out": "world/frames/n005-billed-probe-2-last.png",
+          "final": {
+            "answer_at": "2026-11-02T08:03:21.503Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n005-billed-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 4157732152,
+            "task_id": "9ebe5c1e-ef68-4970-a8f1-181bc4524f62"
+          },
+          "frame_in": "world/frames/n004-billed-final-0-last.png",
+          "frame_out": "world/frames/n005-billed-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T08:03:21.503Z",
             "credits": 96,
@@ -374,8 +464,18 @@
           }
         },
         "wished": {
-          "frame_in": "world/frames/n004-billed-probe-2-last.png",
-          "frame_out": "world/frames/n005-wished-probe-2-last.png",
+          "final": {
+            "answer_at": "2026-11-02T08:03:21.503Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n005-wished-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 4157732152,
+            "task_id": "2039ff0d-df24-4633-ba97-85b64b9ba0c6"
+          },
+          "frame_in": "world/frames/n004-billed-final-0-last.png",
+          "frame_out": "world/frames/n005-wished-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T08:03:21.503Z",
             "credits": 72,
@@ -391,7 +491,7 @@
       "order": 5,
       "parent": "n004",
       "source": "seed",
-      "status": "probed",
+      "status": "final",
       "t_grant": "2026-11-02T08:03:21.503Z",
       "t_price": "2026-11-02T08:03:23.503Z",
       "wish": {
@@ -430,8 +530,18 @@
       "id": "n006",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n005-billed-probe-2-last.png",
-          "frame_out": "world/frames/n006-billed-probe-2-last.png",
+          "final": {
+            "answer_at": "2026-11-02T08:05:54.899Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n006-billed-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 930134485,
+            "task_id": "0af3dcfa-401a-4fdf-99f2-7355e5636c1c"
+          },
+          "frame_in": "world/frames/n005-billed-final-0-last.png",
+          "frame_out": "world/frames/n006-billed-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T08:05:54.899Z",
             "credits": 96,
@@ -444,8 +554,18 @@
           }
         },
         "wished": {
-          "frame_in": "world/frames/n005-billed-probe-2-last.png",
-          "frame_out": "world/frames/n006-wished-probe-2-last.png",
+          "final": {
+            "answer_at": "2026-11-02T08:05:54.899Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n006-wished-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 930134485,
+            "task_id": "efaee6b1-5abf-4e86-879d-4dd8b58e2490"
+          },
+          "frame_in": "world/frames/n005-billed-final-0-last.png",
+          "frame_out": "world/frames/n006-wished-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T08:05:54.899Z",
             "credits": 72,
@@ -461,7 +581,7 @@
       "order": 6,
       "parent": "n005",
       "source": "seed",
-      "status": "probed",
+      "status": "final",
       "t_grant": "2026-11-02T08:05:54.899Z",
       "t_price": "2026-11-02T08:05:55.899Z",
       "wish": {
@@ -500,8 +620,18 @@
       "id": "n007",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n005-billed-probe-2-last.png",
-          "frame_out": "world/frames/n007-billed-probe-2-last.png",
+          "final": {
+            "answer_at": "2026-11-02T08:08:34.981Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n007-billed-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 3234779878,
+            "task_id": "0c2fc341-b851-44bc-85a5-2a99f8bb9c22"
+          },
+          "frame_in": "world/frames/n005-billed-final-0-last.png",
+          "frame_out": "world/frames/n007-billed-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T08:08:34.981Z",
             "credits": 96,
@@ -514,8 +644,18 @@
           }
         },
         "wished": {
-          "frame_in": "world/frames/n005-billed-probe-2-last.png",
-          "frame_out": "world/frames/n007-wished-probe-2-last.png",
+          "final": {
+            "answer_at": "2026-11-02T08:08:34.981Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n007-wished-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 3234779878,
+            "task_id": "9c55f475-fb7c-4cd9-a2a2-f8bfeabc9101"
+          },
+          "frame_in": "world/frames/n005-billed-final-0-last.png",
+          "frame_out": "world/frames/n007-wished-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T08:08:34.981Z",
             "credits": 72,
@@ -531,7 +671,7 @@
       "order": 7,
       "parent": "n005",
       "source": "seed",
-      "status": "probed",
+      "status": "final",
       "t_grant": "2026-11-02T08:08:34.981Z",
       "t_price": "2026-11-02T08:08:35.981Z",
       "wish": {
@@ -570,8 +710,18 @@
       "id": "n008",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n007-billed-probe-2-last.png",
-          "frame_out": "world/frames/n008-billed-probe-2-last.png",
+          "final": {
+            "answer_at": "2026-11-02T08:11:08.240Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n008-billed-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 1257258395,
+            "task_id": "777e297b-7c30-47da-ad69-21ca7140a10d"
+          },
+          "frame_in": "world/frames/n007-billed-final-0-last.png",
+          "frame_out": "world/frames/n008-billed-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T08:11:08.240Z",
             "credits": 96,
@@ -584,8 +734,18 @@
           }
         },
         "wished": {
-          "frame_in": "world/frames/n007-billed-probe-2-last.png",
-          "frame_out": "world/frames/n008-wished-probe-2-last.png",
+          "final": {
+            "answer_at": "2026-11-02T08:11:08.240Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n008-wished-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 1257258395,
+            "task_id": "b25b04fd-cea6-4d66-b9c8-0dfdc3a24960"
+          },
+          "frame_in": "world/frames/n007-billed-final-0-last.png",
+          "frame_out": "world/frames/n008-wished-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T08:11:08.240Z",
             "credits": 72,
@@ -601,7 +761,7 @@
       "order": 8,
       "parent": "n007",
       "source": "seed",
-      "status": "probed",
+      "status": "final",
       "t_grant": "2026-11-02T08:11:08.240Z",
       "t_price": "2026-11-02T08:11:09.240Z",
       "wish": {
@@ -640,8 +800,18 @@
       "id": "n009",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n007-billed-probe-2-last.png",
-          "frame_out": "world/frames/n009-billed-probe-2-last.png",
+          "final": {
+            "answer_at": "2026-11-02T08:13:50.941Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n009-billed-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 1684193556,
+            "task_id": "17b357d2-2263-4c72-94f2-cfb3b0d3b8ca"
+          },
+          "frame_in": "world/frames/n007-billed-final-0-last.png",
+          "frame_out": "world/frames/n009-billed-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T08:13:50.941Z",
             "credits": 96,
@@ -654,8 +824,18 @@
           }
         },
         "wished": {
-          "frame_in": "world/frames/n007-billed-probe-2-last.png",
-          "frame_out": "world/frames/n009-wished-probe-2-last.png",
+          "final": {
+            "answer_at": "2026-11-02T08:13:50.941Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n009-wished-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 1684193556,
+            "task_id": "dc2cc460-ec15-4379-bd6f-3f026a476944"
+          },
+          "frame_in": "world/frames/n007-billed-final-0-last.png",
+          "frame_out": "world/frames/n009-wished-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T08:13:50.941Z",
             "credits": 72,
@@ -671,7 +851,7 @@
       "order": 9,
       "parent": "n007",
       "source": "seed",
-      "status": "probed",
+      "status": "final",
       "t_grant": "2026-11-02T08:13:50.941Z",
       "t_price": "2026-11-02T08:13:52.941Z",
       "wish": {
@@ -710,8 +890,18 @@
       "id": "n010",
       "lanes": {
         "billed": {
-          "frame_in": "world/frames/n007-billed-probe-2-last.png",
-          "frame_out": "world/frames/n010-billed-probe-2-last.png",
+          "final": {
+            "answer_at": "2026-11-02T17:41:56.160Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n010-billed-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 331214830,
+            "task_id": "ff296f23-c363-446a-8a00-24e78cc51b18"
+          },
+          "frame_in": "world/frames/n007-billed-final-0-last.png",
+          "frame_out": "world/frames/n010-billed-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T17:41:56.160Z",
             "credits": 96,
@@ -724,8 +914,18 @@
           }
         },
         "wished": {
-          "frame_in": "world/frames/n007-billed-probe-2-last.png",
-          "frame_out": "world/frames/n010-wished-probe-2-last.png",
+          "final": {
+            "answer_at": "2026-11-02T17:41:56.160Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n010-wished-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 331214830,
+            "task_id": "d9b9c852-3f76-4b86-bd93-84b98cd5f999"
+          },
+          "frame_in": "world/frames/n007-billed-final-0-last.png",
+          "frame_out": "world/frames/n010-wished-final-0-last.png",
           "probe": {
             "answer_at": "2026-11-02T17:41:56.160Z",
             "credits": 72,
@@ -741,7 +941,7 @@
       "order": 10,
       "parent": "n007",
       "source": "seed",
-      "status": "probed",
+      "status": "final",
       "t_grant": "2026-11-02T17:41:56.160Z",
       "t_price": "2026-11-02T17:41:58.160Z",
       "wish": {

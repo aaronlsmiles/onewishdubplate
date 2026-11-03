@@ -21,6 +21,7 @@ Card: P02 · Started: 1 Nov 2026 · Public slug: onewishdubplate (cleared 1 Nov 
 | rewish | 2 Nov 2026 | `engine rewish --from n001` under one chain (sub-plan B2), readback, 13 Opus calls (3 re-calls on `taken_from`) | Structure unchanged at all ten nodes, clips kept; prices 7 inevitable / 3 plausible / 0 arbitrary; `price.at_seconds` 1 (n001, n003, n004, n010) or 2; all 20 prompts pass the timing, start-frame, ending, length and name checks; round 1's probes voided at Gate P (not a strike) | yes (answers for the re-probe) | £0.48 |
 | 1b | 2 Nov 2026 | Re-probe under one chain: ten nodes, both lanes (wished 2 s, billed 3 s, regen 1) | 20 calls, 600 credits charged (600 estimated), all exit 0; both lanes of each node share the parent's billed frame and a seed; ink held, no text; controller's pre-read 5 yes / 4 partly / 1 no (n007 no; n002, n004, n005, n009 partly) | Gate P pending | £4.75 |
 | 2 | 2 Nov 2026 | Sub-plan B3, the arbiter sees the frame: `rewish --only` then `render --probe --regen`, node by node, n002–n010 (13 Opus calls with the start frame as an image; 18 Gen-4.5 calls, regen 2) | 540 credits charged (540 estimated), all renders exit 0; structure unchanged; no hallucinated river or rain; no stillness prices; n010 re-asked on its third run, after the re-call hint fix c50331c; controller's pre-read 8 yes (3 weak) / 2 no (n004, n006) | yes: Gate P (last) passes, author 8 / rater 6 | £4.83 |
+| 3 | 3 Nov 2026 | Finals (4.3): ten nodes in seed order, both lanes, 5 s, each from its parent's billed final frame | 20 calls, 1,200 credits charged (1,200 estimated), all exit 0; no regenerations (no logged reason applied); ink held, no text, no cuts; controller's pre-read 10 yes (n006, n009 weak); finals drift from the probes down the chain | Gate F pending | £9.50 |
 ## Run log
 | Date | Task | From | To | Why |
 |---|---|---|---|---|
@@ -58,8 +59,9 @@ These add to the criteria above; they don't change them.
 | P (1st sitting) | 2 Nov | Round 1 voided as a faulty instrument (not a strike); option 3, one chain and a promise |
 | P | 2 Nov | Round 1b: author 5 of 10, blind Claude rater 7 of 10 (one of three decoys passed). **Kill rule fires: first strike.** |
 | P (last) | 3 Nov | Round 2: author 8 of 10, blind Claude rater 6 of 10 (one of three decoys passed). **Passes.** n002's price lands on a carriage, not the buildings (the renderer); n004's "bleed" is the chain's standing prices |
-## Spend: £15.17 of £40 (Claude £2.15; Runway 1,644 credits ≈ £13.02) · £ per keeper: n/a
+| F | 3 Nov | Go on the finals (4.3): ten nodes in seed order, both lanes, 5 s, about 1,200 credits; one regeneration per node on a logged reason; then 4.4 |
+## Spend: £24.67 of £40 (Claude £2.15; Runway 2,844 credits ≈ £22.52) · £ per keeper: n/a
 ## Links: demo · film · thesis · repo
 _None yet._
 ## Next
-Done 3 Nov: **Gate P passes at its last sitting** (LOG.md "Gate P · 3 Nov"): author 8 of 10, blind rater 6 of 10. Next, **Gate F**: Aaron's go on the finals (4.3, about 1,200 credits, ten nodes, both lanes, 5 s; one regeneration per node on a logged reason), then 4.4 (R2 mirror). Nothing bought.
+Done 3 Nov: **the finals (4.3)**, LOG.md "Round 3 · finals": ten nodes, both lanes, 5 s, 1,200 credits as estimated, no regenerations; contact sheet `world/clips/finals-contact-sheet.jpg`. Next, **Gate F judging**: Aaron on the finals, then 4.4 (R2 mirror). Nothing bought.

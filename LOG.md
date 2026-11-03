@@ -400,3 +400,36 @@ This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one bli
 - **n004: "bleed" is the chain carrying its standing prices.** n004 starts from n003's billed last frame, where n001's rain is still falling and n003's price (cracked lenses, scorch drips) is still on the train. To a viewer judging one pair alone, carried damage reads as an artefact. The replay page and film must show the chain, so that leftover damage reads as a cost already paid.
 - **A three-frame still pack under-reads motion prices.** A train made longer, and a sky emptied over five seconds, need the clip. The author's page plays both clips synced; the rater's pack does not. This counts against the rater, and the gate still passes.
 - **Next:** Gate F. Nothing bought.
+
+## Round 3 · finals · 3 Nov 2026
+
+**What ran.** Task 4.3, on Aaron's go at Gate F, with the banned list set and `--max-credits` at its default (400). Ten nodes in seed order, one at a time: `engine render <node> --final --yes` (both lanes, 5 s each). Each paid command was preceded by the same command without `--yes`, which printed `wished 5 s + billed 5 s, gen4.5: estimate ~120 credits` and refused (exit 3). All ten renders exited 0, and every node was `final` with its billed last frame on disk before the next began. Each final chains from its parent's billed **final** last frame (genesis for n001), and both lanes of a node share that frame and the probe's seed. Frames were checked by eye for every node: wished at 0 s and last, billed at 0 s, at `price.at_seconds` + 1.5 s and last, plus a 2 fps strip of each clip to look for cuts. **No regeneration:** none of the three logged reasons (a lane broke the still, text appeared, the price is invisible) applied at any node. No `--force`, `--adopt`, probes, rewish or arbiter calls.
+
+**Spend.** Runway: 20 Gen-4.5 calls (5 s each), each with `pre`, `created` and `final` rows in `runs/runway-calls.jsonl`, all SUCCEEDED; **1,200 credits charged against 1,200 estimated** (60 per call, every call matching its estimate). The Runway total in the log is now **2,844 credits**; this round about **£9.50** at Round 2's rate (1,644 credits ≈ £13.02). Claude: no API calls this round.
+
+### Node by node
+
+| node | branch | regen | credits | tasks (wished / billed) | what the final shows | price reads? |
+|---|---|---|---|---|---|---|
+| n001 | trunk | none | 120 | 50d12de7 / 095c02e9 | Wished: rain over the yard. Billed: the rain thickens, splashes, and a flat grey sheet of water swallows the track to the trains' wheels | yes |
+| n002 | trunk | none | 120 | 6179900a / b301da9c | Wished: the rain's hatching flies off and the flood drains into a striped river by the track (rain stops: unasked). Billed: a building tips into the river and the left side collapses into debris and broken foundations; both trains are washed out of frame (unasked) | yes: on the buildings this time, not a carriage |
+| n003 | trunk | none | 120 | 6d0aeed4 / 90ed3b06 | No train in the start frame, so both lanes bring one in (different designs). Wished: lamps lit, beams down the track. Billed: the train arrives, lamps flare, lenses craze and the nose scorches black with drips | yes |
+| n004 | trunk | none | 120 | 5f1b7d10 / b9cdaf11 | Wished: the train runs off down a clean track. Billed: sparks under the wheels as it recedes, then a snapped rail curls up into a loop behind it | yes (the probe's "no" is gone) |
+| n005 | trunk | none | 120 | 2039ff0d / 9ebe5c1e | Wished: a flock settles in rows on the wires. Billed: the birds crowd the wires, the wires snap and the birds scatter; slack cables hang from the poles at the end; the curled rail flattens (unasked) | yes |
+| n006 | b1 | none | 120 | efaee6b1 / 0af3dcfa | Wished: the left ground dries to a white cracked bed (camera pushes in). Billed: the planks on the near track split into a field of splinters | yes (weak): splinters plain, but a small object |
+| n007 | trunk | none | 120 | 9c55f475 / 0c2fc341 | Wished: a long train sweeps in close on the right. Billed: the train comes up the track, its lenses crack, the nose plates fall to the track and leave a bare ribbed front | yes |
+| n008 | b2 | none | 120 | b25b04fd / 777e297b | Wished: the rain stops and the sky goes flat grey (a smoke puff, unasked). Billed: the hatching peels away in strips and leaves white paper above the wires | yes: the wished sky stays grey, so the white no longer reads as the grant |
+| n009 | b3 | none | 120 | dc2cc460 / 17b357d2 | Wished: the yard holds, with a faint sheen. Billed: a brief white flash at 0.5 s, then the train inks over, flakes apart and leaves a bare outline; the planks go; the sky and buildings keep their hatching | yes (weak): the burn takes the train, not the whole yard |
+| n010 | trunk | none | 120 | d9b9c852 / ff296f23 | Wished: two large footprints press into the ground beside the train. Billed: the ground tears open and a pit with split sleepers severs the track in front of the stripped train | yes |
+
+**Count (controller's pre-read, not Gate F):** 10 yes (n006 and n009 weak), 0 no. No lane broke the ink style (n009's flash is under a second and white, not colour), no text appeared, no hard cut.
+
+**Contact sheet** (local, gitignored): `world/clips/finals-contact-sheet.jpg`, key in `world/clips/finals-contact-sheet.txt`: one row per node, shared first frame, wished last, billed at `price.at_seconds` + 1.5 s, billed last.
+
+### Findings
+
+- **The finals drifted from the probes, from n001 on.** The arbiter wrote each prompt from the probe's frame, but each final starts from its parent's final frame, and Gen-4.5 renders a different picture each time. The drift compounds down the chain. n001's water is a flat grey sheet, not hatched pools. n002's final washes both trains away, so n003 begins on an empty track and both lanes have to bring a train in: the prompt's "one blunt train" is not in the frame. From n004, the curled rail, scattered planks and fallen cables are the finals' own. n007's final strips only the nose to ribs; the probe stripped the whole front car to a bare frame. So n008, n009 and n010 start from a whole locomotive with a ribbed nose, while their texts name "the stripped ribbed front car" of the probe.
+- **The drift helped the prices more than it hurt them.** Five seconds give each price room to land after `at_seconds`. Gate P's weak or failed probes read here: n002 now breaks the buildings, n004 snaps and curls a rail, n006 splinters the planks, and n008's white sky separates from a grey wished sky. The ledger text and the picture now differ in small ways (n003's train, n007's car, n009's grant). The replay page should show each text with its own clip and not promise frame-exact continuity with the probes.
+- **Unasked side effects remain.** n002 stops the rain in the wished lane and loses the trains in the billed lane; n005 flattens the curled rail; n008 adds a smoke puff. The two lanes of n003 draw different trains. None of these met a regeneration reason.
+- **The palette warms down the chain.** The grey turns a little brown by n007 to n010 (the n009 probe's orange flame does not recur). It reads as ink and paper, not a colour wash.
+- **Next:** Gate F judging by Aaron on the finals, then 4.4 (R2 mirror). Nothing else bought.
