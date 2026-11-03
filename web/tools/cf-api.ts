@@ -31,6 +31,8 @@ export function cfFromEnv(env: NodeJS.ProcessEnv = process.env): Cf {
 /** A list answer's paging block, as the API sends it beside the result. */
 export interface ResultInfo { page?: unknown; per_page?: unknown; count?: unknown; total_count?: unknown }
 
+type CfBody = { success?: boolean; result?: unknown; result_info?: ResultInfo; errors?: { code?: unknown }[] };
+
 export async function call<T>(cf: Cf, method: string, path: string, body?: unknown): Promise<T> {
   return (await callWithInfo<T>(cf, method, path, body)).result;
 }
@@ -41,19 +43,19 @@ export async function callWithInfo<T>(cf: Cf, method: string, path: string, body
   const fail = (e: unknown) =>
     new CfError(0, [], maskApiIds(`${method} ${path.split('?')[0]} failed: ${String((e as Error)?.message ?? e)}`));
   let res: Response;
-  let json: { success?: boolean; result?: unknown; result_info?: ResultInfo; errors?: { code?: unknown }[] } | null = null;
+  let json: CfBody | null = null;
   try {
     res = await (cf.fetch ?? fetch)(`${API}/accounts/${cf.account}${path}`, {
       method,
       headers: { Authorization: `Bearer ${cf.token}`, 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       signal: AbortSignal.timeout(20_000),
     });
   } catch (e) {
     throw fail(e);
   }
   try {
-    json = await res.json();
+    json = (await res.json()) as CfBody;
   } catch {
     json = null;
   }
@@ -94,8 +96,9 @@ export async function d1IdByName(cf: Cf, name: string): Promise<string> {
   const hit = ((await listD1(cf, name)) ?? []).filter((d) => d.name === name);
   if (hit.length === 0) throw new D1NotFoundError(`D1 database "${name}": 0 found (create it with tools/d1-migrate.sh <stage> --create)`);
   if (hit.length > 1) throw new Error(`D1 database "${name}": ${hit.length} found; keep one`);
-  if (typeof hit[0].uuid !== 'string' || !UUID_RE.test(hit[0].uuid)) throw new Error(`D1 database "${name}": the API returned an id that is not a UUID`);
-  return hit[0].uuid;
+  const uuid = hit[0]?.uuid;
+  if (typeof uuid !== 'string' || !UUID_RE.test(uuid)) throw new Error(`D1 database "${name}": the API returned an id that is not a UUID`);
+  return uuid;
 }
 
 /** Creates a D1 database (read replication stays off). */
@@ -116,7 +119,7 @@ export const d1IdMayPrint = (stdoutIsTTY: boolean | undefined, print: boolean): 
 //                                             Exit 0 found, 3 no such database, 1 any other failure.
 // node tools/cf-api.ts d1-create <name>        creates the database, prints no id
 /** The command line without --print: which command, its name argument, anything left over. */
-export function parseCli(args: string[]): { print: boolean; cmd?: string; name?: string; rest: string[] } {
+export function parseCli(args: string[]): { print: boolean; cmd?: string | undefined; name?: string | undefined; rest: string[] } {
   const [cmd, name, ...rest] = args.filter((a) => a !== '--print');
   return { print: args.includes('--print'), cmd, name, rest };
 }

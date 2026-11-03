@@ -3,7 +3,7 @@
 // tools/fake-cf.ts imports it under plain Node (strip-only), so no parameter properties, enums or namespaces here.
 import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import type { D1Like, D1Result, D1Stmt } from '../d1';
+import type { D1Like, D1Result, D1Stmt } from '../d1.ts';
 
 const MIGRATIONS = new URL('../../../../migrations/', import.meta.url);
 

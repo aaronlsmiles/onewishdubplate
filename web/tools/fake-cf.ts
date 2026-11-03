@@ -40,9 +40,11 @@ export function fakeCf(o: { databases?: string[]; paramsAsText?: boolean } = {})
     if (m === 'POST' && p === '/d1/database') return ok({ uuid: 'new', name: body.name });
     const q = p.match(/^\/d1\/database\/([^/]+)\/query$/);
     if (m === 'POST' && q) {
-      const name = Object.keys(f.db)[Number(q[1][7])];
+      const name = Object.keys(f.db)[Number(q[1]?.[7])] ?? '';
       const params = (body.params ?? []).map((v: unknown) => (o.paramsAsText && v !== null ? String(v) : v));
-      const rows = f.db[name].prepare(body.sql).all(...params).map((r) => ({ ...r }));
+      const db = f.db[name];
+      if (!db) return no(404);
+      const rows = db.prepare(body.sql).all(...params).map((r: Record<string, unknown>) => ({ ...r }));
       return ok([{ results: rows, success: true, meta: {} }]);
     }
     return no(404);
