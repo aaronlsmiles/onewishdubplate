@@ -100,10 +100,16 @@ export async function hideRow(cf: Cf, dbId: string, id: string): Promise<HiddenR
   return rows[0] ?? null;
 }
 
-/** A row's status alone, for saying why a takedown did nothing; null when there is no such row. */
-export async function statusOf(cf: Cf, dbId: string, id: string): Promise<string | null> {
-  const rows = await d1Query<{ status: string }>(cf, dbId, "SELECT status FROM visitor_nodes WHERE id = ?1", [id]);
-  return rows[0]?.status ?? null;
+/** A row as the takedown reads it when the hide matched nothing: its status, to say why, and the same keys a hide hands
+ *  back, so a second run (after a crash, or a hide that landed but was never answered) can still print them. */
+export interface HideStanding extends HiddenRow {
+  status: string;
+}
+
+/** The row's status and takedown keys; null when there is no such row. */
+export async function standingOf(cf: Cf, dbId: string, id: string): Promise<HideStanding | null> {
+  const rows = await d1Query<HideStanding>(cf, dbId, "SELECT id, status, promoted_as, wished_clip_key, billed_clip_key FROM visitor_nodes WHERE id = ?1", [id]);
+  return rows[0] ?? null;
 }
 
 // ---- The witness log (runs/witness.jsonl) ------------------------------------------------------------------------

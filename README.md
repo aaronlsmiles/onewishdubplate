@@ -101,7 +101,14 @@ Aaron can take any visitor's wish out of the room: one that is `done`, `promoted
    ```
    op run --env-file=<the R2 env> -- uv run --with boto3 python tools/media.py room-delete <key> <key>
    ```
-3. **Wait up to an hour.** Room clips are served with `Cache-Control: public, max-age=3600`, so a cached copy can be served until then.
+3. **If the row was rendering, sweep a few minutes later.** A draft still downloading when the row was hidden is deleted by the Worker when it lands, and that delete only logs a warning if it fails. A few minutes after hiding, delete everything under the row's prefix (`<stage's room prefix><id>-`), whatever it holds:
+
+   ```
+   op run --env-file=<the R2 env> -- uv run --with boto3 python tools/media.py room-delete --row v003 --stage production
+   ```
+
+   It lists the stage's prefix only, and refuses any id or stage it does not know. Running `room hide` again on an already-hidden row changes nothing and prints the keys and these steps again.
+4. **Wait up to an hour.** Room clips are served with `Cache-Control: public, max-age=3600`, so a cached copy can be served until then.
 
 A promoted wish's canonical node stays in `world/world.json`; taking it out of the canonical world is a separate call.
 

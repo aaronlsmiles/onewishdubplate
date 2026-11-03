@@ -6,10 +6,13 @@
     op run --env-file=<r2 env> -- uv run --with boto3 python tools/media.py frame world/frames/n010-billed-last.jpg
 
     op run --env-file=<r2 env> -- uv run --with boto3 python tools/media.py room-delete <key>...
+    op run --env-file=<r2 env> -- uv run --with boto3 python tools/media.py room-delete --row v003 --stage staging
 
 `frame` uploads the room's start frame (sub-plan D) to onewishdubplate/v1/frames/<name>, immutable like the clips.
 `room-delete` takes a visitor's drafts down after `engine room hide` printed their keys (README, "Taking a wish down"):
 it deletes only keys under the room's two prefixes, and refuses the whole list if any key is not one of them.
+`room-delete --row <vid> --stage <staging|production>` deletes every object under `<that stage's prefix><vid>-` instead: run
+it a few minutes after hiding a row that was rendering, to catch a late draft the Worker's own delete missed.
 
 Ported from the StillDrawn explorer's pipeline/stilldrawn_web/media.py.
 """
@@ -93,6 +96,8 @@ def cmd_frame(it: Item):
 
 
 ROOM_PREFIXES = ("onewishdubplate/room/", "onewishdubplate/room-staging/")
+STAGE_PREFIXES = {"production": ROOM_PREFIXES[0], "staging": ROOM_PREFIXES[1]}
+VISITOR_ID = re.compile(r"^v\d{3,9}$")
 ROOM_NAME = re.compile(r"^[A-Za-z0-9_-][A-Za-z0-9._-]*$")
 
 
@@ -106,6 +111,44 @@ def room_keys(args: list) -> list:
         if prefix is None or not ROOM_NAME.match(k[len(prefix):]):
             sys.exit(f"STOP: {k!r} is not a key under {' or '.join(ROOM_PREFIXES)}; nothing deleted")
     return list(dict.fromkeys(args))
+
+
+def row_prefix(args: list) -> str:
+    """The prefix of one row's drafts for `room-delete --row <vid> --stage <stage>`: the stage's own room prefix, then the
+    row's id and a hyphen (so v001 never reaches v0010). Anything else stops the command before a call is made."""
+    usage = "usage: media.py room-delete --row <v001> --stage <staging|production>"
+    if len(args) != 4 or args[0] != "--row" or args[2] != "--stage":
+        sys.exit(usage)
+    vid, stage = args[1], args[3]
+    if not VISITOR_ID.match(vid) or stage not in STAGE_PREFIXES:
+        sys.exit(usage)
+    return f"{STAGE_PREFIXES[stage]}{vid}-"
+
+
+def keys_under(prefix: str, client=None) -> list:
+    """Every key in the bucket under `prefix`, listed page by page. The prefix must be a room prefix plus a row's id and a
+    hyphen, and every key it returns is checked against the same guard as a hand-typed key before it is handed on."""
+    assert prefix.startswith(ROOM_PREFIXES) and prefix.endswith("-")
+    client = client or r2_client()
+    bucket = os.environ.get("R2_BUCKET", "stilldrawn-media")
+    keys, token = [], None
+    while True:
+        page = client.list_objects_v2(Bucket=bucket, Prefix=prefix, **({"ContinuationToken": token} if token else {}))
+        keys += [o["Key"] for o in page.get("Contents", [])]
+        token = page.get("NextContinuationToken")
+        if not page.get("IsTruncated") or not token:
+            break
+    return room_keys(keys) if keys else []
+
+
+def cmd_room_delete_row(prefix: str, client=None):
+    """Deletes every object under one row's prefix (the late draft a failed Worker delete left behind, among others)."""
+    client = client or r2_client()
+    keys = keys_under(prefix, client)
+    if not keys:
+        print(f"nothing under {prefix}")
+        return
+    cmd_room_delete(keys, client=client)
 
 
 def cmd_room_delete(keys: list, client=None):
@@ -245,7 +288,9 @@ def cmd_manifest(its):
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "plan"
-    if cmd == "room-delete":
+    if cmd == "room-delete" and sys.argv[2:3] == ["--row"]:
+        cmd_room_delete_row(row_prefix(sys.argv[2:]))
+    elif cmd == "room-delete":
         cmd_room_delete(room_keys(sys.argv[2:]))
     elif cmd in ("frame", "frame-plan"):
         if len(sys.argv) != 3:

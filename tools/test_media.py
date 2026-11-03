@@ -36,10 +36,20 @@ class T(unittest.TestCase):
 
 
 class FakeR2:
-    """Records what would be deleted; never reaches R2."""
+    """Records what would be deleted; never reaches R2. `objects` is the bucket's keys; listing pages them two at a time."""
 
-    def __init__(self):
+    def __init__(self, objects=()):
         self.deleted = []
+        self.objects = list(objects)
+        self.lists = []
+
+    def list_objects_v2(self, Bucket, Prefix, ContinuationToken=None):
+        self.lists.append(Prefix)
+        hits = sorted(k for k in self.objects if k.startswith(Prefix))
+        start = int(ContinuationToken or 0)
+        page = hits[start:start + 2]
+        more = start + 2 < len(hits)
+        return {"Contents": [{"Key": k} for k in page], "IsTruncated": more, **({"NextContinuationToken": str(start + 2)} if more else {})}
 
     def delete_object(self, Bucket, Key):
         self.deleted.append((Bucket, Key))
@@ -74,6 +84,47 @@ class RoomDelete(unittest.TestCase):
     def test_needs_a_key(self):
         with self.assertRaises(SystemExit):
             media.room_keys([])
+
+    def test_row_deletes_every_object_under_the_rows_prefix_in_its_stage_only(self):
+        mine = [f"onewishdubplate/room-staging/v001-{lane}-{'a' * 31}{i}.mp4" for lane in ("wished", "billed") for i in range(2)] + ["onewishdubplate/room-staging/v001-wished-late.mp4"]
+        others = [
+            "onewishdubplate/room-staging/v0010-wished-" + "e" * 32 + ".mp4",  # another row whose id starts with this one's
+            "onewishdubplate/room-staging/v002-wished-" + "f" * 32 + ".mp4",
+            "onewishdubplate/room/v001-wished-" + "b" * 32 + ".mp4",  # production's, same id
+            "onewishdubplate/v1/clips/n006-billed-final-1.mp4",
+        ]
+        r2 = FakeR2(mine + others)
+        media.cmd_room_delete_row(media.row_prefix(["--row", "v001", "--stage", "staging"]), client=r2)
+        self.assertEqual(sorted(k for _, k in r2.deleted), sorted(mine))  # paged through: five keys, two to a page
+        self.assertEqual(set(r2.lists), {"onewishdubplate/room-staging/v001-"})
+        prod = FakeR2(mine + others)
+        media.cmd_room_delete_row(media.row_prefix(["--row", "v001", "--stage", "production"]), client=prod)
+        self.assertEqual([k for _, k in prod.deleted], ["onewishdubplate/room/v001-wished-" + "b" * 32 + ".mp4"])
+
+    def test_row_with_nothing_under_it_deletes_nothing(self):
+        r2 = FakeR2(["onewishdubplate/room-staging/v002-wished-x.mp4"])
+        media.cmd_room_delete_row(media.row_prefix(["--row", "v001", "--stage", "staging"]), client=r2)
+        self.assertEqual(r2.deleted, [])
+
+    def test_row_refuses_a_bad_id_stage_or_shape_before_any_call(self):
+        for bad in (
+            ["--row", "v001"],
+            ["--row", "v001", "--stage", "dev"],
+            ["--row", "v01", "--stage", "staging"],
+            ["--row", "v001/../v1", "--stage", "staging"],
+            ["--row", "", "--stage", "staging"],
+            ["--row", "n010", "--stage", "staging"],
+            ["--row", "v001", "--stage", "staging", "extra"],
+            ["--stage", "staging", "--row", "v001"],
+        ):
+            with self.assertRaises(SystemExit, msg=str(bad)):
+                media.row_prefix(bad)
+
+    def test_row_stops_the_whole_run_if_a_listed_key_is_not_a_room_name(self):
+        r2 = FakeR2(["onewishdubplate/room-staging/v001-wished-ok.mp4", "onewishdubplate/room-staging/v001-sub/deeper.mp4"])
+        with self.assertRaises(SystemExit):
+            media.cmd_room_delete_row(media.row_prefix(["--row", "v001", "--stage", "staging"]), client=r2)
+        self.assertEqual(r2.deleted, [])
 
 
 if __name__ == "__main__":

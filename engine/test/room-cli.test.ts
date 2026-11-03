@@ -101,13 +101,38 @@ describe("engine room hide", () => {
       expect(t.err).toEqual([`${id} is "${status}": only a wish that is done, promoted, rendering can be hidden. Nothing was changed.`]);
       expect(t.statusOf(id)).toBe(status);
     }
-    const h = t.seed(5, "hidden");
-    t.err.length = 0;
-    expect(await main(HIDE(h, "--yes"), t.deps)).toBe(1);
-    expect(t.err).toEqual([`${h} is already hidden in staging.`]);
     t.err.length = 0;
     expect(await main(HIDE("v099", "--yes"), t.deps)).toBe(1);
     expect(t.err).toEqual(["v099 is not in the staging room."]);
+  });
+
+  it("on an already-hidden row changes nothing and still prints its keys and the steps (a rerun after a crash)", async () => {
+    const t = setup();
+    const id = t.seed(5, "hidden", { promoted_as: "n012" });
+    const before = t.sql.length;
+    expect(await main(HIDE(id, "--yes"), t.deps)).toBe(0);
+    expect(t.err).toEqual([]);
+    const said = t.out.join("\n");
+    expect(said).toContain(`${id} is already hidden in staging. Nothing was changed.`);
+    expect(said).toContain("It was promoted as n012.");
+    expect(said).toContain(`  ${KEY(id, "wished")}\n  ${KEY(id, "billed")}`);
+    expect(said).toContain(`tools/media.py room-delete ${KEY(id, "wished")} ${KEY(id, "billed")}`);
+    expect(said).toContain(`--row ${id} --stage`);
+    expect(said).not.toContain("ab".repeat(32));
+    expect(t.statusOf(id)).toBe("hidden");
+    expect(t.sql.slice(before)).toEqual([HIDE_SQL, expect.stringContaining("SELECT id, status, promoted_as")]);
+    expect(t.paid()).toBe(0);
+  });
+
+  it("after hiding a rendering row, points at the row sweep for a late draft", async () => {
+    const t = setup();
+    const id = t.seed(6, "rendering", { wished_clip_key: null, billed_clip_key: null });
+    expect(await main(HIDE(id, "--yes"), t.deps)).toBe(0);
+    expect(t.out.join("\n")).toContain(`room-delete --row ${id} --stage <staging|production>`);
+    const done = t.seed(7, "done");
+    t.out.length = 0;
+    expect(await main(HIDE(done, "--yes"), t.deps)).toBe(0);
+    expect(t.out.join("\n")).toContain(`with --row ${done} --stage <staging|production> in place of the keys`);
   });
 
   it("refuses a bad id or stage as usage, and reports an API failure in one line", async () => {

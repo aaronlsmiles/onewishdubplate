@@ -63,8 +63,8 @@ import type { Witnessed } from "./witness.ts";
 import { addBranch, apply } from "./apply.ts";
 import { DEFAULT_GENESIS, TRUNK, VISITOR_ID, newWorld, parseWorld, serializeWorld } from "./world-core.ts";
 import { loadWorld, saveWorld } from "./world-store.ts";
-import { HIDE_FROM, MarkRefused, ROOM_BRANCH, ROOM_FROM, WITNESS_LOG, d1IdFor, fetchRow, hideRow, markPromoted, pendingFor, refusalFor, statusOf, wishOf } from "./promote.ts";
-import type { PromotableRow } from "./promote.ts";
+import { HIDE_FROM, MarkRefused, ROOM_BRANCH, ROOM_FROM, WITNESS_LOG, d1IdFor, fetchRow, hideRow, markPromoted, pendingFor, refusalFor, standingOf, wishOf } from "./promote.ts";
+import type { HiddenRow, HideStanding, PromotableRow } from "./promote.ts";
 import { D1_NAMES, STAGES, cfFromEnv } from "./cf-api.ts";
 import type { Cf } from "./cf-api.ts";
 
@@ -1855,39 +1855,50 @@ async function cmdRoomHide(args: string[], deps: CliDeps): Promise<number> {
     return EXIT.refused;
   }
   let hidden;
-  let status: string | null = null;
+  let standing: HideStanding | null = null;
   try {
     if (deps.cf === undefined) throw new Error("no Cloudflare client");
     const cf = deps.cf();
     const dbId = await d1IdFor(cf, stage);
     hidden = await hideRow(cf, dbId, rowId);
-    if (hidden === null) status = await statusOf(cf, dbId, rowId);
+    if (hidden === null) standing = await standingOf(cf, dbId, rowId);
   } catch (e) {
     deps.err(cfLine(e));
     return EXIT.failed;
   }
   if (hidden === null) {
-    if (status === null) deps.err(`${rowId} is not in the ${stage} room.`);
-    else if (status === "hidden") deps.err(`${rowId} is already hidden in ${stage}.`);
-    else deps.err(`${rowId} is "${status}": only a wish that is ${HIDE_FROM.join(", ")} can be hidden. Nothing was changed.`);
+    if (standing === null) deps.err(`${rowId} is not in the ${stage} room.`);
+    else if (standing.status !== "hidden") deps.err(`${rowId} is "${standing.status}": only a wish that is ${HIDE_FROM.join(", ")} can be hidden. Nothing was changed.`);
+    else {
+      // Already hidden (a rerun after a crash, or a hide whose answer was lost): the work that follows is the same, so the keys are printed again.
+      deps.out(`${rowId} is already hidden in ${stage}. Nothing was changed.`);
+      printTakedownSteps(deps, standing);
+      return EXIT.ok;
+    }
     return EXIT.failed;
   }
   deps.out(`${rowId} is hidden in ${stage}: it has left the visitors' lane, /api/room and the page.`);
-  if (hidden.promoted_as !== null) {
-    deps.out(`It was promoted as ${hidden.promoted_as}. That canonical node is untouched: taking it out of world/world.json is a separate call.`);
+  printTakedownSteps(deps, hidden);
+  return EXIT.ok;
+}
+
+/** What follows a takedown: the canonical node left alone, the row's R2 keys, and the three steps that remove the media. */
+function printTakedownSteps(deps: CliDeps, row: HiddenRow): void {
+  if (row.promoted_as !== null) {
+    deps.out(`It was promoted as ${row.promoted_as}. That canonical node is untouched: taking it out of world/world.json is a separate call.`);
   }
-  const keys = [hidden.wished_clip_key, hidden.billed_clip_key].filter((k): k is string => k !== null);
+  const keys = [row.wished_clip_key, row.billed_clip_key].filter((k): k is string => k !== null);
   if (keys.length === 0) {
-    deps.out("It has no drafts in R2 (a draft still downloading is deleted when it lands).");
-    deps.out("Next: nothing to delete. The media host never served a clip of it.");
-    return EXIT.ok;
+    deps.out("It has no drafts in R2 yet (a draft still downloading is deleted when it lands).");
+    deps.out(`Next: a few minutes later, run the sweep in case that delete failed: op run --env-file=<the R2 env> -- uv run --with boto3 python tools/media.py room-delete --row ${row.id} --stage <staging|production>`);
+    return;
   }
   deps.out("Its drafts in R2:");
   for (const k of keys) deps.out(`  ${k}`);
   deps.out("Next:");
   deps.out(`  1. Delete them: op run --env-file=<the R2 env> -- uv run --with boto3 python tools/media.py room-delete ${keys.join(" ")}`);
-  deps.out("  2. Wait up to an hour: the media host caches a room clip for 3600 s, so a copy may be served until then.");
-  return EXIT.ok;
+  deps.out(`  2. If it was rendering, a few minutes later sweep for a late draft: the same command with --row ${row.id} --stage <staging|production> in place of the keys.`);
+  deps.out("  3. Wait up to an hour: the media host caches a room clip for 3600 s, so a copy may be served until then.");
 }
 
 export async function main(argv: string[], deps: CliDeps): Promise<number> {
