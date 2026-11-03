@@ -388,6 +388,18 @@ export async function claimClipKey(db: D1Like, id: string, lane: Lane, key: stri
   return r?.key ?? null;
 }
 
+/** A draft is in R2: the lane succeeded. Refused (false) when the row was taken down while the clip uploaded: in the same
+ *  breath the lane's clip key is cleared, so nothing in the row names the object the caller is about to delete. The
+ *  guard is part of the UPDATE, so a hide that lands at any moment before it cannot be missed. */
+export async function recordClip(db: D1Like, id: string, lane: Lane): Promise<boolean> {
+  const col = CLIP_COL[lane];
+  need(col !== undefined, 'lane');
+  const done = await db.prepare(`UPDATE visitor_nodes SET ${lane}_status = 'succeeded' WHERE id = ?1 AND status <> 'hidden' RETURNING id`).bind(id).all();
+  if (done.results?.length === 1) return true;
+  await db.prepare(`UPDATE visitor_nodes SET ${col} = NULL WHERE id = ?1 AND status = 'hidden'`).bind(id).run();
+  return false;
+}
+
 /** Ends a rendering row whose drafts ran out of time: each lane not yet terminal fails (its credits stay counted) and
  *  the row is done, in one statement guarded by status. Returns the row, or null if it was no longer rendering. */
 export function expireRendering(db: D1Like, id: string): Promise<VisitorRow | null> {

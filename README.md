@@ -95,7 +95,7 @@ Aaron can take any visitor's wish out of the room: one that is `done`, `promoted
      npm run engine -- room hide v003 --stage production --yes
    ```
 
-   It prints the row's R2 keys (`onewishdubplate/room/…` in production, `onewishdubplate/room-staging/…` in staging). A draft still downloading when the row is hidden is deleted by the Worker as it lands, and a hidden row never gains a new key.
+   It prints the row's R2 keys (`onewishdubplate/room/…` in production, `onewishdubplate/room-staging/…` in staging). An upload in flight at the moment of the hide is removed by the Worker when it lands (the clip is deleted and its key cleared from the row), and a hidden row never gains a new key.
 2. **Delete the drafts** under the R2 env. The command refuses any key outside the two room prefixes, and then deletes nothing:
 
    ```

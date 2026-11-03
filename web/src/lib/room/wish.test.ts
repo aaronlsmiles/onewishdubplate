@@ -968,13 +968,35 @@ describe('a wish taken down (hidden)', () => {
     h.clock.now += 3000;
     await task(h, 'v001');
     expect([...h.r2.objects.keys()].filter((k) => k.includes('/v001-'))).toEqual([]);
-    expect(await getRow(h.db, 'v001')).toMatchObject({ status: 'hidden', wished_status: 'pending' });
+    expect(await getRow(h.db, 'v001')).toMatchObject({ status: 'hidden', wished_status: 'pending', wished_clip_key: null });
     // Nothing polls a hidden row again.
     h.clock.now += 3000;
     const before = h.runway.retrieves.length;
     await task(h, 'v001');
     await roomPass(h.d);
     expect(h.runway.retrieves.length).toBe(before);
+  });
+
+  it('removes the object and records no key when the hide lands just after the upload finished', async () => {
+    const h = harness();
+    await reading(h, wish('Let snow fall.'));
+    await take(h, 'v001');
+    finish(h.runway, 'wished', 'SUCCEEDED');
+    finish(h.runway, 'billed', 'SUCCEEDED');
+    // The clip is written; the takedown comes in before the Worker records it.
+    const put = h.r2.put.bind(h.r2);
+    h.r2.put = async (key, value, opts) => {
+      await put(key, value, opts);
+      if (key.includes('/v001-wished-')) await moveStatus(h.db, 'v001', 'hidden');
+    };
+    h.clock.now += 3000;
+    await task(h, 'v001');
+    const row = await getRow(h.db, 'v001');
+    expect(row).toMatchObject({ status: 'hidden', wished_status: 'pending', wished_clip_key: null });
+    expect([...h.r2.objects.keys()].filter((k) => k.includes('/v001-wished-'))).toEqual([]);
+    // The billed lane was polled in the same pass: it landed after the hide, so it is gone too and keeps no key.
+    expect(row?.billed_clip_key).toBeNull();
+    expect([...h.r2.objects.keys()].filter((k) => k.includes('/v001-'))).toEqual([]);
   });
 });
 

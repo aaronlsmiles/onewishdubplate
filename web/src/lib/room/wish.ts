@@ -15,7 +15,7 @@ import { VISITOR_ID } from '@owd/engine/world-core';
 import type { D1Like } from './d1';
 import {
   capsFromEnv, claimClipKey, claimPoll, dbFrom, expireRendering, getRow, getRowFor, insertReading, LANES, laneTerminal, latestOpenRowFor, latestRowFor, moveStatus, refundCredits, refundReading,
-  refundReadingRow, reserveCredits, reserveReading, rowsWithStatus, takenRows, updateRow, usage, utcDay, utcMonth,
+  recordClip, refundReadingRow, reserveCredits, reserveReading, rowsWithStatus, takenRows, updateRow, usage, utcDay, utcMonth,
   type Caps, type Lane, type LaneState, type Patch, type VisitorRow,
 } from './db';
 import type { RoomEnv, Viewer } from './gate';
@@ -496,12 +496,9 @@ async function pollLane(row: VisitorRow, lane: Lane, runway: RoomRunway, media: 
     return;
   }
   if (stored === 'stored') {
-    // A wish taken down while this draft downloaded: the clip that just landed goes again, so the hide holds.
-    if ((await getRow(db, row.id))?.status === 'hidden') {
-      await media.delete(key).catch((err: unknown) => warn(`${lane} delete after hide`, err));
-      return;
-    }
-    await updateRow(db, row.id, { [cols.status]: 'succeeded' } as Patch);
+    // A wish taken down while this draft downloaded: recordClip refuses the row, and the clip that just landed goes again
+    // (its key is cleared from the row), so the hide holds.
+    if (!(await recordClip(db, row.id, lane))) await media.delete(key).catch((err: unknown) => warn(`${lane} delete after hide`, err));
   }
   else if (stored === 'too-large') await updateRow(db, row.id, { [cols.status]: 'failed' } as Patch);
 }
