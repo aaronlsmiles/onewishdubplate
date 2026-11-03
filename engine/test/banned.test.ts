@@ -101,6 +101,31 @@ describe("the fold: a banned word can't slip past by its spelling", () => {
     expect(Wish.parse({ text: "rain\u2060fall", paid_by: "the\u00ADtrains", term: null })).toEqual({ text: "rainfall", paid_by: "thetrains", term: null });
     expect(stripControls("café, Москва")).toBe("café, Москва");
   });
+  it("keeps an emoji whole: a joiner between two emoji and a variation selector on its emoji survive cleaning byte for byte", () => {
+    const family = "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\u200D\u{1F466}";
+    const heart = "\u2764\uFE0F";
+    const flag = "\u{1F1EC}\u{1F1E7}";
+    const keep = [family, heart, flag, "\u{1F3F3}\uFE0F\u200D\u{1F308}", "\u{1F469}\u{1F3FD}\u200D\u{1F680}", "\u2764\uFE0F\u200D\u{1F525}", "\u{1F3C3}\u200D\u2640\uFE0F", "1\uFE0F\u20E3", "\u2764\uFE0E"];
+    for (const e of keep) expect(stripControls(e)).toBe(e);
+    const wish = `Let ${family} and ${heart} wave a ${flag} flag.`;
+    expect(stripControls(wish)).toBe(wish);
+    expect(Wish.parse({ text: wish, paid_by: heart, term: family })).toEqual({ text: wish, paid_by: heart, term: family });
+  });
+  it("still removes a joiner or a variation selector anywhere else, and the banned word is still caught", () => {
+    const rx = compileBanned("\\bforbiddenword\\b\n");
+    for (const spelled of ["forbidden\u200Dword", "forbidden\uFE0Fword", "forbidden\uFE0Eword", "forbidden\u200D\uFE0Fword"]) {
+      expect(stripControls(spelled)).toBe("forbiddenword");
+      expect(bannedHits(`a wish with ${spelled} in it`, rx)).toEqual(["forbiddenword"]);
+      expect(bannedHits(stripControls(spelled), rx)).toEqual(["forbiddenword"]);
+      expect(Wish.parse({ text: spelled, paid_by: null, term: null }).text).toBe("forbiddenword");
+    }
+    // Beside a letter, a digit that is no keycap, the start or the end of the text: removed.
+    expect(stripControls("a\u200D\u{1F600}")).toBe("a\u{1F600}");
+    expect(stripControls("\u{1F600}\u200Da")).toBe("\u{1F600}a");
+    expect(stripControls("\u200D\u{1F600}\u200D")).toBe("\u{1F600}");
+    expect(stripControls("1\uFE0F2")).toBe("12");
+    expect(stripControls("a\uFE0F\u20E3")).toBe("a\u20E3");
+  });
 });
 
 describe("loadBannedFromEnv (node)", () => {

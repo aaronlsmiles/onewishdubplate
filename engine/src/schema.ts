@@ -54,12 +54,43 @@ export type Lane = z.infer<typeof Lane>;
  * Line breaks and tabs become spaces; every other control character (C0, DEL, C1) is removed, and so is every format
  * character (\p{Cf}: zero-width and bidi controls, the soft hyphen, the BOM, tag characters) and every default-ignorable
  * code point (joiners, variation selectors, the Hangul fillers), so stored and shown text never hides one.
+ *
+ * One exception keeps an emoji whole: a zero-width joiner (U+200D) stays between two emoji (a family, a profession, a
+ * rainbow flag), and a variation selector (U+FE0E, U+FE0F) stays on the emoji it follows (a heart in colour) or on the
+ * keycap base before U+20E3. Between letters, or beside anything else, they are removed like the rest; `foldForMatch`
+ * (banned.ts) strips them all, so the banned list reads the text without them either way.
  */
 export function stripControls(s: string): string {
-  return s
-    .replace(/[\t\n\v\f\r\u2028\u2029]/g, " ")
-    .replace(/[\u0000-\u001f\u007f-\u009f\p{Cf}\p{Default_Ignorable_Code_Point}]/gu, "");
+  const cps = Array.from(s.replace(/[\t\n\v\f\r\u2028\u2029]/g, " "));
+  let out = "";
+  let last = "";
+  cps.forEach((c, i) => {
+    if (c === ZWJ) {
+      if (!endsEmoji(last) || !startsEmoji(cps[i + 1])) return;
+    } else if (c === VS15 || c === VS16) {
+      const keycap = KEYCAP_BASE.test(last) && cps[i + 1] === KEYCAP;
+      if (!(EMOJI_BASE.test(last) || keycap)) return;
+    } else if (CLEANED.test(c)) {
+      return;
+    }
+    out += c;
+    last = c;
+  });
+  return out;
 }
+
+const ZWJ = "\u200d";
+const VS15 = "\ufe0e";
+const VS16 = "\ufe0f";
+const KEYCAP = "\u20e3";
+const CLEANED = /[\u0000-\u001f\u007f-\u009f\p{Cf}\p{Default_Ignorable_Code_Point}]/u;
+/** What a variation selector may follow. */
+const EMOJI_BASE = /^\p{Extended_Pictographic}$/u;
+const KEYCAP_BASE = /^[0-9#*]$/;
+/** What a joiner may follow: an emoji, its modifier, a flag letter, a variation selector or keycap that was kept. */
+const endsEmoji = (c: string): boolean => /^[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\ufe0e\ufe0f\u20e3]$/u.test(c);
+/** What a joiner may lead into: an emoji or a flag letter. */
+const startsEmoji = (c: string | undefined): boolean => c !== undefined && /^[\p{Extended_Pictographic}\p{Regional_Indicator}]$/u.test(c);
 
 export const WISH_MAX_CHARS = 500;
 
