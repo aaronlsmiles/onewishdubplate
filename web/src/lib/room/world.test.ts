@@ -7,9 +7,12 @@ import { stamp } from '@owd/engine/witness';
 import { world as canonical } from '../world';
 import type { VisitorRow } from './db';
 import { outFor } from './testing/fakes';
+import { beforePromotions } from './testing/pre-promotion';
 import { laneBranch, ledger, roomWorld, standingGrants, visitorFromRow, type VisitorWish } from './world';
 
 const T = Date.UTC(2026, 10, 3, 12);
+/** The canonical world before any promotion: n010 the only wish a lane opens at, and no "Room" branch yet. */
+const pre = beforePromotions(canonical);
 const at = (n: number) => new Date(T + n * 60_000).toISOString();
 
 function visitor(seq: number, text: string, over: Parameters<typeof outFor>[1] = {}, lanes: Partial<VisitorWish['lanes']> = {}): VisitorWish {
@@ -45,7 +48,9 @@ describe('the room world', () => {
 
   it('puts the first wish on the trunk at n010 and each later one on the lane head, keeping the v ids', () => {
     const rw = roomWorld(canonical, [visitor(1, 'Let snow fall.'), visitor(2, 'Let rain fall.')]);
-    const v = rw.world.nodes.filter((n) => n.source === 'visitor');
+    // The replayed rows, by their v ids: a promoted canonical wish (n011 on "Room") has source "visitor" too, and is not one.
+    const replayed = new Set(rw.visitors.map((x) => x.id));
+    const v = rw.world.nodes.filter((n) => replayed.has(n.id));
     expect(v.map((n) => [n.id, n.branch, n.parent])).toEqual([['v001', 'trunk', 'n010'], ['v002', 'trunk', 'v001']]);
     expect(rw.visitors).toEqual([{ id: 'v001', branch: 'trunk' }, { id: 'v002', branch: 'trunk' }]);
     // Both drafts of every visitor wish start from n010's billed frame (call 73), not from the parent's.
@@ -119,9 +124,9 @@ describe('the room world', () => {
       visitor(3, 'Let rain fall.'),
       visitor(4, 'Let the lamps go out.', { verdict: 'fork', contradicts: 'v003' }),
     ];
-    const before = roomWorld(canonical, vs);
+    const before = roomWorld(pre, vs);
     // What engine witness does: a named branch Room from n010 (engine branch new), and the promoted wish on it.
-    const opened = addBranch(canonical, { name: 'Room', from: 'n010' });
+    const opened = addBranch(pre, { name: 'Room', from: 'n010' });
     const promoted = apply(opened.world, { branch: opened.branch.id, wish: vs[0]!.wish, arbiter: vs[0]!.arbiter, stamps: stamp(vs[0]!.arbiter, new Date(at(9))), source: 'visitor' }).world;
     expect(promoted.nodes.at(-1)).toMatchObject({ id: 'n011', branch: opened.branch.id, parent: 'n010', source: 'visitor' });
     expect(promoted.nodes.at(-1)).not.toHaveProperty('visitor');
@@ -137,9 +142,30 @@ describe('the room world', () => {
     expect(shape(after)).toEqual(shape(before));
   });
 
+  it('replays the visitors on the trunk after n010 beside the promoted wish on "Room", which stays canonical and is never replayed', () => {
+    const room = canonical.branches.find((b) => b.name === 'Room')!;
+    const promoted = canonical.nodes.filter((n) => n.branch === room.id);
+    expect(room.from_node).toBe('n010');
+    expect(promoted.length).toBeGreaterThan(0);
+    const rw = roomWorld(canonical, [visitor(1, 'Let snow fall.'), visitor(2, 'Let rain fall.')]);
+    expect(laneBranch(rw)).toBe('trunk');
+    expect(rw.visitors).toEqual([{ id: 'v001', branch: 'trunk' }, { id: 'v002', branch: 'trunk' }]);
+    expect(rw.world.nodes.find((n) => n.id === 'v001')?.parent).toBe('n010');
+    // The promoted wishes and their branch are exactly the canonical ones, and the lane's ledger never counts them.
+    for (const n of promoted) expect(rw.world.nodes.find((x) => x.id === n.id)).toEqual(n);
+    expect(rw.world.branches.find((b) => b.id === room.id)).toEqual(room);
+    expect(ledger(rw)).toEqual(ledger(roomWorld(pre, [visitor(1, 'Let snow fall.'), visitor(2, 'Let rain fall.')])));
+  });
+
+  it('starts its scenarios from the world before any promotion', () => {
+    expect(pre.nodes.map((n) => n.id)).toEqual(['n001', 'n002', 'n003', 'n004', 'n005', 'n006', 'n007', 'n008', 'n009', 'n010']);
+    expect(pre.branches.map((b) => b.id)).toEqual(['trunk', 'b1', 'b2', 'b3']);
+    expect(pre.nodes.every((n) => n.source === 'seed')).toBe(true);
+  });
+
   it('refuses a canonical world whose trunk has moved past n010', () => {
-    const moved = apply(canonical, { branch: 'trunk', wish: { text: 'x', paid_by: null, term: null }, arbiter: outFor('x'), stamps: stamp(outFor('x'), new Date(T)), source: 'seed' }).world;
-    expect(() => roomWorld(moved, [])).toThrow("the room starts at n010, but the trunk's head is n011");
+    const moved = apply(canonical, { branch: 'trunk', wish: { text: 'x', paid_by: null, term: null }, arbiter: outFor('x'), stamps: stamp(outFor('x'), new Date(T)), source: 'seed' });
+    expect(() => roomWorld(moved.world, [])).toThrow(`the room starts at n010, but the trunk's head is ${moved.node.id}`);
   });
 });
 
