@@ -99,6 +99,8 @@ export interface VisitorRow {
   claude_in: number;
   claude_out: number;
   last_polled_ms: number;
+  /** The canonical node a promoted wish became (migrations/0002); null until engine witness writes it. */
+  promoted_as: string | null;
 }
 
 const rows = <T>(r: D1Result<T> | undefined): T[] => r?.results ?? [];
@@ -329,7 +331,7 @@ export async function laneHeadSeq(db: D1Like): Promise<number> {
  *  functions). */
 const PATCHABLE = [
   'witnessed_at', 'branch', 'claude_in', 'claude_out',
-  'wished_task_id', 'wished_status', 'wished_clip_key', 'billed_task_id', 'billed_status', 'billed_clip_key',
+  'wished_task_id', 'wished_status', 'wished_clip_key', 'billed_task_id', 'billed_status', 'billed_clip_key', 'promoted_as',
 ] as const;
 export type Patch = Partial<Record<(typeof PATCHABLE)[number], string | number | null>>;
 

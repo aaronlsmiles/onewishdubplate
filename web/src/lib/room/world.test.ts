@@ -97,6 +97,20 @@ describe('the room world', () => {
     expect(n.status).toBe('probed');
   });
 
+  it("is unchanged when the canonical world gains a room branch from n010 carrying the same wish (a promotion)", () => {
+    const vs = [visitor(1, 'Let snow fall.', {}, { billed: { credits: 36, clipKey: null, succeeded: false } }), visitor(2, 'Let rain fall.')];
+    const before = roomWorld(canonical, vs);
+    // What engine witness will do: a named branch room from n010, no contradiction, and the promoted wish on it.
+    const withBranch: World = { ...canonical, branches: [...canonical.branches, { id: 'b4', name: 'room', from_node: 'n010', inherited: engineLedger(canonical, 'trunk') }] };
+    const promoted = apply(withBranch, { branch: 'b4', wish: vs[0]!.wish, arbiter: vs[0]!.arbiter, stamps: stamp(vs[0]!.arbiter, new Date(at(9))), source: 'visitor' }).world;
+    expect(promoted.nodes.at(-1)).toMatchObject({ id: 'n011', branch: 'b4', parent: 'n010' });
+    const after = roomWorld(promoted, vs);
+    expect(laneBranch(after)).toBe('trunk');
+    expect(ledger(after)).toEqual(ledger(before));
+    expect(standingGrants(after)).toEqual(standingGrants(before));
+    expect(after.visitors).toEqual(before.visitors);
+  });
+
   it('refuses a canonical world whose trunk has moved past n010', () => {
     const moved = apply(canonical, { branch: 'trunk', wish: { text: 'x', paid_by: null, term: null }, arbiter: outFor('x'), stamps: stamp(outFor('x'), new Date(T)), source: 'seed' }).world;
     expect(() => roomWorld(moved, [])).toThrow("the room starts at n010, but the trunk's head is n011");
@@ -110,7 +124,7 @@ describe('visitorFromRow', () => {
     witnessed_at: at(1), branch: 'trunk',
     wished_task_id: 't1', wished_status: 'succeeded', wished_clip_key: 'k1', wished_credits: 24, wished_refunded_ms: null,
     billed_task_id: null, billed_status: 'failed', billed_clip_key: null, billed_credits: 36, billed_refunded_ms: T,
-    credits_day: '2026-11-03', credits_month: '2026-11', reading_refunded_ms: null, refund_token: null, claude_in: 1, claude_out: 1, last_polled_ms: 0, ...over,
+    credits_day: '2026-11-03', credits_month: '2026-11', reading_refunded_ms: null, refund_token: null, claude_in: 1, claude_out: 1, last_polled_ms: 0, promoted_as: null, ...over,
   });
   it('counts a lane its credits unless they were given back, and its clip only once it succeeded', () => {
     expect(visitorFromRow(row()).lanes).toEqual({ wished: { credits: 24, clipKey: 'k1', succeeded: true }, billed: { credits: 0, clipKey: null, succeeded: false } });

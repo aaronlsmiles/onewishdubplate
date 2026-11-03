@@ -1,16 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { APIConnectionError } from '@anthropic-ai/sdk';
 import { FALLBACK_BETA } from '@owd/engine/arbiter';
 import { seedFor } from '@owd/engine/chain';
 import { ledger as engineLedger } from '@owd/engine/ledger';
 import { RATIO } from '@owd/engine/runway';
 import { world as canonical } from '../world';
-import { getRow, usage } from './db';
+import { getRow, insertReading, moveStatus, reserveCredits, DEFAULT_CAPS, updateRow, usage } from './db';
 import type { D1Like, D1Stmt } from './d1';
 import { RunwayCallError } from './runway';
 import { START_FRAME_KEY } from './store';
 import { A, B, CLIP_BYTES, finish, harness, JPEG, NOW, outFor, post, read, SECRETS, textResponse, wishText, type Harness } from './testing/fakes';
-import { getRoom, getTask, MESSAGES, postReading, postTake, TAKE_CREDITS, visitorDayLine, type WishDeps } from './wish';
+import { getRoom, getTask, MESSAGES, PASS_ROWS, postLeave, postReading, postTake, roomPass, SWEEP_AFTER_MS, TAKE_CREDITS, visitorDayLine, type WishDeps } from './wish';
 
 const DAY = '2026-11-03';
 const MONTH = '2026-11';
@@ -20,6 +20,13 @@ const reading = (h: Harness, body: unknown, v = A, d: WishDeps = h.d) => read(h,
 const take = (h: Harness, id: string, v = A, d: WishDeps = h.d) => read(h, postTake(post('/api/take', { id }), v, d));
 const task = (h: Harness, id: string, v = A) => read(h, getTask(id, v, h.d));
 const room = (h: Harness, v = A) => read(h, getRoom(v, h.d));
+const leave = (h: Harness, id: string, v = A) => read(h, postLeave(post('/api/leave', { id }), v, h.d));
+/** Gives the harness a waitUntil and returns what it was handed, to await. */
+function collect(h: Harness): Promise<unknown>[] {
+  const pending: Promise<unknown>[] = [];
+  h.d.waitUntil = (p) => pending.push(p);
+  return pending;
+}
 const spent = (h: Harness, hash = A.emailHash) => usage(h.db, hash, DAY, MONTH);
 /** The error body the page shows for a code. */
 const refusal = (error: keyof typeof MESSAGES) => ({ ok: false, error, message: MESSAGES[error] });
@@ -78,7 +85,7 @@ describe('the happy path: a reading, a take, two drafts, two clips', () => {
       {
         id: 'v001', by: 'a visitor', status: 'done', wish: { text: 'Let snow fall on the yard.', paid_by: null, term: null },
         reading: out.reading, fields: out.fields, verdict: 'accrete', contradicts: null, debt: 'standing', grant: out.grant.text, price: out.price.text,
-        branch: 'trunk', parent: 'n010', lanes: { wished: lanes.wished, billed: lanes.billed },
+        branch: 'trunk', parent: 'n010', lanes: { wished: lanes.wished, billed: lanes.billed }, promoted_as: null,
       },
     ]);
   });
@@ -188,6 +195,17 @@ describe('POST /api/reading refusals', () => {
     const one = harness({ OWD_CAP_READINGS_VISITOR: '1' });
     await reading(one, wish('Let snow fall.'));
     expect((await reading(one, wish('Let rain fall.'))).body.message).toBe("You have made today's wish. Come back tomorrow.");
+  });
+
+  it("refuses a reading the room could not pay to take (the day's or the month's budget), reserving and calling nothing", async () => {
+    for (const [over, code] of [[{ OWD_CAP_CREDITS_DAY: String(TAKE_CREDITS - 1) }, 'budget_day'], [{ OWD_CAP_CREDITS_MONTH: '59' }, 'budget_month']] as const) {
+      const h = harness(over);
+      expect(await reading(h, wish('Let snow fall.'))).toEqual({ status: 429, body: refusal(code) });
+      expect(await spent(h)).toEqual({ visitorReadings: 0, allReadings: 0, creditsDay: 0, creditsMonth: 0 });
+      expect(h.arbiter.calls).toHaveLength(0);
+    }
+    // Exactly enough for one take: the reading is made.
+    expect((await reading(harness({ OWD_CAP_CREDITS_DAY: String(TAKE_CREDITS) }), wish('Let snow fall.'))).status).toBe(200);
   });
 
   it("refuses with the room's line once the room's day is spent", async () => {
@@ -315,26 +333,31 @@ describe('POST /api/take', () => {
     expect(await take(h, 'v002', B)).toEqual({ status: 409, body: { ...refusal('stale'), left: 2 } });
   });
 
-  it("refuses for the day's budget before taking, and the row ends failed", async () => {
-    const h = harness({ OWD_CAP_CREDITS_DAY: String(TAKE_CREDITS - 1) });
+  it('refuses for the budget at the take, after the reading, and gives the reading back', async () => {
+    const h = harness({ OWD_CAP_CREDITS_DAY: '60' });
     await reading(h, wish('Let snow fall.'));
-    expect(await take(h, 'v001')).toEqual({ status: 429, body: refusal('budget_day') });
+    // Someone else's take spends the day between this reading and its take.
+    h.db.raw.exec(`INSERT INTO quota_global (day, readings, credits) VALUES ('${DAY}', 0, 60) ON CONFLICT (day) DO UPDATE SET credits = 60`);
+    expect(await take(h, 'v001')).toEqual({ status: 429, body: { ...refusal('budget_day_refunded'), left: 2 } });
     expect((await getRow(h.db, 'v001'))?.status).toBe('failed');
+    expect((await spent(h)).visitorReadings).toBe(0);
     expect(h.runway.creates).toHaveLength(0);
     expect(await take(h, 'v001')).toEqual({ status: 409, body: refusal('gone') });
-    const m = harness({ OWD_CAP_CREDITS_MONTH: '59' });
+    const m = harness({ OWD_CAP_CREDITS_MONTH: '60' });
     await reading(m, wish('Let snow fall.'));
-    expect(await take(m, 'v001')).toEqual({ status: 429, body: refusal('budget_month') });
+    m.db.raw.exec(`INSERT INTO quota_month (month, credits) VALUES ('${MONTH}', 60)`);
+    expect(await take(m, 'v001')).toEqual({ status: 429, body: { ...refusal('budget_month_refunded'), left: 2 } });
   });
 
-  it('refuses when the budget goes between the look and the take: the wish leaves the world again', async () => {
+  it('refuses when the budget goes between the look and the take: the wish leaves the world again, the reading is given back', async () => {
     const h = harness({ OWD_CAP_CREDITS_DAY: '60' });
     await reading(h, wish('Let snow fall.'));
     // Someone else's spend lands right after the take moves the row.
     const db = afterTake(h.db, () => h.db.raw.exec(`INSERT INTO quota_global (day, readings, credits) VALUES ('${DAY}', 0, 60) ON CONFLICT (day) DO UPDATE SET credits = 60`));
     const d = { ...h.d, env: { ...h.env, DB: db } };
-    expect(await take(h, 'v001', A, d)).toEqual({ status: 429, body: refusal('budget_day') });
+    expect(await take(h, 'v001', A, d)).toEqual({ status: 429, body: { ...refusal('budget_day_refunded'), left: 2 } });
     expect((await getRow(h.db, 'v001'))?.status).toBe('failed');
+    expect((await spent(h)).visitorReadings).toBe(0);
     expect(h.runway.creates).toHaveLength(0);
     expect((await room(h)).body.ledger).toEqual(engineLedger(canonical, 'trunk'));
   });
@@ -473,6 +496,158 @@ describe('GET /api/room', () => {
     const h = harness({ OWD_ROOM_OPEN: '0' });
     expect((await room(h)).body).toMatchObject({ ok: true, open: false, visitors: [], ledger: engineLedger(canonical, 'trunk'), left: 2 });
     expect(await room(h, null as never)).toEqual({ status: 401, body: refusal('unauthorised') });
+  });
+});
+
+describe('POST /api/leave', () => {
+  it('leaves the visitor\'s own reading, gives nothing back, and the page stops offering it', async () => {
+    const h = harness();
+    await reading(h, wish('Let snow fall.'));
+    expect((await room(h)).body.mine).toMatchObject({ id: 'v001', status: 'read' });
+    expect(await leave(h, 'v001')).toEqual({ status: 200, body: { ok: true, id: 'v001', status: 'left', left: 1 } });
+    expect((await getRow(h.db, 'v001'))?.status).toBe('left');
+    expect((await spent(h)).visitorReadings).toBe(1);
+    expect((await room(h)).body.mine).toBeNull();
+    expect(await leave(h, 'v001')).toEqual({ status: 409, body: refusal('left') });
+    expect(await take(h, 'v001')).toEqual({ status: 409, body: refusal('left') });
+  });
+
+  it('refuses another visitor\'s row (404), a taken row (409), a bad id (400) and no viewer (401)', async () => {
+    const h = harness();
+    await reading(h, wish('Let snow fall.'));
+    expect(await leave(h, 'v001', B)).toEqual({ status: 404, body: refusal('not_found') });
+    expect(await leave(h, 'v009')).toEqual({ status: 404, body: refusal('not_found') });
+    expect((await read(h, postLeave(post('/api/leave', { id: 'x' }), A, h.d))).status).toBe(400);
+    expect((await read(h, postLeave(post('/api/leave', { id: 'v001' }), null as never, h.d))).status).toBe(401);
+    await take(h, 'v001');
+    expect(await leave(h, 'v001')).toEqual({ status: 409, body: refusal('taken') });
+  });
+
+  it('works with the room closed (it spends nothing)', async () => {
+    const h = harness({ OWD_ROOM_OPEN: '0' });
+    h.env.OWD_ROOM_OPEN = '1';
+    await reading(h, wish('Let snow fall.'));
+    h.env.OWD_ROOM_OPEN = '0';
+    expect((await leave(h, 'v001')).status).toBe(200);
+  });
+});
+
+describe('the room pass', () => {
+  /** n wishes taken one after another (each reading on the lane the last take left), alternating visitors. */
+  async function takes(h: Harness, n: number) {
+    const who = [A, B, { emailHash: 'c'.repeat(64) }, { emailHash: 'd'.repeat(64) }];
+    for (let i = 1; i <= n; i++) {
+      const v = who[(i - 1) % who.length]!;
+      const r = await reading(h, wish(`Let snow fall ${i}.`), v);
+      expect((await take(h, String(r.body.id), v)).status).toBe(200);
+    }
+  }
+
+  it("stores an unpolled row's drafts on another visitor's page load, after the response", async () => {
+    const h = harness();
+    await takes(h, 1);
+    finish(h.runway, 'wished', 'SUCCEEDED');
+    finish(h.runway, 'billed', 'SUCCEEDED');
+    const pending = collect(h);
+    // Runway hangs: the page's answer must not wait for it.
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const retrieve = h.runway.retrieve.bind(h.runway);
+    h.runway.retrieve = async (id) => (await gate, retrieve(id));
+    const rm = await room(h, B);
+    expect(rm.body.visitors).toEqual([]);
+    expect(pending).toHaveLength(1);
+    expect((await getRow(h.db, 'v001'))?.status).toBe('rendering');
+    release();
+    await Promise.all(pending);
+    expect((await getRow(h.db, 'v001'))?.status).toBe('done');
+    expect([...h.r2.objects.keys()].filter((k) => k.startsWith('onewishdubplate/room/v001-'))).toHaveLength(2);
+    expect(((await room(h, B)).body.visitors as { id: string }[]).map((v) => v.id)).toEqual(['v001']);
+  });
+
+  it(`advances at most ${PASS_ROWS} rendering rows a pass, least recently polled first`, async () => {
+    const h = harness();
+    await takes(h, 4);
+    const r1 = await roomPass(h.d);
+    expect(r1.advanced).toEqual(['v001', 'v002', 'v003']);
+    expect(new Set(h.runway.retrieves).size).toBe(6);
+    h.clock.now += 3000;
+    const r2 = await roomPass(h.d);
+    expect(r2.advanced[0]).toBe('v004');
+    expect(r2.advanced).toHaveLength(3);
+  });
+
+  it('is gated by claimPoll: a row polled under 3 s ago is not asked again', async () => {
+    const h = harness();
+    await takes(h, 1);
+    h.clock.now += 3000;
+    await task(h, 'v001');
+    expect(h.runway.retrieves).toHaveLength(2);
+    await roomPass(h.d);
+    expect(h.runway.retrieves).toHaveLength(2);
+  });
+
+  it('sweeps a take stuck in taken over 5 minutes: done, both lanes failed, its credits kept', async () => {
+    const h = harness();
+    const { id } = await insertReading(h.db, { emailHash: A.emailHash, now: NOW, readingDay: DAY, laneHeadSeq: 0, wishJson: JSON.stringify({ text: 'Let snow fall.', paid_by: null, term: null }), arbiterJson: JSON.stringify(outFor('Let snow fall.')) });
+    await moveStatus(h.db, id, 'taken', { witnessed_at: new Date(NOW).toISOString() });
+    await reserveCredits(h.db, { ...DEFAULT_CAPS }, DAY, MONTH, 60, { id, wished: 24, billed: 36 });
+    h.clock.now = NOW + SWEEP_AFTER_MS - 1;
+    expect((await roomPass(h.d)).swept).toEqual([]);
+    h.clock.now = NOW + SWEEP_AFTER_MS;
+    expect((await roomPass(h.d)).swept).toEqual([id]);
+    expect(await getRow(h.db, id)).toMatchObject({ status: 'done', wished_status: 'failed', billed_status: 'failed', wished_refunded_ms: null, billed_refunded_ms: null });
+    expect((await spent(h)).creditsDay).toBe(60);
+    // A witnessed wish stays in the world.
+    expect((await room(h)).body.ledger).toMatchObject({ wishes: engineLedger(canonical, 'trunk').wishes + 1 });
+  });
+
+  it('sweeps a take that got one task on to rendering, so its draft still finishes', async () => {
+    const h = harness();
+    const { id } = await insertReading(h.db, { emailHash: A.emailHash, now: NOW, readingDay: DAY, laneHeadSeq: 0, wishJson: JSON.stringify({ text: 'Let snow fall.', paid_by: null, term: null }), arbiterJson: JSON.stringify(outFor('Let snow fall.')) });
+    await moveStatus(h.db, id, 'taken', { witnessed_at: new Date(NOW).toISOString() });
+    h.runway.tasks.set('task-billed-9-x', { status: 'SUCCEEDED', output: 'https://runway.example/out/b.mp4' });
+    await updateRow(h.db, id, { billed_task_id: 'task-billed-9-x' });
+    h.clock.now = NOW + SWEEP_AFTER_MS;
+    await roomPass(h.d);
+    expect(await getRow(h.db, id)).toMatchObject({ status: 'done', wished_status: 'failed', billed_status: 'succeeded' });
+  });
+});
+
+describe('promotion', () => {
+  it('keeps a promoted wish in the lane, with the canonical node it became', async () => {
+    const h = harness();
+    await reading(h, wish('Let snow fall.'));
+    await take(h, 'v001');
+    finish(h.runway, 'wished', 'SUCCEEDED');
+    finish(h.runway, 'billed', 'SUCCEEDED');
+    h.clock.now += 3000;
+    await task(h, 'v001');
+    expect((await moveStatus(h.db, 'v001', 'promoted', { promoted_as: 'n011' })).moved).toBe(true);
+    const rm = await room(h);
+    expect(rm.body.visitors).toMatchObject([{ id: 'v001', status: 'promoted', promoted_as: 'n011' }]);
+    expect(rm.body.ledger).toMatchObject({ wishes: engineLedger(canonical, 'trunk').wishes + 1 });
+  });
+
+  it('refuses a promoted_as that is not a canonical node id', () => {
+    const h = harness();
+    h.db.raw.exec("INSERT INTO visitor_nodes (id, seq, email_hash, created_ms, reading_day, lane_head_seq, wish_json, arbiter_json) VALUES ('v001', 1, '" + 'a'.repeat(64) + "', 0, '2026-11-03', 0, '{}', '{}')");
+    expect(() => h.db.raw.exec("UPDATE visitor_nodes SET promoted_as = 'v001' WHERE id = 'v001'")).toThrow();
+    expect(() => h.db.raw.exec("UPDATE visitor_nodes SET promoted_as = 'n011' WHERE id = 'v001'")).not.toThrow();
+  });
+});
+
+describe('the closed room\'s log', () => {
+  it('names each missing part once per isolate, not on every request', async () => {
+    const h = harness({ RUNWAYML_API_SECRET: undefined });
+    await reading(h, wish('Let snow fall.'));
+    const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    for (let i = 0; i < 3; i++) {
+      expect((await reading(h, wish('Let snow fall.'))).status).toBe(503);
+      await room(h);
+    }
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
 });
 

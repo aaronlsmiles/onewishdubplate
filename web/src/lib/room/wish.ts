@@ -13,8 +13,8 @@ import { imageToVideoBody, RequestError, videoCredits } from '@owd/engine/runway
 import { ArbiterOut, Wish, type World } from '@owd/engine/schema';
 import type { D1Like } from './d1';
 import {
-  capsFromEnv, claimPoll, dbFrom, getRowFor, insertReading, LANES, laneTerminal, latestRowFor, moveStatus, refundCredits, refundReading,
-  refundReadingRow, reserveCredits, reserveReading, takenRows, updateRow, usage, utcDay, utcMonth,
+  capsFromEnv, claimPoll, dbFrom, getRow, getRowFor, insertReading, LANES, laneTerminal, latestRowFor, moveStatus, refundCredits, refundReading,
+  refundReadingRow, reserveCredits, reserveReading, rowsWithStatus, takenRows, updateRow, usage, utcDay, utcMonth,
   type Caps, type Lane, type LaneState, type Patch, type VisitorRow,
 } from './db';
 import type { RoomEnv, Viewer } from './gate';
@@ -45,6 +45,8 @@ export const MESSAGES = {
   stale: "Another visitor's wish landed first, so this reading no longer fits the world. It doesn't count against your day.",
   budget_day: "The room has spent today's budget. Come back tomorrow.",
   budget_month: "The room has spent this month's budget. Come back next month.",
+  budget_day_refunded: "The room spent today's budget before this reading could be taken. It doesn't count against your day.",
+  budget_month_refunded: "The room spent this month's budget before this reading could be taken. It doesn't count against your day.",
 } as const;
 export type ErrorCode = keyof typeof MESSAGES | 'visitor_day';
 
@@ -77,6 +79,8 @@ export interface WishDeps {
   fixedLength: FixedLength;
   /** 32 hex characters (128 bits) from a CSPRNG: the unguessable part of a room clip's key. */
   randomHex: () => string;
+  /** The Worker's ctx.waitUntil, for work that runs after the response (the room pass). Absent: that work is skipped. */
+  waitUntil?: (p: Promise<unknown>) => void;
 }
 
 /** The two probes a take renders: 2 s wished and 3 s billed at Gen-4.5, 60 credits (call 73). */
@@ -87,6 +91,18 @@ export const LANE_CREDITS: Readonly<Record<Lane, number>> = {
 export const TAKE_CREDITS = LANE_CREDITS.wished + LANE_CREDITS.billed;
 /** A row is polled at Runway at most this often, whoever asks. */
 export const POLL_GAP_MS = 3000;
+/** The rendering rows one room pass advances: enough to keep the lane moving, few enough to stay quick. */
+export const PASS_ROWS = 3;
+/** A take that has sat in `taken` this long has lost its request (a Worker that died between the take and its creates). */
+export const SWEEP_AFTER_MS = 5 * 60_000;
+
+/** Each closed-room reason is logged once per isolate, not on every request. */
+const logged = new Set<string>();
+const warnOnce = (what: string) => {
+  if (logged.has(what)) return;
+  logged.add(what);
+  console.warn('room closed:', what);
+};
 
 /** The banned list, compiled once per isolate (per value, so a changed secret is picked up). Null when it is unset,
  *  blank, holds no pattern or does not compile: the paid path never runs without it. */
@@ -136,7 +152,7 @@ function openRoom(d: WishDeps): Open | null {
   const runway = d.runway(d.env);
   const missing = [!db && 'DB', !media && 'MEDIA', !list && 'OWD_BANNED', !arbiter && 'ANTHROPIC_API_KEY', !runway && 'RUNWAYML_API_SECRET'].filter(Boolean);
   if (missing.length || !db || !media || !list || !arbiter || !runway) {
-    console.warn('room closed: missing', missing.join(', '));
+    for (const part of missing) warnOnce(`missing ${part}`);
     return null;
   }
   return { db, media, banned: list, arbiter, runway, caps: capsFromEnv(d.env) };
@@ -155,6 +171,9 @@ async function jsonBody(request: Request): Promise<Record<string, unknown> | nul
 }
 
 const ID = /^v\d{3,9}$/;
+/** Which cap a take of 60 credits would pass, or null if it fits today and this month. */
+const overBudget = (caps: Caps, u: { creditsDay: number; creditsMonth: number }): 'budget_day' | 'budget_month' | null =>
+  u.creditsDay + TAKE_CREDITS > caps.creditsDay ? 'budget_day' : u.creditsMonth + TAKE_CREDITS > caps.creditsMonth ? 'budget_month' : null;
 const leftToday = async (db: D1Like, caps: Caps, hash: string, now: number): Promise<number> =>
   Math.max(0, caps.readingsVisitor - (await usage(db, hash, utcDay(now), utcMonth(now))).visitorReadings);
 
@@ -201,13 +220,16 @@ export async function postReading(request: Request, viewer: Viewer | undefined, 
   if (wishIsBanned(wish, room.banned)) return fail(422, 'banned');
   const frame = await startFrame(room.media).catch((err: unknown) => (warn('start frame', err), null));
   if (!frame) {
-    console.warn('room closed: the start frame is missing');
+    warnOnce('the start frame is missing');
     return fail(503, 'closed');
   }
 
   const now = d.now();
   const day = utcDay(now);
   const { db, caps } = room;
+  // A reading the room could not pay to take is never made: nothing is reserved and nothing is called.
+  const broke = overBudget(caps, await usage(db, '', day, utcMonth(now)));
+  if (broke) return fail(429, broke);
   // The snapshot comes before the call (the controller's ruling): a take made while the arbiter thinks makes this
   // reading's lane_head_seq stale, so its own take is refused rather than landing on a world it never saw.
   const { rw, headSeq } = await snapshot(db, d.world);
@@ -289,22 +311,24 @@ export async function postTake(request: Request, viewer: Viewer | undefined, d: 
   if (row.status !== 'read') return notTakeable(row);
   const frame = await startFrame(room.media).catch((err: unknown) => (warn('start frame', err), null));
   if (!frame) {
-    console.warn('room closed: the start frame is missing');
+    warnOnce('the start frame is missing');
     return fail(503, 'closed');
   }
   const out = ArbiterOut.parse(JSON.parse(row.arbiter_json));
   const now = d.now();
   const day = utcDay(now);
   const month = utcMonth(now);
-  const overBudget = (u: { creditsDay: number; creditsMonth: number }): 'budget_day' | 'budget_month' | null =>
-    u.creditsDay + TAKE_CREDITS > caps.creditsDay ? 'budget_day' : u.creditsMonth + TAKE_CREDITS > caps.creditsMonth ? 'budget_month' : null;
+  // The reading checked the budget, so a take that finds it gone lost a race with other takes: the row ends failed and
+  // the reading is given back.
+  const refuseForBudget = async (which: 'budget_day' | 'budget_month') => {
+    await moveStatus(db, row.id, 'failed', {}, owner);
+    await refundReadingRow(db, row.id, now);
+    return fail(429, `${which}_refunded` as const, { left: await leftToday(db, caps, viewer.emailHash, now) });
+  };
 
   // A read-only look at the budget first, so a take that can't be paid for never enters the world even briefly.
-  const early = overBudget(await usage(db, '', day, month));
-  if (early) {
-    await moveStatus(db, row.id, 'failed', {}, owner);
-    return fail(429, early);
-  }
+  const early = overBudget(caps, await usage(db, '', day, month));
+  if (early) return refuseForBudget(early);
   const taken = await moveStatus(db, row.id, 'taken', { witnessed_at: new Date(now).toISOString() }, owner);
   if (!taken.moved) {
     if (taken.reason === 'stale') {
@@ -320,9 +344,12 @@ export async function postTake(request: Request, viewer: Viewer | undefined, d: 
   }
   const paid = await reserveCredits(db, caps, day, month, TAKE_CREDITS, { id: row.id, ...LANE_CREDITS });
   if (!paid.ok) {
-    // The budget went between the look and the take: the wish leaves the world again and the row ends failed.
-    await moveStatus(db, row.id, 'failed', {}, owner);
-    return paid.reason === 'month' ? fail(429, 'budget_month') : paid.reason === 'day' ? fail(429, 'budget_day') : fail(409, 'gone');
+    // The budget went between the look and the take: the wish leaves the world again.
+    if (paid.reason === 'row') {
+      await moveStatus(db, row.id, 'failed', {}, owner);
+      return fail(409, 'gone');
+    }
+    return refuseForBudget(paid.reason === 'month' ? 'budget_month' : 'budget_day');
   }
 
   // Two creates, side by side, never retried. A create that made no task gives that lane's credits back.
@@ -353,16 +380,36 @@ export async function postTake(request: Request, viewer: Viewer | undefined, d: 
     }),
   );
   await moveStatus(db, row.id, 'rendering', {}, owner);
-  const after = await settle(db, row.id, viewer.emailHash);
+  const after = await settle(db, row.id);
   return json(200, { ok: true, id: row.id, status: after?.status ?? 'rendering', lanes: after ? lanesView(after) : undefined });
 }
 
-/** Moves a rendering row to done once both lanes are terminal, and returns the row as it now stands. */
-async function settle(db: D1Like, id: string, hash: string): Promise<VisitorRow | null> {
-  const row = await getRowFor(db, id, hash);
+// ---- POST /api/leave ------------------------------------------------------------------------------------------
+
+/** The visitor leaves their reading: `read` becomes `left`. No refund: under Gate W a reading counts whether or not it
+ *  is taken. It needs no open room (it spends nothing), only the visitor's own row. */
+export async function postLeave(request: Request, viewer: Viewer | undefined, d: WishDeps): Promise<Response> {
+  if (!viewer) return fail(401, 'unauthorised');
+  const db = dbOf(d.env);
+  if (!db) return fail(503, 'closed');
+  const body = await jsonBody(request);
+  if (!body || typeof body.id !== 'string' || !ID.test(body.id)) return fail(400, 'bad_request');
+  const moved = await moveStatus(db, body.id, 'left', {}, { emailHash: viewer.emailHash });
+  if (!moved.moved) {
+    if (moved.reason === 'missing' || moved.reason === 'owner') return fail(404, 'not_found');
+    const row = await getRowFor(db, body.id, viewer.emailHash);
+    return row ? notTakeable(row) : fail(404, 'not_found');
+  }
+  return json(200, { ok: true, id: moved.row.id, status: 'left', left: await leftToday(db, capsFromEnv(d.env), viewer.emailHash, d.now()) });
+}
+
+/** Moves a rendering row to done once both lanes are terminal, and returns the row as it now stands. The caller has
+ *  checked whose row it is; the move itself is guarded by status. */
+async function settle(db: D1Like, id: string): Promise<VisitorRow | null> {
+  const row = await getRow(db, id);
   if (row?.status === 'rendering' && LANES.every((l) => laneTerminal(laneState(row, l)))) {
-    const moved = await moveStatus(db, id, 'done', {}, { emailHash: hash });
-    return moved.moved ? moved.row : await getRowFor(db, id, hash);
+    const moved = await moveStatus(db, id, 'done');
+    return moved.moved ? moved.row : await getRow(db, id);
   }
   return row;
 }
@@ -418,14 +465,59 @@ export async function getTask(id: string, viewer: Viewer | undefined, d: WishDep
   if (!ID.test(id)) return fail(404, 'not_found');
   let row = await getRowFor(db, id, viewer.emailHash);
   if (!row) return fail(404, 'not_found');
-  // Drafts already paid for finish rendering even with the switch off: polling spends nothing.
+  row = (await advance(db, row, d)) ?? row;
+  return json(200, { ok: true, id: row.id, status: row.status, lanes: lanesView(row), ...(row.status === 'rendering' ? { retry_ms: POLL_GAP_MS } : {}) });
+}
+
+/** One claimPoll-gated poll of a rendering row: each lane retrieved and, once done, stored; then done if both lanes
+ *  are terminal. Drafts already paid for finish even with the switch off: polling spends nothing. */
+async function advance(db: D1Like, row: VisitorRow, d: WishDeps): Promise<VisitorRow | null> {
   const runway = d.runway(d.env);
   const media = isR2(d.env.MEDIA) ? d.env.MEDIA : null;
-  if (row.status === 'rendering' && runway && media && (await claimPoll(db, id, d.now(), POLL_GAP_MS))) {
-    await Promise.all(LANES.map((lane) => pollLane(row as VisitorRow, lane, runway, media, db, d)));
-    row = (await settle(db, id, viewer.emailHash)) ?? row;
+  if (row.status !== 'rendering' || !runway || !media || !(await claimPoll(db, row.id, d.now(), POLL_GAP_MS))) return row;
+  await Promise.all(LANES.map((lane) => pollLane(row, lane, runway, media, db, d)));
+  return settle(db, row.id);
+}
+
+/** A take whose request died after the row went `taken`: lanes that got a task go on rendering, lanes that did not
+ *  are failed, and the credits stay counted (a witnessed wish stays in the world, and the spend guard over-counts). The
+ *  move is guarded by status, so a take still in flight is never overtaken. */
+async function sweep(db: D1Like, row: VisitorRow): Promise<void> {
+  const patch: Patch = {};
+  for (const lane of LANES) {
+    const cols = laneCols(lane);
+    if (!row[`${lane}_task_id`]) Object.assign(patch, { [cols.status]: 'failed' });
+    else if (laneState(row, lane) === null) Object.assign(patch, { [cols.status]: 'pending' });
   }
-  return json(200, { ok: true, id: row.id, status: row.status, lanes: lanesView(row), ...(row.status === 'rendering' ? { retry_ms: POLL_GAP_MS } : {}) });
+  if ((await moveStatus(db, row.id, 'rendering', patch)).moved) await settle(db, row.id);
+}
+
+export interface PassResult { swept: string[]; advanced: string[] }
+
+/** The room pass, run after a page's response (and by the cron): sweeps stuck takes, then advances up to PASS_ROWS
+ *  rendering rows, whoever's they are, least recently polled first. Every step is guarded in D1, so passes that overlap
+ *  (two page loads, the cron) cannot double a poll or a move. */
+export async function roomPass(d: WishDeps): Promise<PassResult> {
+  const db = dbOf(d.env);
+  const out: PassResult = { swept: [], advanced: [] };
+  if (!db) return out;
+  const now = d.now();
+  for (const row of await rowsWithStatus(db, ['taken'])) {
+    const since = Date.parse(row.witnessed_at ?? '') || row.created_ms;
+    if (now - since < SWEEP_AFTER_MS) continue;
+    await sweep(db, row);
+    out.swept.push(row.id);
+  }
+  const rendering = (await rowsWithStatus(db, ['rendering'])).sort((a, b) => a.last_polled_ms - b.last_polled_ms || a.seq - b.seq);
+  for (const row of rendering.slice(0, PASS_ROWS)) {
+    try {
+      await advance(db, row, d);
+      out.advanced.push(row.id);
+    } catch (err) {
+      warn('pass', err);
+    }
+  }
+  return out;
 }
 
 // ---- GET /api/room --------------------------------------------------------------------------------------------
@@ -450,6 +542,8 @@ function rowView(row: VisitorRow, branch: string | undefined, parent: string | n
     branch: branch ?? null,
     parent,
     lanes: lanesView(row),
+    /** The canonical node a promoted wish became (engine witness writes it); null until then. */
+    promoted_as: row.promoted_as,
   };
 }
 
@@ -464,6 +558,8 @@ export async function getRoom(viewer: Viewer | undefined, d: WishDeps): Promise<
   const shown = rows.filter((r) => r.status === 'done' || r.status === 'promoted');
   const mine = await latestRowFor(db, viewer.emailHash);
   const now = d.now();
+  // Anyone's drafts move on after this response, so the page never waits on Runway.
+  d.waitUntil?.(roomPass(d).catch((err: unknown) => warn('pass', err)));
   return json(200, {
     ok: true,
     open: openRoom(d) !== null,

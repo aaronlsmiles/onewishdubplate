@@ -12,7 +12,13 @@ declare const FixedLengthStream: new (length: number) => TransformStream<Uint8Ar
 
 const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
 
-export function liveDeps(): WishDeps {
+/** The request's ctx.waitUntil, which the Cloudflare adapter puts on locals as cfContext. */
+export function waitUntilOf(locals: object): WishDeps['waitUntil'] {
+  const ctx = (locals as { cfContext?: { waitUntil?: (p: Promise<unknown>) => void } }).cfContext;
+  return typeof ctx?.waitUntil === 'function' ? (p) => ctx.waitUntil!(p) : undefined;
+}
+
+export function liveDeps(waitUntil?: WishDeps['waitUntil']): WishDeps {
   return {
     env: roomEnv,
     now: Date.now,
@@ -23,5 +29,6 @@ export function liveDeps(): WishDeps {
     fetch: (input, init) => fetch(input, init),
     fixedLength: ((length) => new FixedLengthStream(length)) satisfies FixedLength,
     randomHex: () => hex(crypto.getRandomValues(new Uint8Array(16))),
+    ...(waitUntil ? { waitUntil } : {}),
   };
 }

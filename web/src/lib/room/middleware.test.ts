@@ -104,6 +104,15 @@ describe('roomMiddleware', () => {
     expect(next).not.toHaveBeenCalled();
   });
 
+  it.each(['/api/reading', '/api/take', '/api/leave'])('the wish path POST %s without this Origin: 403, and next() never runs', async (route) => {
+    for (const headers of [{}, { origin: 'https://evil.example' }, { origin: HOST, 'sec-fetch-site': 'cross-site' }] as Record<string, string>[]) {
+      const next = vi.fn(async () => Response.json({ ok: true }));
+      const res = await roomMiddleware(ctx(route, { token: await token(), method: 'POST', headers }), next, deps());
+      expect(res.status).toBe(403);
+      expect(next).not.toHaveBeenCalled();
+    }
+  });
+
   it('an api POST from this host passes', async () => {
     const next = vi.fn(async () => Response.json({ ok: true }));
     const res = await roomMiddleware(ctx('/api/whoami', { token: await token(), method: 'POST', headers: { origin: HOST } }), next, deps());
