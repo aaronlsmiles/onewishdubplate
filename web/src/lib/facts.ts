@@ -1,4 +1,5 @@
-import { history, nodeOf } from '@owd/engine/graph';
+import { ledgerAt } from '@owd/engine/apply';
+import { history } from '@owd/engine/graph';
 import { LEDGER_RULES, ledger, stopIndexes } from '@owd/engine/ledger';
 import type { LedgerRules } from '@owd/engine/ledger';
 import type { Branch, Node, Totals, World } from '@owd/engine/schema';
@@ -18,27 +19,12 @@ export function historyAt(world: World, branchId: string, nodeId: string): Node[
   return hist.slice(0, i + 1);
 }
 
-/**
- * The totals for the branch's history cut at `nodeId` (included). Pure.
- * The cut history becomes a one-branch world and goes through the engine's own `ledger()`, so the
- * rules in force (reading B) apply unchanged and none of the arithmetic is copied here.
- */
-export function ledgerAt(world: World, branchId: string, nodeId: string, rules: LedgerRules = LEDGER_RULES): Totals {
-  const cut = historyAt(world, branchId, nodeId);
-  const solo: World = {
-    ...world,
-    branches: [{ id: 'cut', name: 'cut', from_node: null, inherited: { wishes: 0, standing: 0, charge_wishes: 0, credits: 0 } }],
-    nodes: cut.map((n, i) => ({ ...n, branch: 'cut', order: i + 1 })),
-  };
-  return ledger(solo, 'cut', rules);
-}
-
 /** What a fork's first wish opens owing: the parent branch's ledger at the fork point, computed live. Null on the trunk. */
 export function opensOwing(world: World, branchId: string): Totals | null {
   const b = world.branches.find((x) => x.id === branchId);
   if (!b) throw new Error(`no branch "${branchId}"`);
   if (b.from_node === null) return null;
-  return ledgerAt(world, nodeOf(world, b.from_node).branch, b.from_node);
+  return ledgerAt(world, b.from_node);
 }
 
 export interface StandingPrice {

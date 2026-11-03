@@ -1,6 +1,6 @@
 ---
 import '../styles/tab.css';
-import { layoutTab, tabSvg, visitorLaneWorld } from '../lib/timeline';
+import { layoutTab, tabSvg } from '../lib/timeline';
 import { DEFAULT_NODE } from '../lib/state';
 import { world as canonical } from '../lib/world';
 import type { RoomPage } from '../lib/room/page';
@@ -8,20 +8,20 @@ import type { RoomPage } from '../lib/room/page';
 /** `room`: the room page's data. It draws the visitors' lane beneath the canonical graph, as ink tiles; without it this is the replay's tab. */
 interface Props { room?: RoomPage }
 const { room } = Astro.props;
+// The room's world arrives already set on its visitors' lane (roomPage ran visitorLaneWorld once), so it is drawn as it is.
 const world = room?.world ?? canonical;
 const visitors = room?.ids ?? [];
-const drawn = visitorLaneWorld(world, visitors);
 
 // Each variant is drawn at the width of the box it sits in, so nothing is scaled down: the row at 1440, the column at 390
 // (and in the 960-1099 list-detail pane), and two wider columns for 641-959 that set the totals beside the wishes.
 // The room's row tab carries its size in its own width and height (no inline style, which the room's policy refuses).
 const markup = { selected: room?.selected ?? DEFAULT_NODE, ...(room ? { tiles: room.tiles, fixedScale: true } : {}) };
 const variants = [
-  layoutTab(world, { orientation: 'row', visitors }),
-  layoutTab(world, { orientation: 'column', visitors }),
-  layoutTab(world, { orientation: 'column', width: 575, visitors }),
-  layoutTab(world, { orientation: 'column', width: 730, visitors }),
-].map((layout) => tabSvg(drawn, layout, markup));
+  layoutTab(world, { orientation: 'row' }),
+  layoutTab(world, { orientation: 'column' }),
+  layoutTab(world, { orientation: 'column', width: 575 }),
+  layoutTab(world, { orientation: 'column', width: 730 }),
+].map((layout) => tabSvg(world, layout, markup));
 ---
 <section class="tab" aria-labelledby="tab-h" data-tab data-room={room && visitors.length > 0 ? '' : undefined}>
   <div class="tab-head">

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: tools/d1-migrate.sh <staging|production> [--create]
 # Applies migrations/ to the stage's D1 with the deploy token; --create makes the database first if it is missing.
-# Production only with GO_LIVE=yes (Gate G, amendment 10). Wrangler's output goes through the identifier mask.
+# Production only with GO_LIVE=yes (Gate G, on Aaron's word). Wrangler's output goes through the identifier mask.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 stage="${1:-}"

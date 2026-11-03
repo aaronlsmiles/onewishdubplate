@@ -1,7 +1,8 @@
+import { ledgerAt } from '@owd/engine/apply';
 import { history, ownNodes } from '@owd/engine/graph';
 import type { Branch, Node, Totals, World } from '@owd/engine/schema';
-import { chargesOn, ledgerAt, trunkOf } from './facts';
-import { figure } from './format';
+import { chargesOn, trunkOf } from './facts';
+import { figure, wishes } from './format';
 import { branchLabel } from './wishes';
 import type { Charge } from './facts';
 import { vlabel } from './label';
@@ -195,7 +196,7 @@ export function visitorLaneWorld(world: World, visitors: readonly string[]): Wor
   const first = own[0];
   if (!first || first.parent === null) return world;
   const opened = { ...world, nodes: world.nodes.map((n) => (n.branch === trunk && ids.has(n.id) ? { ...n, branch: VISITOR_LANE } : n)) };
-  const branch: Branch = { id: VISITOR_LANE, name: VISITOR_LANE, from_node: first.parent, inherited: ledgerAt(world, trunk, first.parent) };
+  const branch: Branch = { id: VISITOR_LANE, name: VISITOR_LANE, from_node: first.parent, inherited: ledgerAt(world, first.parent) };
   return { ...opened, branches: [...opened.branches, branch] };
 }
 
@@ -222,7 +223,7 @@ type Nav = ReturnType<typeof navigation>;
 type Body = Omit<TabLayout, 'orientation' | 'trunkFirst' | 'trunkLast'>;
 
 function totalsOf(world: World, l: LaneInfo): Totals {
-  return ledgerAt(world, l.branch.id, l.own[l.own.length - 1]!.id);
+  return ledgerAt(world, l.own[l.own.length - 1]!.id);
 }
 
 /** "Contradicts n002: “Run a river…”", cut to `max` characters. */
@@ -504,7 +505,7 @@ export function tabSvg(world: World, layout: TabLayout, opts: TabMarkup): string
   const figW = Math.max(44, Math.ceil(Math.max(...layout.lanes.flatMap((l) => Object.values(l.totals).map((v) => figure(v).length))) * G.charW) + 4);
   for (const l of layout.lanes) {
     const t = l.totals;
-    const items: [number, string][] = [[t.wishes, t.wishes === 1 ? 'wish' : 'wishes'], [t.standing, 'standing'], [t.charge_wishes, 'charge-wishes'], [t.credits, 'credits']];
+    const items: [number, string][] = [[t.wishes, wishes(t.wishes)], [t.standing, 'standing'], [t.charge_wishes, 'charge-wishes'], [t.credits, 'credits']];
     if (row || layout.width >= G.wideFrom) {
       const fx = l.totalsAt.x + figW;
       parts.push(`<g class="totals" data-lane="${l.branch}">`, `<text class="cap" x="${l.totalsAt.x}" y="${l.totalsAt.y + 10}">${l.depth === 0 ? 'Trunk' : l.branch === VISITOR_LANE ? 'Visitors' : 'This fork'}</text>`);

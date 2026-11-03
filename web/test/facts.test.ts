@@ -1,9 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { ledgerAt } from '@owd/engine/apply';
 import { history } from '@owd/engine/graph';
 import { LEDGER_RULES, ledger, stopIndexes } from '@owd/engine/ledger';
 import { describe, expect, it } from 'vitest';
-import { chargesOn, finding, historyAt, ledgerAt, opensOwing, sentenceCount, standingAt } from '../src/lib/facts';
+import { chargesOn, finding, historyAt, opensOwing, sentenceCount, standingAt } from '../src/lib/facts';
 import { world as real } from '../src/lib/world';
 import { fixtureWorld } from './fixture';
 
@@ -14,7 +15,7 @@ describe.each(Object.entries(worlds))('%s world', (_name, world) => {
   it('ledgerAt at a branch head equals ledger()', () => {
     for (const b of world.branches) {
       const hist = history(world, b.id);
-      expect(ledgerAt(world, b.id, hist[hist.length - 1]!.id)).toEqual(ledger(world, b.id));
+      expect(ledgerAt(world, hist[hist.length - 1]!.id)).toEqual(ledger(world, b.id));
     }
   });
 
@@ -22,7 +23,7 @@ describe.each(Object.entries(worlds))('%s world', (_name, world) => {
     const before = JSON.stringify(world);
     for (const b of world.branches) {
       history(world, b.id).forEach((n, i) => {
-        expect(ledgerAt(world, b.id, n.id).wishes).toBe(i + 1);
+        expect(ledgerAt(world, n.id).wishes).toBe(i + 1);
         expect(historyAt(world, b.id, n.id).at(-1)?.id).toBe(n.id);
       });
     }
@@ -33,7 +34,7 @@ describe.each(Object.entries(worlds))('%s world', (_name, world) => {
     for (const b of world.branches) {
       for (const n of history(world, b.id)) {
         const list = standingAt(world, b.id, n.id);
-        expect(list.length, `${b.id} at ${n.id}`).toBe(ledgerAt(world, b.id, n.id).standing);
+        expect(list.length, `${b.id} at ${n.id}`).toBe(ledgerAt(world, n.id).standing);
         expect(new Set(list.map((s) => s.node)).size).toBe(list.length);
       }
     }
@@ -47,7 +48,7 @@ describe.each(Object.entries(worlds))('%s world', (_name, world) => {
         const cut = historyAt(world, b.id, n.id);
         const len = cut.length;
         const sum = charges.filter((c) => c.index < len).reduce((t, c) => t + Math.max(0, Math.min(c.stopIndex ?? len, len) - c.index - 1), 0);
-        expect(sum, `${b.id} at ${n.id}`).toBe(ledgerAt(world, b.id, n.id).charge_wishes);
+        expect(sum, `${b.id} at ${n.id}`).toBe(ledgerAt(world, n.id).charge_wishes);
         const stops = stopIndexes(cut, LEDGER_RULES);
         const direct = cut.filter((x) => x.arbiter.debt.kind === 'standing' && !stops.has(x.id)).map((x) => x.id);
         expect(standingAt(world, b.id, n.id).map((s) => s.node)).toEqual(direct);
@@ -55,27 +56,27 @@ describe.each(Object.entries(worlds))('%s world', (_name, world) => {
     }
   });
 
-  it('the opens-owing row of a fork is ledgerAt(parent branch, from_node), and the trunk has none', () => {
+  it('the opens-owing row of a fork is ledgerAt(from_node), and the trunk has none', () => {
     for (const b of world.branches) {
       if (b.from_node === null) {
         expect(opensOwing(world, b.id)).toBeNull();
         continue;
       }
       const parent = history(world, b.id).find((n) => n.id === b.from_node)!;
-      expect(opensOwing(world, b.id)).toEqual(ledgerAt(world, parent.branch, b.from_node));
+      expect(opensOwing(world, b.id)).toEqual(ledgerAt(world, b.from_node));
     }
   });
 
-  it('throws for a node outside the branch', () => {
+  it('historyAt throws for a node outside the branch', () => {
     const other = world.nodes.find((n) => n.branch !== 'trunk')!;
-    expect(() => ledgerAt(world, 'trunk', other.id)).toThrow(/not in the history/);
+    expect(() => historyAt(world, 'trunk', other.id)).toThrow(/not in the history/);
   });
 });
 
 describe('the fixture', () => {
   const w = fixtureWorld();
   it('stops a contradicted charge at the fork that contradicts it', () => {
-    expect(ledgerAt(w, 'b1', 'f1')).toMatchObject({ wishes: 3, standing: 1 }); // a1 stopped, a3 not yet taken; f1 itself stands
+    expect(ledgerAt(w, 'f1')).toMatchObject({ wishes: 3, standing: 1 }); // a1 stopped, a3 not yet taken; f1 itself stands
     expect(standingAt(w, 'b1', 'f1').map((s) => s.node)).toEqual(['f1']);
     expect(standingAt(w, 'b1', 'a2').map((s) => [s.node, s.stoppedAt])).toEqual([['a1', 'f1']]);
     expect(standingAt(w, 'trunk', 'a4').map((s) => [s.node, s.stoppedAt])).toEqual([['a1', null], ['a3', null]]);

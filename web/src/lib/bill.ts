@@ -1,7 +1,8 @@
+import { ledgerAt } from '@owd/engine/apply';
 import type { Node, Totals, World } from '@owd/engine/schema';
 import clips from '../data/clips.json';
 import regenNotes from '../data/regen-notes.json';
-import { ledgerAt, opensOwing, standingAt } from './facts';
+import { opensOwing, standingAt } from './facts';
 import type { StandingPrice } from './facts';
 import { clipKey, clipUrl, finalClip, LANE_NAMES } from './media';
 import type { LaneName } from './media';
@@ -26,7 +27,7 @@ export function isForkFirst(world: World, node: Node): boolean {
 
 export function billView(world: World, node: Node): BillView {
   return {
-    totals: ledgerAt(world, node.branch, node.id),
+    totals: ledgerAt(world, node.id),
     standing: standingAt(world, node.branch, node.id),
     owing: isForkFirst(world, node) ? opensOwing(world, node.branch) : null,
   };

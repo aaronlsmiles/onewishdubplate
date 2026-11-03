@@ -4,6 +4,7 @@
 //
 // One live region (the wishbox's [data-status]) speaks, and only for a change of state: a reading arrived, it was taken, left or refused, the
 // drafts finished. Polling, typing and the lanes' own progress never speak.
+import { wishes } from '../lib/format';
 import { afterPoll, errorLine, nextDelay, plainDraft, READING_TIMEOUT_MS, STOPPED_LINE } from '../lib/wishbox';
 import type { Lanes } from '../lib/wishbox';
 
@@ -47,7 +48,6 @@ if (root) {
   };
   document.addEventListener('owd:say', (e) => say((e as CustomEvent<{ text: string }>).detail.text));
 
-  const wishes = (n: number) => (n === 1 ? 'wish' : 'wishes');
   function setLeft(n: unknown) {
     if (typeof n !== 'number') return;
     left = n;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CREDITS_LABEL, billView, figure, isForkFirst, markTaken, provenanceRows, regenText } from '../src/lib/bill';
-import { ledgerAt } from '../src/lib/facts';
+import { ledgerAt } from '@owd/engine/apply';
 import { world } from '../src/lib/world';
 import { fixtureWorld } from './fixture';
 
@@ -8,7 +8,7 @@ describe('billView', () => {
   it('is ledgerAt for every node, and its standing list is as long as the standing count', () => {
     for (const n of world.nodes) {
       const v = billView(world, n);
-      expect(v.totals).toEqual(ledgerAt(world, n.branch, n.id));
+      expect(v.totals).toEqual(ledgerAt(world, n.id));
       expect(v.standing).toHaveLength(v.totals.standing);
     }
   });
@@ -31,7 +31,7 @@ describe('billView', () => {
   it('computes the opens-owing row live, so its credits are not the fork’s stored zero', () => {
     const n006 = world.nodes.find((n) => n.id === 'n006')!;
     const owing = billView(world, n006).owing!;
-    expect(owing).toEqual(ledgerAt(world, 'trunk', 'n005'));
+    expect(owing).toEqual(ledgerAt(world, 'n005'));
     expect(owing.credits).toBeGreaterThan(0);
     expect(world.branches.find((b) => b.id === 'b1')!.inherited.credits).toBe(0);
   });

@@ -15,6 +15,7 @@ import PlainWords from '../components/PlainWords.astro';
 import Wishbox from '../components/Wishbox.astro';
 import { finding, trunkOf } from '../lib/facts';
 import { isForkFirst } from '../lib/bill';
+import { wishes } from '../lib/format';
 import { history } from '@owd/engine/graph';
 import { world } from '../lib/world';
 import { liveDeps, waitUntilOf } from '../lib/room/live';
@@ -68,7 +69,7 @@ const lane = room.ids.length;
       <div class="title-text">
         <h1>The room</h1>
         <p class="finding" data-slot="finding">{finding(world)}</p>
-        <p class="lane-line" data-lane-line>{lane === 0 ? 'No visitor has made a wish yet.' : `${lane} ${lane === 1 ? 'wish' : 'wishes'} from visitors so far, drawn on the lane beneath the trunk.`}</p>
+        <p class="lane-line" data-lane-line>{lane === 0 ? 'No visitor has made a wish yet.' : `${lane} ${wishes(lane)} from visitors so far, drawn on the lane beneath the trunk.`}</p>
         <div class="invite" data-slot="invite"><PlainWords part="invite" fork={firstFork} /></div>
       </div>
       <button type="button" class="primary" data-chain data-chain-ids={chain} hidden>Play the chain</button>

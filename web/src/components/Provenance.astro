@@ -1,5 +1,6 @@
 ---
 import { figure, provenanceRows, regenText } from '../lib/bill';
+import { vlabel } from '../lib/label';
 import type { RoomPage } from '../lib/room/page';
 import { DEFAULT_NODE } from '../lib/state';
 import { world as canonical } from '../lib/world';
@@ -22,7 +23,7 @@ const CAPTIONS = { wished: 'If it were free', billed: 'What it cost' } as const;
           {/* A visitor's wish: two drafts rendered in the room. No task ids or seeds are shown. */}
           <p class="note">Two drafts from the room, not the replay’s finals. Credits are what the room spent on each.</p>
           <table role="table">
-            <caption class="sr-only">Drafts behind wish {n.id}</caption>
+            <caption class="sr-only">Drafts behind wish {vlabel(n.id)}</caption>
             <thead role="rowgroup">
               <tr role="row">
                 <th role="columnheader" scope="col">Clip</th>

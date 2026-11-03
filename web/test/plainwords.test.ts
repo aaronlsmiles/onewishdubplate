@@ -6,7 +6,8 @@ import { ledger } from '@owd/engine/ledger';
 import { CHAPTERS, NOTES, UI } from '../src/content/plainwords';
 import { carryHref, resolvePlain, withoutPlain } from '../src/lib/plain';
 import { history } from '@owd/engine/graph';
-import { ledgerAt, trunkOf } from '../src/lib/facts';
+import { ledgerAt } from '@owd/engine/apply';
+import { trunkOf } from '../src/lib/facts';
 import { LANE_CAPTION } from '../src/lib/bill';
 import { world } from '../src/lib/world';
 
@@ -147,7 +148,7 @@ test('ordinals point at the right wish', () => {
   // "the last wish on the main line": the trunk's last wish is the one whose bill has six prices standing
   const last = trunkNodes[trunkNodes.length - 1]!;
   expect(last.id).toBe('n010');
-  expect(ledgerAt(world, last.branch, last.id).standing).toBe(6);
+  expect(ledgerAt(world, last.id).standing).toBe(6);
 });
 
 describe('?plain= and the links', () => {

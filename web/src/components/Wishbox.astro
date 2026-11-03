@@ -1,6 +1,8 @@
 ---
 import '../styles/wishbox.css';
+import { wishes } from '../lib/format';
 import { WISH_FIELD_MAX, WISH_TEXT_MAX } from '../lib/room/wish';
+import { plainDraft } from '../lib/wishbox';
 import type { RoomPage } from '../lib/room/page';
 
 /**
@@ -18,8 +20,6 @@ const per = room.perDay;
 const reading = box.kind === 'read' || box.kind === 'rendering' ? box : null;
 const rendering = box.kind === 'rendering' ? box : null;
 const usable = room.open && left > 0;
-const wishes = (n: number) => (n === 1 ? 'wish' : 'wishes');
-const lane = (s: string | null) => s === 'succeeded' ? 'ready' : s === 'failed' ? 'did not render' : s === 'running' ? 'rendering' : 'waiting to start';
 ---
 <section class="wishbox" aria-labelledby="wb-h" data-wishbox data-state={state} data-open={room.open ? '1' : '0'} data-left={left} data-per-day={per} data-id={reading?.id ?? ''}>
   <div class="wb-head">
@@ -80,8 +80,8 @@ const lane = (s: string | null) => s === 'succeeded' ? 'ready' : s === 'failed' 
     <h3 id="progress" tabindex="-1" data-focus="progress">Your two drafts are rendering</h3>
     <p class="wb-note">This takes a minute or two. You can leave this page open, or come back to it.</p>
     <ul class="wb-lanes">
-      <li><span class="wb-lane-name">If it were free</span> <span data-draft="wished">{lane(rendering?.lanes.wished ?? null)}</span></li>
-      <li><span class="wb-lane-name">What it cost</span> <span data-draft="billed">{lane(rendering?.lanes.billed ?? null)}</span></li>
+      <li><span class="wb-lane-name">If it were free</span> <span data-draft="wished">{plainDraft(rendering?.lanes.wished ?? null)}</span></li>
+      <li><span class="wb-lane-name">What it cost</span> <span data-draft="billed">{plainDraft(rendering?.lanes.billed ?? null)}</span></li>
     </ul>
     <p class="wb-refresh"><a href="/room" data-refresh>Refresh to see the drafts</a></p>
   </div>

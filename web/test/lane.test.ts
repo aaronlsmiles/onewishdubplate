@@ -57,6 +57,15 @@ describe.each([[1], [3], [12]])('the lane with %i visitor wishes', (n) => {
       expect(new Set(boxes.map((b) => b.join(','))).size).toBe(boxes.length);
     }
   });
+  it('is drawn as it stands once the page has set it on its lane: laning again changes nothing, and the layout and the drawing are the same', () => {
+    const drawn = visitorLaneWorld(world, ids);
+    expect(visitorLaneWorld(drawn, ids)).toBe(drawn);
+    for (const orientation of ['row', 'column'] as const) {
+      expect(layoutTab(drawn, { orientation })).toEqual(layoutTab(world, { orientation, visitors: ids }));
+      const layout = layoutTab(drawn, { orientation });
+      expect(tabSvg(drawn, layout, { selected: 'n010', tiles: tiles(ids) })).toBe(tabSvg(visitorLaneWorld(world, ids), layoutTab(world, { orientation, visitors: ids }), { selected: 'n010', tiles: tiles(ids) }));
+    }
+  });
   it('runs left to right from n010 in the row, one column apart, and top to bottom in the column', () => {
     const row = layoutTab(world, { orientation: 'row', visitors: ids });
     const xs = ids.map((id) => row.nodes.find((x) => x.id === id)!.x);

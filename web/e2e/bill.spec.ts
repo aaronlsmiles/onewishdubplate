@@ -1,4 +1,4 @@
-import { ledgerAt } from '../src/lib/facts';
+import { ledgerAt } from '@owd/engine/apply';
 import { expect, test, world } from './helpers';
 
 const num = (s: string | null) => Number((s ?? '').replace(/,/g, ''));
@@ -9,7 +9,7 @@ test('the bill equals ledgerAt for every wish, rendered and read back from the p
     await page.locator(`svg:visible [data-node="${n.id}"]`).click();
     const bill = page.locator(`[data-bill] [data-for="${n.id}"]`);
     await expect(bill).toBeVisible();
-    const expected = ledgerAt(world, n.branch, n.id);
+    const expected = ledgerAt(world, n.id);
     for (const key of ['wishes', 'standing', 'charge_wishes', 'credits'] as const) {
       expect(num(await bill.locator(`[data-figure="${key}"]`).textContent()), `${n.id} ${key}`).toBe(expected[key]);
     }
@@ -31,7 +31,7 @@ test('Opens owing appears on n006, n008 and n009 only, with the parent branch’
     seen.push(n.id);
     const b = world.branches.find((x) => x.id === n.branch)!;
     const from = world.nodes.find((x) => x.id === b.from_node)!;
-    const expected = ledgerAt(world, from.branch, from.id);
+    const expected = ledgerAt(world, from.id);
     for (const key of ['wishes', 'standing', 'charge_wishes', 'credits'] as const) {
       expect(num(await owing.locator(`[data-owing-figure="${key}"]`).textContent()), `${n.id} ${key}`).toBe(expected[key]);
     }

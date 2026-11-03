@@ -1,5 +1,5 @@
 // A gate probe: it answers { ok: true } to anyone the middleware let through. It carries nothing of the viewer (not the
-// email, not the hash), so there is nothing here to leak. D3 adds the real routes beside it.
+// email, not the hash), so there is nothing here to leak. The wish routes (reading, take, leave, room, task) sit beside it.
 import type { APIRoute } from 'astro';
 
 export const prerender = false;
