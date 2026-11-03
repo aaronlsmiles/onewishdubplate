@@ -387,7 +387,9 @@ export function tabSvg(world: World, layout: TabLayout, opts: TabMarkup): string
   // Price lines.
   for (const l of layout.lines) {
     const own = l.owner === opts.selected ? ' is-own' : '';
-    parts.push(`<path class="price${own}" d="M${num(l.x1)} ${num(l.y1)}${row ? `H${num(l.x2)}` : `V${num(l.y2)}`}" data-price-of="${l.owner}" data-lane="${l.branch}"/>`);
+    const d = `M${num(l.x1)} ${num(l.y1)}${row ? `H${num(l.x2)}` : `V${num(l.y2)}`}`;
+    // The glow is the flash: a gold copy of the line, invisible at rest, whose opacity alone moves when the price takes hold (tab.css).
+    parts.push(`<path class="price${own}" d="${d}" data-price-of="${l.owner}" data-lane="${l.branch}"/>`, `<path class="price-glow" d="${d}" aria-hidden="true"/>`);
     if (l.stoppedAt !== null) {
       const t = row ? `M${num(l.x2)} ${num(l.y2 - 4)}V${num(l.y2 + 4)}` : `M${num(l.x2 - 4)} ${num(l.y2)}H${num(l.x2 + 4)}`;
       parts.push(`<path class="tick" d="${t}" data-price-of="${l.owner}"/>`);

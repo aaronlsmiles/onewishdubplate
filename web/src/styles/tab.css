@@ -33,7 +33,9 @@
 .tab-svg .node[aria-pressed="true"] .frame { stroke: var(--text); stroke-width: 2; }
 .tab-svg .node:focus-visible .ring { display: inline; }
 .tab-svg .node:hover .frame { stroke: var(--text); }
-/* The one gold flash: a price taking hold. */
-.tab-svg .price.is-flash { animation: price-flash 640ms var(--ease) 1; }
-@keyframes price-flash { 0% { stroke-width: 2; } 30% { stroke-width: 6; } 100% { stroke-width: 2; } }
-@media (prefers-reduced-motion: reduce) { .tab-svg .price.is-flash { animation: none; } }
+/* The one gold flash: a price taking hold. The class is set on the line for 640 ms (islands/tab.ts); the gold copy laid just after it swells in and out by opacity
+   alone, so nothing is repainted frame by frame. Reduced motion: the copy shows as a plain fill for those 640 ms, then goes. */
+.tab-svg .price-glow { fill: none; stroke: var(--gold-line); stroke-width: 6; opacity: 0; pointer-events: none; }
+.tab-svg .price.is-flash + .price-glow { animation: price-glow 640ms var(--ease) 1; }
+@keyframes price-glow { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tab-svg .price.is-flash + .price-glow { animation: none; opacity: 1; } }

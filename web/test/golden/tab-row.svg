@@ -3,31 +3,54 @@
 <path class="connector" d="M816 33H844V217H864" data-from="n007" data-to="n008"/>
 <path class="connector" d="M816 33H844V311H864" data-from="n007" data-to="n009"/>
 <path class="price" d="M48 69H960" data-price-of="n001" data-lane="trunk"/>
+<path class="price-glow" d="M48 69H960" aria-hidden="true"/>
 <path class="price" d="M192 73H960" data-price-of="n002" data-lane="trunk"/>
+<path class="price-glow" d="M192 73H960" aria-hidden="true"/>
 <path class="price" d="M480 77H960" data-price-of="n004" data-lane="trunk"/>
+<path class="price-glow" d="M480 77H960" aria-hidden="true"/>
 <path class="price" d="M624 81H960" data-price-of="n005" data-lane="trunk"/>
+<path class="price-glow" d="M624 81H960" aria-hidden="true"/>
 <path class="price" d="M768 85H960" data-price-of="n007" data-lane="trunk"/>
+<path class="price-glow" d="M768 85H960" aria-hidden="true"/>
 <path class="price is-own" d="M912 89H960" data-price-of="n010" data-lane="trunk"/>
+<path class="price-glow" d="M912 89H960" aria-hidden="true"/>
 <path class="price" d="M700 163H816" data-price-of="n001" data-lane="b1"/>
+<path class="price-glow" d="M700 163H816" aria-hidden="true"/>
 <path class="price" d="M672 167H700" data-price-of="n002" data-lane="b1"/>
+<path class="price-glow" d="M672 167H700" aria-hidden="true"/>
 <path class="tick" d="M700 163V171" data-price-of="n002"/>
 <path class="price" d="M700 171H816" data-price-of="n004" data-lane="b1"/>
+<path class="price-glow" d="M700 171H816" aria-hidden="true"/>
 <path class="price" d="M700 175H816" data-price-of="n005" data-lane="b1"/>
+<path class="price-glow" d="M700 175H816" aria-hidden="true"/>
 <path class="price" d="M768 179H816" data-price-of="n006" data-lane="b1"/>
+<path class="price-glow" d="M768 179H816" aria-hidden="true"/>
 <path class="price" d="M816 253H844" data-price-of="n001" data-lane="b2"/>
+<path class="price-glow" d="M816 253H844" aria-hidden="true"/>
 <path class="tick" d="M844 249V257" data-price-of="n001"/>
 <path class="price" d="M844 257H960" data-price-of="n002" data-lane="b2"/>
+<path class="price-glow" d="M844 257H960" aria-hidden="true"/>
 <path class="price" d="M844 261H960" data-price-of="n004" data-lane="b2"/>
+<path class="price-glow" d="M844 261H960" aria-hidden="true"/>
 <path class="price" d="M844 265H960" data-price-of="n005" data-lane="b2"/>
+<path class="price-glow" d="M844 265H960" aria-hidden="true"/>
 <path class="price" d="M844 269H960" data-price-of="n007" data-lane="b2"/>
+<path class="price-glow" d="M844 269H960" aria-hidden="true"/>
 <path class="price" d="M912 273H960" data-price-of="n008" data-lane="b2"/>
+<path class="price-glow" d="M912 273H960" aria-hidden="true"/>
 <path class="price" d="M844 347H960" data-price-of="n001" data-lane="b3"/>
+<path class="price-glow" d="M844 347H960" aria-hidden="true"/>
 <path class="price" d="M844 351H960" data-price-of="n002" data-lane="b3"/>
+<path class="price-glow" d="M844 351H960" aria-hidden="true"/>
 <path class="price" d="M816 355H844" data-price-of="n004" data-lane="b3"/>
+<path class="price-glow" d="M816 355H844" aria-hidden="true"/>
 <path class="tick" d="M844 351V359" data-price-of="n004"/>
 <path class="price" d="M844 359H960" data-price-of="n005" data-lane="b3"/>
+<path class="price-glow" d="M844 359H960" aria-hidden="true"/>
 <path class="price" d="M844 363H960" data-price-of="n007" data-lane="b3"/>
+<path class="price-glow" d="M844 363H960" aria-hidden="true"/>
 <path class="price" d="M912 367H960" data-price-of="n009" data-lane="b3"/>
+<path class="price-glow" d="M912 367H960" aria-hidden="true"/>
 <text class="stopped" x="666" y="171" text-anchor="end">n002 stopped</text>
 <text class="cap" x="0" y="112">Fork at n006</text>
 <text class="lab" x="0" y="128">Contradicts n002: “Run a river beside the track, and…”</text>

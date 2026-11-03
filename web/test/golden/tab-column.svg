@@ -3,31 +3,54 @@
 <path class="connector" d="M50 472V507H94" data-from="n007" data-to="n008"/>
 <path class="connector" d="M50 472V607H94" data-from="n007" data-to="n009"/>
 <path class="price" d="M5 35V734" data-price-of="n001" data-lane="trunk"/>
+<path class="price-glow" d="M5 35V734" aria-hidden="true"/>
 <path class="price" d="M9 97V734" data-price-of="n002" data-lane="trunk"/>
+<path class="price-glow" d="M9 97V734" aria-hidden="true"/>
 <path class="price" d="M13 221V734" data-price-of="n004" data-lane="trunk"/>
+<path class="price-glow" d="M13 221V734" aria-hidden="true"/>
 <path class="price" d="M17 283V734" data-price-of="n005" data-lane="trunk"/>
+<path class="price-glow" d="M17 283V734" aria-hidden="true"/>
 <path class="price" d="M21 445V734" data-price-of="n007" data-lane="trunk"/>
+<path class="price-glow" d="M21 445V734" aria-hidden="true"/>
 <path class="price is-own" d="M25 707V734" data-price-of="n010" data-lane="trunk"/>
+<path class="price-glow" d="M25 707V734" aria-hidden="true"/>
 <path class="price" d="M65 318V372" data-price-of="n001" data-lane="b1"/>
+<path class="price-glow" d="M65 318V372" aria-hidden="true"/>
 <path class="price" d="M69 318V328" data-price-of="n002" data-lane="b1"/>
+<path class="price-glow" d="M69 318V328" aria-hidden="true"/>
 <path class="tick" d="M65 328H73" data-price-of="n002"/>
 <path class="price" d="M73 318V372" data-price-of="n004" data-lane="b1"/>
+<path class="price-glow" d="M73 318V372" aria-hidden="true"/>
 <path class="price" d="M77 318V372" data-price-of="n005" data-lane="b1"/>
+<path class="price-glow" d="M77 318V372" aria-hidden="true"/>
 <path class="price" d="M81 345V372" data-price-of="n006" data-lane="b1"/>
+<path class="price-glow" d="M81 345V372" aria-hidden="true"/>
 <path class="price" d="M61 480V490" data-price-of="n001" data-lane="b2"/>
+<path class="price-glow" d="M61 480V490" aria-hidden="true"/>
 <path class="tick" d="M57 490H65" data-price-of="n001"/>
 <path class="price" d="M65 480V534" data-price-of="n002" data-lane="b2"/>
+<path class="price-glow" d="M65 480V534" aria-hidden="true"/>
 <path class="price" d="M69 480V534" data-price-of="n004" data-lane="b2"/>
+<path class="price-glow" d="M69 480V534" aria-hidden="true"/>
 <path class="price" d="M73 480V534" data-price-of="n005" data-lane="b2"/>
+<path class="price-glow" d="M73 480V534" aria-hidden="true"/>
 <path class="price" d="M77 480V534" data-price-of="n007" data-lane="b2"/>
+<path class="price-glow" d="M77 480V534" aria-hidden="true"/>
 <path class="price" d="M81 507V534" data-price-of="n008" data-lane="b2"/>
+<path class="price-glow" d="M81 507V534" aria-hidden="true"/>
 <path class="price" d="M61 580V634" data-price-of="n001" data-lane="b3"/>
+<path class="price-glow" d="M61 580V634" aria-hidden="true"/>
 <path class="price" d="M65 580V634" data-price-of="n002" data-lane="b3"/>
+<path class="price-glow" d="M65 580V634" aria-hidden="true"/>
 <path class="price" d="M69 580V590" data-price-of="n004" data-lane="b3"/>
+<path class="price-glow" d="M69 580V590" aria-hidden="true"/>
 <path class="tick" d="M65 590H73" data-price-of="n004"/>
 <path class="price" d="M73 580V634" data-price-of="n005" data-lane="b3"/>
+<path class="price-glow" d="M73 580V634" aria-hidden="true"/>
 <path class="price" d="M77 580V634" data-price-of="n007" data-lane="b3"/>
+<path class="price-glow" d="M77 580V634" aria-hidden="true"/>
 <path class="price" d="M81 607V634" data-price-of="n009" data-lane="b3"/>
+<path class="price-glow" d="M81 607V634" aria-hidden="true"/>
 <g class="node" role="button" tabindex="-1" aria-pressed="false" aria-label="Let it rain. Wish n001, Trunk." data-node="n001" data-branch="trunk" data-next="n002">
 <rect class="hit" x="32" y="5" width="290" height="60"/>
 <image href="/world/thumbs/n001.webp" x="38" y="8" width="96" height="54" preserveAspectRatio="xMidYMid slice"/>
