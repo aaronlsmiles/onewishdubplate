@@ -24,6 +24,7 @@
     "./apply": "./src/apply.ts",
     "./arbiter": "./src/arbiter.ts",
     "./banned": "./src/banned.ts",
+    "./cf-api": "./src/cf-api.ts",
     "./chain": "./src/chain.ts",
     "./graph": "./src/graph.ts",
     "./laws": "./src/laws.ts",

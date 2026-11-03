@@ -61,9 +61,6 @@ export interface RoomPage {
   error: { code: string; message: string } | null;
 }
 
-const VISITOR_ID = /^v\d{3,9}$/;
-export const isVisitorId = (id: string): boolean => VISITOR_ID.test(id);
-
 /** The refusal lines a `?e=` code may name. Anything else is ignored: the query is the visitor's, not the server's. */
 export function errorFor(code: string | null, caps: { readingsVisitor: number }): { code: string; message: string } | null {
   if (code === null) return null;

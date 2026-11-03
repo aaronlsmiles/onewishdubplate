@@ -1,6 +1,5 @@
 // Test helper (not a test; never imported by src/pages or the middleware): a D1-shaped wrapper over node:sqlite, so
 // the room's SQL runs against real SQLite in Vitest, with every migration in migrations/ applied in order.
-// tools/fake-cf.ts imports it under plain Node (strip-only), so no parameter properties, enums or namespaces here.
 import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import type { D1Like, D1Result, D1Stmt } from '../d1.ts';

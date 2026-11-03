@@ -47,6 +47,9 @@ export function parseWorld(text: string): World {
   return World.parse(JSON.parse(text));
 }
 
+/** A visitor row's id (the room's db.ts: printf('v%03d', seq)). The one pattern: the Worker's handlers and page, and `engine witness` / `room hide`, all test with it. */
+export const VISITOR_ID = /^v\d{3,9}$/;
+
 export function nextNodeId(world: World): string {
   return `n${String(world.nodes.length + 1).padStart(3, "0")}`;
 }

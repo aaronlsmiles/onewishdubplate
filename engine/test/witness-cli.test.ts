@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { fakeCf } from "../../web/tools/fake-cf.ts";
+import { fakeCf } from "./fake-cf.ts";
 import { apply } from "../src/apply.ts";
 import { planRender } from "../src/chain.ts";
 import { WitnessClosed, main } from "../src/cli.ts";

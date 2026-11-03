@@ -5,18 +5,17 @@
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { D1_NAMES, type Stage } from '@owd/engine/cf-api';
 import { CAP_VARS, DEFAULT_CAPS, type Caps } from '../src/lib/room/db.ts';
 import { PREFIX_VAR, ROOM_PREFIXES } from '../src/lib/room/prefix.ts';
 import { isMain } from './is-main.ts';
 
-export type Stage = 'staging' | 'production';
 export const NAMES: Record<Stage, string> = { production: 'onewishdubplate', staging: 'onewishdubplate-staging' };
 export const HOSTS: Record<Stage, string> = { production: 'onewishdubplate.studionephele.com', staging: 'staging-onewishdubplate.studionephele.com' };
 /** The Worker runs first on the room's page and its api, so the asset layer never answers them (with a 404 page set it
  *  would not call the Worker at all). An Access wildcard path does not cover its parent, so /room is listed beside
  *  /room/*. The prerendered replay at / is served from the assets. */
 export const ROOM_PATHS = ['/room', '/room/*', '/api/*'];
-export const D1_NAMES: Record<Stage, string> = { production: 'onewishdubplate-room', staging: 'onewishdubplate-room-staging' };
 /** The shared media bucket behind media.studionephele.com: the start frame is read from it and the visitors' drafts
  *  are written to it, each stage under its own prefix (OWD_ROOM_PREFIX, src/lib/room/prefix.ts). */
 export const R2_BINDING = 'MEDIA';

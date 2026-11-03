@@ -1,6 +1,6 @@
 /** R1 item 11: engine room hide (Aaron's takedown of a visitor's wish), against fake-cf. No network, no paid call. */
 import { describe, expect, it } from "vitest";
-import { fakeCf } from "../../web/tools/fake-cf.ts";
+import { fakeCf } from "./fake-cf.ts";
 import { main } from "../src/cli.ts";
 import type { CliDeps } from "../src/cli.ts";
 import { HIDE_SQL } from "../src/promote.ts";

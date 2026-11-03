@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { D1_NAMES } from './gen-wrangler.ts';
+import { D1_NAMES } from '@owd/engine/cf-api';
 
 // The D1 database names are written out by hand in two shell scripts (d1-ids.sh, sourced by stage.sh and deploy.sh,
 // and d1-migrate.sh). Read each script's text and check its names,
@@ -36,15 +36,6 @@ describe('the D1 names in the shell scripts are D1_NAMES', () => {
       production: one(s, /^\s*production\) name=([^;\s]+);/gm),
     }).toEqual(D1_NAMES);
     expect(all(s)).toEqual(want);
-  });
-});
-
-// engine witness (engine/src/promote.ts) reads the room's D1 over the same API; it cannot import gen-wrangler (the
-// engine stays free of the web app), so it keeps its own two names. They must be these.
-describe('engine witness names the same D1 databases', () => {
-  it('promote.ts D1_NAMES equals D1_NAMES', async () => {
-    const { D1_NAMES: engine } = await import('../../engine/src/promote.ts');
-    expect(engine).toEqual(D1_NAMES);
   });
 });
 

@@ -61,12 +61,12 @@ import { readbackText, witness } from "./witness.ts";
 import { arbiterRequest } from "./request.ts";
 import type { Witnessed } from "./witness.ts";
 import { addBranch, apply } from "./apply.ts";
-import { DEFAULT_GENESIS, TRUNK, newWorld, parseWorld, serializeWorld } from "./world-core.ts";
+import { DEFAULT_GENESIS, TRUNK, VISITOR_ID, newWorld, parseWorld, serializeWorld } from "./world-core.ts";
 import { loadWorld, saveWorld } from "./world-store.ts";
-import { D1_NAMES, HIDE_FROM, MarkRefused, ROOM_BRANCH, ROOM_FROM, STAGES, VISITOR_ID, WITNESS_LOG, d1IdFor, fetchRow, hideRow, markPromoted, pendingFor, refusalFor, statusOf, wishOf } from "./promote.ts";
+import { HIDE_FROM, MarkRefused, ROOM_BRANCH, ROOM_FROM, WITNESS_LOG, d1IdFor, fetchRow, hideRow, markPromoted, pendingFor, refusalFor, statusOf, wishOf } from "./promote.ts";
 import type { PromotableRow } from "./promote.ts";
-import { cfFromEnv } from "../../web/tools/cf-api.ts";
-import type { Cf } from "../../web/tools/cf-api.ts";
+import { D1_NAMES, STAGES, cfFromEnv } from "./cf-api.ts";
+import type { Cf } from "./cf-api.ts";
 
 export const EXIT = { ok: 0, failed: 1, usage: 2, refused: 3, pending: 4 } as const;
 const COST_PER_CALL_USD = 0.05; // D11: about 5 cents a wish

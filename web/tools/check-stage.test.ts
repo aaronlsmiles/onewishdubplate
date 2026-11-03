@@ -6,7 +6,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkStage, idMatcher, SECRET_NAMES } from './check-stage.ts';
 import { MIN_ID_LENGTH } from './ids.ts';
-import { D1_NAMES, ROOM_PATHS } from './gen-wrangler.ts';
+import { D1_NAMES } from '@owd/engine/cf-api';
+import { ROOM_PATHS } from './gen-wrangler.ts';
 import { FIXTURE_IDS, makeDist, makeProject } from './dist-fixture.ts';
 
 describe('checkStage', () => {

@@ -11,6 +11,7 @@ import { secondsFor, seedFor, RENDER_MODEL } from '@owd/engine/chain';
 import { arbiterRequest } from '@owd/engine/request';
 import { imageToVideoBody, RequestError, videoCredits } from '@owd/engine/runway';
 import { ArbiterOut, Wish, type World } from '@owd/engine/schema';
+import { VISITOR_ID } from '@owd/engine/world-core';
 import type { D1Like } from './d1';
 import {
   capsFromEnv, claimClipKey, claimPoll, dbFrom, expireRendering, getRow, getRowFor, insertReading, LANES, laneTerminal, latestOpenRowFor, latestRowFor, moveStatus, refundCredits, refundReading,
@@ -164,7 +165,6 @@ async function jsonBody(request: Request): Promise<Record<string, unknown> | nul
   }
 }
 
-const ID = /^v\d{3,9}$/;
 /** Which cap a take of 60 credits would pass, or null if it fits today and this month. */
 const overBudget = (caps: Caps, u: { creditsDay: number; creditsMonth: number }): 'budget_day' | 'budget_month' | null =>
   u.creditsDay + TAKE_CREDITS > caps.creditsDay ? 'budget_day' : u.creditsMonth + TAKE_CREDITS > caps.creditsMonth ? 'budget_month' : null;
@@ -316,7 +316,7 @@ export async function postTake(request: Request, viewer: Viewer | undefined, d: 
   const room = openRoom(d);
   if (!room) return fail(503, 'closed');
   const body = await jsonBody(request);
-  if (!body || typeof body.id !== 'string' || !ID.test(body.id)) return fail(400, 'bad_request');
+  if (!body || typeof body.id !== 'string' || !VISITOR_ID.test(body.id)) return fail(400, 'bad_request');
   const { db, caps } = room;
   const owner = { emailHash: viewer.emailHash };
   const row = await getRowFor(db, body.id, viewer.emailHash);
@@ -436,7 +436,7 @@ export async function postLeave(request: Request, viewer: Viewer | undefined, d:
   const db = dbOf(d.env);
   if (!db) return fail(503, 'closed');
   const body = await jsonBody(request);
-  if (!body || typeof body.id !== 'string' || !ID.test(body.id)) return fail(400, 'bad_request');
+  if (!body || typeof body.id !== 'string' || !VISITOR_ID.test(body.id)) return fail(400, 'bad_request');
   const moved = await moveStatus(db, body.id, 'left', {}, { emailHash: viewer.emailHash, from: ['read'] });
   if (!moved.moved) {
     if (moved.reason === 'missing' || moved.reason === 'owner') return fail(404, 'not_found');
@@ -510,7 +510,7 @@ export async function getTask(id: string, viewer: Viewer | undefined, d: WishDep
   if (!viewer) return fail(401, 'unauthorised');
   const db = dbOf(d.env);
   if (!db) return fail(503, 'closed');
-  if (!ID.test(id)) return fail(404, 'not_found');
+  if (!VISITOR_ID.test(id)) return fail(404, 'not_found');
   let row = await getRowFor(db, id, viewer.emailHash);
   if (!row) return fail(404, 'not_found');
   row = (await advance(db, row, d)) ?? row;

@@ -3,27 +3,18 @@
  * deciding whether it may be promoted, marking it promoted, and the local log that lets a run that stopped part-way
  * carry on without asking or spending twice. Node-side only: the Worker never imports it.
  *
- * There is ONE copy of the Cloudflare API client, web/tools/cf-api.ts (the stage tools' own); this file imports it across
- * workspaces rather than copying it. It is given a `Cf` (token, account id, injectable fetch), so tests pass fake-cf's.
+ * The Cloudflare API client and the room's D1 names are ./cf-api.ts (web's stage tools import the same module). This file is
+ * given a `Cf` (token, account id, injectable fetch), so tests pass fake-cf's.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { d1IdByName, d1Query } from "../../web/tools/cf-api.ts";
-import type { Cf } from "../../web/tools/cf-api.ts";
+import { D1_NAMES, d1IdByName, d1Query } from "./cf-api.ts";
+import type { Cf, Stage } from "./cf-api.ts";
 import { Wish } from "./schema.ts";
 import type { Wish as WishT } from "./schema.ts";
-
-export type Stage = "staging" | "production";
-export const STAGES: readonly Stage[] = ["staging", "production"];
-
-/** The room's D1 database for each stage. A web test holds these equal to web/tools/gen-wrangler.ts's D1_NAMES. */
-export const D1_NAMES: Record<Stage, string> = { production: "onewishdubplate-room", staging: "onewishdubplate-room-staging" };
 
 /** The canonical branch every promoted wish goes on, found by this name (never by an assumed id), and where it opens. */
 export const ROOM_BRANCH = "Room";
 export const ROOM_FROM = "n010";
-
-/** A visitor row id (db.ts: printf('v%03d', seq)). */
-export const VISITOR_ID = /^v\d{3,9}$/;
 
 /** What is read of a row. Never email_hash: it is not selected, so it cannot reach a log, a world or the screen. */
 export interface PromotableRow {

@@ -2,7 +2,8 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { CRONS, D1_NAMES, HOSTS, NAMES, R2_BINDING, R2_BUCKET, ROOM_PATHS, type Stage } from './gen-wrangler.ts';
+import { D1_NAMES, type Stage } from '@owd/engine/cf-api';
+import { CRONS, HOSTS, NAMES, R2_BINDING, R2_BUCKET, ROOM_PATHS } from './gen-wrangler.ts';
 import { PREFIX_VAR, ROOM_PREFIXES } from '../src/lib/room/prefix.ts';
 
 /** Fixture values for the room's bindings: a stage's own D1 and Access audience, and the account's team. */

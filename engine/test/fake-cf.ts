@@ -1,8 +1,14 @@
-// Test helper (not a test): a fake Cloudflare API for tools/cf-api.ts. D1 queries run on node:sqlite with the real
-// migrations. Never touches the network.
+// Test helper (not a test): a fake Cloudflare API for src/cf-api.ts. D1 queries run on node:sqlite with the room's real
+// migrations (web/migrations, read as SQL files: the engine imports no code from web). Never touches the network.
+import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { migrate } from '../src/lib/room/testing/fake-d1.ts';
-import type { Cf } from './cf-api.ts';
+import { D1_NAMES } from '../src/cf-api.ts';
+import type { Cf } from '../src/cf-api.ts';
+
+const MIGRATIONS = new URL('../../web/migrations/', import.meta.url);
+function migrate(db: DatabaseSync): void {
+  for (const n of readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort()) db.exec(readFileSync(new URL(n, MIGRATIONS), 'utf8'));
+}
 
 export interface FakeCf {
   cf: Cf;
@@ -18,7 +24,7 @@ export interface FakeCf {
 /** paramsAsText binds every non-null parameter as String(p), as D1's HTTP query endpoint may. */
 export function fakeCf(o: { databases?: string[]; paramsAsText?: boolean } = {}): FakeCf {
   const f: FakeCf = { cf: { token: 'tok', account: 'acct' }, db: {}, calls: [], fail: {}, failCode: {} };
-  for (const name of o.databases ?? ['onewishdubplate-room-staging', 'onewishdubplate-room']) {
+  for (const name of o.databases ?? [D1_NAMES.staging, D1_NAMES.production]) {
     const d = new DatabaseSync(':memory:');
     d.exec('PRAGMA foreign_keys = ON;');
     migrate(d);
