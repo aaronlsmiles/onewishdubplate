@@ -27,7 +27,7 @@
   .wb-form textarea { min-height: 120px; }
 }
 .wb-consent { max-width: 72ch; }
-.wb-help, .wb-note { color: var(--muted); font-size: 12px; max-width: 72ch; }
+.wb-help, .wb-note, .wb-room-note { color: var(--muted); font-size: 12px; max-width: 72ch; }
 .wb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px var(--gap); }
 .wb-actions form { margin: 0; }
 .wb-wait { color: var(--muted); }

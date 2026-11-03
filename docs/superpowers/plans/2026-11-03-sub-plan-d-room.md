@@ -327,3 +327,25 @@ The controller's triage. Fixes run as **R1** (backend correctness and security, 
 - Logs keep no email or JWT.
 - With the kill switch at `0`, no upstream call is made.
 - Never two builds in `web/` at once.
+- After `upload_source_maps: false` (R3 item 1), `stage.sh` passes `check-stage` and the deployed Worker has no source maps.
+- Take a D1 bookmark, then apply migrations 0003 and 0004 BEFORE the new Worker goes up, and confirm a seeded staging row survives 0004 whole.
+- "Kill switch at 0" means no create and no arbiter call. Polls of rendering rows still happen, and are free.
+- A staging takedown: hide a rendering row mid-upload, confirm the object is deleted and no key is recorded, run `room-delete --row` (`tools/media.py`), and confirm the media host's edge cache honours `max-age=3600` (no Cache Rule overriding the Edge TTL), or purge.
+- With the calls cap at 2, a third reading is refused even after refunds.
+- A staging spot-check of the fold with an invented look-alike (a small-capital or negative-squared spelling of an invented pattern).
+
+### R3 (after the re-review)
+
+The re-review of R1 and R2 found these, and R3 fixed them (the last round).
+
+1. **Source maps.** `@cloudflare/vite-plugin` writes `upload_source_maps: true` and emits `.map` files when the input config leaves it unset, so `check-stage` refused every real stage build. `renderConfig` now sets `upload_source_maps: false` at the top level (staging inherits it), mirrored in `wrangler.example.jsonc` and `wrangler.jsonc`; `check-stage` requires exactly `false` and refuses any `*.map` under `dist/server`. Proved on a staging build from a rendered config: 0 `.map` files and `checkStage` returned `[]`; with the key left out, the same build wrote `true`, emitted 25 maps and the check failed.
+2. **Look-alike letters.** `bannedHits` now runs a second pass over a small ASCII skeleton (`engine/src/banned.ts`, `skeletonForMatch`): negative-squared, negative-circled and parenthesised letters, the regional indicators, small capitals and IPA letters, the dotless ı, and a hair-thin space inside a word. A hit in either pass is a hit. `stripControls` also turns every `\p{Zs}` and U+2800 into U+0020, so stored text shows a real space.
+3. **"a 5µm wire".** The script check reads a canonical fold (NFD, marks and ignorables gone, NFC), not NFKC, so the micro sign is no longer a Greek mu.
+4. **The arbiter's output** gets the mixed-script check in `validate`; the violation never echoes the text.
+5. **`take_broke` answers 409** (the island offers Take again only on a lost connection or a 5xx, now `readingStands`).
+6. **A refund lost to a D1 error.** If `refundReadingRow` throws after the late refusal moved the row to `failed`, the catch in `postTake` refunds again (idempotent) before it answers.
+7. **Takedown gaps.** `engine room hide` on an already-hidden row prints its keys and the steps (exit 0, nothing changed). `tools/media.py room-delete --row <vid> --stage <stage>` deletes every object under `<stage prefix><vid>-`; the runbook says to run it a few minutes after hiding a rendering row, since the Worker's own delete of a late draft only warns when it fails.
+8. **`room_day` wording.** A refusal for the room's day no longer sets the visitor's own count to 0: the count line stays as it was, the form is disabled, and the room's line (`MESSAGES.room_day`) shows beside it.
+
+**The calls cap counts readings, not API calls.** One reading can make up to `CALLS_PER_ANSWER_WORST` calls (2: the answer and one re-call), so a day of 20 readings can mean up to 2 × 20 = 40 arbiter calls. The Anthropic workspace's spend limit (D5) is the backstop for that.
+
