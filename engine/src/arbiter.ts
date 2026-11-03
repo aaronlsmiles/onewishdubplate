@@ -302,6 +302,10 @@ export function validate(out: ArbiterOut, req: ArbiterRequest, banned: readonly 
     for (const hit of bannedHits(text, banned)) {
       v.push({ field, message: `uses "${hit}", which may not appear; reword without it`, secret: true });
     }
+    // A homoglyph spelling in the answer is a violation as much as one in the wish. The message never echoes the text.
+    if (mixesScripts(text)) {
+      v.push({ field, message: "a word mixes Latin letters with Cyrillic or Greek ones; write each word in one alphabet" });
+    }
   }
   return v;
 }

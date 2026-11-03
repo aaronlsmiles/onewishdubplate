@@ -9,6 +9,7 @@ import {
   buildUserTurn,
   callArbiter,
   newSdk,
+  publicText,
   validate,
 } from "../src/arbiter.ts";
 import type { CallRow } from "../src/arbiter.ts";
@@ -278,6 +279,44 @@ describe("validate", () => {
     const out = fixture("accrete-rain");
     const v = validate({ ...out, price: { ...out.price, prompt: "a zebrafoo crosses the track. No text on screen." } }, request(), BANNED);
     expect(v).toEqual([{ field: "price.prompt", message: 'uses "zebrafoo", which may not appear; reword without it', secret: true }]);
+  });
+});
+
+describe("validate: a mixed-script answer", () => {
+  const MIXED = "f\u043Erbidden"; // a Cyrillic о inside a Latin word
+  it("flags a word that mixes Latin with Cyrillic or Greek in any output string, never echoing it", () => {
+    const out = fixture("accrete-rain");
+    const fields: Array<[string, typeof out]> = [
+      ["reading", { ...out, reading: `Rain, ${MIXED}.` }],
+      ["fields.paid_by", { ...out, fields: { ...out.fields, paid_by: MIXED } }],
+      ["fields.term", { ...out, fields: { ...out.fields, term: `${MIXED} \u03B5ver` } }],
+      ["grant.text", { ...out, grant: { ...out.grant, text: MIXED } }],
+      ["price.text", { ...out, price: { ...out.price, text: MIXED } }],
+      ["reasoning", { ...out, reasoning: `The wish is ${MIXED}.` }],
+    ];
+    for (const [field, bad] of fields) {
+      const v = validate(bad, request(), BANNED).filter((x) => x.field === field);
+      expect(v, field).toHaveLength(1);
+      expect(v[0]!.message).toContain("mixes Latin letters with Cyrillic or Greek");
+      expect(v[0]!.secret).toBeUndefined();
+      expect(publicText(v[0]!)).not.toContain(MIXED);
+    }
+  });
+  it("leaves whole-word Cyrillic or Greek beside Latin ones alone", () => {
+    const out = fixture("accrete-rain");
+    expect(validate({ ...out, reasoning: "Snow on \u041C\u043E\u0441\u043A\u0432\u0430 and \u0391\u03B8\u03AE\u03BD\u03B1, caf\u00E9, a 5\u00B5m wire." }, request(), BANNED)).toEqual([]);
+  });
+  it("re-calls once with the violation quoted without the text, then gives up", async () => {
+    const out = fixture("accrete-rain");
+    const bad = textResponse({ ...out, reasoning: `The wish is ${MIXED}.` });
+    const client = fakeClient([bad, bad]);
+    const err = (await callArbiter(client, request(), { laws, banned: BANNED }).catch((e: unknown) => e)) as Error;
+    expect(err).toBeInstanceOf(ArbiterInvalid);
+    expect(err.message).not.toContain(MIXED);
+    expect(client.calls).toHaveLength(2);
+    const retry = userText(client.calls[1]!);
+    expect(retry).toContain("- reasoning: a word mixes Latin letters with Cyrillic or Greek ones");
+    expect(retry).not.toContain(MIXED);
   });
 });
 
