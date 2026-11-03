@@ -85,11 +85,44 @@ test('choosing another wish loads its pair at 0', async ({ page }) => {
   expect(await times(page)).toEqual([0, 0]);
 });
 
-test('a clip that will not load says so in one line and Play is off', async ({ page }) => {
-  await page.route('https://media.studionephele.com/**', (r) => r.abort());
+test('a clip that will not load says so with a Try again button, and Play is off until it works', async ({ page }) => {
+  const abort = (r: import('@playwright/test').Route) => r.abort();
+  await page.route('https://media.studionephele.com/**', abort);
   await page.goto('/');
   await expect(page.locator('[data-error]')).toBeVisible();
+  await expect(page.locator('[data-error]')).toContainText("The films didn't load.");
   await expect(page.locator('[data-play]')).toBeDisabled();
+  // The network comes back: Try again reloads the current wish's clips and clears the line.
+  await page.unroute('https://media.studionephele.com/**', abort);
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('[data-error]')).toBeHidden();
+  await expect(page.locator('[data-play]')).toBeEnabled();
+  await page.waitForFunction(() => [...document.querySelectorAll('video')].every((v) => v.readyState >= 1), null, { timeout: 30_000 });
+});
+
+test('the range\'s aria-valuetext is updated on input and while paused, not during playback', async ({ page }) => {
+  await ready(page);
+  const range = page.locator('[data-scrub]');
+  await page.locator('[data-play]').click();
+  const during = await range.getAttribute('aria-valuetext');
+  const shown = await page.locator('[data-time]').textContent();
+  await page.waitForTimeout(800);
+  expect(await range.getAttribute('aria-valuetext')).toBe(during); // frozen while it plays...
+  expect(await page.locator('[data-time]').textContent()).not.toBe(shown); // ...though the visible readout moves
+  await page.locator('[data-play]').click(); // pause
+  expect(await range.getAttribute('aria-valuetext')).toBe(await page.locator('[data-time]').textContent());
+  await range.focus();
+  await page.keyboard.press('ArrowRight'); // input
+  expect(await range.getAttribute('aria-valuetext')).toBe(await page.locator('[data-time]').textContent());
+});
+
+test('a link to a wish sets the gold tick and its note before the player\'s script runs', async ({ page }) => {
+  await page.route('**/_astro/**', (r) => (r.request().url().endsWith('.js') ? r.abort() : r.continue()));
+  const other = world.nodes.find((n) => n.arbiter.price.at_seconds !== atSeconds('n010'))!;
+  await page.goto(`/?w=${other.id}`);
+  const at = other.arbiter.price.at_seconds;
+  expect(Number(await page.locator('[data-scrub-wrap]').evaluate((e) => (e as HTMLElement).style.getPropertyValue('--f')))).toBeCloseTo(at / 5, 5);
+  await expect(page.locator('[data-tick-note]')).toHaveText(`The gold mark is where the price takes hold, at ${at.toFixed(1)} s.`);
 });
 
 test.describe('without script', () => {
@@ -98,6 +131,16 @@ test.describe('without script', () => {
     await page.goto('/');
     await expect(page.locator('video[data-clip="wished"]')).toHaveAttribute('controls', '');
     await expect(page.locator('video[data-clip="billed"]')).toHaveAttribute('controls', '');
-    for (const sel of ['[data-play]', '[data-scrub]', '[data-time]', '[data-keys-note]']) await expect(page.locator(sel)).toBeHidden();
+    for (const sel of ['[data-play]', '[data-scrub]', '[data-scrub-wrap]', '[data-tick-wrap]', '[data-time]', '[data-keys-note]']) await expect(page.locator(sel)).toBeHidden();
   });
+});
+
+test('the price line\'s flash class comes off on a timer, so reduced motion (no animationend) never leaves it set', async ({ page }) => {
+  await page.goto('/');
+  const line = page.locator('svg.tab-svg:visible path.price[data-price-of="n010"]');
+  await page.evaluate(() => { document.dispatchEvent(new CustomEvent('owd:price-taken', { detail: { node: 'n010' } })); });
+  await expect(line).toHaveClass(/is-flash/);
+  await page.evaluate(() => { document.dispatchEvent(new CustomEvent('owd:price-taken', { detail: { node: 'n010' } })); }); // a second one restarts, never stacks
+  await expect(line).toHaveClass(/is-flash/);
+  await expect(line).not.toHaveClass(/is-flash/, { timeout: 1500 });
 });

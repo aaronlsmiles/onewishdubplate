@@ -10,6 +10,7 @@ import { finding, trunkOf } from '../lib/facts';
 import { isForkFirst } from '../lib/bill';
 import { history } from '@owd/engine/graph';
 import { world } from '../lib/world';
+import { DEFAULT_DURATION } from '../lib/player';
 
 const firstFork = [...world.nodes].sort((a, b) => a.order - b.order).find((n) => isForkFirst(world, n))?.id ?? '';
 const chain = history(world, trunkOf(world).id).map((n) => n.id).join(',');
@@ -52,7 +53,7 @@ const chain = history(world, trunkOf(world).id).map((n) => n.id).join(',');
     </div>
   </main>
   <!-- A link to a wish (?w=n003) is painted on that wish at once, before the page's scripts have loaded: no flash of n010. -->
-  <script is:inline>
+  <script is:inline define:vars={{ DEF: DEFAULT_DURATION }}>
     (function () {
       try {
         var w = new URLSearchParams(location.search).get('w');
@@ -61,6 +62,11 @@ const chain = history(world, trunkOf(world).id).map((n) => n.id).join(',');
         document.querySelectorAll('[data-node]').forEach(function (g) { var on = g.dataset.node === w; g.setAttribute('aria-pressed', String(on)); g.setAttribute('tabindex', on ? '0' : '-1'); });
         document.querySelectorAll('path.price').forEach(function (p) { p.classList.toggle('is-own', p.dataset.priceOf === w); });
         var d = JSON.parse(document.getElementById('owd-clips').textContent)[w];
+        if (d) {
+          // the gold tick and its note, for this wish, before the player's script runs
+          document.querySelector('[data-scrub-wrap]').style.setProperty('--f', String(Math.min(1, Math.max(0, d.priceAt / DEF))));
+          document.querySelector('[data-tick-note]').textContent = 'The gold mark is where the price takes hold, at ' + d.priceAt.toFixed(1) + ' s.';
+        }
         if (d) [['wished', d.clips.wished], ['billed', d.clips.billed]].forEach(function (x) {
           var v = document.querySelector('video[data-clip="' + x[0] + '"]');
           v.setAttribute('poster', x[1].poster); v.setAttribute('src', x[1].src);

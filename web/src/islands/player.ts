@@ -17,11 +17,13 @@ if (root) {
   const time = root.querySelector<HTMLElement>('[data-time]')!;
   const note = root.querySelector<HTMLElement>('[data-tick-note]')!;
   const errorLine = root.querySelector<HTMLElement>('[data-error]')!;
+  const tickWrap = root.querySelector<HTMLElement>('[data-tick-wrap]')!;
+  const retryBtn = root.querySelector<HTMLButtonElement>('[data-retry]')!;
   const keysNote = root.querySelector<HTMLElement>('[data-keys-note]')!;
 
   // Scripted: the page's own controls replace the native ones (without script the native controls stay).
   for (const v of [promise, bill]) v.removeAttribute('controls');
-  for (const el of [playBtn, scrub, time, keysNote]) el.hidden = false;
+  for (const el of [playBtn, scrub, scrubWrap, tickWrap, time, keysNote]) el.hidden = false;
 
   let node = selected();
   let max = DEFAULT_DURATION;
@@ -36,12 +38,13 @@ if (root) {
 
   const t = () => promise.currentTime;
 
-  function paint(at: number): void {
+  /** The readout is a plain span; the range's `aria-valuetext` is updated on input and while paused, never frame by frame during playback (a screen reader would chatter). */
+  function paint(at: number, announce = false): void {
     const on = Math.min(at, max);
     scrub.value = String(on);
     const label = timeLabel(on, max);
     time.textContent = label;
-    scrub.setAttribute('aria-valuetext', label);
+    if (announce || !wantPlay) scrub.setAttribute('aria-valuetext', label);
     tick.classList.toggle('is-taken', on >= priceAt);
     playBtn.textContent = wantPlay ? 'Pause' : 'Play';
     playBtn.setAttribute('aria-label', wantPlay ? 'Pause both clips' : 'Play both clips');
@@ -60,12 +63,12 @@ if (root) {
   }
 
   /** Put both clips at `at` seconds. */
-  function seek(at: number): void {
+  function seek(at: number, announce = false): void {
     const to = Math.min(max, Math.max(0, at));
     promise.currentTime = to;
     bill.currentTime = to;
     last = to;
-    paint(to);
+    paint(to, announce);
   }
 
   function takeHold(from: number, to: number): void {
@@ -189,7 +192,9 @@ if (root) {
   if (promise.readyState >= 1 && bill.readyState >= 1) refreshRange();
   playBtn.addEventListener('click', toggle);
   for (const v of [promise, bill]) v.addEventListener('click', toggle);
-  scrub.addEventListener('input', () => seek(Number(scrub.value)));
+  scrub.addEventListener('input', () => seek(Number(scrub.value), true));
+  // "Try again": reload the current wish's clips.
+  retryBtn.addEventListener('click', () => setNode(node));
 
   // The player's keys belong to the player: they act only while focus is inside it, so Space and Home still scroll the page elsewhere.
   document.addEventListener('keydown', (e) => {

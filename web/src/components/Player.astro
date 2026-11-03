@@ -31,14 +31,14 @@ const data = Object.fromEntries(views.map((v) => [v.id, { priceAt: v.priceAt, cl
   </div>
   <div class="transport">
     <button type="button" class="play" data-play aria-label="Play both clips" hidden>Play</button>
-    <div class="scrub" style={`--f:${tickFraction(first.priceAt, DEFAULT_DURATION)}`} data-scrub-wrap>
+    <div class="scrub" style={`--f:${tickFraction(first.priceAt, DEFAULT_DURATION)}`} data-scrub-wrap hidden>
       <input type="range" min="0" max={DEFAULT_DURATION} step="0.0416667" value="0" aria-label="Position in both clips" data-scrub hidden />
       <span class="tick" data-tick aria-hidden="true"></span>
     </div>
     <span class="time" data-time hidden>0.0 s of 5.0 s</span>
   </div>
-  <p class="clip-error" role="status" data-error hidden>This clip would not load. Check the connection and choose the wish again.</p>
-  <p class="tick-note"><span class="tick-key" aria-hidden="true"></span><span data-tick-note>The gold mark is where the price takes hold, at {first.priceAt.toFixed(1)} s.</span></p>
+  <p class="clip-error" role="status" data-error hidden>The films didn't load. <button type="button" data-retry>Try again</button></p>
+  <p class="tick-note" data-tick-wrap hidden><span class="tick-key" aria-hidden="true"></span><span data-tick-note>The gold mark is where the price takes hold, at {first.priceAt.toFixed(1)} s.</span></p>
   <p class="keys-note" data-keys-note hidden>With the player focused: Space plays and pauses, comma and full stop step a frame, Home goes back to the start.</p>
   <script type="application/json" id="owd-clips" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
 </section>

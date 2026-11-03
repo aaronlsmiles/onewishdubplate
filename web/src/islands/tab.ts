@@ -65,14 +65,18 @@ if (root) {
     }
   });
 
-  // The player says a price has taken hold: that wish's lines flash once.
+  // The player says a price has taken hold: that wish's lines flash once. The class comes off on a timer (the animation's length), not on
+  // `animationend`, which never fires under reduced motion; one timer per line, so nothing piles up.
+  const FLASH_MS = 640;
+  const timers = new WeakMap<SVGPathElement, number>();
   document.addEventListener('owd:price-taken', (e) => {
     const id = (e as CustomEvent<{ node: string }>).detail.node;
     for (const p of root.querySelectorAll<SVGPathElement>(`path.price[data-price-of="${id}"]`)) {
+      window.clearTimeout(timers.get(p));
       p.classList.remove('is-flash');
       void p.getBoundingClientRect();
       p.classList.add('is-flash');
-      p.addEventListener('animationend', () => p.classList.remove('is-flash'), { once: true });
+      timers.set(p, window.setTimeout(() => p.classList.remove('is-flash'), FLASH_MS));
     }
   });
 }
