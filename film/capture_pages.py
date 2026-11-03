@@ -6,7 +6,7 @@
 
 Output (gitignored): film/capture/<name>.webm and film/capture/captures.json ({name: {"t0": seconds into the video where
 the scripted action starts, "length": seconds of action}}). The page's clip host is answered from world/clips, so nothing
-leaves the machine. The viewport is 1440x810 recorded at 1920x1080 (the page is designed for 1440 wide; this reads larger).
+leaves the machine. The viewport and the video are 1440x810 (the page is designed for 1440 wide); edit.py scales them to 1920x1080.
 """
 import argparse
 import json
@@ -95,7 +95,7 @@ class Driver:
 
 
 def shot(browser, base, name, start_query, script, meta):
-    ctx = browser.new_context(viewport=VIEW, record_video_dir=str(OUT / "_raw"), record_video_size={"width": 1920, "height": 1080})
+    ctx = browser.new_context(viewport=VIEW, record_video_dir=str(OUT / "_raw"), record_video_size=VIEW)
     ctx.add_init_script(CURSOR_JS)
     ctx.route("https://media.studionephele.com/**", media_route)
     page = ctx.new_page()
@@ -135,9 +135,8 @@ def beat4(d):
 
 def beat5(d):
     d.scroll_to("document.querySelector('[data-tab]')", 30, 0.3)
-    d.pick("n007", 0.7)
-    d.hold(0.8)
-    d.pick("n008", 1.0)
+    d.glide(1100, 330, 0.5)
+    d.pick("n008", 0.9)
     d.hold(4.5)
     d.glide(d.x - 60, d.y + 50, 1.2)
     d.hold(1.0)
