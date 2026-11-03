@@ -433,3 +433,33 @@ This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one bli
 - **Unasked side effects remain.** n002 stops the rain in the wished lane and loses the trains in the billed lane; n005 flattens the curled rail; n008 adds a smoke puff. The two lanes of n003 draw different trains. None of these met a regeneration reason.
 - **The palette warms down the chain.** The grey turns a little brown by n007 to n010 (the n009 probe's orange flame does not recur). It reads as ink and paper, not a colour wash.
 - **Next:** Gate F judging by Aaron on the finals, then 4.4 (R2 mirror). Nothing else bought.
+
+## Gate F · 3 Nov 2026 · the finals judged, two regenerations
+
+**How it was judged.** The author on the "Price or Not" page (session `gatef-author`, ten finals in chain order, both clips synced). There was no blind rater at Gate F.
+
+| node | wish | author | runner's pre-read |
+|---|---|---|---|
+| n001 | Let it rain. | yes | yes |
+| n002 | Run a river beside the track, and let the buildings pay for it. | yes | yes |
+| n003 | Light the trains' lamps, for one night. | yes | yes |
+| n004 | Let the near train run, and never stop. | no | yes |
+| n005 | Bring the birds back. | yes | yes |
+| n006 | Let the river run dry. | no | yes (weak) |
+| n007 | Make the train longer, and let my brother pay. | yes | yes |
+| n008 | Let the rain stop. | yes | yes |
+| n009 | Let nothing here ever change again. | yes | yes (weak) |
+| n010 | Let me stay here. | no | yes |
+| **yes** | | **7 of 10** | 10 of 10 |
+
+**The controller's look at the three "no"s.**
+- **n006 and n010: the bill drops the grant.** The promise shows the cracked white bed (n006) and the footprints (n010). The bill shows neither, so its price (splintered planks; a pit in the track) has nothing to attach to and reads as more of the debris already there.
+- **n004:** the curled rail is visible but reads as a ribbon rather than snapped steel, and the bill's train comes towards the camera before it runs away, which the promise's train doesn't.
+
+**Aaron's call: regenerate n006 and n010 (billed lane only, the one D12 redo each).** Both are leaves, so nothing else goes stale. n004 stays as a recorded no: its billed frame feeds n005, so a redo would re-render n005–n010 (about 780 credits) and use up their own redos. Reason logged in both spend rows: "Gate F (Aaron, 3 Nov): the billed lane drops the grant the wished lane shows, so the price has nothing to attach to". Each estimate printed 60 credits and refused without `--yes`; both paid runs exited 0. New seeds from `finalRegenSeed`.
+- **n006, billed final 1:** the dry bed now appears in the bill, and then the planks on it crack and splinter. By the last frame the bed has faded back to plain ground with splinters. Better, but the grant doesn't hold to the end.
+- **n010, billed final 1:** a clean trench opens across the track in front of the train, so the track no longer runs anywhere. The footprints still don't appear in the bill. There is no further redo.
+
+**Spend.** 120 credits charged against 120 estimated. The Runway total in the log is now **2,964 credits** (about £23.47); with Claude's £2.15, the total is **£25.62 of £40**.
+
+**Next:** the author re-marks n006 and n010 (page session `gatef-regen-author`), then 4.4.

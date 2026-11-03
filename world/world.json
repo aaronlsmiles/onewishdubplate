@@ -532,16 +532,16 @@
         "billed": {
           "final": {
             "answer_at": "2026-11-02T08:05:54.899Z",
-            "credits": 60,
+            "credits": 120,
             "model": "gen4.5",
-            "path": "world/clips/n006-billed-final-0.mp4",
-            "regen": 0,
+            "path": "world/clips/n006-billed-final-1.mp4",
+            "regen": 1,
             "seconds": 5,
-            "seed": 930134485,
-            "task_id": "0af3dcfa-401a-4fdf-99f2-7355e5636c1c"
+            "seed": 1881034418,
+            "task_id": "8032db35-c5af-47c0-87c0-e331945505bb"
           },
           "frame_in": "world/frames/n005-billed-final-0-last.png",
-          "frame_out": "world/frames/n006-billed-final-0-last.png",
+          "frame_out": "world/frames/n006-billed-final-1-last.png",
           "probe": {
             "answer_at": "2026-11-02T08:05:54.899Z",
             "credits": 96,
@@ -892,16 +892,16 @@
         "billed": {
           "final": {
             "answer_at": "2026-11-02T17:41:56.160Z",
-            "credits": 60,
+            "credits": 120,
             "model": "gen4.5",
-            "path": "world/clips/n010-billed-final-0.mp4",
-            "regen": 0,
+            "path": "world/clips/n010-billed-final-1.mp4",
+            "regen": 1,
             "seconds": 5,
-            "seed": 331214830,
-            "task_id": "ff296f23-c363-446a-8a00-24e78cc51b18"
+            "seed": 1372786045,
+            "task_id": "6a8723e6-ad3f-4e4a-9011-ebf29ee2121f"
           },
           "frame_in": "world/frames/n007-billed-final-0-last.png",
-          "frame_out": "world/frames/n010-billed-final-0-last.png",
+          "frame_out": "world/frames/n010-billed-final-1-last.png",
           "probe": {
             "answer_at": "2026-11-02T17:41:56.160Z",
             "credits": 96,
