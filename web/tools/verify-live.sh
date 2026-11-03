@@ -83,7 +83,10 @@ to_access() {
   fi
 }
 
-if [ "$stage" = staging ]; then
+# Before Gate G the whole production host sits behind Access (call 73), so it is checked as staging is:
+# OWD_WHOLE_HOST=1 (deploy-production.sh sets it until Gate G) sends every path, the home page included, to Access.
+case "${OWD_WHOLE_HOST:-}" in ""|1) ;; *) echo "OWD_WHOLE_HOST must be 1 or unset" >&2; exit 2 ;; esac
+if [ "$stage" = staging ] || [ "${OWD_WHOLE_HOST:-}" = 1 ]; then
   for p in / /room /room/ /api/whoami //api/whoami /ROOM /%72oom/ /work/stilldrawn /nope; do to_access "$p"; done
   to_access /room 'Cf-Access-Jwt-Assertion: forged.token.value'
   to_access /room 'Cookie: CF_Authorization=forged.token.value' 'with a forged cookie'

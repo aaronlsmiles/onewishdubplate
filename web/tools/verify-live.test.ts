@@ -68,6 +68,22 @@ describe('verify-live.sh (stub curl)', () => {
     expect(r.log).not.toContain(TOKEN);
     expect(r.log).toContain('--config -');
   });
+  it('checks production as staging while the whole host is gated (OWD_WHOLE_HOST=1, before Gate G)', () => {
+    const host = 'onewishdubplate.studionephele.com';
+    const r = run('production', { STUB_HOME_CODE: `302 ${access(host)}` }, { OWD_WHOLE_HOST: '1' });
+    expect(r.status).toBe(0);
+    for (const p of STAGING_PATHS) expect(r.out).toContain(`OK   ${host}${p} signed out -> Access (302)`);
+    expect(r.out).not.toMatch(/indexable|BAD/);
+    // a public home page while the host should be gated is a failure
+    const open = run('production', {}, { OWD_WHOLE_HOST: '1' });
+    expect(open.status).toBe(1);
+    expect(open.out).toContain(`BAD  ${host}/`);
+  });
+  it('refuses an OWD_WHOLE_HOST other than 1', () => {
+    const r = run('production', {}, { OWD_WHOLE_HOST: 'yes' });
+    expect(r.status).toBe(2);
+    expect(r.out).toContain('OWD_WHOLE_HOST must be 1 or unset');
+  });
   it('accepts a 303 as well as a 302', () => {
     expect(run('staging', { STUB_CODE: '303' }).status).toBe(0);
   });
