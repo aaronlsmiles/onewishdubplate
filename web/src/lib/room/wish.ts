@@ -360,9 +360,17 @@ export async function postTake(request: Request, viewer: Viewer | undefined, d: 
     try {
       const stuck = await getRow(db, row.id);
       if (stuck?.status === 'taken') await unstick(db, stuck, now);
-      const after = await settle(db, row.id);
+      let after = await settle(db, row.id);
+      // A failed row that never paid owes its reading back. The move to `failed` and the refund are two writes, so a D1
+      // error between them leaves the row failed and unrefunded; the refund is guarded in D1 (once, by whoever gets
+      // there), so it is tried again here before the answer is chosen.
+      if (after?.status === 'failed' && after.credits_day === null && after.reading_refunded_ms === null) {
+        await refundReadingRow(db, row.id, now);
+        after = await getRow(db, row.id);
+      }
       if (after?.status === 'rendering' || after?.status === 'done') return takenView(after);
-      if (after?.status === 'failed' && after.reading_refunded_ms !== null) return fail(503, 'take_broke', { left: await left() });
+      // 409, not 503: the reading is over and refunded, and the island offers Take again only on a 5xx.
+      if (after?.status === 'failed' && after.reading_refunded_ms !== null) return fail(409, 'take_broke', { left: await left() });
     } catch (again) {
       warn('take recovery', again);
     }

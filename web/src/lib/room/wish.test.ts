@@ -394,6 +394,30 @@ describe('POST /api/take', () => {
     expect((await room(h)).body.ledger).toEqual(engineLedger(canonical, 'trunk'));
   });
 
+  it('a D1 error on the refund after the late refusal: the take tries the refund again before it answers', async () => {
+    const h = harness({ OWD_CAP_CREDITS_DAY: '60' });
+    await reading(h, wish('Let snow fall.'));
+    const spend = afterTake(h.db, () => h.db.raw.exec(`INSERT INTO quota_global (day, readings, credits) VALUES ('${DAY}', 0, 60) ON CONFLICT (day) DO UPDATE SET credits = 60`));
+    // The first refund batch (the late refusal's, after the row moved to `failed`) throws; the retry in the catch passes.
+    let thrown = 0;
+    const db = tapped(spend, { before: (sql) => { if (sql[0]!.startsWith('UPDATE visitor_nodes SET reading_refunded_ms') && thrown++ === 0) throw new Error('D1_ERROR'); } });
+    expect(await take(h, 'v001', A, { ...h.d, env: { ...h.env, DB: db } })).toEqual({ status: 409, body: { ...refusal('take_broke'), left: 2 } });
+    expect(thrown).toBe(2);
+    expect(await getRow(h.db, 'v001')).toMatchObject({ status: 'failed', credits_day: null });
+    expect((await getRow(h.db, 'v001'))?.reading_refunded_ms).toBe(NOW);
+    expect((await spent(h)).visitorReadings).toBe(0);
+    expect(h.runway.creates).toHaveLength(0);
+  });
+
+  it('a refund that keeps failing still throws, with the row failed and the sweeper left to find it', async () => {
+    const h = harness({ OWD_CAP_CREDITS_DAY: '60' });
+    await reading(h, wish('Let snow fall.'));
+    const spend = afterTake(h.db, () => h.db.raw.exec(`INSERT INTO quota_global (day, readings, credits) VALUES ('${DAY}', 0, 60) ON CONFLICT (day) DO UPDATE SET credits = 60`));
+    const db = tapped(spend, { before: (sql) => { if (sql[0]!.startsWith('UPDATE visitor_nodes SET reading_refunded_ms')) throw new Error('D1_ERROR'); } });
+    await expect(take(h, 'v001', A, { ...h.d, env: { ...h.env, DB: db } })).rejects.toThrow('D1_ERROR');
+    expect(await getRow(h.db, 'v001')).toMatchObject({ status: 'failed', reading_refunded_ms: null });
+  });
+
   it('a second take of one row at the budget edge neither fails the first nor gives its reading back (cap 60)', async () => {
     const h = harness({ OWD_CAP_CREDITS_DAY: '60' });
     await reading(h, wish('Let snow fall.'));
@@ -451,7 +475,7 @@ describe('POST /api/take', () => {
         if (/^UPDATE visitor_nodes SET status = \?2/.test(sql[0]!) && sql[0]!.includes('witnessed_at')) taken = true;
       },
     });
-    expect(await take(h, 'v001', A, { ...h.d, env: { ...h.env, DB: db } })).toEqual({ status: 503, body: { ...refusal('take_broke'), left: 2 } });
+    expect(await take(h, 'v001', A, { ...h.d, env: { ...h.env, DB: db } })).toEqual({ status: 409, body: { ...refusal('take_broke'), left: 2 } });
     expect(await getRow(h.db, 'v001')).toMatchObject({ status: 'failed', credits_day: null });
     expect((await getRow(h.db, 'v001'))?.reading_refunded_ms).toBe(NOW);
     expect(await spent(h)).toMatchObject({ visitorReadings: 0, creditsDay: 0 });

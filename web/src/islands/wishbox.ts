@@ -5,7 +5,7 @@
 // One live region (the wishbox's [data-status]) speaks, and only for a change of state: a reading arrived, it was taken, left or refused, the
 // drafts finished. Polling, typing and the lanes' own progress never speak.
 import { wishes } from '../lib/format';
-import { afterPoll, errorLine, leftFrom, nextDelay, plainDraft, READING_TIMEOUT_MS, STOPPED_LINE, voice } from '../lib/wishbox';
+import { afterPoll, errorLine, leftFrom, nextDelay, plainDraft, READING_TIMEOUT_MS, readingStands, STOPPED_LINE, voice } from '../lib/wishbox';
 import type { Lanes } from '../lib/wishbox';
 
 type State = 'idle' | 'asking' | 'read' | 'taking' | 'rendering';
@@ -152,7 +152,7 @@ if (root) {
     }
     say(errorLine(r.status, r.body));
     // A server that could not be reached, or failed, leaves the reading standing; any other refusal ends it.
-    if (r.status === 0 || r.status >= 500) set('read');
+    if (readingStands(r.status)) set('read');
     else set('idle');
   });
 
@@ -172,7 +172,7 @@ if (root) {
       return;
     }
     say(errorLine(r.status, r.body));
-    set(r.status === 0 || r.status >= 500 ? 'read' : 'idle');
+    set(readingStands(r.status) ? 'read' : 'idle');
   });
 
   // ---- the drafts ----

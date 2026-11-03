@@ -21,6 +21,12 @@ export function errorLine(status: number, body: { message?: unknown } | null): s
   return 'Something went wrong. Reload the page and try again.';
 }
 
+/** Whether a refused take or leave leaves the reading standing, so the visitor may try again: a server that could not be reached (0) or
+ *  failed (5xx). Any other refusal ends the reading, and a 4xx never offers the take a second time. */
+export function readingStands(status: number): boolean {
+  return status === 0 || status >= 500;
+}
+
 /** Polling backs off by 40% a try from the server's own gap, to at most 10 s. */
 export function nextDelay(base: number, tries: number): number {
   return Math.min(10_000, Math.round(base * 1.4 ** Math.max(0, tries - 1)));
