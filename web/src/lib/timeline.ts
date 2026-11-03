@@ -351,7 +351,11 @@ function layoutColumn(world: World, lanes: LaneInfo[], nav: Nav, width: number):
       nodes.push(p);
       nodeBox.set(n.id, p);
       y += G.rowH;
-      for (const child of lanes.filter((c) => c.branch.from_node === n.id)) emit(child);
+      const children = lanes.filter((c) => c.branch.from_node === n.id);
+      // Wide, a lane's totals sit beside its last wish and run 72 px down (a row is 62): when lanes hang from that wish (Room and the visitors from
+      // n010), the first of them starts below the totals, or its own totals would land inside them.
+      if (wide && i === l.own.length - 1 && children.length) y = Math.max(y, p.y + 2 + TOTALS_BLOCK_H + 12);
+      for (const child of children) emit(child);
     });
     info.set(l.branch.id, { top: firstTop });
     // The lane's totals follow its last wish (and any forks off it): under it when narrow, to the right of it when wide.
@@ -470,6 +474,8 @@ export interface TabMarkup {
 }
 
 /** The tab as SVG markup. Selection is a state of the markup (aria-pressed, the loop, the gold line); the page script moves it. */
+/** The wide column's totals block, from its top: the head and four figures (tabSvg sets them at +10, then +26 to +68). */
+const TOTALS_BLOCK_H = 72;
 /** Characters of a visitor's words a row tile holds per line (11 px Geist in the tile's 96 px, less its margins). */
 const TILE_CHARS = 14;
 const TAB_LABEL = 'The tab: each wish on the trunk and its forks, with a line for every price still being paid';

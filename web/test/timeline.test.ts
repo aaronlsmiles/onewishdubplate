@@ -140,6 +140,16 @@ describe('a kept branch is named for what it is, not called a fork (decision 1, 
   });
 });
 
+describe('the wide column\'s totals never overlap', () => {
+  it('with lanes hanging from a lane\'s last wish (Room from n010), at 575 and 730', () => {
+    for (const width of [575, 730]) {
+      const l = layoutTab(real, { orientation: 'column', width });
+      const blocks = l.lanes.map((x) => ({ b: x.branch, y1: x.totalsAt.y, y2: x.totalsAt.y + 72 })).sort((a, b) => a.y1 - b.y1);
+      for (let i = 1; i < blocks.length; i++) expect(blocks[i]!.y1, `${blocks[i - 1]!.b} / ${blocks[i]!.b} at ${width}`).toBeGreaterThanOrEqual(blocks[i - 1]!.y2);
+    }
+  });
+});
+
 describe('keys', () => {
   const all: KeyAction[] = ['prev', 'next', 'up', 'down'];
   it.each([['real', real], ['fixture', fixtureWorld()]] as const)('reach every wish by keys alone (%s, both orientations)', (_n, world) => {
