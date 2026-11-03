@@ -42,15 +42,16 @@ if (root) {
     });
   }
 
-  /** The sticky pane scrolls inside itself when its drawing is taller than the window: keep the selected wish in view there. */
+  /** In the sticky pane the drawing scrolls inside itself when it is taller than the room left under the heading (and the plain-words note): keep the selected wish in view there. */
+  const draw = root.querySelector<HTMLElement>('[data-tab-draw]') ?? root;
   const keepInView = (id: string) => {
-    if (root.scrollHeight <= root.clientHeight + 1) return;
+    if (draw.scrollHeight <= draw.clientHeight + 1) return;
     const svg = svgs.find((s) => getComputedStyle(s).display !== 'none');
     const g = svg && nodeIn(svg, id);
     if (!g) return;
-    const pane = root.getBoundingClientRect(), box = g.getBoundingClientRect(), pad = 12;
-    if (box.top < pane.top + pad) root.scrollTop -= pane.top + pad - box.top;
-    else if (box.bottom > pane.bottom - pad) root.scrollTop += box.bottom - (pane.bottom - pad);
+    const pane = draw.getBoundingClientRect(), box = g.getBoundingClientRect(), pad = 12;
+    if (box.top < pane.top + pad) draw.scrollTop -= pane.top + pad - box.top;
+    else if (box.bottom > pane.bottom - pad) draw.scrollTop += box.bottom - (pane.bottom - pad);
   };
 
   onSelected((id) => {

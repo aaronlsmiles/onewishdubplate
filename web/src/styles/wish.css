@@ -13,9 +13,16 @@
   .stage > .tab { margin-bottom: 0; }
   .wish .clips { grid-template-columns: 1fr; }
 }
-/* The tab pane stays in view while the wish scrolls. It is never taller than the window: when its drawing is (a short window, or the plain-words note above it), the pane scrolls inside itself,
-   and the selected wish is kept in view there (islands/tab.ts), so no wish is ever hidden. */
-@media (min-width: 960px) and (max-width: 1099px) { .stage > .tab { position: sticky; top: var(--gap); max-height: calc(100vh - 2 * var(--gap)); overflow-y: auto; overscroll-behavior: contain; } }
+/* The tab pane stays in view while the wish scrolls. It is never taller than the window: when its drawing does not fit (a short window, or the plain-words note above it),
+   the drawing alone scrolls inside the pane, under its heading and the note, and the selected wish is kept in view there (islands/tab.ts), so no wish is ever hidden
+   and the heading and the note are never cut. */
+@media (min-width: 960px) and (max-width: 1099px) {
+  /* 48 px is the column's bottom padding: at the page's end the pane still starts inside the window. */
+  .stage > .tab { position: sticky; top: var(--gap); max-height: calc(100vh - var(--gap) - 48px); display: flex; flex-direction: column; overflow: hidden; }
+  .stage > .tab > .tab-head, .stage > .tab > .pw-note { flex: none; }
+  /* 8 px of room inside the scroller, so the selection loop and the focus ring round a wish at its edge are never clipped. */
+  .stage > .tab > .tab-draw { flex: 1 1 auto; min-height: 120px; overflow-y: auto; overscroll-behavior: contain; margin: 0 -8px -8px; padding: 0 8px 8px; }
+}
 @media (min-width: 1100px) {
   /* Two rows of two that match in height: the player with the bill, the reading with the provenance. A shorter bill keeps its own height. */
   .wish { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-areas: "player bill" "reading provenance"; align-items: stretch; }

@@ -18,6 +18,9 @@ const variants = [
     <h2 id="tab-h">The tab</h2>
     <p>Each line is a price still being paid. Pick a wish to see it.</p>
   </div>
-  {variants.map((svg) => <Fragment set:html={svg} />)}
+  {/* The drawing alone scrolls inside the sticky list-detail pane (960-1099), so the heading and the plain-words note above it stay in view. */}
+  <div class="tab-draw" data-tab-draw>
+    {variants.map((svg) => <Fragment set:html={svg} />)}
+  </div>
 </section>
 <script>import '../islands/tab';</script>
