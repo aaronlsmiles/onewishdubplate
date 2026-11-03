@@ -107,6 +107,15 @@ describe('the media bucket and the kill switch', () => {
     for (const c of [renderConfig({ production: {}, staging: {} }), renderConfig({ production: ids, staging: ids })])
       for (const e of [c, c.env.staging]) expect(e.r2_buckets).toEqual([{ binding: 'MEDIA', bucket_name: 'stilldrawn-media' }]);
   });
+  it('uses the room entry and runs the room pass every 15 minutes in both stages', () => {
+    const c = renderConfig({ production: {}, staging: {} });
+    expect(c.main).toBe('./src/worker.ts');
+    for (const e of [c, c.env.staging]) expect(e.triggers).toEqual({ crons: ['*/15 * * * *'] });
+  });
+  it('the local config uses the same entry and cron', () => {
+    const local = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8').split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n'));
+    expect([local.main, local.triggers]).toEqual(['./src/worker.ts', { crons: ['*/15 * * * *'] }]);
+  });
   it('writes the room closed unless the stage opens it', () => {
     const c = renderConfig(idsFromEnv({ OWD_TEAM_DOMAIN: 'fixture', OWD_POLICY_AUD: 'a'.repeat(64), OWD_POLICY_AUD_STAGING: 'b'.repeat(64), OWD_ROOM_OPEN_STAGING: '1' }));
     expect([c.vars?.OWD_ROOM_OPEN, c.env.staging.vars?.OWD_ROOM_OPEN]).toEqual(['0', '1']);

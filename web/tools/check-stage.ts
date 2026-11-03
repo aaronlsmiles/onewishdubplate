@@ -7,7 +7,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { UUID_RE } from './cf-api.ts';
 import { CAP_VARS } from '../src/lib/room/db.ts';
-import { D1_NAMES, HOSTS, NAMES, normTeamDomain, OPEN_VAR, R2_BINDING, R2_BUCKET, ROOM_PATHS, type Stage } from './gen-wrangler.ts';
+import { CRONS, D1_NAMES, HOSTS, NAMES, normTeamDomain, OPEN_VAR, R2_BINDING, R2_BUCKET, ROOM_PATHS, type Stage } from './gen-wrangler.ts';
 import { identifierValues, idPattern } from './ids.ts';
 import { isMain } from './is-main.ts';
 import { AUD_RE, TEAM_RE } from '../src/lib/room/access.ts';
@@ -77,6 +77,8 @@ export function checkStage(dist: string, stage: Stage, ids: string[] = [], wrang
   // The room's bindings: this stage's own D1 and Access audience, never the other stage's.
   const dbs: { binding?: string; database_id?: string }[] = Array.isArray(w.d1_databases) ? w.d1_databases : [];
   if (dbs.length !== 1 || dbs[0]?.binding !== 'DB') fails.push('the Worker needs exactly one D1 binding, DB');
+  // The room pass's cron, and no other trigger.
+  if (JSON.stringify(w.triggers?.crons ?? []) !== JSON.stringify(CRONS)) fails.push(`triggers.crons ${JSON.stringify(w.triggers?.crons ?? [])}, want ${JSON.stringify(CRONS)}`);
   // The media bucket, and only it: the start frame is read from it and the drafts are written to it.
   const r2: { binding?: string; bucket_name?: string }[] = Array.isArray(w.r2_buckets) ? w.r2_buckets : [];
   if (r2.length !== 1 || r2[0]?.binding !== R2_BINDING || r2[0]?.bucket_name !== R2_BUCKET) fails.push(`the Worker needs exactly one R2 binding, ${R2_BINDING} to ${R2_BUCKET}`);

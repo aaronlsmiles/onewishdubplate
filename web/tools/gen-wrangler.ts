@@ -22,6 +22,10 @@ export const R2_BINDING = 'MEDIA';
 export const R2_BUCKET = 'stilldrawn-media';
 /** The kill switch's var: "1" opens the wish path, anything else closes it. Closed unless the stage says otherwise. */
 export const OPEN_VAR = 'OWD_ROOM_OPEN';
+/** The Worker's own entry (src/worker.ts): the adapter's fetch handler plus the room pass on a cron. */
+export const MAIN = './src/worker.ts';
+/** The room pass every 15 minutes: drafts finish and stuck takes are swept even when nobody loads the page. */
+export const CRONS = ['*/15 * * * *'];
 
 
 /** The Access team as the Worker's TEAM_DOMAIN holds it: no scheme or path, lower case, and a bare team name gets
@@ -48,6 +52,7 @@ function block(stage: Stage, ids: StageIds) {
     workers_dev: false,
     preview_urls: false,
     routes: [{ pattern: HOSTS[stage], custom_domain: true }],
+    triggers: { crons: CRONS },
     assets: { binding: 'ASSETS', directory: './dist/client', not_found_handling: '404-page', run_worker_first: ROOM_PATHS },
     ...(ids.d1Id ? { d1_databases: [{ binding: 'DB', database_name: D1_NAMES[stage], database_id: ids.d1Id, migrations_dir: 'migrations' }] } : {}),
     r2_buckets: [{ binding: R2_BINDING, bucket_name: R2_BUCKET }],
@@ -57,7 +62,7 @@ function block(stage: Stage, ids: StageIds) {
 
 export function renderConfig(ids: Record<Stage, StageIds>) {
   return {
-    main: '@astrojs/cloudflare/entrypoints/server',
+    main: MAIN,
     compatibility_date: '2026-10-16',
     compatibility_flags: ['nodejs_compat', 'global_fetch_strictly_public'],
     observability: { enabled: true },

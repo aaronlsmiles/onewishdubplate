@@ -293,6 +293,8 @@ describe('the room bindings', () => {
     ['no R2 binding', { r2_buckets: [] }, 'the Worker needs exactly one R2 binding, MEDIA to stilldrawn-media'],
     ['another bucket', { r2_buckets: [{ binding: 'MEDIA', bucket_name: 'other-bucket' }] }, 'the Worker needs exactly one R2 binding, MEDIA to stilldrawn-media'],
     ['a second bucket', { r2_buckets: [{ binding: 'MEDIA', bucket_name: 'stilldrawn-media' }, { binding: 'X', bucket_name: 'x' }] }, 'the Worker needs exactly one R2 binding, MEDIA to stilldrawn-media'],
+    ['no cron', { triggers: {} }, 'triggers.crons [], want ["*/15 * * * *"]'],
+    ['another cron', { triggers: { crons: ['* * * * *'] } }, 'triggers.crons ["* * * * *"], want ["*/15 * * * *"]'],
     ['a kill switch that is not 0 or 1', { vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, OWD_ROOM_OPEN: 'yes' } }, 'vars.OWD_ROOM_OPEN is not 0 or 1'],
   ])('fails %s', (_n, wrangler, msg) => {
     expect(checkStage(makeDist('staging', {}, wrangler), 'staging', [], undefined, { expect: expectFor('staging') })).toContain(msg);

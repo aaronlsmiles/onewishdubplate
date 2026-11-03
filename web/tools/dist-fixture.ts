@@ -2,7 +2,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { D1_NAMES, HOSTS, NAMES, R2_BINDING, R2_BUCKET, ROOM_PATHS, type Stage } from './gen-wrangler.ts';
+import { CRONS, D1_NAMES, HOSTS, NAMES, R2_BINDING, R2_BUCKET, ROOM_PATHS, type Stage } from './gen-wrangler.ts';
 
 /** Fixture values for the room's bindings: a stage's own D1 and Access audience, and the account's team. */
 export const FIXTURE_IDS = {
@@ -23,6 +23,7 @@ export function makeDist(stage: Stage, files: Record<string, string> = {}, wrang
     routes: [{ pattern: HOSTS[stage], custom_domain: true }], assets: { directory: '../client', run_worker_first: ROOM_PATHS },
     d1_databases: [{ binding: 'DB', database_name: D1_NAMES[stage], database_id: FIXTURE_IDS.d1[stage] }],
     r2_buckets: [{ binding: R2_BINDING, bucket_name: R2_BUCKET }],
+    triggers: { crons: CRONS },
     vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud[stage] }, ...wrangler,
   }));
   return dir;
