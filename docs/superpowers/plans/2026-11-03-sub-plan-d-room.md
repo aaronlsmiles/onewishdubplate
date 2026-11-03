@@ -1,0 +1,226 @@
+# Sub-plan D: the room (Phase 6, 3 Nov 2026)
+
+**Goal.** Invitees behind Cloudflare Access type a wish into the live world. The arbiter reads it back; they take it or leave it. Two Gen-4.5 drafts render, the price on the bill, and the room's ledger moves. Everything else on the page is the replay from sub-plan C.
+
+**Settled by Aaron (hub `docs/p02-calls.md` call 73, with Gate W's call 25):**
+- **One start frame.** Every visitor wish starts from n010's billed final frame. Earlier visitors' prices stand in the room's ledger and in the arbiter's text only.
+- **Take only, no reword** (Gate W). A reading counts against the visitor's day whether or not they take it.
+- **Drafts are Gen-4.5 probes:** 2 s wished, 3 s billed, 60 credits a wish (not Gen-4 Turbo).
+- **Caps:**
+  - readings: 2 per invitee a day, 10 a day in all;
+  - credits: 500 a day (about 8 wishes) and 2,000 a month (about 33).
+- **Forks.** A visitor wish that contradicts is recorded as a fork in its reading and on the ledger. The room keeps one visitors' lane, which carries on along the new branch.
+- **Promotion.** `engine witness <visitor-node>` re-witnesses a chosen wish against its real start frame. It renders the wish at Gen-4.5 onto a named branch `room` from n010, chained frame to frame, on Aaron's go.
+- **The upgrade, not built:** a chain per visitor, with the last frame cut in the visitor's own browser.
+- **Opening.** The room opens to invitees after staging passes. Until Gate G the whole host stays behind Access, so the replay page is never public before clearance.
+
+**Base.** The Astro app in `web/` (sub-plan C) and the engine's node-free cores:
+- `arbiter.ts`, `apply.ts`, `ledger.ts`, `graph.ts`, `laws.ts`, `banned.ts`, `witness.ts`, `world-core.ts` and `schema.ts`;
+- `chain.ts`'s `seedFor`, `secondsFor` and `RENDER_MODEL`;
+- `runway.ts`'s request checks.
+
+`frames.ts` and the `*-node.ts` files use Node and never enter the Worker. F5's room (`~/projects/studio/prototypes/studionephele.com/src/lib/room`, `tools/`) supplies the Access, D1 and deploy pieces. Read `~/projects/studio/docs/f5-cloudflare-setup.md` and `docs/f5-calls.md` for why each piece is shaped as it is.
+
+**Run:** one task at a time with a commit each (subagent-driven). The model per task is given below. After D4, three Opus 5.5 · high reviewers read D1–D4 together:
+- **spec**;
+- **quality**;
+- **security**: auth bypass, cost abuse, replay, a stale take, injection through the wish, and secrets reaching the bundle or the browser.
+
+Then the fixes and a re-review. D5 comes after.
+
+**Rules for every task:**
+- `npm test`, `npm run check`, the root lint and `npm run build -w web` pass. The P02 scan exits 0: `OWD_BANNED_FILE=tools/p02-banned.txt tools/p02-scan.sh prototypes/onewishdubplate`, run from the studio root. Count its hits only; never print them, and never print the banned file.
+- **No paid calls.** Anthropic and Runway are fakes in every test; nothing reaches a real key before D5.
+- **No deploy, and no Cloudflare writes,** before D5.
+- **Tests never use a real banned word.** Fixtures compile invented patterns (`\bforbiddenword\b`).
+- **Secrets never enter the repo, the bundle, a log line or a response:** `ANTHROPIC_API_KEY`, `RUNWAYML_API_SECRET`, `OWD_EMAIL_SALT` and `OWD_BANNED`. The built Worker is grepped for each secret's name used as a value, and `tools/scan-identifiers.sh` runs on `web/dist`.
+
+## Task D1: the room base, from F5 (Sonnet 5.5 · medium)
+
+Files: `web/src/lib/room/`, `web/src/middleware.ts`, `web/tools/`, their tests.
+
+**Copy from F5:**
+- from `src/lib/room/`: `access.ts`, `keys.ts`, `origin.ts`, `headers.ts`, `d1.ts`, `runtime.ts`, `middleware.ts` and `testing/fake-d1.ts`;
+- from `tools/`: `gen-wrangler.ts`, `cf-api.ts`, `check-stage.ts`, `mask-ids.ts`, `is-main.ts`, `fake-cf.ts`, `d1-migrate.sh`, `d1-ids.sh`, `deploy-staging.sh`, `deploy-production.sh` and `verify-live.sh`;
+- each file's tests.
+
+**Rename** `SN_` to `OWD_` and `PUBLIC_SN_STAGE` to `PUBLIC_OWD_STAGE`. The hosts are `onewishdubplate.studionephele.com` and `staging-onewishdubplate.studionephele.com`.
+
+**Leave out** what is F5's own: invites, the statement, watermarks, docs, `accept`. P02's gate is simpler: an Access JWT, verified with jose against the team's certs, gives the email.
+- The email becomes `email_hash = HMAC-SHA256(OWD_EMAIL_SALT, lowercased email)`, as hex. The email itself is never stored or logged.
+- Routes: `/room` (page) and `/api/*` (JSON). Anything else passes through.
+- No JWT, or a bad one, gets 401 on `/api/*` and a plain "This room is for invitees" page on `/room`.
+- Every `/api/*` POST must also pass `sameOrigin`.
+- The room routes are server-rendered (`prerender = false`); the replay at `/` stays prerendered.
+
+The local JWKS branch exists only when `PUBLIC_OWD_STAGE=local`, and `check-stage.ts` proves it folded away in staging and production builds (F5 call 52).
+
+**Tests:**
+- F5's, renamed and passing;
+- a forged token, an expired token and a wrong audience each give 401;
+- no Origin on a POST gives 403;
+- the hash is stable and differs with the salt.
+
+## Task D2: D1 and `db.ts` (Sonnet 5.5 · high)
+
+Files: `web/migrations/0001_room.sql`, `web/src/lib/room/db.ts`, tests on `fake-d1`.
+
+**Tables,** with `typeof` CHECKs as F5 writes them:
+- **`visitor_nodes`** has these columns:
+  - `id` (`v001`…);
+  - `seq` (unique, gapless);
+  - `email_hash`, `created_ms`;
+  - `status`: `read`, `taken`, `left`, `rendering`, `done`, `failed` or `promoted`;
+  - `lane_head_seq`: the lane's last taken seq when the reading was made;
+  - `wish_json`, `arbiter_json`, `witnessed_at`, `branch`;
+  - per lane: `task_id`, `status`, `clip_key` and `credits`;
+  - `claude_in`, `claude_out` (tokens);
+  - `last_polled_ms`.
+- **`quota_day`:** (email_hash, day), readings.
+- **`quota_global`:** (day), readings and credits.
+- **`quota_month`:** (month), credits.
+
+**`db.ts`:**
+- `reserveReading(hash, day)`: one batch that refuses past 2 for that visitor or 10 in all, and changes nothing when it refuses.
+- `refundReading`.
+- `reserveCredits(day, month, 60)`: refuses past 500 a day or 2,000 a month. Use conditional `UPDATE … WHERE credits + ? <= cap RETURNING`, so two takes at once can't both pass.
+- `refundCredits(lane)`.
+- Row reads and writes, and `takenRows()` in seq order.
+
+Caps come from vars (`OWD_CAP_READINGS_VISITOR`, `_ALL`, `OWD_CAP_CREDITS_DAY`, `_MONTH`), so staging can set them to 1. Days and months are UTC.
+
+**Tests:**
+- every cap at its edge;
+- two concurrent reservations at the last slot, of which exactly one wins;
+- refunds;
+- `seq` gapless under concurrent writes.
+
+## Task D3: the Worker's wish path (Opus 5.5 · high)
+
+Files: `web/src/lib/room/world.ts`, `web/src/lib/room/arbiter.ts`, `web/src/lib/room/runway.ts`, `web/src/pages/api/reading.ts`, `take.ts`, `task/[id].ts`, `room.ts`, tests.
+
+**`world.ts` (pure).**
+- The room's world is the canonical `src/data/world.json` plus every taken visitor row, replayed through `apply()` with `source: "visitor"`. The first row goes on the trunk at n010; each later one goes on the lane's head.
+- A contradiction forks as `apply()` does, and the lane follows the new branch.
+- Visitor nodes keep their `v` ids. If `apply()` cannot take an id, add an optional `id` to `ApplyInput` in the engine, tested, and say so.
+- Exports `laneBranch()`, `standingGrants()` and `ledger()` for the lane.
+- Tests: replaying is deterministic; a contradiction forks and the lane follows; the ledger equals the engine's on the same nodes.
+
+**The start frame.** n010's billed final last frame as a 1280×720 JPEG, uploaded with `tools/media.py` to R2 at `onewishdubplate/v1/frames/n010-billed-last.jpg` and given a row in MEDIA.md with its sha256.
+- The Worker reads it through the R2 binding: base64 for Claude, a data URI for Runway. Cache it in the isolate.
+- In D3 the upload is planned, not run (it is a write). D5 runs it.
+
+**`POST /api/reading`** `{text, paid_by?, term?}`:
+1. Checks:
+   - `text` is 1–400 characters after trimming; the other two fields are each 0–120;
+   - `OWD_ROOM_OPEN` must be `"1"`, otherwise 503 "The room is closed for now.";
+   - a banned hit (`wishIsBanned`, with the list compiled from the `OWD_BANNED` secret) gets 422 "That wish can't be made here.", never echoing the word, and no reading is reserved.
+2. `reserveReading`. A refusal gets 429 "You have made today's two wishes. Come back tomorrow." (or the room-wide line).
+3. The arbiter call: the engine's `buildParams` with the bundled `laws.md` (`?raw`), the frame image, and the lane's standing grants and totals. It goes through the engine's re-call-on-violation loop with the compiled list.
+   - `ArbiterDeclined` and `ArbiterInvalid` each get a plain message, and the reading stays spent.
+   - A network failure refunds the reading.
+4. The row is stored as `read` with `lane_head_seq`.
+5. The response carries `{id, reading, paid_by, term, verdict, forks_from?}`, with no prompts.
+
+**`POST /api/take`** `{id}`:
+1. The row must belong to this visitor and be in `read`.
+2. If the lane has moved since the reading (`lane_head_seq` is stale), the answer is 409: "Another visitor's wish landed first, so this reading no longer fits the world. It doesn't count against your day." The row goes to `left`, and the reading is refunded.
+3. `reserveCredits(60)`. A refusal gets 429 "The room has spent today's budget. Come back tomorrow."
+4. Stamp `witnessed_at`, then make two Runway `image_to_video` creates:
+   - `gen4.5`, the frame's data URI, the arbiter's two prompts;
+   - 2 s wished and 3 s billed;
+   - `seedFor(id, 0)`, ratio `1280:720`.
+
+   If a create fails, refund that lane's credits and mark the lane `failed`. Never resubmit.
+5. The row goes to `rendering`.
+
+The Worker calls Runway with `fetch`, against the API version the engine pins, and runs the bodies through the engine's request checks.
+
+**`GET /api/task/:id`:**
+- The visitor's own row only, polled at most once every 3 s per row (`last_polled_ms`).
+- For each lane, `tasks.retrieve`. On SUCCEEDED, stream the output into the R2 binding at `onewishdubplate/room/<id>-<lane>.mp4`, using a `FixedLengthStream` when the length is known, and record `clip_key`.
+- When both lanes are done, the row goes to `done`. A FAILED lane is marked and never resubmitted.
+- The response carries the lanes' status and public URLs (`https://media.studionephele.com/onewishdubplate/room/…`).
+
+**`GET /api/room`:** the lane for the page: rows in `done` or `promoted`, each with wish, reading, fields, verdict, clip URLs and "a visitor"; the lane's ledger; and today's remaining readings for this visitor.
+
+**Kill switch.** `OWD_ROOM_OPEN` is a var. Setting it to `0` and redeploying closes the room without touching anything else.
+
+**Fact to check first** (context7 or Cloudflare's docs; record the answer in LOG.md): how long a Worker may wait on an upstream `fetch` while the client stays connected. The arbiter can think for tens of seconds.
+- If there is a limit under about 120 s, `/api/reading` returns 202 and the page polls, the call moving into a Durable Object or a Queue.
+- Say which one and why before building it.
+
+**Tests (all fakes):**
+- the happy path from reading to take to two tasks to SUCCEEDED, ending with clips in fake R2 and the ledger moved;
+- every refusal path and its message;
+- a banned wish makes no Claude call and spends no reading;
+- a stale take gets 409 and a refund;
+- a create failure refunds;
+- a second take of the same row is refused;
+- another visitor's row gets 404;
+- no prompt and no secret appears in any response body.
+
+## Task D4: the room page and `engine witness` (Sonnet 5.5 · high)
+
+Files: `web/src/pages/room.astro`, `web/src/islands/wishbox.ts`, `web/src/components/Wishbox.astro`, the tab's visitors' lane, `engine/src/cli.ts`, tests.
+
+**The page.** `/room` is the replay with the wishbox above the tab. The page is server-rendered with `/api/room`'s data, so it works without script.
+
+**The wishbox:**
+- **Fields.** The wish (required), "Who pays" and "For how long" (optional, as the CLI has them).
+- **Consent line** above the button: "Your wish and its reading appear on this page as 'a visitor'. Your email is never shown or kept."
+- **What it shows:**
+  - "1 of 2 wishes left today";
+  - the reading and its two fields;
+  - **Take it** and **Leave it**;
+  - then progress while the two drafts render (about a minute or two), polling `/api/task` with backoff;
+  - then the two clips in the player.
+- **Motion and gold.** The wish taking is the one animation that earns gold (DESIGN.md's gold list gains it): a single 640 ms fill. Reduced motion just fills.
+- **Errors.** Every refusal shows the server's plain line.
+- Without script, the form posts and the page re-renders.
+
+**The visitors' lane.**
+- It is drawn beneath the canonical graph, from n010.
+- Each visitor node is an ink tile with its number (`v1`), not a thumbnail. Its first frame is n010's, so a thumbnail would repeat the same picture.
+- The lane's forks and stopped ticks follow sub-plan C's rules. Selecting a tile plays its two drafts. Its poster is n010's still (both drafts start from it).
+
+**`engine witness <visitor-node> [--world PATH] --yes --max-credits N`:**
+1. Pulls the row through `cf-api.ts` (a D1 query by the API).
+2. Creates the canonical branch `room` from n010 on first use: a named branch with no contradiction. Add `engine branch new <id> --name <name> --from <node>` if the CLI lacks it.
+3. Re-asks the arbiter with the visitor's words at the branch head, against that head's real billed frame (B3). Readback, take only.
+4. Renders finals (120 credits) through the engine's spend gate.
+5. Marks the row `promoted` via the API, then exports.
+
+Aaron redeploys. The node's `source` is `visitor`, and its email hash is kept out of `world.json`'s export (check the export).
+
+**Tests:**
+- the wishbox's states with a fake API;
+- the no-script form path;
+- the lane's layout with 0, 1, 3 and 12 visitor nodes, and with a fork;
+- `engine witness` against `fake-cf` and the fake clients;
+- Playwright on `/room`, with a local Access token (`PUBLIC_OWD_STAGE=local`), at 1440 and 390 px, light and dark, console clean.
+
+## Task D5: Gate A and staging (Sonnet 5.5 · high; stops for Aaron)
+
+1. **Gate A, Aaron.** He creates the Access app, the whole host first (call 73):
+   - `onewishdubplate.studionephele.com` and `staging-onewishdubplate.studionephele.com`;
+   - the policy "Room invitees", reusing F5's invitee group or a new one: his choice;
+   - both AUDs stored in 1Password with `op-new.sh`, the vault named in TOOLING.md.
+
+   Claude never holds that permission.
+2. **Claude: the setup.**
+   - Creates the D1 databases (staging, production) and migrates them.
+   - Puts the secrets with `op run --env-file=… -- wrangler secret put`. `OWD_BANNED` is piped from `tools/p02-banned.txt` and `OWD_EMAIL_SALT` comes from `openssl rand -hex 32`; neither is ever echoed.
+   - Uploads the start frame and adds the custom domains.
+   - Deploys to staging with every cap at 1.
+3. **Verification.** `verify-live.sh` runs the forged-token probes, which must all end at the login. `curl -sIL` on `/` gives the Access login (the whole host is gated).
+4. **One real wish end to end on staging,** by Aaron as the invitee: 60 credits and one Claude call, on his go.
+5. **Production.** It needs Aaron's go on the invitee list. Deploy with the real caps (`GO_LIVE=yes`), with the room open behind Access, and make the same probes.
+6. **Records.** STATUS, LOG and call notes.
+
+## Out of scope
+
+- Option C (a chain per visitor).
+- Narrowing Access to `/room*` and `/api/*`, and taking off `noindex`: both are Gate G.
+- Phase 7's design pass, including the 75 px gap at 1440, which gets the price in words, and break-ui on the room.
+- The film and the essay.
