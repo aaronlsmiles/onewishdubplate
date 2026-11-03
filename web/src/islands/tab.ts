@@ -1,0 +1,66 @@
+// The tab's behaviour: click and keys select a wish, and the markup follows the page's selection.
+// The page owns the selection (src/islands/select.ts); this file only asks for changes and reflects them.
+import { keyAction, moveFocus } from '../lib/keys';
+import type { NavGraph, Orientation } from '../lib/keys';
+import { onSelected, requestSelect } from './select';
+
+const root = document.querySelector<HTMLElement>('[data-tab]');
+if (root) {
+  const svgs = [...root.querySelectorAll<SVGSVGElement>('svg.tab-svg')];
+
+  // The key map needs only the tree, which the markup carries: rebuild the neighbours from the data attributes.
+  const layoutOf = (svg: SVGSVGElement): NavGraph => {
+    const nodes = [...svg.querySelectorAll<SVGGElement>('[data-node]')].map((g) => ({
+      id: g.dataset.node!, prev: g.dataset.prev ?? null, next: g.dataset.next ?? null, up: g.dataset.up ?? null, down: g.dataset.down ?? null,
+    }));
+    return { nodes, trunkFirst: svg.dataset.first!, trunkLast: svg.dataset.last! };
+  };
+
+  const nodeIn = (svg: SVGSVGElement, id: string) => svg.querySelector<SVGGElement>(`[data-node="${id}"]`);
+
+  for (const svg of svgs) {
+    const orientation = svg.dataset.orientation as Orientation;
+    const layout = layoutOf(svg);
+    svg.addEventListener('click', (e) => {
+      const g = (e.target as Element).closest<SVGGElement>('[data-node]');
+      if (g) requestSelect(g.dataset.node!);
+    });
+    svg.addEventListener('keydown', (e) => {
+      const g = (e.target as Element).closest<SVGGElement>('[data-node]');
+      if (!g || e.altKey || e.ctrlKey || e.metaKey) return;
+      const action = keyAction(orientation, e.key);
+      if (!action) return;
+      e.preventDefault();
+      if (action === 'select') {
+        requestSelect(g.dataset.node!);
+        return;
+      }
+      const to = moveFocus(layout, g.dataset.node!, action);
+      if (!to) return;
+      for (const n of svg.querySelectorAll<SVGGElement>('[data-node]')) n.tabIndex = n.dataset.node === to ? 0 : -1;
+      nodeIn(svg, to)?.focus();
+    });
+  }
+
+  onSelected((id) => {
+    for (const svg of svgs) {
+      for (const g of svg.querySelectorAll<SVGGElement>('[data-node]')) {
+        const on = g.dataset.node === id;
+        g.setAttribute('aria-pressed', String(on));
+        g.tabIndex = on ? 0 : -1;
+      }
+      for (const p of svg.querySelectorAll<SVGPathElement>('path.price')) p.classList.toggle('is-own', p.dataset.priceOf === id);
+    }
+  });
+
+  // The player says a price has taken hold: that wish's lines flash once.
+  document.addEventListener('owd:price-taken', (e) => {
+    const id = (e as CustomEvent<{ node: string }>).detail.node;
+    for (const p of root.querySelectorAll<SVGPathElement>(`path.price[data-price-of="${id}"]`)) {
+      p.classList.remove('is-flash');
+      void p.getBoundingClientRect();
+      p.classList.add('is-flash');
+      p.addEventListener('animationend', () => p.classList.remove('is-flash'), { once: true });
+    }
+  });
+}

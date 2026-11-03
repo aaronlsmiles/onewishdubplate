@@ -1,5 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
+import Tab from '../components/Tab.astro';
+import { finding } from '../lib/facts';
+import { world } from '../lib/world';
 ---
 <Base>
   <header class="bar">
@@ -20,13 +23,10 @@ import Base from '../layouts/Base.astro';
     <div class="title-row">
       <div>
         <h1>One Wish Dubplate</h1>
-        <p class="finding" data-slot="finding"></p>
+        <p class="finding" data-slot="finding">{finding(world)}</p>
       </div>
     </div>
-    <section class="slot slot-empty" aria-label="The tab">
-      <h2>The tab</h2>
-      <p class="note">Built in 5.3</p>
-    </section>
+    <Tab />
     <div class="wish">
       <section class="slot slot-empty" aria-label="The player">
         <h2>The player</h2>

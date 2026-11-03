@@ -1,0 +1,18 @@
+---
+import '../styles/tab.css';
+import { layoutTab, tabSvg } from '../lib/timeline';
+import { DEFAULT_NODE } from '../lib/state';
+import { world } from '../lib/world';
+
+const row = tabSvg(world, layoutTab(world, { orientation: 'row' }), { selected: DEFAULT_NODE });
+const column = tabSvg(world, layoutTab(world, { orientation: 'column' }), { selected: DEFAULT_NODE });
+---
+<section class="tab" aria-labelledby="tab-h" data-tab>
+  <div class="tab-head">
+    <h2 id="tab-h">The tab</h2>
+    <p>Each line is a price still being paid. Pick a wish to see it.</p>
+  </div>
+  <Fragment set:html={row} />
+  <Fragment set:html={column} />
+</section>
+<script>import '../islands/tab';</script>

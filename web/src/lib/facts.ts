@@ -50,6 +50,14 @@ export interface StandingPrice {
   stoppedAt: string | null;
 }
 
+/** A standing price on a branch's whole history, with where it sits in that history and where (if anywhere) it stops. */
+export interface Charge extends StandingPrice {
+  /** Index of the price's wish in the branch's history. */
+  index: number;
+  /** Index of the contradicting fork wish in the branch's history, or null. */
+  stopIndex: number | null;
+}
+
 /**
  * Where each contradicted charge stops in a history: grant id -> index of the first fork in it that
  * contradicted it. Empty under reading A. Mirrors `ledger()`; a test holds the two together.
@@ -65,23 +73,36 @@ function stops(hist: Node[], rules: LedgerRules): Map<string, number> {
   return stopAt;
 }
 
+/** Every standing price on the branch's whole history, oldest first, the stopped ones included. */
+export function chargesOn(world: World, branchId: string, rules: LedgerRules = LEDGER_RULES): Charge[] {
+  const hist = history(world, branchId);
+  const stopAt = stops(hist, rules);
+  const out: Charge[] = [];
+  hist.forEach((n, index) => {
+    if (n.arbiter.debt.kind !== 'standing') return;
+    const s = stopAt.get(n.id);
+    out.push({
+      node: n.id,
+      wish: n.wish.text,
+      price: n.arbiter.price.text,
+      stoppedAt: s === undefined ? null : (hist[s]?.id ?? null),
+      index,
+      stopIndex: s ?? null,
+    });
+  });
+  return out;
+}
+
 /**
  * The standing prices still billing at that wish: those taken on or before it that nothing on or
  * before it has contradicted. Its length is `ledgerAt(...).standing`. `stoppedAt` looks further along
  * the branch, so the tab can end a price's line where a later fork stops it.
  */
 export function standingAt(world: World, branchId: string, nodeId: string, rules: LedgerRules = LEDGER_RULES): StandingPrice[] {
-  const full = history(world, branchId);
   const cutLen = historyAt(world, branchId, nodeId).length;
-  const stopFull = stops(full, rules);
-  const out: StandingPrice[] = [];
-  full.slice(0, cutLen).forEach((n) => {
-    if (n.arbiter.debt.kind !== 'standing') return;
-    const s = stopFull.get(n.id);
-    if (s !== undefined && s < cutLen) return; // already stopped by the cut
-    out.push({ node: n.id, wish: n.wish.text, price: n.arbiter.price.text, stoppedAt: s === undefined ? null : (full[s]?.id ?? null) });
-  });
-  return out;
+  return chargesOn(world, branchId, rules)
+    .filter((c) => c.index < cutLen && (c.stopIndex === null || c.stopIndex >= cutLen))
+    .map(({ node, wish, price, stoppedAt }) => ({ node, wish, price, stoppedAt }));
 }
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
