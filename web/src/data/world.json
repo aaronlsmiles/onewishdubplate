@@ -43,6 +43,17 @@
         "wishes": 6
       },
       "name": "fork at n009"
+    },
+    {
+      "from_node": "n010",
+      "id": "b4",
+      "inherited": {
+        "charge_wishes": 17,
+        "credits": 2016,
+        "standing": 6,
+        "wishes": 7
+      },
+      "name": "Room"
     }
   ],
   "genesis": {
@@ -950,6 +961,76 @@
         "text": "Let me stay here."
       },
       "witnessed_at": "2026-11-02T17:41:56.160Z"
+    },
+    {
+      "arbiter": {
+        "contradicts": null,
+        "debt": {
+          "kind": "standing"
+        },
+        "fields": {
+          "paid_by": "nearest",
+          "term": "forever"
+        },
+        "grant": {
+          "at_seconds": 0,
+          "prompt": "Black-and-white ink line art of a ruined railway yard under slanting hatched strokes of rain. A boxy locomotive faces the viewer on a broken track, with split sleepers and heaps of shattered hatched blocks in the foreground, tall poles and wires overhead, and low houses on both sides. Within the first second, stacks of banded banknotes drop into being on the pale ground just in front of the broken blocks, bundle landing on bundle, until a broad heap of crisp paper money, finely engraved with ink patterns, stands beside the track. The camera holds steady as the last bundles land, and the bright heap stands out against the grey light. No text on screen.",
+          "text": "A million dollars arrives: stacks of banded banknotes, finely engraved in ink line, heap up on the pale ground of the railway yard beside the broken track, in front of the locomotive."
+        },
+        "price": {
+          "at_seconds": 1,
+          "prompt": "Black-and-white ink line art of a ruined railway yard under slanting hatched strokes of rain. A boxy locomotive faces the viewer on a broken track, with split sleepers and heaps of shattered hatched blocks in the foreground, tall poles and wires overhead, and low houses on both sides. Within the first second, stacks of banded banknotes drop into being on the pale ground in front of the broken blocks, bundle on bundle, until a broad heap of crisp engraved paper money stands beside the track. After one second, the slanting rain beats into the heap. The engraved ink runs off every note in grey streaks, the paper bands split, and the bundles sag into sodden blank pulp. In the end only a heap of empty, washed-out grey paper lies beside the track. No text on screen.",
+          "taken_from": "a million dollars",
+          "text": "The money pays for itself. The slanting rain washes the engraved ink off every note, the bands split, and the bundles sink into sodden blank pulp, leaving a heap of empty grey paper worth nothing."
+        },
+        "reading": "The wisher asks for a million dollars. No payer and no term are named, so the blank fields read as nearest and forever. The price comes from the money itself, and the charge stands.",
+        "reasoning": "The wish names nothing but the money, so the nearest thing to take the price from is the million dollars itself. The notes keep their bulk but lose what makes them money: the engraving is washed away until only blank pulp remains, a visible emptying a viewer can point to in the last frame. The rain that does this is the standing rain grant, which the frame shows as slanting hatched strokes across the sky; no new element is added. A heap of money in the yard contradicts none of the standing grants (rain, river, running locomotive, birds, longer train, the wisher staying), so the wish accretes to the trunk. Paid by and term were blank, so they read as nearest and forever, and this charge stands and is billed again at every later wish along with the others already standing. The footprints from the staying grant, the river, the birds and the long extended train do not appear in this frame, so they are left out of both prompts; the ledger still counts them.",
+        "verdict": "accrete"
+      },
+      "branch": "b4",
+      "id": "n011",
+      "lanes": {
+        "billed": {
+          "final": {
+            "answer_at": "2026-11-03T17:33:08.601Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n011-billed-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 140446263,
+            "task_id": "cf8b5dae-d7db-4d5f-8b47-8570b083d55f"
+          },
+          "frame_in": "world/frames/n010-billed-final-1-last.png",
+          "frame_out": "world/frames/n011-billed-final-0-last.png"
+        },
+        "wished": {
+          "final": {
+            "answer_at": "2026-11-03T17:33:08.601Z",
+            "credits": 60,
+            "model": "gen4.5",
+            "path": "world/clips/n011-wished-final-0.mp4",
+            "regen": 0,
+            "seconds": 5,
+            "seed": 140446263,
+            "task_id": "ac73b6eb-1e7e-4b45-89f6-4c40606e2a56"
+          },
+          "frame_in": "world/frames/n010-billed-final-1-last.png",
+          "frame_out": "world/frames/n011-wished-final-0-last.png"
+        }
+      },
+      "order": 11,
+      "parent": "n010",
+      "source": "visitor",
+      "status": "final",
+      "t_grant": "2026-11-03T17:33:08.601Z",
+      "t_price": "2026-11-03T17:33:09.601Z",
+      "wish": {
+        "paid_by": null,
+        "term": null,
+        "text": "I wish for a million dollars!"
+      },
+      "witnessed_at": "2026-11-03T17:33:08.601Z"
     }
   ],
   "slug": "onewishdubplate",

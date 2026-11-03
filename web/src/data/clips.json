@@ -158,5 +158,21 @@
     "node": "n010",
     "lane": "wished",
     "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n011-billed-final-0.mp4",
+    "bytes": 5977280,
+    "sha256": "072bbb28cc9094210191034fa17961b7e1d524d271e29c82bd32135ede68fae3",
+    "node": "n011",
+    "lane": "billed",
+    "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n011-wished-final-0.mp4",
+    "bytes": 6150021,
+    "sha256": "30d95db2aa8211fe2e2eae54d5ed7482f06d5445f2ba46a7f536ce4d7d95e7ad",
+    "node": "n011",
+    "lane": "wished",
+    "regen": 0
   }
 ]
