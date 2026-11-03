@@ -43,12 +43,12 @@ describe('the clock and the caps', () => {
     expect([utcDay(Date.UTC(2026, 10, 3, 23, 59, 59)), utcDay(Date.UTC(2026, 10, 4, 0, 0, 0))]).toEqual(['2026-11-03', '2026-11-04']);
     expect([utcMonth(Date.UTC(2026, 11, 31, 23)), utcMonth(Date.UTC(2027, 0, 1))]).toEqual(['2026-12', '2027-01']);
   });
-  it('defaults to 2, 10, 500 and 2,000', () => {
-    expect(capsFromEnv({})).toEqual({ readingsVisitor: 2, readingsAll: 10, creditsDay: 500, creditsMonth: 2000 });
+  it('defaults to 2, 10, 500 and 2,000, and 20 arbiter calls a day', () => {
+    expect(capsFromEnv({})).toEqual({ readingsVisitor: 2, readingsAll: 10, creditsDay: 500, creditsMonth: 2000, callsDay: 20 });
   });
   it('reads the vars, as strings or numbers', () => {
-    expect(capsFromEnv({ OWD_CAP_READINGS_VISITOR: '1', OWD_CAP_READINGS_ALL: ' 3 ', OWD_CAP_CREDITS_DAY: 60, OWD_CAP_CREDITS_MONTH: '120' })).toEqual({
-      readingsVisitor: 1, readingsAll: 3, creditsDay: 60, creditsMonth: 120,
+    expect(capsFromEnv({ OWD_CAP_READINGS_VISITOR: '1', OWD_CAP_READINGS_ALL: ' 3 ', OWD_CAP_CREDITS_DAY: 60, OWD_CAP_CREDITS_MONTH: '120', OWD_CAP_CALLS_DAY: '2' })).toEqual({
+      readingsVisitor: 1, readingsAll: 3, creditsDay: 60, creditsMonth: 120, callsDay: 2,
     });
   });
   it.each(['abc', '-1', '1.5', '1e3', '', ' ', 'NaN', '99999999999', {}, true])('closes a cap whose var is unreadable (%j)', (v) => {
@@ -169,6 +169,29 @@ describe('reserveReading', () => {
     await reserveReading(d2, tight, A, DAY);
     expect(await reserveReading(d2, tight, B, DAY)).toEqual({ ok: false, reason: 'all' });
     expect(d2.raw.prepare('SELECT count(*) AS n FROM quota_day WHERE email_hash = ?').get(B)).toEqual({ n: 0 });
+  });
+  it('counts every reading as an arbiter call, refunded or not, and stops the room at the day\'s calls', async () => {
+    const db = fakeD1();
+    const two = { ...CAPS, callsDay: 2 };
+    expect((await reserveReading(db, two, A, DAY)).ok).toBe(true);
+    await refundReading(db, A, DAY); // the arbiter never answered: the reading comes back, the call does not
+    expect(await usage(db, A, DAY, MONTH)).toMatchObject({ visitorReadings: 0, allReadings: 0, callsDay: 1 });
+    expect((await reserveReading(db, two, B, DAY)).ok).toBe(true);
+    const before = JSON.stringify([db.raw.prepare('SELECT * FROM quota_day').all(), db.raw.prepare('SELECT * FROM quota_global').all()]);
+    expect(await reserveReading(db, two, H('c'), DAY)).toEqual({ ok: false, reason: 'calls' });
+    expect(JSON.stringify([db.raw.prepare('SELECT * FROM quota_day').all(), db.raw.prepare('SELECT * FROM quota_global').all()])).toBe(before);
+    expect((await reserveReading(db, two, H('c'), '2026-11-04')).ok).toBe(true);
+    // A cap of 0 closes the readings outright, leaving no row.
+    const d = fakeD1();
+    expect(await reserveReading(d, { ...CAPS, callsDay: 0 }, A, DAY)).toEqual({ ok: false, reason: 'calls' });
+    expect(d.raw.prepare('SELECT count(*) AS n FROM quota_global').get()).toEqual({ n: 0 });
+  });
+  it('lets exactly one of two concurrent reservations take the last call', async () => {
+    const db = slow(fakeD1());
+    const one = { ...CAPS, callsDay: 1 };
+    const r = await Promise.all([reserveReading(db, one, A, DAY), reserveReading(db, one, B, DAY)]);
+    expect(r.filter((x) => x.ok)).toHaveLength(1);
+    expect((await usage(db, '', DAY, MONTH)).callsDay).toBe(1);
   });
   it('takes caps of 1 (staging) and of 0 (closed) at the edge', async () => {
     const one = { ...CAPS, readingsVisitor: 1 };

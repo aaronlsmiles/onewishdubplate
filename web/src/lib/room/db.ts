@@ -17,9 +17,10 @@ import type { RoomEnv } from './gate';
 export const utcDay = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
 export const utcMonth = (ms: number): string => new Date(ms).toISOString().slice(0, 7);
 
-export interface Caps { readingsVisitor: number; readingsAll: number; creditsDay: number; creditsMonth: number }
-/** Aaron's caps (call 73): 2 readings a visitor a day, 10 in all; 500 credits a day, 2,000 a month. */
-export const DEFAULT_CAPS: Readonly<Caps> = { readingsVisitor: 2, readingsAll: 10, creditsDay: 500, creditsMonth: 2000 };
+export interface Caps { readingsVisitor: number; readingsAll: number; creditsDay: number; creditsMonth: number; callsDay: number }
+/** Aaron's caps (call 73): 2 readings a visitor a day, 10 in all; 500 credits a day, 2,000 a month. The review round
+ *  adds 20 arbiter calls a day in all, never refunded (security M3). */
+export const DEFAULT_CAPS: Readonly<Caps> = { readingsVisitor: 2, readingsAll: 10, creditsDay: 500, creditsMonth: 2000, callsDay: 20 };
 
 /** The Worker vars that set each cap (gen-wrangler writes them, capsFromEnv reads them). */
 export const CAP_VARS: Readonly<Record<keyof Caps, string>> = {
@@ -27,6 +28,7 @@ export const CAP_VARS: Readonly<Record<keyof Caps, string>> = {
   readingsAll: 'OWD_CAP_READINGS_ALL',
   creditsDay: 'OWD_CAP_CREDITS_DAY',
   creditsMonth: 'OWD_CAP_CREDITS_MONTH',
+  callsDay: 'OWD_CAP_CALLS_DAY',
 };
 
 /** A var that is absent is the default. One that is present but not a whole number of 0 or more closes that cap to 0:
@@ -42,6 +44,7 @@ export function capsFromEnv(env: RoomEnv): Caps {
     readingsAll: cap(env[CAP_VARS.readingsAll], DEFAULT_CAPS.readingsAll),
     creditsDay: cap(env[CAP_VARS.creditsDay], DEFAULT_CAPS.creditsDay),
     creditsMonth: cap(env[CAP_VARS.creditsMonth], DEFAULT_CAPS.creditsMonth),
+    callsDay: cap(env[CAP_VARS.callsDay], DEFAULT_CAPS.callsDay),
   };
 }
 
@@ -114,11 +117,12 @@ function need(ok: boolean, what: string): void {
 
 // ---- Readings quota -------------------------------------------------------------------------------------------
 
-export type ReadingReserve = { ok: true } | { ok: false; reason: 'visitor' | 'all' };
+export type ReadingReserve = { ok: true } | { ok: false; reason: 'visitor' | 'all' | 'calls' };
 
-/** Spends one reading for this visitor today, or refuses and changes nothing. Refuses when the visitor is at their cap
- *  or the room is at its own. The first statement is the gate (both caps in its WHERE, the room's row carries the
- *  token); the second raises the visitor's row only if the gate passed. */
+/** Spends one reading for this visitor today, or refuses and changes nothing. Refuses when the visitor is at their cap,
+ *  the room is at its own, or the room has made its day's arbiter calls. The first statement is the gate (every cap in
+ *  its WHERE, the room's row carries the token, and its calls go up by one, never to come down); the second raises the
+ *  visitor's row only if the gate passed. */
 export async function reserveReading(db: D1Like, caps: Caps, emailHash: string, day: string): Promise<ReadingReserve> {
   need(HASH.test(emailHash) && DAY.test(day), 'reading reservation');
   const t = token();
@@ -126,12 +130,13 @@ export async function reserveReading(db: D1Like, caps: Caps, emailHash: string, 
   const [gate] = await db.batch([
     db
       .prepare(
-        'INSERT INTO quota_global (day, readings, credits, last_token) SELECT ?1, 1, 0, ?2 ' +
-          `WHERE ?3 > 0 AND ?4 > 0 AND COALESCE(${visitorSoFar}, 0) < ?4 ` +
-          `ON CONFLICT (day) DO UPDATE SET readings = readings + 1, last_token = ?2 WHERE readings < ?3 AND COALESCE(${visitorSoFar}, 0) < ?4 ` +
+        'INSERT INTO quota_global (day, readings, credits, calls, last_token) SELECT ?1, 1, 0, 1, ?2 ' +
+          `WHERE ?3 > 0 AND ?4 > 0 AND ?6 > 0 AND COALESCE(${visitorSoFar}, 0) < ?4 ` +
+          'ON CONFLICT (day) DO UPDATE SET readings = readings + 1, calls = calls + 1, last_token = ?2 ' +
+          `WHERE readings < ?3 AND calls < ?6 AND COALESCE(${visitorSoFar}, 0) < ?4 ` +
           'RETURNING readings',
       )
-      .bind(day, t, caps.readingsAll, caps.readingsVisitor, emailHash),
+      .bind(day, t, caps.readingsAll, caps.readingsVisitor, emailHash, caps.callsDay),
     db
       .prepare(
         'INSERT INTO quota_day (email_hash, day, readings) SELECT ?1, ?2, 1 WHERE (SELECT last_token FROM quota_global WHERE day = ?2) = ?3 ' +
@@ -142,11 +147,12 @@ export async function reserveReading(db: D1Like, caps: Caps, emailHash: string, 
   if (rows(gate).length) return { ok: true };
   // Refused, nothing changed. Say which cap, for the visitor's message: theirs first.
   const u = await usage(db, emailHash, day, day.slice(0, 7));
-  return { ok: false, reason: u.visitorReadings >= caps.readingsVisitor ? 'visitor' : 'all' };
+  return { ok: false, reason: u.visitorReadings >= caps.readingsVisitor ? 'visitor' : u.allReadings >= caps.readingsAll ? 'all' : 'calls' };
 }
 
 /** Gives back one reading that never produced a row (the arbiter could not answer). A counter stops at 0. Not
- *  idempotent: the caller refunds a reservation once. A stored row uses refundReadingRow instead. */
+ *  idempotent: the caller refunds a reservation once. A stored row uses refundReadingRow instead. The day's calls are
+ *  never given back. */
 export async function refundReading(db: D1Like, emailHash: string, day: string): Promise<void> {
   need(HASH.test(emailHash) && DAY.test(day), 'reading refund');
   await db.batch([
@@ -249,8 +255,9 @@ export async function refundCredits(db: D1Like, id: string, lane: Lane, now: num
   return rows(guard).length === 1;
 }
 
-export interface Usage { visitorReadings: number; allReadings: number; creditsDay: number; creditsMonth: number }
-/** What has been spent: this visitor's readings today, the room's readings and credits today, and this month's credits.
+export interface Usage { visitorReadings: number; allReadings: number; creditsDay: number; creditsMonth: number; callsDay: number }
+/** What has been spent: this visitor's readings today, the room's readings, credits and arbiter calls today, and this
+ *  month's credits.
  *  A blank hash reads the room's figures only. */
 export async function usage(db: D1Like, emailHash: string, day: string, month: string): Promise<Usage> {
   const r = await db
@@ -258,11 +265,12 @@ export async function usage(db: D1Like, emailHash: string, day: string, month: s
       'SELECT COALESCE((SELECT readings FROM quota_day WHERE email_hash = ?1 AND day = ?2), 0) AS visitorReadings, ' +
         'COALESCE((SELECT readings FROM quota_global WHERE day = ?2), 0) AS allReadings, ' +
         'COALESCE((SELECT credits FROM quota_global WHERE day = ?2), 0) AS creditsDay, ' +
-        'COALESCE((SELECT credits FROM quota_month WHERE month = ?3), 0) AS creditsMonth',
+        'COALESCE((SELECT credits FROM quota_month WHERE month = ?3), 0) AS creditsMonth, ' +
+        'COALESCE((SELECT calls FROM quota_global WHERE day = ?2), 0) AS callsDay',
     )
     .bind(emailHash, day, month)
     .first<Usage>();
-  return r ?? { visitorReadings: 0, allReadings: 0, creditsDay: 0, creditsMonth: 0 };
+  return r ?? { visitorReadings: 0, allReadings: 0, creditsDay: 0, creditsMonth: 0, callsDay: 0 };
 }
 
 // ---- Rows -----------------------------------------------------------------------------------------------------

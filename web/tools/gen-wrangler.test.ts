@@ -85,7 +85,14 @@ describe('the caps', () => {
   const ids = { teamDomain: 'fixture.cloudflareaccess.com', policyAud: 'a'.repeat(64) };
   it('writes the defaults as vars beside the Access vars', () => {
     const c = renderConfig({ production: ids, staging: ids });
-    expect(c.vars).toMatchObject({ OWD_CAP_READINGS_VISITOR: '2', OWD_CAP_READINGS_ALL: '10', OWD_CAP_CREDITS_DAY: '500', OWD_CAP_CREDITS_MONTH: '2000' });
+    expect(c.vars).toMatchObject({ OWD_CAP_READINGS_VISITOR: '2', OWD_CAP_READINGS_ALL: '10', OWD_CAP_CREDITS_DAY: '500', OWD_CAP_CREDITS_MONTH: '2000', OWD_CAP_CALLS_DAY: '20' });
+  });
+  it('writes the arbiter-call cap per stage, with a _STAGING override', () => {
+    const e = idsFromEnv({ OWD_TEAM_DOMAIN: 'fixture', OWD_POLICY_AUD: 'a'.repeat(64), OWD_POLICY_AUD_STAGING: 'b'.repeat(64), OWD_CAP_CALLS_DAY_STAGING: '2' });
+    const c = renderConfig(e);
+    expect(c.env.staging.vars).toMatchObject({ OWD_CAP_CALLS_DAY: '2' });
+    expect(c.vars).toMatchObject({ OWD_CAP_CALLS_DAY: '20' });
+    expect(() => capsFromEnv({ OWD_CAP_CALLS_DAY: 'many' }, '')).toThrow(/OWD_CAP_CALLS_DAY must be a whole number$/);
   });
   it('lets staging set its own and leaves production alone', () => {
     const e = idsFromEnv({ OWD_TEAM_DOMAIN: 'fixture', OWD_POLICY_AUD: 'a'.repeat(64), OWD_POLICY_AUD_STAGING: 'b'.repeat(64), OWD_CAP_READINGS_VISITOR_STAGING: ' 1 ', OWD_CAP_CREDITS_DAY_STAGING: '60' });

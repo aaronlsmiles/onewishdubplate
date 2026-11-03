@@ -184,7 +184,7 @@ describe('POST /api/reading refusals', () => {
     expect(r).toEqual({ status: 422, body: refusal('banned') });
     expect(JSON.stringify(r.body).toLowerCase()).not.toMatch(/forbiddenword|nopeword/);
     expect(h.arbiter.calls).toHaveLength(0);
-    expect(await spent(h)).toEqual({ visitorReadings: 0, allReadings: 0, creditsDay: 0, creditsMonth: 0 });
+    expect(await spent(h)).toEqual({ visitorReadings: 0, allReadings: 0, creditsDay: 0, creditsMonth: 0, callsDay: 0 });
   });
 
   it('refuses a word that mixes Latin with Cyrillic or Greek with 422, calling nothing and reserving nothing', async () => {
@@ -221,7 +221,7 @@ describe('POST /api/reading refusals', () => {
     for (const [over, code] of [[{ OWD_CAP_CREDITS_DAY: String(TAKE_CREDITS - 1) }, 'budget_day'], [{ OWD_CAP_CREDITS_MONTH: '59' }, 'budget_month']] as const) {
       const h = harness(over);
       expect(await reading(h, wish('Let snow fall.'))).toEqual({ status: 429, body: refusal(code) });
-      expect(await spent(h)).toEqual({ visitorReadings: 0, allReadings: 0, creditsDay: 0, creditsMonth: 0 });
+      expect(await spent(h)).toEqual({ visitorReadings: 0, allReadings: 0, creditsDay: 0, creditsMonth: 0, callsDay: 0 });
       expect(h.arbiter.calls).toHaveLength(0);
     }
     // Exactly enough for one take: the reading is made.
@@ -232,6 +232,15 @@ describe('POST /api/reading refusals', () => {
     const h = harness({ OWD_CAP_READINGS_ALL: '1' });
     await reading(h, wish('Let snow fall.'));
     expect(await reading(h, wish('Let rain fall.'), B)).toEqual({ status: 429, body: refusal('room_day') });
+  });
+
+  it("stops at the room's arbiter calls for the day, even when the readings were given back", async () => {
+    const h = harness({ OWD_CAP_CALLS_DAY: '1' });
+    h.arbiter.script.push(new APIConnectionError({ message: 'down' }));
+    expect((await reading(h, wish('Let snow fall.'))).status).toBe(503);
+    expect((await spent(h)).visitorReadings).toBe(0);
+    expect(await reading(h, wish('Let rain fall.'), B)).toEqual({ status: 429, body: refusal('room_day') });
+    expect(h.arbiter.calls).toHaveLength(1);
   });
 
   it('a new UTC day gives the visitor their readings back', async () => {

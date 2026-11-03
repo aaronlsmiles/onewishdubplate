@@ -2,7 +2,7 @@
 // (wrangler.stage.jsonc, gitignored) is generated under op run; the account id never appears in either. D1 and the Access
 // vars are added by the generator only once their ids exist. Never put real ids or secrets in this file: the
 // salt, the API keys and the banned list are Worker secrets (wrangler secret put), not vars. The OWD_CAP_* vars are the room's
-// ceilings (db.ts); a stage sets its own with OWD_CAP_<NAME>[_STAGING] in the environment (staging can set 1).
+// ceilings (db.ts: readings, credits and arbiter calls); a stage sets its own with OWD_CAP_<NAME>[_STAGING] in the environment (staging can set 1).
 // OWD_ROOM_OPEN is the kill switch: "1" opens the wish path; it is "0" unless OWD_ROOM_OPEN[_STAGING] says 1. MEDIA is the
 // R2 binding to the shared media bucket (the start frame and the visitors' drafts).
 // main is src/worker.ts: the adapter's fetch handler plus the room pass, which the cron runs every 15 minutes.
@@ -61,6 +61,7 @@
     "OWD_CAP_READINGS_ALL": "10",
     "OWD_CAP_CREDITS_DAY": "500",
     "OWD_CAP_CREDITS_MONTH": "2000",
+    "OWD_CAP_CALLS_DAY": "20",
     "OWD_ROOM_OPEN": "0"
   },
   "env": {
@@ -110,6 +111,7 @@
         "OWD_CAP_READINGS_ALL": "10",
         "OWD_CAP_CREDITS_DAY": "500",
         "OWD_CAP_CREDITS_MONTH": "2000",
+        "OWD_CAP_CALLS_DAY": "20",
         "OWD_ROOM_OPEN": "0"
       }
     }

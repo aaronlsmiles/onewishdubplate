@@ -289,6 +289,7 @@ describe('the room bindings', () => {
     ['no audience', { vars: { TEAM_DOMAIN: FIXTURE_IDS.team } }, 'vars.POLICY_AUD is not an Access audience tag'],
     ["production's audience on staging", { vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.production } }, 'vars.POLICY_AUD is not the staging audience'],
     ['a cap that is not a number', { vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, OWD_CAP_CREDITS_DAY: 'lots' } }, 'vars.OWD_CAP_CREDITS_DAY is not a whole number'],
+    ['a calls cap that is not a number', { vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, OWD_CAP_CALLS_DAY: '2.5' } }, 'vars.OWD_CAP_CALLS_DAY is not a whole number'],
     ['the test keys', { vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, LOCAL_ACCESS_JWKS: '{}' } }, 'vars carry the local test keys'],
     ['no R2 binding', { r2_buckets: [] }, 'the Worker needs exactly one R2 binding, MEDIA to stilldrawn-media'],
     ['another bucket', { r2_buckets: [{ binding: 'MEDIA', bucket_name: 'other-bucket' }] }, 'the Worker needs exactly one R2 binding, MEDIA to stilldrawn-media'],

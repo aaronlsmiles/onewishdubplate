@@ -11,11 +11,12 @@ export interface RoomEnv {
   OWD_EMAIL_SALT?: unknown;
   /** The room's D1 binding. */
   DB?: D1Like;
-  /** Caps, as strings in the Worker's vars (db.ts capsFromEnv reads them): readings per visitor and in all, credits a day and a month. */
+  /** Caps, as strings in the Worker's vars (db.ts capsFromEnv reads them): readings per visitor and in all, credits a day and a month, arbiter calls a day. */
   OWD_CAP_READINGS_VISITOR?: unknown;
   OWD_CAP_READINGS_ALL?: unknown;
   OWD_CAP_CREDITS_DAY?: unknown;
   OWD_CAP_CREDITS_MONTH?: unknown;
+  OWD_CAP_CALLS_DAY?: unknown;
   /** The kill switch (a var): the wish path runs only when it is "1". */
   OWD_ROOM_OPEN?: unknown;
   /** The R2 binding for the start frame and the visitors' drafts (bucket stilldrawn-media). */
