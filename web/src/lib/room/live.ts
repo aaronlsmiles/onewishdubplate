@@ -1,0 +1,27 @@
+// The wish path's real deps: the Worker's env, its clock, the canonical world, the bundled laws and the two clients.
+// The api routes import this; unit tests never do (runtime.ts imports cloudflare:workers), they build their own deps.
+import { world } from '../world';
+import { arbiterFor, LAWS } from './arbiter';
+import { roomEnv } from './runtime';
+import { runwayFor } from './runway';
+import type { FixedLength } from './store';
+import type { WishDeps } from './wish';
+
+/** workerd's stream of a declared length, which R2's put needs for a body whose size it can't see. */
+declare const FixedLengthStream: new (length: number) => TransformStream<Uint8Array, Uint8Array>;
+
+const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+
+export function liveDeps(): WishDeps {
+  return {
+    env: roomEnv,
+    now: Date.now,
+    world,
+    laws: LAWS,
+    arbiter: (env) => arbiterFor(env),
+    runway: (env) => runwayFor(env),
+    fetch: (input, init) => fetch(input, init),
+    fixedLength: ((length) => new FixedLengthStream(length)) satisfies FixedLength,
+    randomHex: () => hex(crypto.getRandomValues(new Uint8Array(16))),
+  };
+}

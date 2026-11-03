@@ -61,6 +61,14 @@ export const LANE_STATUSES: readonly Status[] = ['taken', 'rendering', 'done', '
 export type Lane = 'wished' | 'billed';
 export const LANES: readonly Lane[] = ['wished', 'billed'];
 
+/** A lane's draft, as <lane>_status holds it (D3). Null until the take's create answers. `pending` and `running` follow
+ *  Runway's task; `succeeded` means the clip is in R2; `failed` means no clip will come (a create that made no task, or a
+ *  task that failed). The last two are terminal: nothing resubmits a lane. */
+export const LANE_STATES = ['pending', 'running', 'succeeded', 'failed'] as const;
+export type LaneState = (typeof LANE_STATES)[number];
+export const isLaneState = (v: unknown): v is LaneState => (LANE_STATES as readonly unknown[]).includes(v);
+export const laneTerminal = (v: unknown): boolean => v === 'succeeded' || v === 'failed';
+
 /** A row of visitor_nodes, as the database holds it (snake_case, JSON as text). */
 export interface VisitorRow {
   id: string;
@@ -75,12 +83,12 @@ export interface VisitorRow {
   witnessed_at: string | null;
   branch: string | null;
   wished_task_id: string | null;
-  wished_status: string | null;
+  wished_status: LaneState | null;
   wished_clip_key: string | null;
   wished_credits: number;
   wished_refunded_ms: number | null;
   billed_task_id: string | null;
-  billed_status: string | null;
+  billed_status: LaneState | null;
   billed_clip_key: string | null;
   billed_credits: number;
   billed_refunded_ms: number | null;
@@ -295,6 +303,10 @@ export const getRow = (db: D1Like, id: string): Promise<VisitorRow | null> =>
 /** The row only if it is this visitor's: another's id reads as missing, so the api can answer 404 for both. */
 export const getRowFor = (db: D1Like, id: string, emailHash: string): Promise<VisitorRow | null> =>
   db.prepare('SELECT * FROM visitor_nodes WHERE id = ?1 AND email_hash = ?2').bind(id, emailHash).first<VisitorRow>();
+
+/** This visitor's latest row, or null: what the room page shows them on return (a reading to take, drafts rendering). */
+export const latestRowFor = (db: D1Like, emailHash: string): Promise<VisitorRow | null> =>
+  db.prepare('SELECT * FROM visitor_nodes WHERE email_hash = ?1 ORDER BY seq DESC LIMIT 1').bind(emailHash).first<VisitorRow>();
 
 /** Rows in these statuses, in seq order. */
 export async function rowsWithStatus(db: D1Like, statuses: readonly Status[]): Promise<VisitorRow[]> {

@@ -16,6 +16,15 @@ export interface RoomEnv {
   OWD_CAP_READINGS_ALL?: unknown;
   OWD_CAP_CREDITS_DAY?: unknown;
   OWD_CAP_CREDITS_MONTH?: unknown;
+  /** The kill switch (a var): the wish path runs only when it is "1". */
+  OWD_ROOM_OPEN?: unknown;
+  /** The R2 binding for the start frame and the visitors' drafts (bucket stilldrawn-media). */
+  MEDIA?: unknown;
+  /** Worker secrets, read from the env at run time only (never import.meta.env): the two API keys and the banned list,
+   *  one pattern per line. */
+  ANTHROPIC_API_KEY?: unknown;
+  RUNWAYML_API_SECRET?: unknown;
+  OWD_BANNED?: unknown;
   [k: string]: unknown;
 }
 export interface GateInput {
