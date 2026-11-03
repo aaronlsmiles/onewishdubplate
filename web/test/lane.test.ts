@@ -160,6 +160,13 @@ describe('the promoted wish\'s "Room" branch and the visitors\' lane, both opene
 
 describe('a visitor fork', () => {
   const { world, ids } = room(4, 3);
+  it('keeps every totals line of the narrow column inside the drawing, the deep fork\'s too', () => {
+    const l = layoutTab(world, { orientation: 'column', visitors: ids });
+    const svg = tabSvg(visitorLaneWorld(world, ids), l, { selected: 'n010', tiles: tiles(ids) });
+    const lines = [...svg.matchAll(/<g class="totals"[^>]*><text class="lab" x="([\d.]+)"[^>]*>([^<]*)<\/text>\s*<text class="lab" x="([\d.]+)"[^>]*>([^<]*)</g)];
+    expect(lines.length).toBeGreaterThan(2);
+    for (const m of lines) for (const [x, t] of [[m[1], m[2]], [m[3], m[4]]]) expect(Number(x) + t!.length * G.charW, t).toBeLessThanOrEqual(l.width);
+  });
   it('drops into a lane of its own from the wish it forks at, and stops the price it contradicts', () => {
     const drawn = visitorLaneWorld(world, ids);
     const fork = drawn.branches.find((b) => b.id === 'vb1')!;

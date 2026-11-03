@@ -35,6 +35,8 @@
   .wb-form > .wb-actions { grid-column: 2; grid-row: 1; align-self: end; min-height: 44px; }
   .wb-form > .wb-actions .primary { min-height: 44px; }
   .wb-form > .wb-more { grid-row: 2; }
+  /* The box's status line already says the witness is reading; beside the button the same words would only squeeze the wish's field. */
+  .wb-form .wb-wait { display: none; }
 }
 .wb-consent { max-width: 72ch; }
 .wb-help, .wb-note, .wb-room-note { color: var(--muted); font-size: 12px; max-width: 72ch; }
@@ -48,8 +50,10 @@ button.primary:disabled { background: var(--raised); color: var(--muted); }
 .wb-read, .wb-progress { margin-top: var(--gap); max-width: 760px; }
 /* A block the box shows (the unfolded fields, the reading, the progress) fades in rather than teleports: opacity only, so nothing is laid out twice.
    Reduced motion: base.css sets every transition to 0 s, so they simply appear. */
-.wb-more, .wb-read, .wb-progress { transition: opacity var(--fast) var(--ease-out); }
+.wb-more, .wb-read, .wb-progress { transition: opacity var(--fast) var(--ease-out), transform var(--fast) var(--ease-out); }
 @starting-style { .wb-more, .wb-read, .wb-progress { opacity: 0; } }
+/* The reading's arrival is the box's one event: it also rises 4 px. */
+@starting-style { .wb-read { transform: translateY(4px); } }
 .wb-read h3, .wb-progress h3 { font-size: 14px; font-weight: 600; }
 .wb-read h3:focus, .wb-progress h3:focus { outline-offset: 4px; }
 .wb-read .reading-text { margin-top: 4px; }

@@ -550,9 +550,13 @@ export function tabSvg(world: World, layout: TabLayout, opts: TabMarkup): string
       parts.push(`</g>`);
     } else {
       const y = l.totalsAt.y + 14;
+      const first = `${l.depth === 0 ? 'Trunk' : branchLabel(world, l.branch)}: ${figure(items[0]![0])} ${items[0]![1]} · ${figure(items[1]![0])} standing`;
+      const second = `${figure(items[2]![0])} charge-wishes · ${figure(items[3]![0])} credits`;
+      // A deep lane's indent can carry its totals past the drawing's edge: they move left just as far as they must to fit (never past the left edge).
+      const tx = Math.max(0, Math.min(l.totalsAt.x, layout.width - Math.ceil(Math.max(first.length, second.length) * G.charW) - 2));
       parts.push(
-        `<g class="totals" data-lane="${l.branch}"><text class="lab" x="${l.totalsAt.x}" y="${y}">${esc(l.depth === 0 ? 'Trunk' : branchLabel(world, l.branch))}: ${figure(items[0]![0])} ${items[0]![1]} · ${figure(items[1]![0])} standing</text>`,
-        `<text class="lab" x="${l.totalsAt.x}" y="${y + 14}">${figure(items[2]![0])} charge-wishes · ${figure(items[3]![0])} credits</text></g>`,
+        `<g class="totals" data-lane="${l.branch}"><text class="lab" x="${tx}" y="${y}">${esc(first)}</text>`,
+        `<text class="lab" x="${tx}" y="${y + 14}">${esc(second)}</text></g>`,
       );
     }
   }
