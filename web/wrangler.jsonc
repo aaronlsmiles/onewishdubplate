@@ -1,4 +1,5 @@
-// Config for the replay page's Worker. No routes, domains, secrets or D1/R2 bindings yet: they come in Phase 6.
+// Config for the local and static build. No routes, domains, secrets or D1/R2 bindings: a stage build uses the generated
+// wrangler.stage.jsonc (tools/gen-wrangler.ts, kept equal to wrangler.example.jsonc).
 // Astro's Cloudflare adapter provisions a SESSION KV namespace and an IMAGES binding by default; astro.config.mjs turns both off.
 {
   "main": "@astrojs/cloudflare/entrypoints/server",
@@ -8,5 +9,5 @@
   "name": "onewishdubplate",
   "workers_dev": false,
   "preview_urls": false,
-  "assets": { "binding": "ASSETS", "directory": "./dist/client", "not_found_handling": "404-page" }
+  "assets": { "binding": "ASSETS", "directory": "./dist/client", "not_found_handling": "404-page", "run_worker_first": ["/room", "/room/*", "/api/*"] }
 }

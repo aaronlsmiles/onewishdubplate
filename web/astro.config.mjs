@@ -10,7 +10,8 @@ const worst = process.env.OWD_WORST === '1';
 export default defineConfig({
   // The adapter's Vite plugin refuses to start under Vitest (getViteConfig), so tests run without it.
   // No Astro sessions and no runtime image service, so the default SESSION KV and IMAGES bindings are switched off.
-  adapter: process.env.VITEST || worst ? undefined : cloudflare({ imageService: 'passthrough' }),
+  // A stage build (tools/stage.sh) points the adapter at the generated wrangler.stage.jsonc through OWD_WRANGLER_CONFIG.
+  adapter: process.env.VITEST || worst ? undefined : cloudflare({ imageService: 'passthrough', ...(process.env.OWD_WRANGLER_CONFIG ? { configPath: process.env.OWD_WRANGLER_CONFIG } : {}) }),
   session: { driver: 'null' },
   ...(worst && {
     outDir: './dist-worst',

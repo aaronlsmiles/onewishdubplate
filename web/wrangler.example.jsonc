@@ -1,0 +1,81 @@
+// Committed template, kept equal to tools/gen-wrangler.ts by tools/gen-wrangler.test.ts. The real stage config
+// (wrangler.stage.jsonc, gitignored) is generated under op run; the account id never appears in either. D1 and the Access
+// vars are added by the generator only once their ids exist. Never put real ids or secrets in this file: the
+// salt, the API keys and the banned list are Worker secrets (wrangler secret put), not vars.
+{
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-10-16",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "observability": {
+    "enabled": true
+  },
+  "name": "onewishdubplate",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "onewishdubplate.studionephele.com",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist/client",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/room",
+      "/room/*",
+      "/api/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "onewishdubplate-room",
+      "database_id": "<D1_DATABASE_ID>",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "TEAM_DOMAIN": "<TEAM_DOMAIN>",
+    "POLICY_AUD": "<POLICY_AUD>"
+  },
+  "env": {
+    "staging": {
+      "name": "onewishdubplate-staging",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [
+        {
+          "pattern": "staging-onewishdubplate.studionephele.com",
+          "custom_domain": true
+        }
+      ],
+      "assets": {
+        "binding": "ASSETS",
+        "directory": "./dist/client",
+        "not_found_handling": "404-page",
+        "run_worker_first": [
+          "/room",
+          "/room/*",
+          "/api/*"
+        ]
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "onewishdubplate-room-staging",
+          "database_id": "<D1_DATABASE_ID_STAGING>",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "vars": {
+        "TEAM_DOMAIN": "<TEAM_DOMAIN>",
+        "POLICY_AUD": "<POLICY_AUD_STAGING>"
+      }
+    }
+  }
+}

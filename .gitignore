@@ -27,5 +27,6 @@ web/.astro
 web/shots
 !web/wrangler.jsonc
 web/.wrangler
+web/wrangler.stage.jsonc
 web/test-results
 web/playwright-report

@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { idsFromEnv, normTeamDomain, renderConfig, ROOM_PATHS } from './gen-wrangler.ts';
+
+const PLACEHOLDERS = {
+  production: { d1Id: '<D1_DATABASE_ID>', teamDomain: '<TEAM_DOMAIN>', policyAud: '<POLICY_AUD>' },
+  staging: { d1Id: '<D1_DATABASE_ID_STAGING>', teamDomain: '<TEAM_DOMAIN>', policyAud: '<POLICY_AUD_STAGING>' },
+};
+
+describe('renderConfig', () => {
+  it('matches the committed template when given its placeholders', () => {
+    const text = readFileSync(new URL('../wrangler.example.jsonc', import.meta.url), 'utf8');
+    const example = JSON.parse(text.split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n'));
+    expect(renderConfig(PLACEHOLDERS)).toEqual(example);
+  });
+  it('turns workers.dev and preview URLs off in every environment', () => {
+    const c = renderConfig({ production: {}, staging: {} });
+    for (const e of [c, c.env.staging]) expect([e.workers_dev, e.preview_urls]).toEqual([false, false]);
+  });
+  it('sends the room page and the api to the Worker first in every environment', () => {
+    const c = renderConfig({ production: {}, staging: {} });
+    expect(ROOM_PATHS).toEqual(['/room', '/room/*', '/api/*']);
+    for (const e of [c, c.env.staging]) expect(e.assets.run_worker_first).toEqual(ROOM_PATHS);
+  });
+  it('routes each stage to its own host only', () => {
+    const c = renderConfig({ production: {}, staging: {} });
+    expect(c.routes).toEqual([{ pattern: 'onewishdubplate.studionephele.com', custom_domain: true }]);
+    expect(c.env.staging.routes).toEqual([{ pattern: 'staging-onewishdubplate.studionephele.com', custom_domain: true }]);
+    expect([c.name, c.env.staging.name]).toEqual(['onewishdubplate', 'onewishdubplate-staging']);
+  });
+  it('leaves D1 and the Access vars out until their ids exist', () => {
+    const c = renderConfig({ production: {}, staging: {} });
+    for (const e of [c, c.env.staging]) {
+      expect(e).not.toHaveProperty('d1_databases');
+      expect(e).not.toHaveProperty('vars');
+    }
+  });
+  it('never writes an account id', () => {
+    expect(JSON.stringify(renderConfig(PLACEHOLDERS))).not.toMatch(/account_id/);
+  });
+});
+
+describe('the team domain', () => {
+  it.each([
+    ['fixture', 'fixture.cloudflareaccess.com'],
+    ['Fixture', 'fixture.cloudflareaccess.com'],
+    ['fixture.cloudflareaccess.com', 'fixture.cloudflareaccess.com'],
+    ['https://Fixture.CloudflareAccess.com/', 'fixture.cloudflareaccess.com'],
+    ['  https://fixture/cdn-cgi/x ', 'fixture.cloudflareaccess.com'],
+  ])('normalises %j to %s', (input, want) => {
+    expect(normTeamDomain(input)).toBe(want);
+  });
+  it.each([undefined, '', '   ', 'https://'])('has nothing to normalise in %j', (v) => {
+    expect(normTeamDomain(v)).toBeUndefined();
+  });
+  it('idsFromEnv trims and lowercases both audiences, as the Worker and check-stage read them', () => {
+    const ids = idsFromEnv({ OWD_POLICY_AUD: ` ${'B'.repeat(64)}\n`, OWD_POLICY_AUD_STAGING: '\t' + 'C'.repeat(64) });
+    expect([ids.production.policyAud, ids.staging.policyAud]).toEqual(['b'.repeat(64), 'c'.repeat(64)]);
+  });
+  it('idsFromEnv trims both D1 ids, and a blank one is none (no d1_databases block)', () => {
+    const prod = '11111111-2222-4333-8444-555555555555';
+    const stag = '66666666-7777-4888-8999-aaaaaaaaaaaa';
+    const ids = idsFromEnv({ OWD_D1_ID: ` ${prod}\n`, OWD_D1_ID_STAGING: `\t${stag} ` });
+    expect([ids.production.d1Id, ids.staging.d1Id]).toEqual([prod, stag]);
+    const blank = idsFromEnv({ OWD_D1_ID: '  ', OWD_D1_ID_STAGING: stag });
+    expect(blank.production.d1Id).toBeUndefined();
+    const cfg = renderConfig(blank) as Record<string, unknown> & { env: { staging: { d1_databases: { database_id: string }[] } } };
+    expect('d1_databases' in cfg).toBe(false);
+    expect(cfg.env.staging.d1_databases[0].database_id).toBe(stag);
+  });
+  it('idsFromEnv treats a blank audience as none, so no vars block is written for that stage', () => {
+    const ids = idsFromEnv({ OWD_TEAM_DOMAIN: 'fixture', OWD_POLICY_AUD: '  ', OWD_POLICY_AUD_STAGING: 'c'.repeat(64) });
+    expect(ids.production.policyAud).toBeUndefined();
+    const cfg = renderConfig(ids) as Record<string, unknown> & { env: { staging: Record<string, unknown> } };
+    expect('vars' in cfg).toBe(false);
+    expect(cfg.env.staging.vars).toEqual({ TEAM_DOMAIN: 'fixture.cloudflareaccess.com', POLICY_AUD: 'c'.repeat(64) });
+  });
+  it('is applied to both stages by idsFromEnv', () => {
+    const ids = idsFromEnv({ OWD_TEAM_DOMAIN: 'https://Fixture' });
+    expect([ids.production.teamDomain, ids.staging.teamDomain]).toEqual(['fixture.cloudflareaccess.com', 'fixture.cloudflareaccess.com']);
+  });
+});
