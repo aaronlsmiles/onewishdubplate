@@ -1,0 +1,162 @@
+[
+  {
+    "key": "onewishdubplate/v1/clips/n001-billed-final-0.mp4",
+    "bytes": 6997444,
+    "sha256": "7d43015b19362f684e6cc4d34e7f2046c372a3ab649384571e16b3bfb142b8ad",
+    "node": "n001",
+    "lane": "billed",
+    "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n001-wished-final-0.mp4",
+    "bytes": 6818390,
+    "sha256": "4ad6f9ff887d7d93a0507972be2200cb62748faaafb7628688f37ce46a9fd49d",
+    "node": "n001",
+    "lane": "wished",
+    "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n002-billed-final-0.mp4",
+    "bytes": 8816488,
+    "sha256": "17a6f921e79e6e3fa6fb6426a20092895ce63b4709faf9c33d810dbf27af6caf",
+    "node": "n002",
+    "lane": "billed",
+    "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n002-wished-final-0.mp4",
+    "bytes": 5117742,
+    "sha256": "7e051f2a5a70fcdf91451a7db623a5fdb1652eab2cfddc7be967d0dff79e62bf",
+    "node": "n002",
+    "lane": "wished",
+    "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n003-billed-final-0.mp4",
+    "bytes": 4434864,
+    "sha256": "2ffdbddb4a30f476c1161950ec2d5f6281b6045b83589e85e212d07bc58ed88d",
+    "node": "n003",
+    "lane": "billed",
+    "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n003-wished-final-0.mp4",
+    "bytes": 5089507,
+    "sha256": "e9f917d9656a34a1b630001bb578ea42e42bc1f86ab109a4dd2ca6b511114d87",
+    "node": "n003",
+    "lane": "wished",
+    "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n004-billed-final-0.mp4",
+    "bytes": 6870611,
+    "sha256": "c96f8274c84c8de6dec0b4af28201775a259f633b1d8fb7af73b79e4ef6f95bc",
+    "node": "n004",
+    "lane": "billed",
+    "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n004-wished-final-0.mp4",
+    "bytes": 5368891,
+    "sha256": "974cb4b01de7938ad45cc1c6a1af122cc54799d34bf894215defd2e6b252f3e0",
+    "node": "n004",
+    "lane": "wished",
+    "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n005-billed-final-0.mp4",
+    "bytes": 4827240,
+    "sha256": "4eea5b0002a6299edb622f7e1a66ecab4bcb759c446f54218e58111cc43ce82b",
+    "node": "n005",
+    "lane": "billed",
+    "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n005-wished-final-0.mp4",
+    "bytes": 5126004,
+    "sha256": "bcb2df8dd5682e171c7b9253ad62b434f81aff13bd4412311d5ecafbfd61ca1e",
+    "node": "n005",
+    "lane": "wished",
+    "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n006-billed-final-1.mp4",
+    "bytes": 5143147,
+    "sha256": "6b3c9121b65621da26b3c69169aaaa58a0c64ac4889aebf82df23e8bb2a76378",
+    "node": "n006",
+    "lane": "billed",
+    "regen": 1
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n006-wished-final-0.mp4",
+    "bytes": 6637787,
+    "sha256": "e072053e4df4ee4903e4c8b649017f0f8f8fde50706c4b87520e4b53e2255bc6",
+    "node": "n006",
+    "lane": "wished",
+    "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n007-billed-final-0.mp4",
+    "bytes": 4608546,
+    "sha256": "cce638bdb64ecee649be96ea1a973edb10d8b413b7c9e9944e13fb289a9ac3e8",
+    "node": "n007",
+    "lane": "billed",
+    "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n007-wished-final-0.mp4",
+    "bytes": 6071877,
+    "sha256": "11a9cb99bf2d3ef08aeb674ed215660e7772a4bd1459bb7c2706b6c60f154f45",
+    "node": "n007",
+    "lane": "wished",
+    "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n008-billed-final-0.mp4",
+    "bytes": 3714115,
+    "sha256": "3c3081904a35d4705a7a71901244992faa0fec7e40c9f8cbeb35e752aed647bb",
+    "node": "n008",
+    "lane": "billed",
+    "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n008-wished-final-0.mp4",
+    "bytes": 4145468,
+    "sha256": "c3ce0620f58771ccbcc566765f304ec35bdc1b5b3a0654900ce834832c2148d6",
+    "node": "n008",
+    "lane": "wished",
+    "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n009-billed-final-0.mp4",
+    "bytes": 5968646,
+    "sha256": "bff012f18ce0307011044f1f3660791ae9fbb272bc07f5e03ca83f3404957987",
+    "node": "n009",
+    "lane": "billed",
+    "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n009-wished-final-0.mp4",
+    "bytes": 4766090,
+    "sha256": "8b6e1c04f28094f646ab65b2f59deaf035c9e70ab9a1cbb70d5ecc3786d48913",
+    "node": "n009",
+    "lane": "wished",
+    "regen": 0
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n010-billed-final-1.mp4",
+    "bytes": 3693547,
+    "sha256": "7adda63713bfc4c0387bfe60742074076911a94e72a882d042f302550da63e2f",
+    "node": "n010",
+    "lane": "billed",
+    "regen": 1
+  },
+  {
+    "key": "onewishdubplate/v1/clips/n010-wished-final-0.mp4",
+    "bytes": 2697231,
+    "sha256": "f59ad9a881b2129ccaaea832ab688edf5152102f004453ca92510a745a99fa77",
+    "node": "n010",
+    "lane": "wished",
+    "regen": 0
+  }
+]

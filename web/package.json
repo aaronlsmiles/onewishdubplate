@@ -12,10 +12,12 @@
     "preview": "wrangler dev -c dist/client/wrangler.json",
     "test": "vitest run",
     "check": "astro check",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "world": "node scripts/build-world.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.4.0",
+    "@owd/engine": "*",
     "astro": "7.4.0"
   },
   "devDependencies": {

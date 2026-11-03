@@ -19,5 +19,10 @@
     "@runwayml/sdk": "4.24.0",
     "yaml": "2.9.1",
     "zod": "4.6.7"
+  },
+  "exports": {
+    "./ledger": "./src/ledger.ts",
+    "./graph": "./src/graph.ts",
+    "./schema": "./src/schema.ts"
   }
 }
