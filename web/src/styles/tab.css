@@ -66,3 +66,5 @@
 .tab-svg .tile-mark { fill: var(--text); }
 .tab-svg .node[aria-pressed="true"] .tile { fill: var(--text); }
 .tab-svg .node[aria-pressed="true"] :is(.tile-num, .tile-words, .tile-sub, .tile-mark) { fill: var(--ground); }
+/* Hover on a ready tile that is not selected: its frame is already ink, so it greys instead (hover-capable pointers only). */
+@media (hover: hover) and (pointer: fine) { .tab-svg .node--tile[aria-pressed="false"]:hover .tile:not(.is-pending) { fill: var(--raised); } }

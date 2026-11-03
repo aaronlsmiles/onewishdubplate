@@ -295,7 +295,10 @@ if (root) {
     const drafts = document.getElementById('drafts');
     if (matchMedia('(min-width: 1100px)').matches) {
       drafts?.focus({ preventScroll: true });
-      document.querySelector('[data-tab]')?.scrollIntoView({ block: 'start' });
+      // After the load: the browser's own jump to #drafts comes at load, and this must come after it.
+      const toTab = () => requestAnimationFrame(() => document.querySelector('[data-tab]')?.scrollIntoView({ block: 'start' }));
+      if (document.readyState === 'complete') toTab();
+      else addEventListener('load', toTab, { once: true });
     } else drafts?.focus();
   }
 }

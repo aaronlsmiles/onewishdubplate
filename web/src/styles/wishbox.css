@@ -46,6 +46,10 @@ button.primary:disabled { background: var(--raised); color: var(--muted); }
 @media (max-width: 640px) { .wb-pair { grid-template-columns: 1fr; } }
 
 .wb-read, .wb-progress { margin-top: var(--gap); max-width: 760px; }
+/* A block the box shows (the unfolded fields, the reading, the progress) fades in rather than teleports: opacity only, so nothing is laid out twice.
+   Reduced motion: base.css sets every transition to 0 s, so they simply appear. */
+.wb-more, .wb-read, .wb-progress { transition: opacity var(--fast) var(--ease-out); }
+@starting-style { .wb-more, .wb-read, .wb-progress { opacity: 0; } }
 .wb-read h3, .wb-progress h3 { font-size: 14px; font-weight: 600; }
 .wb-read h3:focus, .wb-progress h3:focus { outline-offset: 4px; }
 .wb-read .reading-text { margin-top: 4px; }
