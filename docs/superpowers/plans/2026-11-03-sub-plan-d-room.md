@@ -262,3 +262,68 @@ D4 runs as two tasks, one after the other: **D4b** (engine: visitor branch ids, 
 - **The canonical branch is found by its name, "Room",** never by an assumed id.
 - **Visitor drafts are unequal:** 2 s wished, 3 s billed. On a visitor node the scrubber spans the longer clip, and the promise holds its last frame after it ends. Otherwise the bill's last second, where a price at 2 s lands, would never show.
 - **Upstream base URLs** (Anthropic, Runway) can be changed only in a `PUBLIC_OWD_STAGE=local` build, and `check-stage` proves the override folded away, as the local JWKS does.
+
+## Review round (3 Nov): spec COMPLIANT WITH FIXES, quality APPROVE WITH FIXES, security SHIP WITH FIXES
+
+The controller's triage. Fixes run as **R1** (backend correctness and security, Opus 5.5 · high), then **R2** (page polish and boundaries, Sonnet 5.5 · high), then one re-review.
+
+**R1: backend**
+1. **The double take at the budget edge** (security M1 and quality 1, reproduced by both reviewers). `moveStatus` takes an explicit `from` set. The early refusal moves only from `read`, the late one only from `taken`. Refund only when the move happened, the stale branch included. Regression test at a credit cap of 60.
+2. **The sweeper never lets an unpaid take into the world** (quality 2). A `taken` row with no credits recorded goes to `failed` and its reading is refunded; with credits, it goes to `rendering`. `postTake` from the take onward catches a failure and does the same.
+3. **Polls work from the claimed row** (quality 3). `claimPoll` returns the row, and polling uses that row. A clip key is written only `WHERE <lane>_clip_key IS NULL` and then read back.
+4. **A rendering deadline.** 30 minutes after `witnessed_at`, any open lane goes `failed` with its credits kept, and the row goes `done`. The island stops polling on terminal states.
+5. **`storeClip`.**
+   - It streams only with a `Content-Length` and no `Content-Encoding`.
+   - Otherwise it buffers into a `Blob` without the copy.
+   - The cap is 16 MiB.
+   - Room clips get `Cache-Control: public, max-age=3600`, not immutable, so a takedown lands within the hour.
+6. **`reserveCredits` reason `row`** refunds the reading and answers a line that says so. The refunded budget lines add "Come back tomorrow." or "Come back next month."
+7. **One bad row never takes the room down.**
+   - `roomPass` contains each row, as `advance` already does.
+   - A row that fails to parse or apply is skipped in the replay and logged by id. It is a bug, and the room keeps working.
+8. **The banned check folds before matching** (security M2), in the engine, used everywhere it checks.
+   - The fold: NFKD, strip `\p{M}`, `\p{Default_Ignorable_Code_Point}` and `\p{Cf}`, then NFKC, then lower-case.
+   - The cleaned wish also drops Default_Ignorable and Cf characters, so stored and shown text never hides one.
+   - A word that mixes Latin with Cyrillic or Greek is refused with a plain line.
+   - Accepted residual: spaced-out letters, since the arbiter's output is checked too.
+9. **A room-wide arbiter-call cap** (security M3). A new migration adds a `calls` counter on `quota_global`. It goes up per reading, is never refunded, and is checked in `reserveReading`. `OWD_CAP_CALLS_DAY` defaults to 20.
+10. **A drafting visitor's clip URLs stay hidden** (security L1) until the row is ready, or unless it is the viewer's own.
+11. **Takedown** (security L2).
+    - A `hidden` status, reachable from `done`, `promoted` and `rendering`, leaves the lane. Aaron's moderation overrides the witness rule, and that is recorded.
+    - `engine room hide <v-id> --stage …` sets it through the API and prints the R2 keys.
+    - A `tools/media.py` command deletes them.
+    - It goes in the runbook in the README.
+12. **Staging writes under `onewishdubplate/room-staging/`** (security L3), by a per-stage var that `check-stage` enforces. Production stays `onewishdubplate/room/`. A separate staging bucket is not needed now.
+13. **The arbiter's user turn quotes `paid_by` and `term`** with `JSON.stringify`, as it already does `text` (security L6).
+14. **An unknown `/api/*` path** gets a gated JSON 404 with the room headers (security L8).
+15. **`mine` is the latest row in `read`, `taken` or `rendering`** (spec 1). `justDone` keeps the unfiltered latest row.
+16. **`/room` reads the room once** (it advances its own row first only when that row is rendering). `open` is worked out from config, without building the API clients.
+17. **`check-stage` fails if `upload_source_maps` is true** (spec 5).
+
+**R2: page and boundaries**
+- **The island.** Screen-reader lines are cleared and set a frame apart. A `room_day` refusal updates the count and disables the form. No focus on the status element at load.
+- **No script.** The refresh link while rendering goes to `/room?w=<id>#drafts`.
+- **Boundaries.**
+  - `cf-api.ts` and the D1 names move to the engine as one module; web imports them, and the copy and its equality test go.
+  - `web/src/lib/facts.ts` uses the engine's `ledgerAt`.
+  - `visitorLaneWorld` runs once.
+  - One visitor-id pattern, one `plainDraft`, one `wishes()`.
+  - Provenance says `v1`, not `v001`.
+  - Stale comments are fixed (`whoami.ts`, `d1-migrate.sh`).
+- **Accepted and recorded, not changed:**
+  - the replay's theme script and CSS are now linked files, a side effect of the room's no-inline setting; behaviour and goldens are unchanged;
+  - a no-script reading that is refused loses its typed text;
+  - no host allowlist on the Runway output fetch: the API is pinned and `global_fetch_strictly_public` is on.
+
+**D5 gains, from the reviews:**
+- Staging caps: readings 1 and 1, credits 60 a day and 60 a month (a 60-credit take needs them), calls 2.
+- Aaron sets a spend limit on the Anthropic workspace for this key, and a Runway credit limit, as backstops (his settings).
+- D5 checks which Workers plan the account is on, read-only. The Free plan's 10 ms CPU may be too tight for `/room`; measure it.
+- `wrangler deploy --dry-run`, remote migrations, and a real-D1 smoke test of the reservation batches (`RETURNING` inside `batch()`).
+- The double-submitted take on staging.
+- `FixedLengthStream`, `waitUntil` and the cron, checked live.
+- Every path spelling and forged-token probe ends at the Access login or a 401 with `private, no-store`.
+- No cache hit on `/room` or `/api/room`; r2.dev access off.
+- Logs keep no email or JWT.
+- With the kill switch at `0`, no upstream call is made.
+- Never two builds in `web/` at once.
