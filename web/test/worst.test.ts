@@ -4,18 +4,30 @@ import { describe, expect, it } from 'vitest';
 import { World } from '@owd/engine/schema';
 import { billView, provenanceRows } from '../src/lib/bill';
 import { G, ROW_MIN_SCALE, layoutTab, tabSvg, textBox } from '../src/lib/timeline';
-import { worstWorld } from './worst/world';
+import { worstIds, worstWorld } from './worst/world';
+import { world as real } from '../src/lib/world';
 import raw from '../src/data/world.json?raw';
 
 const w = worstWorld();
+const ids = worstIds();
 const node = (id: string) => w.nodes.find((n) => n.id === id)!;
 const overlap = (a: ReturnType<typeof textBox>, b: ReturnType<typeof textBox>) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
 
 describe('the worst-case world', () => {
-  it('is a valid world with five forks and ten standing prices on the trunk', () => {
+  it('is a valid world with two forks more than the real one and ten standing prices on the trunk', () => {
     expect(World.safeParse(w).success).toBe(true);
-    expect(w.branches.filter((b) => b.from_node !== null)).toHaveLength(5);
-    expect(billView(w, node('n014')).standing).toHaveLength(10);
+    const forks = (x: typeof w) => x.branches.filter((b) => b.from_node !== null).length;
+    expect(forks(w)).toBe(forks(real) + 2);
+    expect(billView(w, node(ids.last)).standing).toHaveLength(10);
+  });
+
+  it('numbers its own wishes and forks after the real world\'s, so a promotion into the real world never collides with one', () => {
+    // It once took n011 and b4 by hand; the first promotion made both real, and the tab walked b4 -> n011 -> b4 for ever.
+    const own = new Set([...real.nodes.map((n) => n.id), ...real.branches.map((b) => b.id)]);
+    expect(Object.values(ids).filter((id) => own.has(id))).toEqual([]);
+    expect(new Set(w.nodes.map((n) => n.id)).size).toBe(w.nodes.length);
+    expect(new Set(w.branches.map((b) => b.id)).size).toBe(w.branches.length);
+    for (const orientation of ['row', 'column'] as const) expect(layoutTab(w, { orientation }).nodes).toHaveLength(w.nodes.length);
   });
 
   it('refuses a clip with no seed before it can reach the page', () => {
@@ -25,7 +37,7 @@ describe('the worst-case world', () => {
   });
 
   it('gives provenance an empty task id to say "Not recorded" about', () => {
-    expect(provenanceRows(node('n014')).find((r) => r.lane === 'wished')!.taskId).toBe('');
+    expect(provenanceRows(node(ids.last)).find((r) => r.lane === 'wished')!.taskId).toBe('');
   });
 });
 
@@ -42,13 +54,13 @@ describe('the tab on the worst-case world', () => {
 
   it('draws a long trunk at its own size, wider than the box, with a floor on how far it may be scaled', () => {
     expect(row.width).toBeGreaterThan(G.rowWidth);
-    expect(tabSvg(w, row, { selected: 'n014' })).toContain(`style="min-width:${Math.round(row.width * ROW_MIN_SCALE)}px"`);
+    expect(tabSvg(w, row, { selected: ids.last })).toContain(`style="min-width:${Math.round(row.width * ROW_MIN_SCALE)}px"`);
   });
 
   it.each([['row', row], ['column 730', layoutTab(w, { orientation: 'column', width: 730 })]] as const)(
     'keeps a seven-digit credit count inside its totals block (%s)',
     (_n, l) => {
-      const svg = tabSvg(w, l, { selected: 'n014' });
+      const svg = tabSvg(w, l, { selected: ids.last });
       // Every figure is right-aligned at the same x, and the longest one still starts right of the block's left edge.
       const figs = [...svg.matchAll(/<text class="fig" x="([\d.]+)" y="[\d.]+" text-anchor="end">([^<]+)<\/text>/g)].map((m) => ({ x: Number(m[1]), text: m[2]! }));
       expect(figs.some((f) => f.text === '1,183,288')).toBe(true);

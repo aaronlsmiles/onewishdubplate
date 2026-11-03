@@ -133,13 +133,41 @@ export type Branch = z.infer<typeof Branch>;
 export const Genesis = z.object({ panel: z.string(), frame: z.string(), mode: WitnessMode });
 export type Genesis = z.infer<typeof Genesis>;
 
-export const World = z.object({
-  version: z.literal(1),
-  slug: z.literal("onewishdubplate"),
-  genesis: Genesis,
-  branches: z.array(Branch),
-  nodes: z.array(Node),
-});
+/** Ids are keys: one used twice, or a branch that forks (however far back) from a wish on itself, would send every walk
+ *  over the tree round for ever. A world like that is refused here, by name, rather than as a stack overflow later. */
+export const World = z
+  .object({
+    version: z.literal(1),
+    slug: z.literal("onewishdubplate"),
+    genesis: Genesis,
+    branches: z.array(Branch),
+    nodes: z.array(Node),
+  })
+  .superRefine((w, ctx) => {
+    const twice = (kind: string, ids: string[]) => {
+      const seen = new Set<string>();
+      for (const id of ids) {
+        if (seen.has(id)) ctx.addIssue({ code: "custom", message: `${kind} id "${id}" is used twice` });
+        seen.add(id);
+      }
+    };
+    twice("node", w.nodes.map((n) => n.id));
+    twice("branch", w.branches.map((b) => b.id));
+    const branchOfNode = new Map(w.nodes.map((n) => [n.id, n.branch]));
+    const fromOf = new Map(w.branches.map((b) => [b.id, b.from_node]));
+    for (const b of w.branches) {
+      const walked = new Set<string>();
+      for (let at: string | undefined = b.id; at !== undefined; ) {
+        if (walked.has(at)) {
+          ctx.addIssue({ code: "custom", message: `branch "${b.id}" forks from a wish on itself, so its history never ends` });
+          break;
+        }
+        walked.add(at);
+        const from = fromOf.get(at);
+        at = from ? branchOfNode.get(from) : undefined;
+      }
+    }
+  });
 export type World = z.infer<typeof World>;
 
 export const ZERO_TOTALS: Totals = { wishes: 0, standing: 0, charge_wishes: 0, credits: 0 };

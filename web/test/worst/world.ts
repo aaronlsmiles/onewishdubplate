@@ -3,19 +3,21 @@
  * (`src/data/world.json`), for the break-ui harness. It is never in the production build: astro.config.mjs aliases the
  * world to `./world-json.ts` only when OWD_WORST=1 (`npm run dev:worst`, `npm run e2e:worst`).
  *
- * Every value is schema-backed or plausible:
- * - wish text: up to WISH_MAX_CHARS (500), the form's cap; a visitor's run-on wish runs close to it (n001, n014, n016);
- * - price, reading and reasoning text: unbounded in the schema, so an arbiter's long answer (n002, n012);
- * - "taken from" words that are not in the wish (n012), and a one-word wish (n011);
- * - ten standing prices on one branch (the trunk at n014) and five forks (b1-b5; b4 and b5 open at n011 and n012);
- * - credits: unbounded; a clip regenerated 47 times with no logged reason carries 1,180,000 (n013, billed);
- * - a task id that was never recorded (n014, wished: an empty string passes the schema). A missing seed cannot reach the
+ * Every value is schema-backed or plausible (the wishes it adds are named by role in WORST; their ids follow the real
+ * world's, as the engine numbers them, so a wish promoted into the real world never collides with one of them):
+ * - wish text: up to WISH_MAX_CHARS (500), the form's cap; a visitor's run-on wish runs close to it (n001, last, longFork);
+ * - price, reading and reasoning text: unbounded in the schema, so an arbiter's long answer (n002, clock);
+ * - "taken from" words that are not in the wish (clock), and a one-word wish (stay);
+ * - ten standing prices on one branch (the trunk at last) and two more forks than the real world has (at stay and clock);
+ * - credits: unbounded; a clip regenerated 47 times with no logged reason carries 1,180,000 (signal, billed);
+ * - a task id that was never recorded (last, wished: an empty string passes the schema). A missing seed cannot reach the
  *   page: the schema refuses it, and test/worst.test.ts holds that.
  * New wishes reuse n010's clips, so provenance finds their sha256 in MEDIA.md's rows; their thumbnails and posters do not
  * exist, which is a worst case of its own (a frame with no picture).
  */
 import { World, WISH_MAX_CHARS } from '@owd/engine/schema';
 import type { Branch, Node } from '@owd/engine/schema';
+import { worstIdsAfter, type WorstIds } from './ids';
 // `?raw`: the real file, read past the OWD_WORST alias (which matches the plain `.json` specifier only).
 import raw from '../../src/data/world.json?raw';
 
@@ -31,23 +33,37 @@ const LONG_READING =
 const clone = <T>(x: T): T => structuredClone(x);
 
 export function worstWorld(): World {
+  return build();
+}
+
+/** The ids worstWorld() gives its own wishes and forks. */
+export function worstIds(): WorstIds {
+  return worstIdsAfter(World.parse(JSON.parse(raw)));
+}
+
+function build(): World {
   const w = World.parse(JSON.parse(raw));
+  const ids = worstIdsAfter(w);
   const byId = (id: string) => w.nodes.find((n) => n.id === id)!;
   const template = byId('n010');
 
-  const make = (id: string, branch: string, parent: string, order: number, wish: string, contradicts: string | null = null): Node => {
+  const make = (id: string, branch: string, parent: string, wish: string, contradicts: string | null = null): Node => {
     const n = clone(template);
     n.id = id;
     n.branch = branch;
     n.parent = parent;
-    n.order = order;
+    n.order = Math.max(...w.nodes.map((x) => x.order)) + 1;
     n.wish = { text: wish, paid_by: null, term: null };
     n.arbiter.verdict = contradicts ? 'fork' : 'accrete';
     n.arbiter.contradicts = contradicts;
     n.arbiter.debt = { kind: 'standing' };
     n.arbiter.price.text = `The yard pays for ${wish.toLowerCase().replace(/\.$/, '')}: the nearest rails carry it at every later wish.`;
     n.arbiter.price.taken_from = wish.split(' ').slice(0, 2).join(' ');
+    w.nodes.push(n);
     return n;
+  };
+  const fork = (id: string, at: string, first: string): void => {
+    w.branches.push({ id, name: `fork at ${first}`, from_node: at, inherited: ZERO } satisfies Branch);
   };
 
   // The worst text on the wishes the page opens near.
@@ -55,21 +71,19 @@ export function worstWorld(): World {
   byId('n002').arbiter.price.text = LONG_PRICE;
   byId('n002').arbiter.reasoning = `${LONG_READING} ${LONG_READING}`;
 
-  const n011 = make('n011', 'trunk', 'n010', 11, 'Stay.');
-  const n015 = make('n015', 'b4', 'n011', 12, 'Let the birds go quiet again.', 'n005');
-  const n012 = make('n012', 'trunk', 'n011', 13, 'Make the platform clock run backwards.');
-  n012.arbiter.reading = LONG_READING;
-  n012.arbiter.price.text = LONG_PRICE;
-  n012.arbiter.price.taken_from = 'the hands of the station clock'; // not in the wish: the reading says so instead of marking it
-  const n016 = make('n016', 'b5', 'n012', 14, LONG_WISH.slice(0, 480), 'n007');
-  const n013 = make('n013', 'trunk', 'n012', 15, 'Let the signal box light up green for every train.');
-  n013.lanes.billed.final!.credits = 1_180_000;
-  n013.lanes.billed.final!.regen = 47;
-  const n014 = make('n014', 'trunk', 'n013', 16, LONG_WISH.slice(0, 440));
-  n014.lanes.wished.final!.task_id = '';
-
-  w.nodes.push(n011, n015, n012, n016, n013, n014);
-  const fork = (id: string, at: string, first: string): Branch => ({ id, name: `fork at ${first}`, from_node: at, inherited: ZERO });
-  w.branches.push(fork('b4', 'n011', 'n015'), fork('b5', 'n012', 'n016'));
+  make(ids.stay, 'trunk', 'n010', 'Stay.');
+  fork(ids.forkAtStay, ids.stay, ids.birds);
+  make(ids.birds, ids.forkAtStay, ids.stay, 'Let the birds go quiet again.', 'n005');
+  const clock = make(ids.clock, 'trunk', ids.stay, 'Make the platform clock run backwards.');
+  clock.arbiter.reading = LONG_READING;
+  clock.arbiter.price.text = LONG_PRICE;
+  clock.arbiter.price.taken_from = 'the hands of the station clock'; // not in the wish: the reading says so instead of marking it
+  fork(ids.forkAtClock, ids.clock, ids.longFork);
+  make(ids.longFork, ids.forkAtClock, ids.clock, LONG_WISH.slice(0, 480), 'n007');
+  const signal = make(ids.signal, 'trunk', ids.clock, 'Let the signal box light up green for every train.');
+  signal.lanes.billed.final!.credits = 1_180_000;
+  signal.lanes.billed.final!.regen = 47;
+  const last = make(ids.last, 'trunk', ids.signal, LONG_WISH.slice(0, 440));
+  last.lanes.wished.final!.task_id = '';
   return World.parse(w);
 }
