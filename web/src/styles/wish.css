@@ -52,7 +52,7 @@
 .panel .meta { color: var(--muted); margin-top: 4px; }
 .panel .note { color: var(--muted); font-size: 12px; margin-top: 4px; }
 .figures { margin: var(--gap) 0 0; }
-.figures > div { display: flex; justify-content: space-between; gap: var(--gap); padding: 6px 0; border-top: 1px solid var(--rule); }
+.figures > div { display: flex; justify-content: space-between; gap: var(--gap); padding: 4px 0; border-top: 1px solid var(--rule); }
 .figures > div:last-child { border-bottom: 1px solid var(--rule); }
 .figures dt { color: var(--muted); }
 .figures dd { margin: 0; font-weight: 600; text-align: right; }
@@ -60,8 +60,8 @@
 .owing h3 { margin-top: 0; }
 .standing { list-style: none; margin: 8px 0 0; padding: 0; }
 /* One line each: the wish (a control that selects it) then its price, cut with an ellipsis. The full text is in the title and the DOM. */
-.standing li { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--rule); min-height: 32px; }
-.standing .pick { display: flex; gap: 8px; align-items: baseline; flex: 0 1 50%; min-width: 0; min-height: var(--control-h); padding: 0; border: 0; text-align: left; white-space: nowrap; }
+.standing li { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--rule); }
+.standing .pick { display: flex; gap: 8px; align-items: baseline; flex: 0 1 50%; min-width: 0; min-height: 28px; padding: 0; border: 0; text-align: left; white-space: nowrap; }
 .standing .pick:hover { background: transparent; }
 .standing .pick:hover .w { text-decoration: underline; }
 .standing .n { color: var(--muted); flex: none; }
@@ -97,3 +97,4 @@
 @media (max-width: 959px) { .back { display: inline-block; padding: 8px 0; } }
 .provenance th.num, .provenance td.num { text-align: right; padding-right: 20px; }
 @container (max-width: 640px) { .provenance td.num { padding-right: 0; } }
+@media (max-width: 640px) { .standing .pick { min-height: 44px; } }
