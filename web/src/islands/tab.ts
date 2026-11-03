@@ -44,14 +44,18 @@ if (root) {
 
   /** In the sticky pane the drawing scrolls inside itself when it is taller than the room left under the heading (and the plain-words note): keep the selected wish in view there. */
   const draw = root.querySelector<HTMLElement>('[data-tab-draw]') ?? root;
+  // The same for a row tab too long for its card, which scrolls sideways.
   const keepInView = (id: string) => {
-    if (draw.scrollHeight <= draw.clientHeight + 1) return;
+    const tall = draw.scrollHeight > draw.clientHeight + 1, wide = draw.scrollWidth > draw.clientWidth + 1;
+    if (!tall && !wide) return;
     const svg = svgs.find((s) => getComputedStyle(s).display !== 'none');
     const g = svg && nodeIn(svg, id);
     if (!g) return;
     const pane = draw.getBoundingClientRect(), box = g.getBoundingClientRect(), pad = 12;
-    if (box.top < pane.top + pad) draw.scrollTop -= pane.top + pad - box.top;
-    else if (box.bottom > pane.bottom - pad) draw.scrollTop += box.bottom - (pane.bottom - pad);
+    if (tall && box.top < pane.top + pad) draw.scrollTop -= pane.top + pad - box.top;
+    else if (tall && box.bottom > pane.bottom - pad) draw.scrollTop += box.bottom - (pane.bottom - pad);
+    if (wide && box.left < pane.left + pad) draw.scrollLeft -= pane.left + pad - box.left;
+    else if (wide && box.right > pane.right - pad) draw.scrollLeft += box.right - (pane.right - pad);
   };
 
   onSelected((id) => {

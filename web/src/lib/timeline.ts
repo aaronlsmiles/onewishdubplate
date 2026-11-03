@@ -36,6 +36,9 @@ export const G = {
   lineH: 14,
 } as const;
 
+/** The row tab fits its box (1174 at 1440; it narrows a little to 1100), but never below this share of its drawn size: a longer trunk scrolls sideways instead. */
+export const ROW_MIN_SCALE = 0.85;
+
 /** Where the selection loop sits: an ellipse round the thumbnail, never wider than the gap to the text beside it. */
 export const LOOP = { row: { rx: 60, ry: 32 }, column: { rx: 54, ry: 32 } } as const;
 
@@ -380,7 +383,7 @@ export function tabSvg(world: World, layout: TabLayout, opts: TabMarkup): string
   const row = layout.orientation === 'row';
   const parts: string[] = [];
   parts.push(
-    `<svg class="tab-svg tab-svg--${layout.orientation} tab-svg--w${layout.width}" data-orientation="${layout.orientation}" data-first="${layout.trunkFirst}" data-last="${layout.trunkLast}" role="group" aria-label="The tab: each wish on the trunk and its forks, with a line for every price still being paid" viewBox="0 0 ${layout.width} ${layout.height}" width="${layout.width}" height="${layout.height}" xmlns="http://www.w3.org/2000/svg">`,
+    `<svg class="tab-svg tab-svg--${layout.orientation} tab-svg--w${layout.width}"${row ? ` style="min-width:${Math.round(layout.width * ROW_MIN_SCALE)}px"` : ''} data-orientation="${layout.orientation}" data-first="${layout.trunkFirst}" data-last="${layout.trunkLast}" role="group" aria-label="The tab: each wish on the trunk and its forks, with a line for every price still being paid" viewBox="0 0 ${layout.width} ${layout.height}" width="${layout.width}" height="${layout.height}" xmlns="http://www.w3.org/2000/svg">`,
   );
   // Connectors first, so the wishes sit on them.
   for (const c of layout.connectors) parts.push(`<path class="connector" d="${c.d}" data-from="${c.from}" data-to="${c.to}"/>`);

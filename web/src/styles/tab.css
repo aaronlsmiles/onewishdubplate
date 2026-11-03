@@ -11,6 +11,10 @@
 @media (min-width: 641px) and (max-width: 780px) { .tab-svg--w324 { display: none; } .tab-svg--w575 { display: block; } }
 @media (min-width: 781px) and (max-width: 959px) { .tab-svg--w324 { display: none; } .tab-svg--w730 { display: block; } }
 @media (min-width: 1100px) { .tab-svg--w324 { display: none; } .tab-svg--row { display: block; max-width: none; } }
+/* A trunk too long for the row's box (a min-width on the SVG, lib/timeline.ts ROW_MIN_SCALE) scrolls sideways inside the card; 12 px of room keeps the loop round an edge wish unclipped. */
+@media (min-width: 1100px) { .tab > .tab-draw { overflow-x: auto; overflow-y: hidden; margin: -12px; padding: 12px; } }
+/* Its scrollbar is drawn (thin, the control grey), so a drawing cut at the card's edge reads as one that scrolls. */
+.tab > .tab-draw { scrollbar-width: thin; scrollbar-color: var(--control) transparent; }
 
 .tab-svg .price, .tab-svg .tick { fill: none; stroke: var(--text); stroke-width: 2; }
 .tab-svg .tick { stroke: var(--faint); stroke-width: 1.5; }
