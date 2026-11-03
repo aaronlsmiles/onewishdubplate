@@ -59,11 +59,14 @@ if (root) {
     else if (wide && box.right > pane.right - pad) draw.scrollLeft += box.right - (pane.right - pad);
   };
 
-  // The room's row tab is long, with the visitors' lane at its right end: open it scrolled so the end of the trunk and the lane's first wishes are in view, not the left edge.
+  // The room's row tab is long, with the visitors' lane at its bottom right: open it so the lane's first wishes are in view. Only what is out of view moves
+  // (sideways, the first wish lands 40% across, so the lane after it shows too; down, its foot reaches the pane's). The selected wish is then kept in view
+  // (onSelected below runs keepInView, which moves as little as it must), so the opening shows as much of the lane as the selected wish allows.
   const firstVisitor = root.hasAttribute('data-room') ? svgs.find((s) => getComputedStyle(s).display !== 'none')?.querySelector<SVGGElement>('[data-node^="v"]') : null;
-  if (firstVisitor && draw.scrollWidth > draw.clientWidth + 1) {
-    const pane = draw.getBoundingClientRect(), box = firstVisitor.getBoundingClientRect();
-    draw.scrollLeft += box.left - pane.left - pane.width * 0.4;
+  if (firstVisitor) {
+    const pane = draw.getBoundingClientRect(), box = firstVisitor.getBoundingClientRect(), pad = 12;
+    if (box.right > pane.right - pad) draw.scrollLeft += box.left - pane.left - pane.width * 0.4;
+    if (box.bottom > pane.bottom - pad) draw.scrollTop += box.bottom - (pane.bottom - pad);
   }
 
   onSelected((id) => {

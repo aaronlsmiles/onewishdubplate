@@ -11,8 +11,14 @@
 @media (min-width: 641px) and (max-width: 780px) { .tab-svg--w324 { display: none; } .tab-svg--w575 { display: block; } }
 @media (min-width: 781px) and (max-width: 959px) { .tab-svg--w324 { display: none; } .tab-svg--w730 { display: block; } }
 @media (min-width: 1100px) { .tab-svg--w324 { display: none; } .tab-svg--row { display: block; max-width: none; } }
-/* A trunk too long for the row's box (a min-width on the SVG, lib/timeline.ts ROW_MIN_SCALE) scrolls sideways inside the card; 12 px of room keeps the loop round an edge wish unclipped. */
-@media (min-width: 1100px) { .tab > .tab-draw { overflow-x: auto; overflow-y: hidden; margin: -12px; padding: 12px; } }
+/* A trunk too long for the row's box (a min-width on the SVG, lib/timeline.ts ROW_MIN_SCALE) scrolls sideways inside the card; 12 px of room keeps the loop round an edge wish unclipped.
+   The drawing stops at 440 px tall and scrolls inside itself past that, so lanes added below (forks, Room, the visitors) never push the clips off the first screen;
+   islands/tab.ts keeps the selected wish in view. */
+@media (min-width: 1100px) {
+  .tab > .tab-draw { overflow: auto; max-height: 440px; margin: -12px; padding: 12px; overscroll-behavior: contain; }
+  /* In the room the wishbox already sits above the tab, so its drawing stops sooner. */
+  .tab[data-room] > .tab-draw { max-height: 384px; }
+}
 /* Its scrollbar is drawn (thin, the control grey), so a drawing cut at the card's edge reads as one that scrolls. */
 .tab > .tab-draw { scrollbar-width: thin; scrollbar-color: var(--control) transparent; }
 
@@ -47,12 +53,16 @@
 /* The room's row tab carries its size in its own width and height (it is drawn at a fixed scale, and a longer drawing scrolls in its card), so it needs no inline style. */
 .tab-svg--fixed { width: auto; height: auto; }
 
-/* A visitor's wish is an ink tile with its number, not a thumbnail: its first frame is n010's, so a picture would repeat. A pending tile (its drafts still rendering) is a dashed outline. */
-.tab-svg .tile { fill: var(--text); }
+/* A visitor's wish is an ink-outlined tile with its number (and, in the row, its first words), not a thumbnail: its first frame is n010's, so a picture would
+   repeat. It fills with ink only while selected. A pending tile (its drafts still rendering) is a dashed outline on the raised grey. */
+.tab-svg .tile { fill: var(--surface); }
+.tab-svg .node--tile .frame { stroke: var(--text); stroke-width: 1.5; }
 .tab-svg .tile.is-pending { fill: var(--raised); }
-.tab-svg .tile.is-pending + .frame { stroke-dasharray: 4 3; }
-.tab-svg .tile-num { fill: var(--ground); font-size: 18px; font-weight: 600; }
-.tab-svg .tile-sub { fill: var(--ground); font-size: 12px; }
-.tab-svg .tile.is-pending ~ .tile-num { fill: var(--text); }
-.tab-svg .tile.is-pending ~ .tile-sub { fill: var(--muted); }
-.tab-svg .tile-mark { fill: var(--ground); }
+.tab-svg .tile.is-pending + .frame { stroke: var(--control); stroke-dasharray: 4 3; }
+.tab-svg .tile-num { fill: var(--text); font-size: 18px; font-weight: 600; }
+.tab-svg .tile-num--top { font-size: 14px; }
+.tab-svg .tile-words { fill: var(--muted); font-size: 11px; }
+.tab-svg .tile-sub { fill: var(--muted); font-size: 12px; }
+.tab-svg .tile-mark { fill: var(--text); }
+.tab-svg .node[aria-pressed="true"] .tile { fill: var(--text); }
+.tab-svg .node[aria-pressed="true"] :is(.tile-num, .tile-words, .tile-sub, .tile-mark) { fill: var(--ground); }

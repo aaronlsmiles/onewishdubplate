@@ -21,5 +21,8 @@ document.addEventListener('owd:selected', (e) => {
 // Any control that names a wish (the standing prices in the bill) selects it.
 document.addEventListener('click', (e) => {
   const el = (e.target as Element).closest<HTMLElement>('[data-select]');
-  if (el) requestSelect(el.dataset.select!, originOfClick(e));
+  if (!el) return;
+  // A link that names a wish (the room's "See the newest") is a plain link without script; with it, the page selects in place.
+  if (el instanceof HTMLAnchorElement) e.preventDefault();
+  requestSelect(el.dataset.select!, originOfClick(e));
 });

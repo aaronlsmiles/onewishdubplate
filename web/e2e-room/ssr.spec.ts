@@ -12,7 +12,9 @@ for (const [room, n] of COUNTS) {
     const res = await page.goto(url(room));
     expect(res!.status()).toBe(200);
     await expect(tiles(page)).toHaveCount(n);
-    await expect(page.locator('[data-lane-line]')).toHaveText(n === 0 ? 'No visitor has made a wish yet.' : `${n} ${n === 1 ? 'wish' : 'wishes'} from visitors so far, drawn on the lane beneath the trunk.`);
+    // With wishes, the line links to the newest whose drafts are ready (the twelve room's v12 is still drafting).
+    const newest = { 1: 'v1', 3: 'v3', 12: 'v11' } as Record<number, string>;
+    await expect(page.locator('[data-lane-line]')).toHaveText(n === 0 ? 'No visitor has made a wish yet.' : `${n} ${n === 1 ? 'wish' : 'wishes'} from visitors so far, drawn on the lane beneath the trunk. See the newest, ${newest[n]}`);
     if (n === 0) await expect(page.locator('[data-lane-empty]')).toBeVisible();
     else await expect(page.locator('[data-lane-empty]')).toHaveCount(0);
     expect(await selectedId(page)).toBe('n010');
@@ -186,4 +188,37 @@ test('a request with no Access token is turned away, and a forged token too', as
   const forged = await playwright.request.newContext({ extraHTTPHeaders: { 'cf-access-jwt-assertion': 'eyJhbGciOiJSUzI1NiJ9.e30.AAAA' } });
   expect((await forged.get(url('one'))).status()).toBe(401);
   expect(res.headers()['content-security-policy']).toContain("script-src 'self'");
+});
+
+test('the row tab stops growing: the clips stay near the first screen and the selected wish is always in view (decision 3, Phase 7)', async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith('desktop'), 'the row tab and its cap are for 1100 px and up');
+  // The twelve room: the real world's five lanes, the visitors' lane and its forks.
+  const inPane = async (id: string) => {
+    const pane = (await page.locator('[data-tab-draw]').boundingBox())!;
+    const box = (await tab(page).locator(`[data-node="${id}"] .frame`).boundingBox())!;
+    expect(box.y, `${id} top`).toBeGreaterThanOrEqual(pane.y - 1);
+    expect(box.y + box.height, `${id} bottom`).toBeLessThanOrEqual(pane.y + pane.height + 1);
+    expect(box.x, `${id} left`).toBeGreaterThanOrEqual(pane.x - 1);
+    expect(box.x + box.width, `${id} right`).toBeLessThanOrEqual(pane.x + pane.width + 1);
+  };
+  for (const w of ['', '?w=v010', '?w=v012', '?w=n001', '?w=n011']) {
+    await page.goto(url('twelve') + w);
+    const draw = page.locator('[data-tab-draw]');
+    expect(await draw.evaluate((e) => e.scrollHeight > e.clientHeight), 'the drawing scrolls inside itself').toBe(true);
+    expect((await draw.boundingBox())!.height).toBeLessThanOrEqual(384 + 1);
+    expect((await page.locator('[data-player]').boundingBox())!.y, `player top ${w}`).toBeLessThan(800);
+    await inPane((await selectedId(page))!);
+  }
+  // The summary line's link selects the lane's newest ready wish in place, and the tab brings it into view.
+  await page.goto(url('twelve'));
+  const newest = page.locator('[data-lane-line] a[data-select]');
+  await expect(newest).toHaveText('See the newest, v11');
+  await newest.click();
+  expect(await selectedId(page)).toBe('v011');
+  expect(new URL(page.url()).searchParams.get('w')).toBe('v011');
+  await inPane('v011');
+  // Keys walk the lane and the pane follows.
+  await tab(page).locator('[aria-pressed="true"]').focus();
+  await page.keyboard.press('Home'); await page.keyboard.press('Enter');
+  await inPane('n001');
 });

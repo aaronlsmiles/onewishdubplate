@@ -103,7 +103,7 @@ describe('the fixture tab', () => {
 });
 
 describe('a kept branch is named for what it is, not called a fork (decision 1, Phase 7)', () => {
-  const totalsHeads = (svg: string) => [...svg.matchAll(/<g class="totals" data-lane="([^"]+)">\s*<text class="(?:cap|lab)"[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]]);
+  const totalsHeads = (svg: string) => [...svg.matchAll(/<g class="totals" data-lane="([^"]+)">\s*<text class="(?:cap|lab)"[^>]*>([^<]*)</g)].map((m) => [m[1]!, m[2]!] as const);
   it('the real world: Room says where its wishes came from and heads its totals "Room"; the real forks keep "This fork"', () => {
     const room = real.branches.find((b) => b.name === 'Room')!;
     expect(isKeptBranch(real, room.id)).toBe(true);

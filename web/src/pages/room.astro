@@ -21,6 +21,7 @@ import { world } from '../lib/world';
 import { liveDeps, waitUntilOf } from '../lib/room/live';
 import { handleForm } from '../lib/room/form';
 import { roomPage } from '../lib/room/page';
+import { vlabel } from '../lib/label';
 import { advanceOwn, roomData } from '../lib/room/wish';
 
 export const prerender = false;
@@ -44,6 +45,8 @@ const room = roomPage(data, viewer, world, Astro.url.search);
 const firstFork = [...world.nodes].sort((a, b) => a.order - b.order).find((n) => isForkFirst(world, n))?.id ?? '';
 const chain = history(world, trunkOf(world).id).map((n) => n.id).join(',');
 const lane = room.ids.length;
+// The lane's newest wish whose drafts are ready: the summary line links to it, so the lane is one step away even when the tab opens on n010.
+const newest = [...room.ids].reverse().find((id) => !room.tiles.get(id)?.pending);
 ---
 <Base>
   <header class="bar">
@@ -69,7 +72,7 @@ const lane = room.ids.length;
       <div class="title-text">
         <h1>The room</h1>
         <p class="finding" data-slot="finding">{finding(world)}</p>
-        <p class="lane-line" data-lane-line>{lane === 0 ? 'No visitor has made a wish yet.' : `${lane} ${wishes(lane)} from visitors so far, drawn on the lane beneath the trunk.`}</p>
+        <p class="lane-line" data-lane-line>{lane === 0 ? 'No visitor has made a wish yet.' : `${lane} ${wishes(lane)} from visitors so far, drawn on the lane beneath the trunk.`}{newest && <> <a href={`/room?w=${newest}`} data-select={newest}>See the newest, {vlabel(newest)}</a></>}</p>
         <div class="invite" data-slot="invite"><PlainWords part="invite" fork={firstFork} /></div>
       </div>
       <button type="button" class="primary" data-chain data-chain-ids={chain} hidden>Play the chain</button>

@@ -451,12 +451,17 @@ export interface TabMarkup {
 }
 
 /** The tab as SVG markup. Selection is a state of the markup (aria-pressed, the loop, the gold line); the page script moves it. */
+/** Characters of a visitor's words a row tile holds per line (11 px Geist in the tile's 96 px, less its margins). */
+const TILE_CHARS = 14;
+const TAB_LABEL = 'The tab: each wish on the trunk and its forks, with a line for every price still being paid';
+const TAB_LABEL_ROOM = `${TAB_LABEL}, and the visitors’ wishes on their own lane after n010`;
+
 export function tabSvg(world: World, layout: TabLayout, opts: TabMarkup): string {
   const byId = new Map(world.nodes.map((n) => [n.id, n]));
   const row = layout.orientation === 'row';
   const parts: string[] = [];
   parts.push(
-    `<svg class="tab-svg tab-svg--${layout.orientation} tab-svg--w${layout.width}${row && opts.fixedScale ? ' tab-svg--fixed' : ''}"${row && !opts.fixedScale ? ` style="min-width:${Math.round(layout.width * ROW_MIN_SCALE)}px"` : ''} data-orientation="${layout.orientation}" data-first="${layout.trunkFirst}" data-last="${layout.trunkLast}" role="group" aria-label="The tab: each wish on the trunk and its forks, with a line for every price still being paid" viewBox="0 0 ${layout.width} ${layout.height}" width="${row && opts.fixedScale ? Math.round(layout.width * fixedScale(layout.width)) : layout.width}" height="${row && opts.fixedScale ? Math.round(layout.height * fixedScale(layout.width)) : layout.height}" xmlns="http://www.w3.org/2000/svg">`,
+    `<svg class="tab-svg tab-svg--${layout.orientation} tab-svg--w${layout.width}${row && opts.fixedScale ? ' tab-svg--fixed' : ''}"${row && !opts.fixedScale ? ` style="min-width:${Math.round(layout.width * ROW_MIN_SCALE)}px"` : ''} data-orientation="${layout.orientation}" data-first="${layout.trunkFirst}" data-last="${layout.trunkLast}" role="group" aria-label="${opts.tiles?.size ? TAB_LABEL_ROOM : TAB_LABEL}" viewBox="0 0 ${layout.width} ${layout.height}" width="${row && opts.fixedScale ? Math.round(layout.width * fixedScale(layout.width)) : layout.width}" height="${row && opts.fixedScale ? Math.round(layout.height * fixedScale(layout.width)) : layout.height}" xmlns="http://www.w3.org/2000/svg">`,
   );
   // Connectors first, so the wishes sit on them.
   for (const c of layout.connectors) parts.push(`<path class="connector" d="${c.d}" data-from="${c.from}" data-to="${c.to}"/>`);
@@ -496,13 +501,18 @@ export function tabSvg(world: World, layout: TabLayout, opts: TabMarkup): string
         : `<rect class="hit" x="${p.x - 6}" y="${p.y - 3}" width="${hitRight(layout) - p.x + 6}" height="${G.rowH - 2}"/>`,
     );
     if (tile) {
-      // The tile: an ink block with the wish's number, and a line under it for a promoted wish (a small mark and the node it became) or a pending one.
+      // The tile: an ink outline with the wish's number (filled in ink only while selected), and a line under it for a promoted wish (a small mark and
+      // the node it became) or a pending one. In the row, a ready wish also carries its first words, as the column sets them beside it.
       const sub = tile.pending ? 'drafting' : tile.promotedAs ? `as ${tile.promotedAs}` : '';
+      const words = row && !sub ? wrap(n.wish.text, TILE_CHARS, 2) : [];
       parts.push(
         `<rect class="tile${tile.pending ? ' is-pending' : ''}" x="${p.x}" y="${p.y}" width="${w}" height="${h}"/>`,
         `<rect class="frame" x="${p.x + 0.5}" y="${p.y + 0.5}" width="${w - 1}" height="${h - 1}"/>`,
-        `<text class="tile-num" x="${p.x + w / 2}" y="${p.y + (sub ? 27 : 33)}" text-anchor="middle">${esc(tile.label)}</text>`,
+        words.length
+          ? `<text class="tile-num tile-num--top" x="${p.x + 7}" y="${p.y + 17}">${esc(tile.label)}</text>`
+          : `<text class="tile-num" x="${p.x + w / 2}" y="${p.y + (sub ? 27 : 33)}" text-anchor="middle">${esc(tile.label)}</text>`,
       );
+      words.forEach((line, i) => parts.push(`<text class="tile-words" x="${p.x + 7}" y="${p.y + 32 + i * 13}">${esc(line)}</text>`));
       if (sub) parts.push(`<text class="tile-sub" x="${p.x + w / 2}" y="${p.y + 44}" text-anchor="middle">${esc(sub)}</text>`);
       if (tile.promotedAs) parts.push(`<path class="tile-mark" d="M${p.x + w - 16} ${p.y + 4}h12v12z"/>`);
     } else {

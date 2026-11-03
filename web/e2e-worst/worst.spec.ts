@@ -85,3 +85,16 @@ test('"taken from" words that are not in the wish are quoted beside it instead o
   await expect(taken.locator('mark')).toHaveCount(0);
   await expect(taken).toContainText('the words taken: “the hands of the station clock”');
 });
+
+test('six lanes: the drawing stops at 440 px and scrolls inside itself, the player stays under 800 px, and the selected wish stays in view (decision 3, Phase 7)', async ({ page }) => {
+  for (const w of [last, longFork, clock, signal, 'n001']) {
+    await page.goto(`/?w=${w}`);
+    const draw = page.locator('.tab-draw');
+    const pane = (await draw.boundingBox())!;
+    expect(pane.height).toBeLessThanOrEqual(440 + 1);
+    expect((await page.locator('[data-player]').boundingBox())!.y, `player top at ${w}`).toBeLessThan(800);
+    const box = (await page.locator(`svg.tab-svg--row [data-node="${w}"] .frame`).boundingBox())!;
+    expect(box.y, w).toBeGreaterThanOrEqual(pane.y - 1);
+    expect(box.y + box.height, w).toBeLessThanOrEqual(pane.y + pane.height + 1);
+  }
+});
