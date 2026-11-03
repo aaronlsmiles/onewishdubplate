@@ -114,3 +114,6 @@
 /* Stacked, the label column starts at the left (the numbers keep to the right). */
 @container (max-width: 640px) { .provenance td.num { padding-right: 0; } .provenance td::before, .provenance th[scope="row"]::before { text-align: left; } }
 @media (max-width: 640px) { .standing .pick { min-height: 44px; } }
+
+/* A visitor wish's draft with no clip says why, in plain words, under its caption. */
+.lane-note { margin-top: 4px; color: var(--muted); font-size: 12px; }

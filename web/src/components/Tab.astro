@@ -1,19 +1,29 @@
 ---
 import '../styles/tab.css';
-import { layoutTab, tabSvg } from '../lib/timeline';
+import { layoutTab, tabSvg, visitorLaneWorld } from '../lib/timeline';
 import { DEFAULT_NODE } from '../lib/state';
-import { world } from '../lib/world';
+import { world as canonical } from '../lib/world';
+import type { RoomPage } from '../lib/room/page';
+
+/** `room`: the room page's data. It draws the visitors' lane beneath the canonical graph, as ink tiles; without it this is the replay's tab. */
+interface Props { room?: RoomPage }
+const { room } = Astro.props;
+const world = room?.world ?? canonical;
+const visitors = room?.ids ?? [];
+const drawn = visitorLaneWorld(world, visitors);
 
 // Each variant is drawn at the width of the box it sits in, so nothing is scaled down: the row at 1440, the column at 390
 // (and in the 960-1099 list-detail pane), and two wider columns for 641-959 that set the totals beside the wishes.
+// The room's row tab carries its size in its own width and height (no inline style, which the room's policy refuses).
+const markup = { selected: room?.selected ?? DEFAULT_NODE, ...(room ? { tiles: room.tiles, fixedScale: true } : {}) };
 const variants = [
-  layoutTab(world, { orientation: 'row' }),
-  layoutTab(world, { orientation: 'column' }),
-  layoutTab(world, { orientation: 'column', width: 575 }),
-  layoutTab(world, { orientation: 'column', width: 730 }),
-].map((layout) => tabSvg(world, layout, { selected: DEFAULT_NODE }));
+  layoutTab(world, { orientation: 'row', visitors }),
+  layoutTab(world, { orientation: 'column', visitors }),
+  layoutTab(world, { orientation: 'column', width: 575, visitors }),
+  layoutTab(world, { orientation: 'column', width: 730, visitors }),
+].map((layout) => tabSvg(drawn, layout, markup));
 ---
-<section class="tab" aria-labelledby="tab-h" data-tab>
+<section class="tab" aria-labelledby="tab-h" data-tab data-room={room && visitors.length > 0 ? '' : undefined}>
   <div class="tab-head">
     <h2 id="tab-h">The tab</h2>
     <p>Each line is a price still being paid. Pick a wish to see it.</p>
@@ -22,5 +32,6 @@ const variants = [
   <div class="tab-draw" data-tab-draw>
     {variants.map((svg) => <Fragment set:html={svg} />)}
   </div>
+  {room && visitors.length === 0 && <p class="lane-empty" data-lane-empty>No visitor has made a wish yet. A wish made here is drawn as a tile on its own lane, after n010.</p>}
 </section>
 <script>import '../islands/tab';</script>

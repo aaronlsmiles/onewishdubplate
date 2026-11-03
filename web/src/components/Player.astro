@@ -2,20 +2,28 @@
 import '../styles/wish.css';
 import { DEFAULT_NODE } from '../lib/state';
 import { tickFraction, DEFAULT_DURATION } from '../lib/player';
+import { START_POSTER, type RoomPage } from '../lib/room/page';
 import { wishViews } from '../lib/wishes';
-import { world } from '../lib/world';
+import { world as canonical } from '../lib/world';
 
-const views = wishViews(world);
+/** `room`: the room page's data. A visitor's wish plays its two drafts (wished 2 s, billed 3 s) from the room's clips, with n010's still as the poster. */
+interface Props { room?: RoomPage }
+const { room } = Astro.props;
+const world = room?.world ?? canonical;
+const selected = room?.selected ?? DEFAULT_NODE;
+const views = wishViews(world, room?.infos, room ? START_POSTER : '');
 /** Over this many characters a wish (the form takes up to 500) is set at 16, not 24, so the clips stay near the first screen. */
 const LONG_HEADING = 120;
-const first = views.find((v) => v.id === DEFAULT_NODE)!;
-const data = Object.fromEntries(views.map((v) => [v.id, { priceAt: v.priceAt, clips: v.clips }]));
+const first = views.find((v) => v.id === selected)!;
+const duration = first.room?.duration ?? DEFAULT_DURATION;
+// A canonical wish carries just its tick and its clips; a visitor wish adds its own range and a line for any draft that has no clip.
+const data = Object.fromEntries(views.map((v) => [v.id, { priceAt: v.priceAt, clips: v.clips, ...(v.room ? { room: v.room } : {}) }]));
 ---
 <section class="player" aria-label="The wish" data-player>
   <a class="back" href="#tab-h">Back to the tab</a>
-  <div class="wish-head" aria-live="polite">
+  <div class="wish-head" aria-live={room ? undefined : 'polite'} id={room ? 'drafts' : undefined} tabindex={room ? -1 : undefined}>
     {views.map((v) => (
-      <div data-for={v.id} hidden={v.id !== DEFAULT_NODE}>
+      <div data-for={v.id} hidden={v.id !== selected}>
         <h2 class:list={{ 'is-long': v.words.length > LONG_HEADING }}>{v.words}</h2>
         <p class="meta">{v.verdict}</p>
       </div>
@@ -23,23 +31,25 @@ const data = Object.fromEntries(views.map((v) => [v.id, { priceAt: v.priceAt, cl
   </div>
   <div class="clips">
     <figure>
-      <video data-clip="wished" controls muted playsinline preload="metadata" poster={first.clips.wished.poster} src={first.clips.wished.src} aria-label="If it were free"></video>
+      <video data-clip="wished" controls muted playsinline preload="metadata" poster={first.clips.wished.poster} src={first.clips.wished.src ?? undefined} aria-label="If it were free"></video>
       <figcaption>If it were free</figcaption>
+      {room && <p class="lane-note" data-lane-note="wished" hidden={!first.room?.notes.wished}>{first.room?.notes.wished}</p>}
     </figure>
     <figure>
-      <video data-clip="billed" controls muted playsinline preload="metadata" poster={first.clips.billed.poster} src={first.clips.billed.src} aria-label="What it cost"></video>
+      <video data-clip="billed" controls muted playsinline preload="metadata" poster={first.clips.billed.poster} src={first.clips.billed.src ?? undefined} aria-label="What it cost"></video>
       <figcaption>What it cost</figcaption>
+      {room && <p class="lane-note" data-lane-note="billed" hidden={!first.room?.notes.billed}>{first.room?.notes.billed}</p>}
     </figure>
   </div>
   <div class="transport">
     <button type="button" class="play" data-play aria-label="Play both clips" hidden>Play</button>
-    <div class="scrub" style={`--f:${tickFraction(first.priceAt, DEFAULT_DURATION)}`} data-scrub-wrap hidden>
-      <input type="range" min="0" max={DEFAULT_DURATION} step="0.0416667" value="0" aria-label="Position in both clips" data-scrub hidden />
+    <div class="scrub" style={room ? undefined : `--f:${tickFraction(first.priceAt, DEFAULT_DURATION)}`} data-scrub-wrap hidden>
+      <input type="range" min="0" max={duration} step="0.0416667" value="0" aria-label="Position in both clips" data-scrub hidden />
       <span class="tick" data-tick aria-hidden="true"></span>
     </div>
-    <span class="time" data-time hidden>0.0 s of 5.0 s</span>
+    <span class="time" data-time hidden>0.0 s of {duration.toFixed(1)} s</span>
   </div>
-  <p class="clip-error" role="status" data-error hidden>The films didn't load. <button type="button" data-retry>Try again</button></p>
+  <p class="clip-error" role={room ? undefined : 'status'} data-error hidden>The films didn't load. <button type="button" data-retry>Try again</button></p>
   <p class="tick-note" data-tick-wrap hidden><span class="tick-key" aria-hidden="true"></span><span data-tick-note>The gold mark is where the price takes hold, at {first.priceAt.toFixed(1)} s.</span></p>
   <p class="keys-note" data-keys-note hidden>With the player focused: Space plays and pauses, comma and full stop step a frame, Home goes back to the start.</p>
   <script type="application/json" id="owd-clips" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />

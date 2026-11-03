@@ -79,7 +79,7 @@ The film and the essay are linked from the title row once they are live. Gate ma
 
 The explorer's tokens are taken, with one departure: `--control` is raised so non-text marks reach 3:1 on the ground and on the surface (dark `#857e73`, not `#6e675d`; light `#7f7a71`, not `#8a857c`: 3.28:1 on the ground, 3.57:1 on the surface; a test holds both): ground `#e2e2de` paper / `#1c1915` ink; surface, raised, border, rule, control, text, muted, faint and context; gold `#c4922a` and gold-line `#9a6a12` (light), gold `#d6a43c` (dark), with on-gold ink. The pencil wash, pencil and pencil-ink are for plain words only.
 
-- **Gold** marks: the selected wish's loop, its own price line (and the one flash on it), the scrubber tick and its legend diamond, the focus ring, and the brand mark. Nothing else is gold. The "Taken from" underline is ink (2 px `--text`).
+- **Gold** marks: the selected wish's loop, its own price line (and the one flash on it), the scrubber tick and its legend diamond, the focus ring, the brand mark, and (the room page, D4a) the line the wish taking fills under the reading. Nothing else is gold. The "Taken from" underline is ink (2 px `--text`).
 - **Pencil blue** is the plain-words voice only.
 - **Type:**
   - Geist 400/600/800 at a scale of 12 / 14 / 16 / 24. Figures are tabular. No figure is over 32 px.
@@ -90,7 +90,7 @@ The explorer's tokens are taken, with one departure: `--control` is raised so no
   - page margin 24 at 1440, 16 at 390;
   - a centred 1208 px column, per the sheet's shell;
   - control height 32, with 44 px touch targets on phones.
-- **Motion:** feedback only, with the explorer's ease (160 ms). The one status animation is the 640 ms pulse of the wish's price line at the price's moment, which is a status change, not an entrance. It moves opacity only: a 6 px gold copy laid just after each price line swells in and out (0, 1 at 30%, 0). `prefers-reduced-motion` makes it a plain fill for the 640 ms the class is set. Hover fills apply only where hover is real (`hover: hover` and a fine pointer).
+- **Motion:** feedback only, with the explorer's ease (160 ms). The room adds the house's strong ease-out (`--ease-out`, `cubic-bezier(0.23, 1, 0.32, 1)`, studionephele.com's) for the one new animation: see "The room page". The one status animation is the 640 ms pulse of the wish's price line at the price's moment, which is a status change, not an entrance. It moves opacity only: a 6 px gold copy laid just after each price line swells in and out (0, 1 at 30%, 0). `prefers-reduced-motion` makes it a plain fill for the 640 ms the class is set. Hover fills apply only where hover is real (`hover: hover` and a fine pointer).
 - **Focus:** a 3 px `--gold-line` outline with a 2 px offset.
 
 ## Layout by width
@@ -137,3 +137,23 @@ The layer is the same component and look as the explorer and studionephele.com (
 - Console clean; `?plain=1` opens the invite; the plain-words checks pass.
 - `p02-scan` exit 0 on the built page.
 - The worst case holds (break-ui, 3 Nov): `test/worst/world.ts` is the real world with its realistic worst values (wishes near the 500-character cap, long prices, ten standing prices on one branch, five forks, seven-digit credits, an unrecorded task id). `OWD_WORST=1` builds the page from it into `dist-worst/` (dev and tests only; nothing of it is in the production build): `npm run dev:worst` to look, `npm run e2e:worst` and `test/worst.test.ts` to hold it.
+
+
+## The room page (`/room`, sub-plan D4a)
+
+`/room` is the replay with the wishbox above the tab and the room's world drawn in. It is server-rendered behind the gate, so the wishbox and the lane are on the page the first byte arrives, and it works without script.
+
+- **The wishbox** sits between the title row (and the plain-words band's place) and the tab, in a card like the others:
+  - **Fields:** the wish (required, up to 400 characters), "Who pays" and "For how long" (optional, up to 120 each); each limit is a line under its label and in `aria-describedby`. From 900 px the wish is on the left and the two optional fields stack on the right.
+  - **Above the button:** the consent line ("Your wish and its reading appear on this page as 'a visitor'. Your email is never shown or kept.") and the help line (a reading counts whether or not it is taken, and closing the page during one still counts it).
+  - **States:** idle ("2 of 2 wishes left today"); reading ("The witness is reading your wish…", the button shut, no second submit); read (the reading, Who pays, For how long, **Take it**, **Leave it**); rendering (the two drafts as "waiting to start", "rendering", "ready" or "did not render"); done (the page reloads onto the new tile with the two drafts in the player). Without script the same blocks are forms that post to `/room` and answer 303 back to it, `?e=<code>` on a refusal, and a "Refresh to see the drafts" link replaces the polling.
+  - **One live region**, polite, for state changes only (a reading arrived, taken, left, refused, done; never per poll or per frame). The wish heading and the clip error line carry no live role here; the player says its error through the one region.
+  - **Focus** moves to the reading when it arrives, to the progress heading when the wish is taken, and to the drafts (`#drafts`, the wish's heading) after the reload.
+- **The gold take:** the one new animation that earns gold. On a successful take, a 3 px `--gold-line` line under the reading fills once from the left: `transform: scaleX(0 to 1)`, `transform-origin: left`, 640 ms, `--ease-out`. Under reduced motion it just appears; a page reloaded while the drafts render draws it already filled. No other new gold.
+- **The visitors' lane** is drawn in the tab, beneath the canonical graph, as a lane opened at n010 (a fork's rail, its totals "Visitors", its note "Wishes from the room, after n010"). `layoutTab` takes the visitor wishes as an option and moves the trunk-branch visitor nodes onto that lane before drawing, so the replay's tab is byte for byte unchanged (the golden SVGs).
+  - Each visitor wish is an **ink tile** with its number (`v1`, not `v001`), not a thumbnail: its first frame is n010's, so a picture would repeat. A promoted wish carries a small corner mark and "as n011"; a wish whose drafts are still rendering is a dashed outline that says "drafting" and holds no words (another visitor's words are shown only once their drafts are ready).
+  - Visitor forks (`vb1`, ...) drop below the lane from the wish they contradict and stop their prices, as in sub-plan C. The row tab is drawn at a fixed scale (`fixedScale`: the whole drawing in the 1440 box when it fits, never below 85%), with no inline style; a long lane scrolls sideways in its card, opened with the lane's first wishes in view.
+  - Keys: from n010, Down in the row (Right in the column) enters the lane; Left and Right walk it; Up returns.
+- **The player on a visitor wish:** wished is 2 s and billed 3 s. The scrubber spans the longer clip, the billed clip is the master, and the shorter one holds its last frame (a clip that has ended is never started again). The gold tick sits at the reading's `at_seconds` on that range. The poster is n010's still (`/world/stills/n010-start.webp`, both drafts start from it). A draft with no clip (failed, or rendering) says so in plain words under its caption, and the draft that did render plays under the browser's own controls.
+- **The bill, the reading, provenance:** the bill is the lane's ledger at that wish; the reading is the arbiter's words as written, with the two fields and the verdict (no reasoning or quoted words); provenance shows "Draft from the room", the seconds and the credits, with no task ids, seeds or hashes. Geist Mono stays for identifiers only.
+- **No inline anything:** the room's policy is `default-src 'none'`, `script-src 'self'`, `style-src 'self'`, `connect-src 'self'`, `media-src https://media.studionephele.com`, `font-src 'self'`, no `'unsafe-inline'`. The build emits every script and style as a file (`inlineStylesheets: 'never'`, `assetsInlineLimit: 0`), and the two head restorations (theme, plain words) are one linked file, `public/boot.js`. The plain-words band's first-paint place is a CSS-shown shell, not an inline script.

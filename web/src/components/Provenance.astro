@@ -1,14 +1,53 @@
 ---
 import { figure, provenanceRows, regenText } from '../lib/bill';
+import type { RoomPage } from '../lib/room/page';
 import { DEFAULT_NODE } from '../lib/state';
-import { world } from '../lib/world';
+import { world as canonical } from '../lib/world';
+
+interface Props { room?: RoomPage }
+const { room } = Astro.props;
+const world = room?.world ?? canonical;
+const selected = room?.selected ?? DEFAULT_NODE;
+const CAPTIONS = { wished: 'If it were free', billed: 'What it cost' } as const;
 ---
 <section class="panel provenance" aria-label="Provenance" data-provenance>
   <h2>Provenance</h2>
   <p class="note">Each clip is the current final for its lane, hosted unchanged on the media host. Credits count every take of the clip.</p>
-  {world.nodes.map((n) => (
-    <div data-for={n.id} hidden={n.id !== DEFAULT_NODE}>
-      {/* The roles are explicit on purpose: below 640 px the rows are stacked with display:block, which some browsers read as the end of the table semantics. */}
+  {world.nodes.map((n) => {
+    const info = room?.infos.get(n.id);
+    return (
+    <div data-for={n.id} hidden={n.id !== selected}>
+      {info ? (
+        <>
+          {/* A visitor's wish: two drafts rendered in the room. No task ids or seeds are shown. */}
+          <p class="note">Two drafts from the room, not the replay’s finals. Credits are what the room spent on each.</p>
+          <table role="table">
+            <caption class="sr-only">Drafts behind wish {n.id}</caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Clip</th>
+                <th role="columnheader" scope="col">Source</th>
+                <th role="columnheader" scope="col" class="num">Seconds</th>
+                <th role="columnheader" scope="col" class="num">Credits</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {(['wished', 'billed'] as const).map((lane) => {
+                const l = info.lanes[lane];
+                return (
+                  <tr role="row" data-lane={lane}>
+                    <th role="rowheader" scope="row" data-label="Clip">{l.url ? <a href={l.url}>{CAPTIONS[lane]}</a> : CAPTIONS[lane]}</th>
+                    <td role="cell" data-label="Source">Draft from the room</td>
+                    <td role="cell" class="num" data-label="Seconds">{l.seconds}</td>
+                    <td role="cell" class="num" data-label="Credits">{figure(l.credits)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </>
+      ) : (
+      /* The roles are explicit on purpose: below 640 px the rows are stacked with display:block, which some browsers read as the end of the table semantics. */
       <table role="table">
         <caption class="sr-only">Clips behind wish {n.id}</caption>
         <thead role="rowgroup">
@@ -36,6 +75,8 @@ import { world } from '../lib/world';
           ))}
         </tbody>
       </table>
+      )}
     </div>
-  ))}
+    );
+  })}
 </section>

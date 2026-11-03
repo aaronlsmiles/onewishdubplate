@@ -1,18 +1,92 @@
 ---
-// The room's page. Server-rendered behind the gate (src/middleware.ts); the wish form arrives in D4.
+// The room's page. Server-rendered behind the gate (src/middleware.ts), so it is never a static file. It is the replay page with the wishbox
+// above the tab and the room's world drawn in: the visitors' lane beneath the trunk. The data is the same read GET /api/room makes
+// (src/lib/room/wish.ts roomData); the page never calls its own api.
+//
+// Without script the page still works: a form posts here, the handlers are the api's (src/lib/room/form.ts), and the answer is a 303 back to
+// /room, with ?e=<code> when the room refused.
+import Base from '../layouts/RoomBase.astro';
+import Tab from '../components/Tab.astro';
+import Player from '../components/Player.astro';
+import Bill from '../components/Bill.astro';
+import Reading from '../components/Reading.astro';
+import Provenance from '../components/Provenance.astro';
+import PlainWords from '../components/PlainWords.astro';
+import Wishbox from '../components/Wishbox.astro';
+import { finding, trunkOf } from '../lib/facts';
+import { isForkFirst } from '../lib/bill';
+import { history } from '@owd/engine/graph';
+import { world } from '../lib/world';
+import { liveDeps, waitUntilOf } from '../lib/room/live';
+import { handleForm } from '../lib/room/form';
+import { roomPage } from '../lib/room/page';
+import { getTask, roomData } from '../lib/room/wish';
+
 export const prerender = false;
+
+const viewer = Astro.locals.room;
+if (!viewer) return new Response(null, { status: 401 });
+const deps = liveDeps(waitUntilOf(Astro.locals));
+
+if (Astro.request.method === 'POST') {
+  const to = await handleForm(Astro.request, viewer, deps);
+  return new Response(null, { status: 303, headers: { Location: to } });
+}
+
+let data = await roomData(viewer, deps);
+if (!data) return new Response('The room is unavailable.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+// A visitor whose drafts are rendering and who reloads (or follows "Refresh to see the drafts") moves their own wish on: the same step the task api takes.
+if (data.latest && data.latest.status === 'rendering') {
+  await getTask(data.latest.id, viewer, deps);
+  data = (await roomData(viewer, deps)) ?? data;
+}
+const room = roomPage(data, viewer, world, Astro.url.search);
+
+const firstFork = [...world.nodes].sort((a, b) => a.order - b.order).find((n) => isForkFirst(world, n))?.id ?? '';
+const chain = history(world, trunkOf(world).id).map((n) => n.id).join(',');
+const lane = room.ids.length;
 ---
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>The room</title>
-  </head>
-  <body>
-    <main>
-      <h1>The room</h1>
-      <p>You are in.</p>
-    </main>
-  </body>
-</html>
+<Base>
+  <header class="bar">
+    <div class="bar-in">
+      <a class="brand" href="/" aria-label="One Wish Dubplate, home">
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="none">
+          <rect x="0.75" y="0.75" width="14.5" height="14.5" stroke="currentColor" stroke-width="1.5" />
+          <line x1="8" y1="0.75" x2="8" y2="15.25" stroke="currentColor" stroke-width="1.5" />
+          <ellipse cx="8" cy="8" rx="5" ry="3.6" stroke="var(--gold-line)" stroke-width="1.5" transform="rotate(-18 8 8)" />
+        </svg>
+        <span>One Wish Dubplate</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="/">Replay</a>
+        <a href="/room" aria-current="page">Room</a>
+      </nav>
+      <PlainWords part="switch" />
+      <button type="button" data-theme-toggle hidden>Theme: system</button>
+    </div>
+  </header>
+  <main id="main" class="column">
+    <div class="title-row">
+      <div class="title-text">
+        <h1>The room</h1>
+        <p class="finding" data-slot="finding">{finding(world)}</p>
+        <p class="lane-line" data-lane-line>{lane === 0 ? 'No visitor has made a wish yet.' : `${lane} ${lane === 1 ? 'wish' : 'wishes'} from visitors so far, drawn on the lane beneath the trunk.`}</p>
+        <div class="invite" data-slot="invite"><PlainWords part="invite" fork={firstFork} /></div>
+      </div>
+      <button type="button" class="primary" data-chain data-chain-ids={chain} hidden>Play the chain</button>
+    </div>
+    {/* The plain-words band's place, held from first paint when the layer is on (boot.js sets html[data-plain]); room.css shows it only then. The island replaces it with the band. */}
+    <div class="pw-shell" aria-hidden="true"></div>
+    <Wishbox room={room} />
+    <div class="stage">
+      <Tab room={room} />
+      <div class="wish">
+        <Player room={room} />
+        <Bill room={room} />
+        <Reading room={room} />
+        <Provenance room={room} />
+      </div>
+    </div>
+  </main>
+  <script>import '../islands/chain';</script>
+</Base>

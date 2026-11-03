@@ -1,41 +1,56 @@
 ---
 import { markTaken } from '../lib/bill';
+import { vlabel } from '../lib/label';
+import type { RoomPage } from '../lib/room/page';
 import { DEFAULT_NODE } from '../lib/state';
-import { world } from '../lib/world';
+import { world as canonical } from '../lib/world';
 
+interface Props { room?: RoomPage }
+const { room } = Astro.props;
+const world = room?.world ?? canonical;
+const selected = room?.selected ?? DEFAULT_NODE;
 const byId = new Map(world.nodes.map((n) => [n.id, n]));
 ---
 <section class="panel reading" aria-label="The reading" data-reading>
   <h2>The reading</h2>
   {world.nodes.map((n) => {
     const a = n.arbiter;
-    const marked = markTaken(n.wish.text, a.price.taken_from);
+    const info = room?.infos.get(n.id);
     const target = a.contradicts ? byId.get(a.contradicts) : null;
+    // A visitor's wish shows what the room's api shows of it: the arbiter's reading as written, the two fields and the verdict. Not the reasoning or the quoted words.
+    const hidden = info && !info.ready && !info.mine;
+    const marked = info ? null : markTaken(n.wish.text, a.price.taken_from);
     return (
-      <div data-for={n.id} hidden={n.id !== DEFAULT_NODE}>
-        <p class="reading-text">{a.reading}</p>
-        <dl class="fields">
-          <div><dt>Paid by</dt><dd>{a.fields.paid_by}</dd></div>
-          <div><dt>Term</dt><dd>{a.fields.term}</dd></div>
-          <div>
-            <dt>Verdict</dt>
-            <dd>
-              {a.verdict === 'fork'
-                ? <>Fork. It contradicts {a.contradicts}{target ? <> (“{target.wish.text}”)</> : null} and branches from {n.parent}.</>
-                : <>Accretes.</>}
-            </dd>
-          </div>
-          <div>
-            <dt>Taken from</dt>
-            <dd data-taken>
-              {marked
-                ? <>“{marked.before}<mark>{marked.hit}</mark>{marked.after}”</>
-                : <>“{n.wish.text}” (the words taken: “{a.price.taken_from}”)</>}
-            </dd>
-          </div>
-        </dl>
-        <h3>Why</h3>
-        <p class="reasoning">{a.reasoning}</p>
+      <div data-for={n.id} hidden={n.id !== selected}>
+        {hidden
+          ? <p class="reading-text">The reading appears when this wish’s drafts are ready.</p>
+          : <>
+              <p class="reading-text">{a.reading}</p>
+              <dl class="fields">
+                <div><dt>Paid by</dt><dd>{a.fields.paid_by}</dd></div>
+                <div><dt>Term</dt><dd>{a.fields.term}</dd></div>
+                <div>
+                  <dt>Verdict</dt>
+                  <dd>
+                    {a.verdict === 'fork'
+                      ? <>Fork. It contradicts {vlabel(a.contradicts ?? '')}{target ? <> (“{target.wish.text}”)</> : null} and branches from {vlabel(n.parent ?? '')}.</>
+                      : <>Accretes.</>}
+                  </dd>
+                </div>
+                {!info && (
+                  <div>
+                    <dt>Taken from</dt>
+                    <dd data-taken>
+                      {marked
+                        ? <>“{marked.before}<mark>{marked.hit}</mark>{marked.after}”</>
+                        : <>“{n.wish.text}” (the words taken: “{a.price.taken_from}”)</>}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              {!info && <h3>Why</h3>}
+              {!info && <p class="reasoning">{a.reasoning}</p>}
+            </>}
       </div>
     );
   })}

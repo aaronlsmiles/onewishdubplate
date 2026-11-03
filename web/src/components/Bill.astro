@@ -1,9 +1,15 @@
 ---
 import { CREDITS_LABEL, billView, figure } from '../lib/bill';
+import { vlabel } from '../lib/label';
+import type { RoomPage } from '../lib/room/page';
 import { DEFAULT_NODE } from '../lib/state';
 import { branchLabel } from '../lib/wishes';
-import { world } from '../lib/world';
+import { world as canonical } from '../lib/world';
 
+interface Props { room?: RoomPage }
+const { room } = Astro.props;
+const world = room?.world ?? canonical;
+const selected = room?.selected ?? DEFAULT_NODE;
 const rows = world.nodes.map((n) => ({ n, v: billView(world, n) }));
 const lines = [
   ['wishes', 'Wishes'],
@@ -15,8 +21,8 @@ const lines = [
 <section class="panel bill" aria-label="The bill" data-bill>
   <h2>The bill</h2>
   {rows.map(({ n, v }) => (
-    <div data-for={n.id} hidden={n.id !== DEFAULT_NODE}>
-      <p class="meta">{branchLabel(world, n.branch)}, up to {n.id}</p>
+    <div data-for={n.id} hidden={n.id !== selected}>
+      <p class="meta">{branchLabel(world, n.branch)}, up to {vlabel(n.id)}</p>
       <dl class="figures">
         {lines.map(([key, label]) => (
           <div>
@@ -45,8 +51,8 @@ const lines = [
         <ol class="standing">
           {v.standing.map((s) => (
             <li data-standing={s.node}>
-              <button type="button" class="pick" data-select={s.node} aria-label={`Show wish ${s.node}: ${s.wish}`}>
-                <span class="n">{s.node}</span>
+              <button type="button" class="pick" data-select={s.node} aria-label={`Show wish ${vlabel(s.node)}: ${s.wish}`}>
+                <span class="n">{vlabel(s.node)}</span>
                 <span class="w">{s.wish}</span>
               </button>
               <span class="p" title={s.price}>{s.price}</span>

@@ -1,0 +1,8 @@
+/* The room page's own rules, beyond the replay's. */
+
+/* The plain-words band's place, held from first paint (boot.js sets html[data-plain]); the island replaces it with the band. Shown only when the layer is on. */
+.pw-shell { display: none; }
+html[data-plain="on"] .pw-shell { display: block; }
+
+.lane-line { margin-top: 2px; color: var(--muted); }
+.lane-empty { margin-top: 8px; color: var(--muted); font-size: 12px; }

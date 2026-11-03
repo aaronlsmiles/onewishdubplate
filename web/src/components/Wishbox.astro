@@ -1,0 +1,89 @@
+---
+import '../styles/wishbox.css';
+import { WISH_FIELD_MAX, WISH_TEXT_MAX } from '../lib/room/wish';
+import type { RoomPage } from '../lib/room/page';
+
+/**
+ * The wishbox: the form that asks the witness for a reading, then the reading with Take it and Leave it, then the progress of the two drafts.
+ * It works without script: every control is a form that posts to /room (the page answers 303 back to /room, with ?e=<code> on a refusal).
+ * With script the island (islands/wishbox.ts) does the same through /api and moves between the same three blocks.
+ * Exactly one live region sits here, [data-status]; it speaks state changes only.
+ */
+interface Props { room: RoomPage }
+const { room } = Astro.props;
+const box = room.wishbox;
+const state = box.kind;
+const left = room.left;
+const per = room.perDay;
+const reading = box.kind === 'read' || box.kind === 'rendering' ? box : null;
+const rendering = box.kind === 'rendering' ? box : null;
+const usable = room.open && left > 0;
+const wishes = (n: number) => (n === 1 ? 'wish' : 'wishes');
+const lane = (s: string | null) => s === 'succeeded' ? 'ready' : s === 'failed' ? 'did not render' : s === 'running' ? 'rendering' : 'waiting to start';
+---
+<section class="wishbox" aria-labelledby="wb-h" data-wishbox data-state={state} data-open={room.open ? '1' : '0'} data-left={left} data-per-day={per} data-id={reading?.id ?? ''}>
+  <div class="wb-head">
+    <h2 id="wb-h">Make a wish</h2>
+    <p class="wb-left" data-left-line>{room.open ? `${left} of ${per} ${wishes(per)} left today` : 'The room is closed for now.'}</p>
+  </div>
+  <p class="wb-status" role="status" aria-live="polite" data-status tabindex="-1">{room.error?.message ?? ''}</p>
+  {room.justDone && <p class="wb-done" data-done>Your wish is on the lane below, and its two drafts are open in the player.</p>}
+
+  <form class="wb-form" method="post" action="/room" data-form="reading" hidden={state !== 'idle'}>
+    <input type="hidden" name="action" value="reading" />
+    <div class="wb-field">
+      <label for="wb-text">Your wish <span class="wb-limit" id="wb-text-limit">Up to {WISH_TEXT_MAX} characters</span></label>
+      <textarea id="wb-text" name="text" rows="3" maxlength={WISH_TEXT_MAX} required aria-describedby="wb-text-limit" disabled={!usable} autocomplete="off"></textarea>
+    </div>
+    <div class="wb-pair">
+      <div class="wb-field">
+        <label for="wb-paid">Who pays <span class="wb-limit" id="wb-paid-limit">Optional, up to {WISH_FIELD_MAX} characters</span></label>
+        <input id="wb-paid" name="paid_by" type="text" maxlength={WISH_FIELD_MAX} aria-describedby="wb-paid-limit" disabled={!usable} autocomplete="off" />
+      </div>
+      <div class="wb-field">
+        <label for="wb-term">For how long <span class="wb-limit" id="wb-term-limit">Optional, up to {WISH_FIELD_MAX} characters</span></label>
+        <input id="wb-term" name="term" type="text" maxlength={WISH_FIELD_MAX} aria-describedby="wb-term-limit" disabled={!usable} autocomplete="off" />
+      </div>
+    </div>
+    <p class="wb-consent" id="wb-consent">Your wish and its reading appear on this page as ‘a visitor’. Your email is never shown or kept.</p>
+    <p class="wb-help" id="wb-help">A reading counts as one of today’s wishes whether or not you take it, and closing the page during a reading still counts it.</p>
+    <div class="wb-actions">
+      <button type="submit" class="primary" data-submit aria-describedby="wb-consent wb-help" disabled={!usable}>Ask for a reading</button>
+      <span class="wb-wait" data-wait hidden>The witness is reading your wish…</span>
+    </div>
+    {room.open && left === 0 && <p class="wb-note">You have made all of today’s wishes. Come back tomorrow.</p>}
+  </form>
+
+  <div class="wb-read" data-block="reading" hidden={!reading}>
+    <h3 id="reading" tabindex="-1" data-focus="reading">The witness’s reading</h3>
+    <p class="reading-text" data-reading-text>{reading?.reading}</p>
+    <dl class="fields">
+      <div><dt>Who pays</dt><dd data-reading-paid>{reading?.paid_by}</dd></div>
+      <div><dt>For how long</dt><dd data-reading-term>{reading?.term}</dd></div>
+    </dl>
+    <span class:list={['wb-take', { 'is-set': Boolean(rendering) }]} data-take aria-hidden="true"></span>
+    <div class="wb-actions" data-take-actions hidden={state !== 'read'}>
+      <form method="post" action="/room" data-form="take">
+        <input type="hidden" name="action" value="take" />
+        <input type="hidden" name="id" value={reading?.id ?? ''} data-id-field />
+        <button type="submit" class="primary" data-take-button>Take it</button>
+      </form>
+      <form method="post" action="/room" data-form="leave">
+        <input type="hidden" name="action" value="leave" />
+        <input type="hidden" name="id" value={reading?.id ?? ''} data-id-field />
+        <button type="submit" data-leave-button>Leave it</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="wb-progress" data-block="progress" hidden={!rendering}>
+    <h3 id="progress" tabindex="-1" data-focus="progress">Your two drafts are rendering</h3>
+    <p class="wb-note">This takes a minute or two. You can leave this page open, or come back to it.</p>
+    <ul class="wb-lanes">
+      <li><span class="wb-lane-name">If it were free</span> <span data-draft="wished">{lane(rendering?.lanes.wished ?? null)}</span></li>
+      <li><span class="wb-lane-name">What it cost</span> <span data-draft="billed">{lane(rendering?.lanes.billed ?? null)}</span></li>
+    </ul>
+    <p class="wb-refresh"><a href="/room" data-refresh>Refresh to see the drafts</a></p>
+  </div>
+</section>
+<script>import '../islands/wishbox';</script>

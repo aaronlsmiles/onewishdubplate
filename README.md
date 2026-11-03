@@ -84,6 +84,14 @@ engine witness <visitor-node> --stage staging|production [--world PATH] [--max-c
    - rebuild the page's data: `npm run world -w web` (reads the export and MEDIA.md; writes `web/src/data/world.json`, the thumbs and the stills);
    - deploy: `web/tools/deploy-staging.sh`, check it, then `GO_LIVE=yes web/tools/deploy-production.sh` (Gate G rules apply).
 
+### The room page and its tests (`/room`)
+
+`/room` is the replay with a wishbox above the tab and the visitors' lane drawn in the tab (docs/DESIGN.md, "The room page"). The page is server-rendered behind Access and works without script: its forms post to `/room` and answer 303 back to it.
+
+- **Unit tests:** `npm test` (engine and web).
+- **The replay's e2e:** `npm run e2e -w web`.
+- **The room's e2e:** `npm run e2e:room -w web`. It builds the Worker with `PUBLIC_OWD_STAGE=local` against `web/wrangler.e2e.jsonc`, makes a test Access key and five local rooms (0, 1, 3 and 12 visitor wishes, and one the flows change) with a local D1 and R2, and starts `web/tools/e2e-fakes.ts`, a small fake Anthropic and Runway on 127.0.0.1. Nothing leaves the machine and no account is touched. In a local build alone the two upstream base URLs may point at the fakes (`web/src/lib/room/upstream.ts`); `web/tools/check-stage.ts` proves that code is gone from every stage build.
+
 ## Status
 
 See [STATUS.md](STATUS.md).
