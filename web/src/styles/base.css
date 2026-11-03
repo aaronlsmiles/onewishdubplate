@@ -7,7 +7,7 @@ body {
 h1, h2, p { margin: 0; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--gold-line); outline-offset: 2px; }
-code, kbd, samp { font-family: var(--font-mono); }
+code.id { font-family: var(--font-mono); }
 .skip-link { position: absolute; left: -9999px; }
 .skip-link:focus { left: var(--margin); top: 8px; background: var(--surface); padding: 4px 8px; z-index: 10; }
 

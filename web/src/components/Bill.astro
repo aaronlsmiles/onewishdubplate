@@ -1,0 +1,59 @@
+---
+import { CREDITS_LABEL, billView, figure } from '../lib/bill';
+import { DEFAULT_NODE } from '../lib/state';
+import { branchLabel } from '../lib/wishes';
+import { world } from '../lib/world';
+
+const rows = world.nodes.map((n) => ({ n, v: billView(world, n) }));
+const lines = [
+  ['wishes', 'Wishes'],
+  ['standing', 'Standing'],
+  ['charge_wishes', 'Charge-wishes'],
+  ['credits', 'Credits'],
+] as const;
+---
+<section class="panel bill" aria-label="The bill" data-bill>
+  <h2>The bill</h2>
+  {rows.map(({ n, v }) => (
+    <div data-for={n.id} hidden={n.id !== DEFAULT_NODE}>
+      <p class="meta">{branchLabel(world, n.branch)}, up to {n.id}</p>
+      <dl class="figures">
+        {lines.map(([key, label]) => (
+          <div>
+            <dt>{label}</dt>
+            <dd data-figure={key}>{figure(v.totals[key])}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="note">{CREDITS_LABEL}.</p>
+      {v.owing && (
+        <div class="owing" data-owing>
+          <h3>Opens owing</h3>
+          <dl class="figures">
+            {lines.map(([key, label]) => (
+              <div>
+                <dt>{label}</dt>
+                <dd data-owing-figure={key}>{figure(v.owing![key])}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="note">What the branch it forked from owed at that wish.</p>
+        </div>
+      )}
+      <h3>Prices still standing</h3>
+      {v.standing.length > 0 ? (
+        <ol class="standing">
+          {v.standing.map((s) => (
+            <li data-standing={s.node}>
+              <span class="n">{s.node}</span>
+              <span class="w">{s.wish}</span>
+              <span class="p">{s.price}</span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p class="note">None: nothing here is still being paid.</p>
+      )}
+    </div>
+  ))}
+</section>

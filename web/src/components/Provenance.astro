@@ -1,0 +1,40 @@
+---
+import { figure, provenanceRows } from '../lib/bill';
+import { DEFAULT_NODE } from '../lib/state';
+import { world } from '../lib/world';
+---
+<section class="panel provenance" aria-label="Provenance" data-provenance>
+  <h2>Provenance</h2>
+  <p class="note">Each clip is the current final for its lane, hosted unchanged on the media host. Ids and hashes are set in the mono face; nothing else is.</p>
+  {world.nodes.map((n) => (
+    <div data-for={n.id} hidden={n.id !== DEFAULT_NODE}>
+      <table role="table">
+        <caption class="sr-only">Clips behind wish {n.id}</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Clip</th>
+            <th role="columnheader" scope="col">Seconds</th>
+            <th role="columnheader" scope="col">Seed</th>
+            <th role="columnheader" scope="col">Runway task id</th>
+            <th role="columnheader" scope="col">Credits, every take</th>
+            <th role="columnheader" scope="col">Regenerated</th>
+            <th role="columnheader" scope="col">sha256</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {provenanceRows(n).map((r) => (
+            <tr role="row" data-lane={r.lane}>
+              <th role="rowheader" scope="row" data-label="Clip"><a href={r.url}>{r.caption}</a></th>
+              <td role="cell" data-label="Seconds">{r.seconds}</td>
+              <td role="cell" data-label="Seed"><code class="id">{r.seed}</code></td>
+              <td role="cell" data-label="Runway task id"><code class="id">{r.taskId}</code></td>
+              <td role="cell" data-label="Credits, every take">{figure(r.credits)}</td>
+              <td role="cell" data-label="Regenerated">{r.regen === 0 ? 'No' : `Once${r.reason ? `: ${r.reason}` : ''}`}</td>
+              <td role="cell" data-label="sha256"><code class="id">{r.sha256}</code></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  ))}
+</section>

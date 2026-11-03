@@ -1,0 +1,42 @@
+---
+import { markTaken } from '../lib/bill';
+import { DEFAULT_NODE } from '../lib/state';
+import { world } from '../lib/world';
+
+const byId = new Map(world.nodes.map((n) => [n.id, n]));
+---
+<section class="panel reading" aria-label="The reading" data-reading>
+  <h2>The reading</h2>
+  {world.nodes.map((n) => {
+    const a = n.arbiter;
+    const marked = markTaken(n.wish.text, a.price.taken_from);
+    const target = a.contradicts ? byId.get(a.contradicts) : null;
+    return (
+      <div data-for={n.id} hidden={n.id !== DEFAULT_NODE}>
+        <p class="reading-text">{a.reading}</p>
+        <dl class="fields">
+          <div><dt>Paid by</dt><dd>{a.fields.paid_by}</dd></div>
+          <div><dt>Term</dt><dd>{a.fields.term}</dd></div>
+          <div>
+            <dt>Verdict</dt>
+            <dd>
+              {a.verdict === 'fork'
+                ? <>Fork. It contradicts {a.contradicts}{target ? <> (“{target.wish.text}”)</> : null} and branches from {n.parent}.</>
+                : <>Accretes.</>}
+            </dd>
+          </div>
+          <div>
+            <dt>Taken from</dt>
+            <dd data-taken>
+              {marked
+                ? <>“{marked.before}<mark>{marked.hit}</mark>{marked.after}”</>
+                : <>“{n.wish.text}” (the words taken: “{a.price.taken_from}”)</>}
+            </dd>
+          </div>
+        </dl>
+        <h3>Why</h3>
+        <p class="reasoning">{a.reasoning}</p>
+      </div>
+    );
+  })}
+</section>

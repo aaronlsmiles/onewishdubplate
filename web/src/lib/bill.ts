@@ -1,0 +1,87 @@
+import type { Node, Totals, World } from '@owd/engine/schema';
+import clips from '../data/clips.json';
+import regenNotes from '../data/regen-notes.json';
+import { ledgerAt, opensOwing, standingAt } from './facts';
+import type { StandingPrice } from './facts';
+import { clipUrl, finalClip, LANE_NAMES } from './media';
+import type { LaneName } from './media';
+
+export const CREDITS_LABEL = "Runway credits on this branch's clips, every take included";
+
+/** 1,234: the figure as the page prints it. */
+export const figure = (n: number): string => n.toLocaleString('en-GB', { maximumFractionDigits: 0 });
+
+export interface BillView {
+  /** The branch's ledger up to this wish, this wish included. */
+  totals: Totals;
+  standing: StandingPrice[];
+  /** On a fork's first wish: what the fork opened owing, computed live from the parent. Otherwise null. */
+  owing: Totals | null;
+}
+
+/** True when the node is the first wish of a fork's own lane. */
+export function isForkFirst(world: World, node: Node): boolean {
+  const b = world.branches.find((x) => x.id === node.branch);
+  return !!b && b.from_node !== null && node.parent === b.from_node;
+}
+
+export function billView(world: World, node: Node): BillView {
+  return {
+    totals: ledgerAt(world, node.branch, node.id),
+    standing: standingAt(world, node.branch, node.id),
+    owing: isForkFirst(world, node) ? opensOwing(world, node.branch) : null,
+  };
+}
+
+export interface Marked {
+  before: string;
+  hit: string;
+  after: string;
+}
+
+/** The wish's words with the quoted "taken from" words picked out: the first match, ignoring case. Null when they are not in the wish. */
+export function markTaken(wish: string, takenFrom: string): Marked | null {
+  if (!takenFrom) return null;
+  const i = wish.toLowerCase().indexOf(takenFrom.toLowerCase());
+  if (i < 0) return null;
+  return { before: wish.slice(0, i), hit: wish.slice(i, i + takenFrom.length), after: wish.slice(i + takenFrom.length) };
+}
+
+export interface ProvenanceRow {
+  lane: LaneName;
+  /** What the page calls the lane. */
+  caption: string;
+  seconds: number;
+  seed: number;
+  taskId: string;
+  /** Cumulative for the slot: a regenerated clip carries every take. */
+  credits: number;
+  regen: number;
+  reason: string | null;
+  sha256: string;
+  url: string;
+}
+
+export const LANE_CAPTION: Record<LaneName, string> = { wished: 'If it were free', billed: 'What it cost' };
+
+export function provenanceRows(node: Node): ProvenanceRow[] {
+  return LANE_NAMES.map((lane) => {
+    const c = finalClip(node, lane);
+    const key = `onewishdubplate/v1/clips/${c.path.slice(c.path.lastIndexOf('/') + 1)}`;
+    const media = clips.find((m) => m.key === key);
+    if (!media) throw new Error(`${key} is not in MEDIA.md's current finals`);
+    const notes = regenNotes as Record<string, string>;
+    return {
+      lane,
+      caption: LANE_CAPTION[lane],
+      seconds: c.seconds,
+      seed: c.seed,
+      taskId: c.task_id,
+      credits: c.credits,
+      regen: c.regen,
+      reason: c.regen > 0 ? (notes[`${node.id}:${lane}`] ?? null) : null,
+      sha256: media.sha256,
+      url: clipUrl(c.path),
+    };
+  });
+}

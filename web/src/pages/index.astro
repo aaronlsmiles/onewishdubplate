@@ -2,6 +2,9 @@
 import Base from '../layouts/Base.astro';
 import Tab from '../components/Tab.astro';
 import Player from '../components/Player.astro';
+import Bill from '../components/Bill.astro';
+import Reading from '../components/Reading.astro';
+import Provenance from '../components/Provenance.astro';
 import { finding } from '../lib/facts';
 import { world } from '../lib/world';
 ---
@@ -30,18 +33,9 @@ import { world } from '../lib/world';
     <Tab />
     <div class="wish">
       <Player />
-      <section class="slot slot-empty" aria-label="The bill">
-        <h2>The bill</h2>
-        <p class="note">Built in 5.3</p>
-      </section>
+      <Bill />
+      <Reading />
     </div>
-    <section class="slot slot-empty" aria-label="The reading">
-      <h2>The reading</h2>
-      <p class="note">Built in 5.3</p>
-    </section>
-    <section class="slot slot-empty" aria-label="Provenance">
-      <h2>Provenance</h2>
-      <p class="note">Built in 5.3</p>
-    </section>
+    <Provenance />
   </main>
 </Base>

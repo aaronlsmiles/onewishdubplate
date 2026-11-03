@@ -29,3 +29,51 @@
 .tick-note, .keys-note { color: var(--muted); font-size: 12px; margin-top: 8px; display: flex; gap: 8px; align-items: center; }
 .tick-key { width: 8px; height: 8px; border: 2px solid var(--gold-line); transform: rotate(45deg); flex: none; }
 @media (max-width: 640px) { .keys-note { display: none; } .transport { gap: 8px; } }
+
+/* Areas: the player and the reading stack on the left, the bill spans both rows on the right. Below 1100 px: player, bill, reading. */
+.wish { grid-template-areas: "player bill" "reading bill"; grid-template-rows: auto 1fr; }
+.wish > .player { grid-area: player; }
+.wish > .bill { grid-area: bill; }
+.wish > .reading { grid-area: reading; }
+@media (max-width: 1099px) { .wish { grid-template-areas: "player" "bill" "reading"; grid-template-rows: none; } }
+
+.panel h3 { font-size: 14px; font-weight: 600; margin-top: var(--gap); }
+.panel .meta { color: var(--muted); margin-top: 4px; }
+.panel .note { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.figures { margin: var(--gap) 0 0; }
+.figures > div { display: flex; justify-content: space-between; gap: var(--gap); padding: 6px 0; border-top: 1px solid var(--rule); }
+.figures > div:last-child { border-bottom: 1px solid var(--rule); }
+.figures dt { color: var(--muted); }
+.figures dd { margin: 0; font-weight: 600; text-align: right; }
+.owing { margin-top: var(--gap); padding: 0 0 var(--gap); border-bottom: 1px solid var(--border); }
+.owing h3 { margin-top: 0; }
+.standing { list-style: none; margin: 8px 0 0; padding: 0; }
+.standing li { display: grid; grid-template-columns: 48px 1fr; gap: 0 8px; padding: 8px 0; border-top: 1px solid var(--rule); }
+.standing .n { color: var(--muted); grid-row: span 2; }
+.standing .w { font-weight: 600; }
+.standing .p { color: var(--muted); grid-column: 2; }
+
+.reading-text { margin-top: 8px; font-size: 16px; line-height: 1.5; max-width: 72ch; }
+.fields { margin: var(--gap) 0 0; }
+.fields > div { display: grid; grid-template-columns: 112px 1fr; gap: 8px; padding: 6px 0; border-top: 1px solid var(--rule); }
+.fields > div:last-child { border-bottom: 1px solid var(--rule); }
+.fields dt { color: var(--muted); }
+.fields dd { margin: 0; }
+.reading mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--gold-line); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.reasoning { margin-top: 4px; max-width: 72ch; color: var(--muted); }
+
+.provenance { margin-top: var(--gap); }
+.provenance table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.provenance th, .provenance td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-top: 1px solid var(--rule); font-weight: 400; }
+.provenance thead th { color: var(--muted); font-size: 12px; border-top: 0; }
+.provenance tbody th a { font-weight: 600; }
+.provenance code.id { font-size: 12px; overflow-wrap: anywhere; word-break: break-all; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 900px) {
+  .provenance thead { display: none; }
+  .provenance table, .provenance tbody, .provenance tr, .provenance th, .provenance td { display: block; }
+  .provenance tr { border-top: 1px solid var(--border); padding: 8px 0; }
+  .provenance th, .provenance td { border: 0; padding: 2px 0; display: grid; grid-template-columns: 112px 1fr; gap: 8px; }
+  .provenance td::before, .provenance th[scope="row"]::before { content: attr(data-label); color: var(--muted); }
+}
+.provenance td[data-label="Seed"] code.id { white-space: nowrap; word-break: normal; overflow-wrap: normal; }
