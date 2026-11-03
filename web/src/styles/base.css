@@ -38,10 +38,6 @@ button:hover { background: var(--raised); }
 .slot h2 { font-size: 16px; font-weight: 600; }
 .slot .note { color: var(--faint); font-size: 12px; margin-top: 4px; }
 .slot-empty { min-height: 96px; }
-.wish { display: grid; grid-template-columns: 2fr 1fr; gap: var(--gap); }
-.wish { margin-top: var(--gap); }
-.wish > .slot { margin-top: 0; }
-@media (max-width: 760px) { .wish { grid-template-columns: 1fr; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }

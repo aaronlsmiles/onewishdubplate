@@ -1,0 +1,31 @@
+/* The wish: the player (two thirds), the bill (one third), the reading and the provenance. */
+.wish { display: grid; grid-template-columns: 2fr 1fr; gap: var(--gap); margin-top: var(--gap); align-items: start; }
+.panel { border: 1px solid var(--border); background: var(--surface); padding: var(--gap); }
+.panel h2 { font-size: 16px; font-weight: 600; }
+.wish [hidden] { display: none; }
+@media (max-width: 1099px) { .wish { grid-template-columns: 1fr; } }
+
+.player { border: 1px solid var(--border); background: var(--surface); padding: var(--gap); }
+.wish-head h2 { font-size: 24px; font-weight: 600; line-height: 1.25; }
+.wish-head .meta { color: var(--muted); margin-top: 4px; }
+.clips { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); margin-top: var(--gap); }
+.clips figure { margin: 0; }
+.clips video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--raised); object-fit: cover; }
+.clips figcaption { margin-top: 8px; font-weight: 600; }
+@media (max-width: 640px) { .clips { grid-template-columns: 1fr; } }
+
+.transport { display: flex; align-items: center; gap: var(--gap); margin-top: var(--gap); }
+.transport .play { min-width: 64px; flex: none; }
+.transport .time { color: var(--muted); white-space: nowrap; min-width: 9ch; text-align: right; }
+.scrub { position: relative; flex: 1; height: var(--control-h); display: flex; align-items: center; --thumb: 12px; }
+.scrub input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: var(--control-h); margin: 0; background: transparent; cursor: pointer; }
+.scrub input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: var(--control); }
+.scrub input[type="range"]::-moz-range-track { height: 2px; background: var(--control); }
+.scrub input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: var(--thumb); height: 20px; margin-top: -9px; background: var(--text); border: 0; border-radius: 0; }
+.scrub input[type="range"]::-moz-range-thumb { width: var(--thumb); height: 20px; background: var(--text); border: 0; border-radius: 0; }
+/* The gold tick: where the price takes hold. Hollow until playback has crossed it, then filled. */
+.scrub .tick { position: absolute; top: 50%; left: calc(var(--f) * (100% - var(--thumb)) + var(--thumb) / 2); width: 10px; height: 10px; transform: translate(-50%, -50%) rotate(45deg); border: 2px solid var(--gold-line); background: var(--surface); pointer-events: none; transition: background-color var(--fast) var(--ease); }
+.scrub .tick.is-taken { background: var(--gold); }
+.tick-note, .keys-note { color: var(--muted); font-size: 12px; margin-top: 8px; display: flex; gap: 8px; align-items: center; }
+.tick-key { width: 8px; height: 8px; border: 2px solid var(--gold-line); transform: rotate(45deg); flex: none; }
+@media (max-width: 640px) { .keys-note { display: none; } .transport { gap: 8px; } }

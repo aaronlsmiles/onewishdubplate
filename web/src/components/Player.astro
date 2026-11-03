@@ -1,0 +1,44 @@
+---
+import '../styles/wish.css';
+import { DEFAULT_NODE } from '../lib/state';
+import { tickFraction, DEFAULT_DURATION } from '../lib/player';
+import { wishViews } from '../lib/wishes';
+import { world } from '../lib/world';
+
+const views = wishViews(world);
+const first = views.find((v) => v.id === DEFAULT_NODE)!;
+const data = Object.fromEntries(views.map((v) => [v.id, { priceAt: v.priceAt, clips: v.clips }]));
+---
+<section class="player" aria-label="The wish" data-player>
+  <div class="wish-head" aria-live="polite">
+    {views.map((v) => (
+      <div data-for={v.id} hidden={v.id !== DEFAULT_NODE}>
+        <h2>{v.words}</h2>
+        <p class="meta">{v.verdict}</p>
+      </div>
+    ))}
+  </div>
+  <div class="clips">
+    <figure>
+      <video data-clip="wished" muted playsinline preload="metadata" poster={first.clips.wished.poster} src={first.clips.wished.src} aria-label="If it were free"></video>
+      <figcaption>If it were free</figcaption>
+    </figure>
+    <figure>
+      <video data-clip="billed" muted playsinline preload="metadata" poster={first.clips.billed.poster} src={first.clips.billed.src} aria-label="What it cost"></video>
+      <figcaption>What it cost</figcaption>
+    </figure>
+  </div>
+  <div class="transport">
+    <button type="button" class="play" data-play aria-label="Play both clips" hidden>Play</button>
+    <div class="scrub" style={`--f:${tickFraction(first.priceAt, DEFAULT_DURATION)}`} data-scrub-wrap>
+      <input type="range" min="0" max={DEFAULT_DURATION} step="0.0416667" value="0" aria-label="Position in both clips" data-scrub hidden />
+      <span class="tick" data-tick aria-hidden="true"></span>
+    </div>
+    <output class="time" data-time>0.0 s of 5.0 s</output>
+  </div>
+  <p class="tick-note"><span class="tick-key" aria-hidden="true"></span><span data-tick-note>The gold mark is where the price takes hold, at {first.priceAt.toFixed(1)} s.</span></p>
+  <p class="keys-note">Space plays and pauses. Comma and full stop step a frame. Home goes back to the start.</p>
+  <script type="application/json" id="owd-clips" set:html={JSON.stringify(data)} />
+</section>
+<script>import '../islands/reveal';
+import '../islands/player';</script>

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Tab from '../components/Tab.astro';
+import Player from '../components/Player.astro';
 import { finding } from '../lib/facts';
 import { world } from '../lib/world';
 ---
@@ -28,10 +29,7 @@ import { world } from '../lib/world';
     </div>
     <Tab />
     <div class="wish">
-      <section class="slot slot-empty" aria-label="The player">
-        <h2>The player</h2>
-        <p class="note">Built in 5.3</p>
-      </section>
+      <Player />
       <section class="slot slot-empty" aria-label="The bill">
         <h2>The bill</h2>
         <p class="note">Built in 5.3</p>
