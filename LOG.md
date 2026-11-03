@@ -490,3 +490,25 @@ This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one bli
   - The stop rule is now one engine helper (`stopIndexes`), used by `ledger()` and the page.
   - `world.json` holds the arbiter's prompts, so it is imported at build time and no longer served from `public/`.
 - **Next:** the design polish pass, clearance, then Phase 6.
+
+**Polish pass (3 Nov; `572972d`…`92da9dc`).**
+- **impeccable critique:** 24 of 36. Fixed:
+  - the sticky tab pane at 960–1099 no longer hides its own heading and the fork note (135 states swept);
+  - the bill's standing prices sit in aligned columns, wish 40% and price 60%;
+  - the reading and its reasoning are held near 72 characters a line;
+  - the finding is in ink at 16 px;
+  - "Stop the chain · 3 of 7" shows while the chain plays.
+- **Motion:** the gold flash was a `stroke-width` repaint. It is now a gold copy of the price line that pulses by opacity, with a fill under reduced motion. Hover fills apply only on devices that really hover. `/review-animations` is slash-only and still to run.
+- **break-ui:**
+  - a long trunk now scrolls sideways instead of shrinking below 85 %;
+  - a wish over 120 characters gets a smaller heading;
+  - a missing task id reads "Not recorded";
+  - the credit column sizes to its longest figure.
+
+  The worst-case harness is dev-only and absent from `dist/`.
+- **Proposals left for Aaron:**
+  - two lines per standing price at every width;
+  - a charge-wishes definition on the bill;
+  - the player keeping its own height;
+  - the finding as the h1;
+  - opening on n001.
