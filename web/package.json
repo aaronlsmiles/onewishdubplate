@@ -2,8 +2,28 @@
   "name": "@owd/web",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.6"
+  },
   "scripts": {
-    "test": "echo \"web: scaffolded in Phase 5\"",
-    "check": "echo \"web: scaffolded in Phase 5\""
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "wrangler dev -c dist/client/wrangler.json",
+    "test": "vitest run",
+    "check": "astro check",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "14.4.0",
+    "astro": "7.4.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.10",
+    "@playwright/test": "1.64.1",
+    "@types/node": "24.19.2",
+    "typescript": "6.0.3",
+    "vitest": "4.1.12",
+    "wrangler": "4.151.1"
   }
 }

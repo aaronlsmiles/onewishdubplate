@@ -1,0 +1,12 @@
+// Config for the replay page's Worker. No routes, domains, secrets or D1/R2 bindings yet: they come in Phase 6.
+// Astro's Cloudflare adapter provisions a SESSION KV namespace and an IMAGES binding by default; astro.config.mjs turns both off.
+{
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-10-16",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "observability": { "enabled": true },
+  "name": "onewishdubplate",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "binding": "ASSETS", "directory": "./dist/client", "not_found_handling": "404-page" }
+}

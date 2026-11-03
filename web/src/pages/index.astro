@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base>
+  <header class="bar">
+    <a class="brand" href="/" aria-label="One Wish Dubplate, home">
+      <svg viewBox="0 0 16 16" aria-hidden="true" fill="none">
+        <rect x="0.75" y="0.75" width="14.5" height="14.5" stroke="currentColor" stroke-width="1.5" />
+        <line x1="8" y1="0.75" x2="8" y2="15.25" stroke="currentColor" stroke-width="1.5" />
+        <ellipse cx="8" cy="8" rx="5" ry="3.6" stroke="var(--gold-line)" stroke-width="1.5" transform="rotate(-18 8 8)" />
+      </svg>
+      <span>One Wish Dubplate</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="/" aria-current="page">Replay</a>
+    </nav>
+    <button type="button" data-theme-toggle hidden>Theme: system</button>
+  </header>
+  <main id="main" class="column">
+    <div class="title-row">
+      <div>
+        <h1>One Wish Dubplate</h1>
+        <p class="finding" data-slot="finding"></p>
+      </div>
+    </div>
+    <section class="slot slot-empty" aria-label="The tab">
+      <h2>The tab</h2>
+      <p class="note">Built in 5.3</p>
+    </section>
+    <div class="wish">
+      <section class="slot slot-empty" aria-label="The player">
+        <h2>The player</h2>
+        <p class="note">Built in 5.3</p>
+      </section>
+      <section class="slot slot-empty" aria-label="The bill">
+        <h2>The bill</h2>
+        <p class="note">Built in 5.3</p>
+      </section>
+    </div>
+    <section class="slot slot-empty" aria-label="The reading">
+      <h2>The reading</h2>
+      <p class="note">Built in 5.3</p>
+    </section>
+    <section class="slot slot-empty" aria-label="Provenance">
+      <h2>Provenance</h2>
+      <p class="note">Built in 5.3</p>
+    </section>
+  </main>
+</Base>

@@ -20,3 +20,12 @@ web/public/world/posters/
 world/world-before-seeds-*.json
 __pycache__/
 .taste-skill/
+
+# web app
+web/dist
+web/.astro
+web/shots
+!web/wrangler.jsonc
+web/.wrangler
+web/test-results
+web/playwright-report
