@@ -59,6 +59,13 @@ if (root) {
     else if (wide && box.right > pane.right - pad) draw.scrollLeft += box.right - (pane.right - pad);
   };
 
+  // The room's row tab is long, with the visitors' lane at its right end: open it scrolled so the end of the trunk and the lane's first wishes are in view, not the left edge.
+  const firstVisitor = root.hasAttribute('data-room') ? svgs.find((s) => getComputedStyle(s).display !== 'none')?.querySelector<SVGGElement>('[data-node^="v"]') : null;
+  if (firstVisitor && draw.scrollWidth > draw.clientWidth + 1) {
+    const pane = draw.getBoundingClientRect(), box = firstVisitor.getBoundingClientRect();
+    draw.scrollLeft += box.left - pane.left - pane.width * 0.4;
+  }
+
   onSelected((id) => {
     keepInView(id);
     for (const svg of svgs) {

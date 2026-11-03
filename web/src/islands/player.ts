@@ -1,9 +1,11 @@
 // The player: two clips, one scrubber. The promise is the master; the bill follows it.
-import { DEFAULT_DURATION, crossed, needsResync, scrubRange, stepTime, tickFraction, timeLabel } from '../lib/player';
+import { DEFAULT_DURATION, crossed, needsResync, scrubRange, spanRange, spent, stepTime, tickFraction, timeLabel } from '../lib/player';
 import { onSelected, selected } from './select';
 
-interface ClipData { src: string; poster: string }
-interface NodeData { priceAt: number; clips: { wished: ClipData; billed: ClipData } }
+interface ClipData { src: string | null; poster: string }
+/** A visitor wish (the room page) adds its own range and a line for any draft with no clip; a canonical wish has neither. */
+interface RoomData { duration: number; notes: { wished: string | null; billed: string | null } }
+interface NodeData { priceAt: number; clips: { wished: ClipData; billed: ClipData }; room?: RoomData }
 
 const root = document.querySelector<HTMLElement>('[data-player]');
 if (root) {
@@ -20,13 +22,18 @@ if (root) {
   const tickWrap = root.querySelector<HTMLElement>('[data-tick-wrap]')!;
   const retryBtn = root.querySelector<HTMLButtonElement>('[data-retry]')!;
   const keysNote = root.querySelector<HTMLElement>('[data-keys-note]')!;
+  const transport = root.querySelector<HTMLElement>('.transport')!;
 
   // Scripted: the page's own controls replace the native ones (without script the native controls stay).
   for (const v of [promise, bill]) v.removeAttribute('controls');
   for (const el of [playBtn, scrub, scrubWrap, tickWrap, time, keysNote]) el.hidden = false;
 
   let node = selected();
-  let max = DEFAULT_DURATION;
+  /** A visitor wish: unequal drafts. The longer one (billed) is the master, the scrubber spans it and the shorter holds its last frame. */
+  let room = !!data[node]?.room;
+  /** One of the drafts has no clip (it failed, or is still rendering): the page's own controls give way to the browser's on the one that plays. */
+  let solo = false;
+  let max = data[node]?.room?.duration ?? DEFAULT_DURATION;
   let priceAt = data[node]?.priceAt ?? 1;
   let last = 0; // the position at the previous look, for crossing the price
   let raf = 0;
@@ -36,7 +43,12 @@ if (root) {
   let flowing = false;
   let failed = false;
 
-  const t = () => promise.currentTime;
+  const master = (): HTMLVideoElement => (room ? bill : promise);
+  const follower = (): HTMLVideoElement => (room ? promise : bill);
+  const t = () => master().currentTime;
+  /** A clip that has ended counts as running: it holds its last frame while the longer one plays on. */
+  const running = (v: HTMLVideoElement) => spent(v.currentTime, v.duration) || !v.paused;
+  const playIfLive = (v: HTMLVideoElement): Promise<void> => (spent(v.currentTime, v.duration) ? Promise.resolve() : v.play());
 
   /** The readout is a plain span; the range's `aria-valuetext` is updated on input and while paused, never frame by frame during playback (a screen reader would chatter). */
   function paint(at: number, announce = false): void {
@@ -57,7 +69,7 @@ if (root) {
   }
 
   function refreshRange(): void {
-    max = scrubRange(promise.duration, bill.duration);
+    max = room ? spanRange(data[node]?.room?.duration ?? DEFAULT_DURATION, promise.duration, bill.duration) : scrubRange(promise.duration, bill.duration);
     layoutTick();
     paint(t());
   }
@@ -94,10 +106,11 @@ if (root) {
     if (!wantPlay) return;
     const now = t();
     // A clip that is seeking or short of data is left alone: pulling it back would only restart the stall.
-    if (!bill.seeking && !promise.seeking && needsResync(now, bill.currentTime)) bill.currentTime = now;
+    const other = follower();
+    if (!bill.seeking && !promise.seeking && !spent(other.currentTime, other.duration) && needsResync(now, other.currentTime)) other.currentTime = now;
     takeHold(last, now);
     last = now;
-    if (now >= max - 0.02 || promise.ended) {
+    if (now >= max - 0.02 || master().ended) {
       finish();
       return;
     }
@@ -109,7 +122,7 @@ if (root) {
 
   async function start(): Promise<void> {
     try {
-      await Promise.all([promise.play(), bill.play()]);
+      await Promise.all([playIfLive(promise), playIfLive(bill)]);
     } catch (e) {
       if ((e as DOMException).name === 'AbortError') return; // a pause or a new load took over: nothing failed
       pause(); // the browser refused (power saving, say): stay paused, the button still works
@@ -121,7 +134,7 @@ if (root) {
   }
 
   async function play(): Promise<void> {
-    if (failed) return;
+    if (failed || solo) return;
     if (t() >= max - 0.02) seek(0);
     wantPlay = true;
     paint(t());
@@ -135,6 +148,7 @@ if (root) {
     pause();
     errorLine.hidden = false;
     paint(t());
+    document.dispatchEvent(new CustomEvent('owd:say', { detail: { text: errorLine.firstChild?.textContent?.trim() ?? '' } }));
   }
 
   // One clip running dry stops both, so the pair stays together; they start again when both have data.
@@ -147,11 +161,12 @@ if (root) {
     });
     const resume = () => {
       if (!wantPlay || flowing || !ready()) return;
-      if (!promise.paused && !bill.paused) {
+      if (running(promise) && running(bill)) {
         flowing = true; // both are running: from here a stall holds the pair
         return;
       }
-      bill.currentTime = t();
+      const other = follower();
+      if (!spent(other.currentTime, other.duration)) other.currentTime = t();
       void start();
     };
     v.addEventListener('canplay', resume);
@@ -161,20 +176,45 @@ if (root) {
   // A clip that failed before this script ran has already fired its error.
   if (promise.error || bill.error) clipFailed();
 
+  /** A visitor wish whose draft has no clip says why in plain words; the draft that did render plays under the browser's own controls. */
+  function showAvailability(d: NodeData): void {
+    const have = Boolean(d.clips.wished.src) && Boolean(d.clips.billed.src);
+    solo = !have;
+    for (const lane of ['wished', 'billed'] as const) {
+      const line = root!.querySelector<HTMLElement>(`[data-lane-note="${lane}"]`);
+      const text = d.room?.notes[lane] ?? '';
+      if (line) {
+        line.textContent = text;
+        line.hidden = text === '';
+      }
+    }
+    transport.hidden = solo;
+    tickWrap.hidden = solo;
+    keysNote.hidden = solo;
+    for (const [v, c] of [[promise, d.clips.wished], [bill, d.clips.billed]] as const) {
+      if (c.src && solo) v.setAttribute('controls', '');
+      else v.removeAttribute('controls');
+    }
+  }
+
   function setNode(id: string): void {
     const d = data[id];
     if (!d) return;
     pause();
     node = id;
+    room = !!d.room;
     priceAt = d.priceAt;
-    max = DEFAULT_DURATION;
+    max = d.room?.duration ?? DEFAULT_DURATION;
     failed = false;
     errorLine.hidden = true;
     for (const [v, c] of [[promise, d.clips.wished], [bill, d.clips.billed]] as const) {
-      if (v.getAttribute('src') !== c.src) v.setAttribute('src', c.src);
+      if (c.src === null) {
+        if (v.hasAttribute('src')) v.removeAttribute('src');
+      } else if (v.getAttribute('src') !== c.src) v.setAttribute('src', c.src);
       v.setAttribute('poster', c.poster);
       v.load();
     }
+    showAvailability(d);
     last = 0;
     layoutTick();
     paint(0);
@@ -182,6 +222,7 @@ if (root) {
   }
 
   // First paint: the tick and its note for the wish the URL names.
+  if (data[node]) showAvailability(data[node]);
   layoutTick();
   paint(0);
   note.textContent = `The gold mark is where the price takes hold, at ${priceAt.toFixed(1)} s.`;
@@ -230,6 +271,6 @@ if (root) {
 
   onSelected((id) => {
     const d = data[id];
-    if (d && (id !== node || promise.getAttribute('src') !== d.clips.wished.src)) setNode(id);
+    if (d && (id !== node || (promise.getAttribute('src') ?? null) !== d.clips.wished.src)) setNode(id);
   });
 }

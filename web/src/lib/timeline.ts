@@ -4,6 +4,7 @@ import { chargesOn, ledgerAt, trunkOf } from './facts';
 import { figure } from './format';
 import { branchLabel } from './wishes';
 import type { Charge } from './facts';
+import { vlabel } from './label';
 import { thumbUrl } from './media';
 
 import type { Orientation } from './keys';
@@ -177,13 +178,37 @@ function navigation(lanes: LaneInfo[]) {
   return nav;
 }
 
+/** The visitors' lane (the room page): the branch the visitor wishes that carry on from n010 are drawn on. It is a lane like a fork's, opened at the
+ *  last wish of the trunk, so everything below that draws a fork draws it: the rail, the price lines and their ticks, the totals, the keys. */
+export const VISITOR_LANE = 'visitors';
+
+/**
+ * The room's world as the tab draws it. The room replays every visitor wish on top of the trunk, so the visitors' first wishes sit on the trunk branch, after n010.
+ * The tab draws them apart, beneath the canonical graph: those nodes move to a lane of their own opened at n010 (`VISITOR_LANE`), and nothing else changes.
+ * A visitor fork (vb1, ...) stays the branch it is and drops from the wish it contradicts, as a canonical fork does. With no visitors it returns the world itself.
+ */
+export function visitorLaneWorld(world: World, visitors: readonly string[]): World {
+  const ids = new Set(visitors);
+  if (ids.size === 0) return world;
+  const trunk = trunkOf(world).id;
+  const own = world.nodes.filter((n) => n.branch === trunk && ids.has(n.id)).sort((a, b) => a.order - b.order);
+  const first = own[0];
+  if (!first || first.parent === null) return world;
+  const opened = { ...world, nodes: world.nodes.map((n) => (n.branch === trunk && ids.has(n.id) ? { ...n, branch: VISITOR_LANE } : n)) };
+  const branch: Branch = { id: VISITOR_LANE, name: VISITOR_LANE, from_node: first.parent, inherited: ledgerAt(world, trunk, first.parent) };
+  return { ...opened, branches: [...opened.branches, branch] };
+}
+
 export interface TabOptions {
   orientation: Orientation;
   /** The width the SVG is drawn at, in px: the content box it will sit in. Defaults suit 1440 (row) and 390 (column). */
   width?: number;
+  /** The room's visitor wishes (node ids): drawn as a lane beneath the canonical graph (`visitorLaneWorld`). Absent: the replay's tab, unchanged. */
+  visitors?: readonly string[];
 }
 
-export function layoutTab(world: World, opts: TabOptions): TabLayout {
+export function layoutTab(canonical: World, opts: TabOptions): TabLayout {
+  const world = visitorLaneWorld(canonical, opts.visitors ?? []);
   const lanes = laneInfos(world);
   const nav = navigation(lanes);
   const trunkNodes = lanes[0]!.own;
@@ -204,8 +229,14 @@ function totalsOf(world: World, l: LaneInfo): Totals {
 function contradictionNote(world: World, first: Node, max: number): string {
   const id = first.arbiter.contradicts;
   const target = id ? world.nodes.find((n) => n.id === id) : undefined;
-  const full = target ? `Contradicts ${id}: “${target.wish.text}”` : `Forks from ${first.parent}`;
+  const full = target ? `Contradicts ${vlabel(id!)}: “${target.wish.text}”` : `Forks from ${vlabel(first.parent ?? '')}`;
   return full.length <= max ? full : `${full.slice(0, Math.max(0, max - 2)).trimEnd()}…”`;
+}
+
+/** What the visitors' lane says in the empty left of its row: it is not a contradiction, it is the room carrying on. */
+function visitorNote(from: string, max: number): string {
+  const full = `Wishes from the room, after ${vlabel(from)}`;
+  return full.length <= max ? full : `${full.slice(0, Math.max(0, max - 1)).trimEnd()}…`;
 }
 
 function layoutRow(world: World, lanes: LaneInfo[], nav: Nav, requested: number): Body {
@@ -241,7 +272,7 @@ function layoutRow(world: World, lanes: LaneInfo[], nav: Nav, requested: number)
       const x1 = Math.max(0, x2 - G.stub);
       lines.push({ owner: c.node, lane: l.index, branch: l.branch.id, row: k, x1, y1: y, x2, y2: y, stoppedAt: c.stoppedAt });
       labelY = Math.max(y + 4, labelY + 13);
-      texts.push({ kind: 'stopped', lane: l.branch.id, x: x1 - 6, y: labelY, anchor: 'end', text: `${c.node} stopped` });
+      texts.push({ kind: 'stopped', lane: l.branch.id, x: x1 - 6, y: labelY, anchor: 'end', text: `${vlabel(c.node)} stopped` });
     });
     const linesBottom = l.charges.length ? firstRowY + (l.charges.length - 1) * G.linePitch + 1 : nodeY + G.thumbH;
     const labelsBottom = labelY > -Infinity ? labelY + 3 : 0;
@@ -253,7 +284,7 @@ function layoutRow(world: World, lanes: LaneInfo[], nav: Nav, requested: number)
       // The fork says what it did in the empty left of its lane, in two lines that stop before the rail.
       const max = Math.min(54, Math.floor((railX - 12) / G.charW));
       texts.push({ kind: 'note-cap', lane: l.branch.id, x: 0, y: nodeY + 12, anchor: 'start', text: branchLabel(world, l.branch.id) });
-      if (max >= 12) texts.push({ kind: 'note', lane: l.branch.id, x: 0, y: nodeY + 28, anchor: 'start', text: contradictionNote(world, l.own[0]!, max) });
+      if (max >= 12) texts.push({ kind: 'note', lane: l.branch.id, x: 0, y: nodeY + 28, anchor: 'start', text: l.branch.id === VISITOR_LANE ? visitorNote(l.branch.from_node!, max) : contradictionNote(world, l.own[0]!, max) });
     }
     placed.push({
       branch: l.branch.id,
@@ -373,8 +404,25 @@ export function loopPath(cx: number, cy: number, orientation: Orientation): stri
 /** Where a column-tab row's clickable area ends: before the totals when they sit beside the wishes, at the edge otherwise. */
 const hitRight = (layout: TabLayout): number => (layout.width >= G.wideFrom ? layout.width - G.totalsW - 12 : layout.width - 2);
 
+/** A visitor wish drawn as an ink tile with its number, not a thumbnail: its first frame is n010's, so a thumbnail would repeat one picture. */
+export interface Tile {
+  /** The number on the tile: v1 for v001. */
+  label: string;
+  /** The canonical node this wish became, when it was promoted. */
+  promotedAs: string | null;
+  /** Its drafts are still rendering (or are another visitor's): the tile says so and holds no words. */
+  pending: boolean;
+}
+
+/** The scale a fixed-size row tab is drawn at: the whole drawing in the 1440 box when it fits, and never below ROW_MIN_SCALE (a longer one scrolls). */
+export const fixedScale = (width: number): number => Math.max(ROW_MIN_SCALE, Math.min(1, G.rowWidth / width));
+
 export interface TabMarkup {
   selected: string;
+  /** The room's visitor wishes (by node id). Absent: every wish is a thumbnail, as on the replay. */
+  tiles?: ReadonlyMap<string, Tile>;
+  /** Draw the row tab at `fixedScale` in the SVG's own width and height, so it carries no inline style (a page under a CSP with no inline style). */
+  fixedScale?: boolean;
 }
 
 /** The tab as SVG markup. Selection is a state of the markup (aria-pressed, the loop, the gold line); the page script moves it. */
@@ -383,7 +431,7 @@ export function tabSvg(world: World, layout: TabLayout, opts: TabMarkup): string
   const row = layout.orientation === 'row';
   const parts: string[] = [];
   parts.push(
-    `<svg class="tab-svg tab-svg--${layout.orientation} tab-svg--w${layout.width}"${row ? ` style="min-width:${Math.round(layout.width * ROW_MIN_SCALE)}px"` : ''} data-orientation="${layout.orientation}" data-first="${layout.trunkFirst}" data-last="${layout.trunkLast}" role="group" aria-label="The tab: each wish on the trunk and its forks, with a line for every price still being paid" viewBox="0 0 ${layout.width} ${layout.height}" width="${layout.width}" height="${layout.height}" xmlns="http://www.w3.org/2000/svg">`,
+    `<svg class="tab-svg tab-svg--${layout.orientation} tab-svg--w${layout.width}${row && opts.fixedScale ? ' tab-svg--fixed' : ''}"${row && !opts.fixedScale ? ` style="min-width:${Math.round(layout.width * ROW_MIN_SCALE)}px"` : ''} data-orientation="${layout.orientation}" data-first="${layout.trunkFirst}" data-last="${layout.trunkLast}" role="group" aria-label="The tab: each wish on the trunk and its forks, with a line for every price still being paid" viewBox="0 0 ${layout.width} ${layout.height}" width="${row && opts.fixedScale ? Math.round(layout.width * fixedScale(layout.width)) : layout.width}" height="${row && opts.fixedScale ? Math.round(layout.height * fixedScale(layout.width)) : layout.height}" xmlns="http://www.w3.org/2000/svg">`,
   );
   // Connectors first, so the wishes sit on them.
   for (const c of layout.connectors) parts.push(`<path class="connector" d="${c.d}" data-from="${c.from}" data-to="${c.to}"/>`);
@@ -409,26 +457,45 @@ export function tabSvg(world: World, layout: TabLayout, opts: TabMarkup): string
   for (const p of layout.nodes) {
     const n = byId.get(p.id)!;
     const sel = p.id === opts.selected;
-    const label = `${n.wish.text} Wish ${p.id}, ${nodeNames.get(p.branch)}.`;
+    const tile = opts.tiles?.get(p.id);
+    const label = tile
+      ? tile.pending
+        ? `A visitor's wish, its drafts still rendering. Wish ${tile.label}, ${nodeNames.get(p.branch)}.`
+        : `${n.wish.text} Wish ${tile.label}, ${nodeNames.get(p.branch)}. From a visitor${tile.promotedAs ? `, promoted as ${tile.promotedAs}` : ''}.`
+      : `${n.wish.text} Wish ${p.id}, ${nodeNames.get(p.branch)}.`;
     parts.push(
-      `<g class="node" role="button" tabindex="${sel ? 0 : -1}" aria-pressed="${sel}" aria-label="${esc(label)}" data-node="${p.id}" data-branch="${p.branch}"${attr('prev', p.prev)}${attr('next', p.next)}${attr('up', p.up)}${attr('down', p.down)}>`,
+      `<g class="node${tile ? ' node--tile' : ''}" role="button" tabindex="${sel ? 0 : -1}" aria-pressed="${sel}" aria-label="${esc(label)}" data-node="${p.id}" data-branch="${p.branch}"${attr('prev', p.prev)}${attr('next', p.next)}${attr('up', p.up)}${attr('down', p.down)}>`,
       // Row tab: the thumbnail and a margin. Column tab: the whole row, words included, so the gaps between lines are clickable too.
       row
         ? `<rect class="hit" x="${p.x - 6}" y="${p.y - 6}" width="${w + 12}" height="${h + 12}"/>`
         : `<rect class="hit" x="${p.x - 6}" y="${p.y - 3}" width="${hitRight(layout) - p.x + 6}" height="${G.rowH - 2}"/>`,
-      `<image href="${thumbUrl(p.id)}" x="${p.x}" y="${p.y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`,
-      `<rect class="frame" x="${p.x + 0.5}" y="${p.y + 0.5}" width="${w - 1}" height="${h - 1}"/>`,
-      // The wish's number sits inside the thumbnail, bottom centre: the one place the selection loop never crosses.
-      `<rect class="chip" x="${p.x + 30}" y="${p.y + h - 16}" width="36" height="16"/>`,
-      `<text class="num" x="${p.x + w / 2}" y="${p.y + h - 4}" text-anchor="middle">${p.id}</text>`,
     );
+    if (tile) {
+      // The tile: an ink block with the wish's number, and a line under it for a promoted wish (a small mark and the node it became) or a pending one.
+      const sub = tile.pending ? 'drafting' : tile.promotedAs ? `as ${tile.promotedAs}` : '';
+      parts.push(
+        `<rect class="tile${tile.pending ? ' is-pending' : ''}" x="${p.x}" y="${p.y}" width="${w}" height="${h}"/>`,
+        `<rect class="frame" x="${p.x + 0.5}" y="${p.y + 0.5}" width="${w - 1}" height="${h - 1}"/>`,
+        `<text class="tile-num" x="${p.x + w / 2}" y="${p.y + (sub ? 27 : 33)}" text-anchor="middle">${esc(tile.label)}</text>`,
+      );
+      if (sub) parts.push(`<text class="tile-sub" x="${p.x + w / 2}" y="${p.y + 44}" text-anchor="middle">${esc(sub)}</text>`);
+      if (tile.promotedAs) parts.push(`<path class="tile-mark" d="M${p.x + w - 16} ${p.y + 4}h12v12z"/>`);
+    } else {
+      parts.push(
+        `<image href="${thumbUrl(p.id)}" x="${p.x}" y="${p.y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`,
+        `<rect class="frame" x="${p.x + 0.5}" y="${p.y + 0.5}" width="${w - 1}" height="${h - 1}"/>`,
+        // The wish's number sits inside the thumbnail, bottom centre: the one place the selection loop never crosses.
+        `<rect class="chip" x="${p.x + 30}" y="${p.y + h - 16}" width="36" height="16"/>`,
+        `<text class="num" x="${p.x + w / 2}" y="${p.y + h - 4}" text-anchor="middle">${p.id}</text>`,
+      );
+    }
     if (!row) {
       const tx = p.x + w + 10;
       const wide = layout.width >= G.wideFrom;
       const textW = (wide ? layout.width - G.totalsW - 12 : layout.width) - tx - 4;
       const lines = wrap(n.wish.text, Math.max(12, Math.floor(textW / G.charW)), 3);
       lines.forEach((ln, i) => parts.push(`<text class="words" x="${tx}" y="${p.y + 12 + i * G.lineH}">${esc(ln)}</text>`));
-      if (p.stops) parts.push(`<text class="stopped" x="${tx}" y="${p.y + 12 + lines.length * G.lineH}">${p.stops} stopped</text>`);
+      if (p.stops) parts.push(`<text class="stopped" x="${tx}" y="${p.y + 12 + lines.length * G.lineH}">${vlabel(p.stops)} stopped</text>`);
     }
     parts.push(`<path class="loop" d="${loopPath(p.x + w / 2, p.y + h / 2, layout.orientation)}"/>`, `<rect class="ring" x="${p.x - 3}" y="${p.y - 3}" width="${w + 6}" height="${h + 6}"/>`, `</g>`);
   }
@@ -440,7 +507,7 @@ export function tabSvg(world: World, layout: TabLayout, opts: TabMarkup): string
     const items: [number, string][] = [[t.wishes, t.wishes === 1 ? 'wish' : 'wishes'], [t.standing, 'standing'], [t.charge_wishes, 'charge-wishes'], [t.credits, 'credits']];
     if (row || layout.width >= G.wideFrom) {
       const fx = l.totalsAt.x + figW;
-      parts.push(`<g class="totals" data-lane="${l.branch}">`, `<text class="cap" x="${l.totalsAt.x}" y="${l.totalsAt.y + 10}">${l.depth === 0 ? 'Trunk' : 'This fork'}</text>`);
+      parts.push(`<g class="totals" data-lane="${l.branch}">`, `<text class="cap" x="${l.totalsAt.x}" y="${l.totalsAt.y + 10}">${l.depth === 0 ? 'Trunk' : l.branch === VISITOR_LANE ? 'Visitors' : 'This fork'}</text>`);
       items.forEach(([v, lab], i) => {
         const y = l.totalsAt.y + 26 + i * 14;
         parts.push(`<text class="fig" x="${fx}" y="${y}" text-anchor="end">${figure(v)}</text><text class="lab" x="${fx + 8}" y="${y}">${lab}</text>`);

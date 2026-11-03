@@ -43,3 +43,16 @@
 .tab-svg .price.is-flash + .price-glow { animation: price-glow 640ms var(--ease) 1; }
 @keyframes price-glow { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tab-svg .price.is-flash + .price-glow { animation: none; opacity: 1; } }
+
+/* The room's row tab carries its size in its own width and height (it is drawn at a fixed scale, and a longer drawing scrolls in its card), so it needs no inline style. */
+.tab-svg--fixed { width: auto; height: auto; }
+
+/* A visitor's wish is an ink tile with its number, not a thumbnail: its first frame is n010's, so a picture would repeat. A pending tile (its drafts still rendering) is a dashed outline. */
+.tab-svg .tile { fill: var(--text); }
+.tab-svg .tile.is-pending { fill: var(--raised); }
+.tab-svg .tile.is-pending + .frame { stroke-dasharray: 4 3; }
+.tab-svg .tile-num { fill: var(--ground); font-size: 18px; font-weight: 600; }
+.tab-svg .tile-sub { fill: var(--ground); font-size: 12px; }
+.tab-svg .tile.is-pending ~ .tile-num { fill: var(--text); }
+.tab-svg .tile.is-pending ~ .tile-sub { fill: var(--muted); }
+.tab-svg .tile-mark { fill: var(--ground); }

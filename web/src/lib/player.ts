@@ -36,3 +36,14 @@ export function stepTime(t: number, dir: 1 | -1, max: number): number {
 export function timeLabel(t: number, max: number): string {
   return `${t.toFixed(1)} s of ${max.toFixed(1)} s`;
 }
+
+/** A visitor wish's two drafts are unequal (wished 2 s, billed 3 s): the scrubber spans the longer, and the shorter holds its last frame after it ends. The default until both are known. */
+export function spanRange(fallback: number, ...durations: number[]): number {
+  const ok = durations.filter((d) => Number.isFinite(d) && d > 0);
+  return ok.length === durations.length && ok.length > 0 ? Math.max(...ok) : fallback;
+}
+
+/** True when a clip has played to its end (within a sliver): it holds its last frame and must not be started again while the longer clip runs. */
+export function spent(currentTime: number, duration: number): boolean {
+  return Number.isFinite(duration) && duration > 0 && currentTime >= duration - 0.02;
+}
