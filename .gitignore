@@ -19,3 +19,4 @@ web/public/world/posters/
 # Worlds moved aside by seeds run --force: local only
 world/world-before-seeds-*.json
 __pycache__/
+.taste-skill/
