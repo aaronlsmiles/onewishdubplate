@@ -5,7 +5,8 @@
 // One live region (the wishbox's [data-status]) speaks, and only for a change of state: a reading arrived, it was taken, left or refused, the
 // drafts finished. Polling, typing and the lanes' own progress never speak.
 import { wishes } from '../lib/format';
-import { afterPoll, errorLine, leftFrom, nextDelay, plainDraft, READING_TIMEOUT_MS, readingStands, STOPPED_LINE, voice } from '../lib/wishbox';
+import { MESSAGES } from '../lib/room/messages';
+import { afterPoll, errorLine, leftFrom, nextDelay, plainDraft, READING_TIMEOUT_MS, readingStands, roomSpent, STOPPED_LINE, voice } from '../lib/wishbox';
 import type { Lanes } from '../lib/wishbox';
 
 type State = 'idle' | 'asking' | 'read' | 'taking' | 'rendering';
@@ -17,6 +18,7 @@ if (root) {
   const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
   const status = q('[data-status]');
   const leftLine = q('[data-left-line]');
+  const roomNote = q('[data-room-note]');
   const readForm = q<HTMLFormElement>('[data-form="reading"]');
   const submit = q<HTMLButtonElement>('[data-submit]');
   const wait = q('[data-wait]');
@@ -37,6 +39,8 @@ if (root) {
   let id = root.dataset.id ?? '';
   let busy = false;
   let timer = 0;
+  // The room's own day is spent (room_day): the form stays shut until the page is loaded again. The visitor's count is theirs and does not change.
+  let roomShut = false;
 
   // With script the page follows the drafts itself; the refresh link is only for the page without it.
   refresh.hidden = true;
@@ -51,7 +55,14 @@ if (root) {
     root!.dataset.left = String(n);
     leftLine.textContent = open ? `${n} of ${perDay} ${wishes(perDay)} left today` : 'The room is closed for now.';
   }
-  const usable = () => open && left > 0;
+  const usable = () => open && left > 0 && !roomShut;
+  /** The room has heard all it can today: the form shuts, and the room's line (not the visitor's count) is shown beside it. */
+  function shutForRoom() {
+    roomShut = true;
+    roomNote.textContent = MESSAGES.room_day;
+    roomNote.hidden = false;
+    fieldsEnabled(false);
+  }
   function fieldsEnabled(on: boolean) {
     for (const el of [textEl, paidEl, termEl, submit]) el.disabled = !on;
   }
@@ -114,6 +125,7 @@ if (root) {
     const r = await call('/api/reading', { text: textEl.value, paid_by: paidEl.value, term: termEl.value }, READING_TIMEOUT_MS);
     busy = false;
     setLeft(leftFrom(r.body));
+    if (roomSpent(r.body)) shutForRoom();
     if (r.ok) {
       showReading(r.body!);
       set('read');

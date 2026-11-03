@@ -57,9 +57,13 @@ export function voice(region: { textContent: string | null }, frame: (run: () =>
   };
 }
 
-/** How many wishes a visitor has left, from an answer's body: the server's own count, or none at all when the room itself has heard all it can today
- *  (room_day), which shuts the form as a spent day does. Undefined when the answer says nothing of it. */
-export function leftFrom(body: { error?: unknown; left?: unknown } | null): number | undefined {
-  if (body?.error === 'room_day') return 0;
+/** How many wishes a visitor has left, from an answer's body: the server's own count, or undefined when the answer says nothing of it. A refusal that is the
+ *  room's (room_day) says nothing of the visitor's own count, so it leaves it alone; see roomSpent. */
+export function leftFrom(body: { left?: unknown } | null): number | undefined {
   return typeof body?.left === 'number' ? body.left : undefined;
+}
+
+/** Whether an answer says the room itself has heard all it can today (room_day): the form shuts for the day, and the visitor's own count stays what it was. */
+export function roomSpent(body: { error?: unknown } | null): boolean {
+  return body?.error === 'room_day';
 }

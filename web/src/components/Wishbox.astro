@@ -55,6 +55,7 @@ const refreshHref = rendering ? `/room?w=${rendering.id}${room.selected === rend
       <span class="wb-wait" data-wait hidden>The witness is reading your wish…</span>
     </div>
     {room.open && left === 0 && <p class="wb-note">You have made all of today’s wishes. Come back tomorrow.</p>}
+    <p class="wb-note" data-room-note hidden></p>
   </form>
 
   <div class="wb-read" data-block="reading" hidden={!reading}>

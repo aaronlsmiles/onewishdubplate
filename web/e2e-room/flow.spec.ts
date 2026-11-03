@@ -136,14 +136,15 @@ test.describe('every refusal the wishbox can meet', () => {
     }
   });
 
-  test('a day the whole room has spent: the count goes to none and the form shuts', async ({ page }) => {
+  test('a day the whole room has spent: the form shuts and the room line shows, and the visitor count stays', async ({ page }) => {
     await reset();
     await page.route('**/api/reading', (route) => route.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'room_day', message: 'The room has heard all the wishes it can today. Come back tomorrow.' }) }));
     await page.goto(url('flow'));
     await expect(page.locator('[data-left-line]')).toHaveText('2 of 2 wishes left today');
     await ask(page, 'Let the gulls sleep.');
     await expect(status(page)).toHaveText('The room has heard all the wishes it can today. Come back tomorrow.');
-    await expect(page.locator('[data-left-line]')).toHaveText('0 of 2 wishes left today');
+    await expect(page.locator('[data-left-line]')).toHaveText('2 of 2 wishes left today');
+    await expect(page.locator('[data-room-note]')).toHaveText('The room has heard all the wishes it can today. Come back tomorrow.');
     await expect(page.locator('#wb-text')).toBeDisabled();
     await expect(page.locator('[data-submit]')).toBeDisabled();
     expect((await calls()).anthropic).toHaveLength(0);

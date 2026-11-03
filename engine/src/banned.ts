@@ -78,7 +78,7 @@ function lookalike(ch: string): string {
   const cp = ch.codePointAt(0)!;
   for (const [lo, hi] of LETTER_RANGES) if (cp >= lo && cp <= hi) return String.fromCharCode(97 + ((cp - lo) % 26));
   const i = SMALL_CAPS.indexOf(ch);
-  return i >= 0 ? SMALL_CAPS_ASCII[i] : (LOOKALIKE_SINGLES[ch] ?? ch);
+  return i >= 0 ? SMALL_CAPS_ASCII.charAt(i) : (LOOKALIKE_SINGLES[ch] ?? ch);
 }
 
 /** The text as the second pass reads it: look-alike letters mapped to ASCII (the table above), a hair-thin space inside

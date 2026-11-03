@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { afterPoll, errorLine, leftFrom, nextDelay, plainDraft, READING_TIMEOUT_MS, readingStands, voice } from './wishbox';
+import { afterPoll, errorLine, leftFrom, nextDelay, plainDraft, READING_TIMEOUT_MS, readingStands, roomSpent, voice } from './wishbox';
 
 describe('the wishbox\'s small parts', () => {
   it('sets no client timeout under three minutes', () => {
@@ -53,12 +53,20 @@ describe('the wishbox\'s small parts', () => {
     for (const f of frames.splice(0)) f();
     expect(region.textContent).toBe('second');
   });
-  it('counts a day the room has spent as no wishes left, and otherwise takes the server\'s count', () => {
-    expect(leftFrom({ error: 'room_day', left: 2 })).toBe(0);
-    expect(leftFrom({ error: 'declined', left: 1 })).toBe(1);
+  it('takes the server\'s count of a visitor\'s wishes, and says nothing of it when the answer does not', () => {
+    expect(leftFrom({ error: 'declined', left: 1 } as never)).toBe(1);
     expect(leftFrom({ ok: true, left: 0 } as never)).toBe(0);
-    expect(leftFrom({ error: 'bad_request' })).toBeUndefined();
+    expect(leftFrom({ error: 'bad_request' } as never)).toBeUndefined();
     expect(leftFrom({ left: '1' } as never)).toBeUndefined();
     expect(leftFrom(null)).toBeUndefined();
+  });
+  it('leaves a visitor\'s own count alone when the room has spent its day, and says the room is spent', () => {
+    // The room's refusal carries no count of the visitor's, and even one that did would be theirs, not the room's.
+    expect(leftFrom({ error: 'room_day' } as never)).toBeUndefined();
+    expect(roomSpent({ error: 'room_day' })).toBe(true);
+    expect(roomSpent({ error: 'visitor_day', left: 0 } as never)).toBe(false);
+    expect(roomSpent({ error: 'budget_day' })).toBe(false);
+    expect(roomSpent({ ok: true } as never)).toBe(false);
+    expect(roomSpent(null)).toBe(false);
   });
 });
