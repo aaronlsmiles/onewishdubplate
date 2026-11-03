@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { fixedScale } from '../src/lib/timeline';
 import { expect, test, world } from './helpers';
 
 const tab = (page: Page) => page.locator('svg.tab-svg:visible');
@@ -138,11 +139,12 @@ test('Play the chain plays the trunk in order, and pressing it again stops it', 
 });
 
 test.describe('layout by width', () => {
-  test('1440: the wish starts on the first screen, and the tab is about 440 px tall', async ({ page }, info) => {
+  test('1440: the wish starts on the first screen, and the tab is about 490 px tall', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'desktop only');
     await page.goto('/');
     const tabBox = (await page.locator('.tab').boundingBox())!;
-    expect(tabBox.height).toBeLessThanOrEqual(460);
+    // Five lanes since Room (b4, the first promoted wish), drawn a little scaled: it was about 440 with four.
+    expect(tabBox.height).toBeLessThanOrEqual(500);
     const h2 = (await page.locator('.wish-head [data-for]:visible h2').boundingBox())!;
     const clips = (await page.locator('.clips video').first().boundingBox())!;
     expect(h2.y + h2.height).toBeLessThan(900);
@@ -175,13 +177,16 @@ test.describe('layout by width', () => {
     expect(scale).toBeGreaterThanOrEqual(0.99);
   });
 
-  test('1440 and 390: the tab is drawn at its own size', async ({ page }) => {
+  test('1440: the tab fits its box, scaled no further than the row allows; 390: it is drawn at its own size', async ({ page }, info) => {
     await page.goto('/');
-    const scale = await page.evaluate(() => {
+    const { scale, width } = await page.evaluate(() => {
       const s = [...document.querySelectorAll('svg.tab-svg')].find((x) => getComputedStyle(x).display !== 'none') as SVGSVGElement;
-      return s.getBoundingClientRect().width / Number(s.getAttribute('width'));
+      return { scale: s.getBoundingClientRect().width / Number(s.getAttribute('width')), width: Number(s.getAttribute('width')) };
     });
-    expect(scale).toBeGreaterThanOrEqual(0.99);
+    // Room's n011 sits a column past the trunk's end, so the row is drawn wider than the 1440 box and fits it scaled.
+    if (info.project.name === 'desktop') expect(scale).toBeCloseTo(fixedScale(width), 2);
+    else expect(scale).toBeGreaterThanOrEqual(0.99);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
 });
 

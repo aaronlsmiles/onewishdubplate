@@ -137,10 +137,12 @@ test.describe('without script', () => {
 
 test('the price line\'s flash class comes off on a timer, so reduced motion (no animationend) never leaves it set', async ({ page }) => {
   await page.goto('/');
-  const line = page.locator('svg.tab-svg:visible path.price[data-price-of="n010"]');
+  // n010's price is drawn on every lane that carries it (the trunk, and Room after n010): each one flashes.
+  const lines = page.locator('svg.tab-svg:visible path.price[data-price-of="n010"]');
+  await expect(lines).not.toHaveCount(0);
   await page.evaluate(() => { document.dispatchEvent(new CustomEvent('owd:price-taken', { detail: { node: 'n010' } })); });
-  await expect(line).toHaveClass(/is-flash/);
+  for (const line of await lines.all()) await expect(line).toHaveClass(/is-flash/);
   await page.evaluate(() => { document.dispatchEvent(new CustomEvent('owd:price-taken', { detail: { node: 'n010' } })); }); // a second one restarts, never stacks
-  await expect(line).toHaveClass(/is-flash/);
-  await expect(line).not.toHaveClass(/is-flash/, { timeout: 1500 });
+  for (const line of await lines.all()) await expect(line).toHaveClass(/is-flash/);
+  for (const line of await lines.all()) await expect(line).not.toHaveClass(/is-flash/, { timeout: 1500 });
 });

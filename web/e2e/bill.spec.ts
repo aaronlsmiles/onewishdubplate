@@ -21,7 +21,7 @@ test('the bill equals ledgerAt for every wish, rendered and read back from the p
   }
 });
 
-test('Opens owing appears on n006, n008 and n009 only, with the parent branch’s ledger at the fork', async ({ page }) => {
+test('Opens owing appears on n006, n008, n009 and n011 (the first wish on Room) only, with the parent branch’s ledger at the fork', async ({ page }) => {
   await page.goto('/');
   const seen: string[] = [];
   for (const n of world.nodes) {
@@ -36,7 +36,7 @@ test('Opens owing appears on n006, n008 and n009 only, with the parent branch’
       expect(num(await owing.locator(`[data-owing-figure="${key}"]`).textContent()), `${n.id} ${key}`).toBe(expected[key]);
     }
   }
-  expect(seen).toEqual(['n006', 'n008', 'n009']);
+  expect(seen).toEqual(['n006', 'n008', 'n009', 'n011']);
 });
 
 test('Taken from marks words that are in the wish, and the reading is the arbiter’s own', async ({ page }) => {
