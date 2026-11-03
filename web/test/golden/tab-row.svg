@@ -1,7 +1,7 @@
-<svg class="tab-svg tab-svg--row" data-orientation="row" data-first="n001" data-last="n010" role="group" aria-label="The tab: each wish on the trunk and its forks, with a line for every price still being paid" viewBox="0 0 1208 516" width="1208" height="516" xmlns="http://www.w3.org/2000/svg">
+<svg class="tab-svg tab-svg--row" data-orientation="row" data-first="n001" data-last="n010" role="group" aria-label="The tab: each wish on the trunk and its forks, with a line for every price still being paid" viewBox="0 0 1208 528" width="1208" height="528" xmlns="http://www.w3.org/2000/svg">
 <path class="connector" d="M704 41H740V165H760" data-from="n005" data-to="n006"/>
-<path class="connector" d="M856 41H892V293H912" data-from="n007" data-to="n008"/>
-<path class="connector" d="M856 41H892V425H912" data-from="n007" data-to="n009"/>
+<path class="connector" d="M856 41H892V297H912" data-from="n007" data-to="n008"/>
+<path class="connector" d="M856 41H892V433H912" data-from="n007" data-to="n009"/>
 <path class="price" d="M48 91H1008" data-price-of="n001" data-lane="trunk"/>
 <path class="price" d="M200 95H1008" data-price-of="n002" data-lane="trunk"/>
 <path class="price" d="M504 99H1008" data-price-of="n004" data-lane="trunk"/>
@@ -14,23 +14,23 @@
 <path class="price" d="M808 227H856" data-price-of="n006" data-lane="b1"/>
 <path class="price" d="M740 231H760" data-price-of="n002" data-lane="b1"/>
 <path class="tick" d="M760 227V235" data-price-of="n002"/>
-<text class="stopped" x="768" y="235">n002 stopped</text>
-<path class="price" d="M892 343H1008" data-price-of="n002" data-lane="b2"/>
-<path class="price" d="M892 347H1008" data-price-of="n004" data-lane="b2"/>
-<path class="price" d="M892 351H1008" data-price-of="n005" data-lane="b2"/>
-<path class="price" d="M892 355H1008" data-price-of="n007" data-lane="b2"/>
-<path class="price" d="M960 359H1008" data-price-of="n008" data-lane="b2"/>
-<path class="price" d="M892 363H912" data-price-of="n001" data-lane="b2"/>
-<path class="tick" d="M912 359V367" data-price-of="n001"/>
-<text class="stopped" x="920" y="367">n001 stopped</text>
-<path class="price" d="M892 475H1008" data-price-of="n001" data-lane="b3"/>
-<path class="price" d="M892 479H1008" data-price-of="n002" data-lane="b3"/>
-<path class="price" d="M892 483H1008" data-price-of="n005" data-lane="b3"/>
-<path class="price" d="M892 487H1008" data-price-of="n007" data-lane="b3"/>
-<path class="price" d="M960 491H1008" data-price-of="n009" data-lane="b3"/>
-<path class="price" d="M892 495H912" data-price-of="n004" data-lane="b3"/>
-<path class="tick" d="M912 491V499" data-price-of="n004"/>
-<text class="stopped" x="920" y="499">n004 stopped</text>
+<text class="stopped" x="768" y="240">n002 stopped</text>
+<path class="price" d="M892 347H1008" data-price-of="n002" data-lane="b2"/>
+<path class="price" d="M892 351H1008" data-price-of="n004" data-lane="b2"/>
+<path class="price" d="M892 355H1008" data-price-of="n005" data-lane="b2"/>
+<path class="price" d="M892 359H1008" data-price-of="n007" data-lane="b2"/>
+<path class="price" d="M960 363H1008" data-price-of="n008" data-lane="b2"/>
+<path class="price" d="M892 367H912" data-price-of="n001" data-lane="b2"/>
+<path class="tick" d="M912 363V371" data-price-of="n001"/>
+<text class="stopped" x="920" y="376">n001 stopped</text>
+<path class="price" d="M892 483H1008" data-price-of="n001" data-lane="b3"/>
+<path class="price" d="M892 487H1008" data-price-of="n002" data-lane="b3"/>
+<path class="price" d="M892 491H1008" data-price-of="n005" data-lane="b3"/>
+<path class="price" d="M892 495H1008" data-price-of="n007" data-lane="b3"/>
+<path class="price" d="M960 499H1008" data-price-of="n009" data-lane="b3"/>
+<path class="price" d="M892 503H912" data-price-of="n004" data-lane="b3"/>
+<path class="tick" d="M912 499V507" data-price-of="n004"/>
+<text class="stopped" x="920" y="512">n004 stopped</text>
 <g class="node" role="button" tabindex="-1" aria-pressed="false" aria-label="Let it rain. Wish n001, trunk." data-node="n001" data-branch="trunk" data-next="n002">
 <rect class="hit" x="-6" y="8" width="108" height="82"/>
 <image href="/world/thumbs/n001.webp" x="0" y="14" width="96" height="54" preserveAspectRatio="xMidYMid slice"/>
@@ -96,47 +96,60 @@
 <rect class="ring" x="757" y="135" width="102" height="60"/>
 </g>
 <g class="node" role="button" tabindex="-1" aria-pressed="false" aria-label="Let the rain stop. Wish n008, fork at n008." data-node="n008" data-branch="b2" data-prev="n007" data-up="n007" data-down="n009">
-<rect class="hit" x="906" y="260" width="108" height="82"/>
-<image href="/world/thumbs/n008.webp" x="912" y="266" width="96" height="54" preserveAspectRatio="xMidYMid slice"/>
-<rect class="frame" x="912.5" y="266.5" width="95" height="53"/>
-<text class="num" x="960" y="333" text-anchor="middle">n008</text>
-<path class="loop" d="M898 296A62 36 0 0 1 1022 291A62 36 0 0 1 907 286"/>
-<rect class="ring" x="909" y="263" width="102" height="60"/>
+<rect class="hit" x="906" y="264" width="108" height="82"/>
+<image href="/world/thumbs/n008.webp" x="912" y="270" width="96" height="54" preserveAspectRatio="xMidYMid slice"/>
+<rect class="frame" x="912.5" y="270.5" width="95" height="53"/>
+<text class="num" x="960" y="337" text-anchor="middle">n008</text>
+<path class="loop" d="M898 300A62 36 0 0 1 1022 295A62 36 0 0 1 907 290"/>
+<rect class="ring" x="909" y="267" width="102" height="60"/>
 </g>
 <g class="node" role="button" tabindex="-1" aria-pressed="false" aria-label="Let nothing here ever change again. Wish n009, fork at n009." data-node="n009" data-branch="b3" data-prev="n007" data-up="n008">
-<rect class="hit" x="906" y="392" width="108" height="82"/>
-<image href="/world/thumbs/n009.webp" x="912" y="398" width="96" height="54" preserveAspectRatio="xMidYMid slice"/>
-<rect class="frame" x="912.5" y="398.5" width="95" height="53"/>
-<text class="num" x="960" y="465" text-anchor="middle">n009</text>
-<path class="loop" d="M898 428A62 36 0 0 1 1022 423A62 36 0 0 1 907 418"/>
-<rect class="ring" x="909" y="395" width="102" height="60"/>
+<rect class="hit" x="906" y="400" width="108" height="82"/>
+<image href="/world/thumbs/n009.webp" x="912" y="406" width="96" height="54" preserveAspectRatio="xMidYMid slice"/>
+<rect class="frame" x="912.5" y="406.5" width="95" height="53"/>
+<text class="num" x="960" y="473" text-anchor="middle">n009</text>
+<path class="loop" d="M898 436A62 36 0 0 1 1022 431A62 36 0 0 1 907 426"/>
+<rect class="ring" x="909" y="403" width="102" height="60"/>
+</g>
+<g class="lane-note" data-lane="b1"><text class="cap" x="0" y="150">Fork at n006</text>
+<text class="lab" x="0" y="166">Forks from n005, contradicting n002:</text>
+<text class="lab" x="0" y="180">“Run a river beside the track, and let the</text>
+<text class="lab" x="0" y="194">buildings pay for it.”</text>
+</g>
+<g class="lane-note" data-lane="b2"><text class="cap" x="0" y="282">Fork at n008</text>
+<text class="lab" x="0" y="298">Forks from n007, contradicting n001:</text>
+<text class="lab" x="0" y="312">“Let it rain.”</text>
+</g>
+<g class="lane-note" data-lane="b3"><text class="cap" x="0" y="418">Fork at n009</text>
+<text class="lab" x="0" y="434">Forks from n007, contradicting n004:</text>
+<text class="lab" x="0" y="448">“Let the near train run, and never stop.”</text>
 </g>
 <g class="totals" data-lane="trunk">
-<text class="cap" x="1032" y="26">trunk</text>
+<text class="cap" x="1032" y="26">Trunk</text>
 <text class="fig" x="1076" y="42" text-anchor="end">7</text><text class="lab" x="1084" y="42">wishes</text>
 <text class="fig" x="1076" y="56" text-anchor="end">6</text><text class="lab" x="1084" y="56">standing</text>
 <text class="fig" x="1076" y="70" text-anchor="end">17</text><text class="lab" x="1084" y="70">charge-wishes</text>
 <text class="fig" x="1076" y="84" text-anchor="end">2,016</text><text class="lab" x="1084" y="84">credits</text>
 </g>
 <g class="totals" data-lane="b1">
-<text class="cap" x="1032" y="150">fork at n006</text>
+<text class="cap" x="1032" y="150">This fork</text>
 <text class="fig" x="1076" y="166" text-anchor="end">6</text><text class="lab" x="1084" y="166">wishes</text>
 <text class="fig" x="1076" y="180" text-anchor="end">4</text><text class="lab" x="1084" y="180">standing</text>
 <text class="fig" x="1076" y="194" text-anchor="end">11</text><text class="lab" x="1084" y="194">charge-wishes</text>
 <text class="fig" x="1076" y="208" text-anchor="end">1,728</text><text class="lab" x="1084" y="208">credits</text>
 </g>
 <g class="totals" data-lane="b2">
-<text class="cap" x="1032" y="278">fork at n008</text>
-<text class="fig" x="1076" y="294" text-anchor="end">7</text><text class="lab" x="1084" y="294">wishes</text>
-<text class="fig" x="1076" y="308" text-anchor="end">5</text><text class="lab" x="1084" y="308">standing</text>
-<text class="fig" x="1076" y="322" text-anchor="end">16</text><text class="lab" x="1084" y="322">charge-wishes</text>
-<text class="fig" x="1076" y="336" text-anchor="end">1,956</text><text class="lab" x="1084" y="336">credits</text>
+<text class="cap" x="1032" y="282">This fork</text>
+<text class="fig" x="1076" y="298" text-anchor="end">7</text><text class="lab" x="1084" y="298">wishes</text>
+<text class="fig" x="1076" y="312" text-anchor="end">5</text><text class="lab" x="1084" y="312">standing</text>
+<text class="fig" x="1076" y="326" text-anchor="end">16</text><text class="lab" x="1084" y="326">charge-wishes</text>
+<text class="fig" x="1076" y="340" text-anchor="end">1,956</text><text class="lab" x="1084" y="340">credits</text>
 </g>
 <g class="totals" data-lane="b3">
-<text class="cap" x="1032" y="410">fork at n009</text>
-<text class="fig" x="1076" y="426" text-anchor="end">7</text><text class="lab" x="1084" y="426">wishes</text>
-<text class="fig" x="1076" y="440" text-anchor="end">5</text><text class="lab" x="1084" y="440">standing</text>
-<text class="fig" x="1076" y="454" text-anchor="end">16</text><text class="lab" x="1084" y="454">charge-wishes</text>
-<text class="fig" x="1076" y="468" text-anchor="end">1,956</text><text class="lab" x="1084" y="468">credits</text>
+<text class="cap" x="1032" y="418">This fork</text>
+<text class="fig" x="1076" y="434" text-anchor="end">7</text><text class="lab" x="1084" y="434">wishes</text>
+<text class="fig" x="1076" y="448" text-anchor="end">5</text><text class="lab" x="1084" y="448">standing</text>
+<text class="fig" x="1076" y="462" text-anchor="end">16</text><text class="lab" x="1084" y="462">charge-wishes</text>
+<text class="fig" x="1076" y="476" text-anchor="end">1,956</text><text class="lab" x="1084" y="476">credits</text>
 </g>
 </svg>

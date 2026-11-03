@@ -12,11 +12,11 @@ export function onSelected(fn: (id: string) => void): void {
 }
 
 /** Select a wish: update the URL in place (no history entry per wish) and tell every island. */
-export function requestSelect(id: string): void {
+export function requestSelect(id: string, user = false): void {
   if (!valid.includes(id) || id === current) return;
   current = id;
   try {
     history.replaceState(null, '', `${location.pathname}${searchWith(location.search, id, DEFAULT_NODE)}${location.hash}`);
   } catch { /* replaceState can be blocked: the page still follows the selection */ }
-  document.dispatchEvent(new CustomEvent('owd:selected', { detail: { node: id } }));
+  document.dispatchEvent(new CustomEvent('owd:selected', { detail: { node: id, user } }));
 }

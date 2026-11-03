@@ -68,8 +68,7 @@
 .provenance thead th { color: var(--muted); font-size: 12px; border-top: 0; }
 .provenance tbody th a { font-weight: 600; }
 .provenance code.id { font-size: 12px; overflow-wrap: anywhere; word-break: break-all; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (max-width: 900px) {
+@media (max-width: 640px) {
   .provenance thead { display: none; }
   .provenance table, .provenance tbody, .provenance tr, .provenance th, .provenance td { display: block; }
   .provenance tr { border-top: 1px solid var(--border); padding: 8px 0; }
@@ -77,3 +76,9 @@
   .provenance td::before, .provenance th[scope="row"]::before { content: attr(data-label); color: var(--muted); }
 }
 .provenance td[data-label="Seed"] code.id { white-space: nowrap; word-break: normal; overflow-wrap: normal; }
+
+/* Phone and tablet: the tab is a column, so choosing a wish scrolls to it and offers the way back. */
+.back { display: none; color: var(--muted); font-size: 12px; margin-bottom: 8px; width: fit-content; }
+@media (max-width: 1099px) { .back { display: inline-block; padding: 8px 0; } }
+.provenance th.num, .provenance td.num { text-align: right; padding-right: 20px; }
+@media (max-width: 640px) { .provenance td.num { padding-right: 0; } }

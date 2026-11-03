@@ -95,6 +95,7 @@ if (root) {
       await Promise.all([promise.play(), bill.play()]);
     } catch {
       pause(); // the browser refused (power saving, say): stay paused, the button still works
+      document.dispatchEvent(new CustomEvent('owd:player-failed'));
       return;
     }
     cancelAnimationFrame(raf);

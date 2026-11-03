@@ -10,6 +10,7 @@ const first = views.find((v) => v.id === DEFAULT_NODE)!;
 const data = Object.fromEntries(views.map((v) => [v.id, { priceAt: v.priceAt, clips: v.clips }]));
 ---
 <section class="player" aria-label="The wish" data-player>
+  <a class="back" href="#tab-h">Back to the tab</a>
   <div class="wish-head" aria-live="polite">
     {views.map((v) => (
       <div data-for={v.id} hidden={v.id !== DEFAULT_NODE}>

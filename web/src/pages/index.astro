@@ -5,8 +5,11 @@ import Player from '../components/Player.astro';
 import Bill from '../components/Bill.astro';
 import Reading from '../components/Reading.astro';
 import Provenance from '../components/Provenance.astro';
-import { finding } from '../lib/facts';
+import { finding, trunkOf } from '../lib/facts';
+import { history } from '@owd/engine/graph';
 import { world } from '../lib/world';
+
+const chain = history(world, trunkOf(world).id).map((n) => n.id).join(',');
 ---
 <Base>
   <header class="bar">
@@ -25,10 +28,12 @@ import { world } from '../lib/world';
   </header>
   <main id="main" class="column">
     <div class="title-row">
-      <div>
+      <div class="title-text">
         <h1>One Wish Dubplate</h1>
         <p class="finding" data-slot="finding">{finding(world)}</p>
+        <div class="invite" data-slot="invite"></div>
       </div>
+      <button type="button" class="primary" data-chain data-chain-ids={chain} hidden>Play the chain</button>
     </div>
     <Tab />
     <div class="wish">
@@ -38,4 +43,5 @@ import { world } from '../lib/world';
     </div>
     <Provenance />
   </main>
+  <script>import '../islands/chain';</script>
 </Base>

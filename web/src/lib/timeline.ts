@@ -179,7 +179,7 @@ function layoutRow(world: World, lanes: LaneInfo[], nav: Nav): Body {
   for (const l of lanes) {
     const rows = rowOrder(l.charges);
     const hasStopped = rows.some((c) => c.stopIndex !== null);
-    const height = G.topPad + G.thumbH + G.labelH + (rows.length ? G.linesGap + rows.length * G.linePitch + (hasStopped ? 8 : 0) : 0) + G.laneGap;
+    const height = G.topPad + G.thumbH + G.labelH + (rows.length ? G.linesGap + rows.length * G.linePitch + (hasStopped ? 12 : 0) : 0) + G.laneGap;
     const nodeY = top + G.topPad;
     const railX = l.start > 0 ? xOf(l.start) - G.railGap : 0;
     l.own.forEach((n, i) => {
@@ -331,7 +331,7 @@ export function tabSvg(world: World, layout: TabLayout, opts: TabMarkup): string
     if (l.stoppedAt !== null) {
       const t = row ? `M${num(l.x2)} ${num(l.y2 - 4)}V${num(l.y2 + 4)}` : `M${num(l.x2 - 4)} ${num(l.y2)}H${num(l.x2 + 4)}`;
       parts.push(`<path class="tick" d="${t}" data-price-of="${l.owner}"/>`);
-      if (row) parts.push(`<text class="stopped" x="${num(l.x2 + 8)}" y="${num(l.y2 + 4)}">${l.owner} stopped</text>`);
+      if (row) parts.push(`<text class="stopped" x="${num(l.x2 + 8)}" y="${num(l.y2 + 9)}">${l.owner} stopped</text>`);
     }
   }
   // Wishes.
@@ -358,13 +358,26 @@ export function tabSvg(world: World, layout: TabLayout, opts: TabMarkup): string
     }
     parts.push(`<path class="loop" d="${loop(p.x + w / 2, p.y + h / 2)}"/>`, `<rect class="ring" x="${p.x - 3}" y="${p.y - 3}" width="${w + 6}" height="${h + 6}"/>`, `</g>`);
   }
+  // A fork's lane starts far to the right; its left is where the fork says what it did.
+  if (row) {
+    for (const l of layout.lanes) {
+      if (l.branch === 'trunk') continue;
+      const first = world.nodes.filter((n) => n.branch === l.branch).sort((a, b) => a.order - b.order)[0]!;
+      const target = first.arbiter.contradicts ? byId.get(first.arbiter.contradicts) : undefined;
+      const y = l.top + G.topPad;
+      parts.push(`<g class="lane-note" data-lane="${l.branch}"><text class="cap" x="0" y="${y + 12}">${esc(l.name.charAt(0).toUpperCase() + l.name.slice(1))}</text>`);
+      const lines = [`Forks from ${first.parent}, contradicting ${first.arbiter.contradicts}:`, ...(target ? wrap(`“${target.wish.text}”`, 48, 2) : [])];
+      lines.forEach((ln, i) => parts.push(`<text class="lab" x="0" y="${y + 28 + i * 14}">${esc(ln)}</text>`));
+      parts.push('</g>');
+    }
+  }
   // Totals at each branch's end.
   for (const l of layout.lanes) {
     const t = l.totals;
     const items: [number, string][] = [[t.wishes, t.wishes === 1 ? 'wish' : 'wishes'], [t.standing, 'standing'], [t.charge_wishes, 'charge-wishes'], [t.credits, 'credits']];
     if (row) {
       const fx = l.totalsAt.x + 44;
-      parts.push(`<g class="totals" data-lane="${l.branch}">`, `<text class="cap" x="${l.totalsAt.x}" y="${l.totalsAt.y + 10}">${esc(l.branch === 'trunk' ? 'trunk' : l.name)}</text>`);
+      parts.push(`<g class="totals" data-lane="${l.branch}">`, `<text class="cap" x="${l.totalsAt.x}" y="${l.totalsAt.y + 10}">${l.branch === 'trunk' ? 'Trunk' : 'This fork'}</text>`);
       items.forEach(([v, lab], i) => {
         const y = l.totalsAt.y + 26 + i * 14;
         parts.push(`<text class="fig" x="${fx}" y="${y}" text-anchor="end">${credits(v)}</text><text class="lab" x="${fx + 8}" y="${y}">${lab}</text>`);

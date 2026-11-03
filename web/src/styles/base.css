@@ -42,3 +42,9 @@ button:hover { background: var(--raised); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
 }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.title-text { min-width: 0; }
+.invite:empty { display: none; }
+button.primary { background: var(--text); color: var(--ground); border-color: var(--text); font-weight: 600; white-space: nowrap; }
+button.primary:hover { background: var(--muted); border-color: var(--muted); }
