@@ -1,13 +1,14 @@
 ---
-import { figure, provenanceRows } from '../lib/bill';
+import { figure, provenanceRows, regenText } from '../lib/bill';
 import { DEFAULT_NODE } from '../lib/state';
 import { world } from '../lib/world';
 ---
 <section class="panel provenance" aria-label="Provenance" data-provenance>
   <h2>Provenance</h2>
-  <p class="note">Each clip is the current final for its lane, hosted unchanged on the media host. Ids and hashes are set in the mono face; nothing else is.</p>
+  <p class="note">Each clip is the current final for its lane, hosted unchanged on the media host.</p>
   {world.nodes.map((n) => (
     <div data-for={n.id} hidden={n.id !== DEFAULT_NODE}>
+      {/* The roles are explicit on purpose: below 640 px the rows are stacked with display:block, which some browsers read as the end of the table semantics. */}
       <table role="table">
         <caption class="sr-only">Clips behind wish {n.id}</caption>
         <thead role="rowgroup">
@@ -29,7 +30,7 @@ import { world } from '../lib/world';
               <td role="cell" class="num" data-label="Seed"><code class="id">{r.seed}</code></td>
               <td role="cell" data-label="Runway task id"><code class="id">{r.taskId}</code></td>
               <td role="cell" class="num" data-label="Credits, every take">{figure(r.credits)}</td>
-              <td role="cell" data-label="Regenerated">{r.regen === 0 ? 'No' : `Once${r.reason ? `: ${r.reason}` : ''}`}</td>
+              <td role="cell" data-label="Regenerated">{regenText(r.regen, r.reason)}</td>
               <td role="cell" data-label="sha256"><code class="id">{r.sha256}</code></td>
             </tr>
           ))}

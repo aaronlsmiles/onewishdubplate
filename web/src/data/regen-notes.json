@@ -1,5 +1,5 @@
 {
-  "_source": "LOG.md, Gate F (3 Nov 2026): the reason logged in both spend rows, without the gate marks. The world's own record carries no reasons.",
-  "n006:billed": "The bill dropped the grant the promise shows, so the price had nothing to attach to.",
-  "n010:billed": "The bill dropped the grant the promise shows, so the price had nothing to attach to."
+  "_source": "The reason logged in both spend rows (runs/runway-calls.jsonl, meta.reason; quoted in LOG.md, Gate F, 3 Nov 2026), with its 'Gate F (Aaron, 3 Nov): ' prefix removed and the first letter capitalised. The world's own record carries no reasons.",
+  "n006:billed": "The billed lane drops the grant the wished lane shows, so the price has nothing to attach to",
+  "n010:billed": "The billed lane drops the grant the wished lane shows, so the price has nothing to attach to"
 }

@@ -36,7 +36,7 @@ if (btn && ids.length) {
     if (running) return stop();
     running = true;
     label();
-    // From the wish already on show if it is on the trunk; otherwise from the start.
+    // Always from the trunk's first wish.
     step(0);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') stop(); });

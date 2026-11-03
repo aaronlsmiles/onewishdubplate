@@ -85,3 +85,10 @@ export function provenanceRows(node: Node): ProvenanceRow[] {
     };
   });
 }
+
+/** "No", or "1 regeneration: <the logged reason>". */
+export function regenText(regen: number, reason: string | null): string {
+  if (regen === 0) return 'No';
+  const n = `${regen} ${regen === 1 ? 'regeneration' : 'regenerations'}`;
+  return reason ? `${n}: ${reason}` : n;
+}

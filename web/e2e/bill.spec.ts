@@ -4,7 +4,7 @@ import type { World } from '@owd/engine/schema';
 import { ledgerAt } from '../src/lib/facts';
 
 // Read from disk: Playwright's loader does not take the JSON import that src/lib/world.ts uses.
-const world = JSON.parse(readFileSync(new URL('../public/world/world.json', import.meta.url), 'utf8')) as World;
+const world = JSON.parse(readFileSync(new URL('../src/data/world.json', import.meta.url), 'utf8')) as World;
 
 const num = (s: string | null) => Number((s ?? '').replace(/,/g, ''));
 

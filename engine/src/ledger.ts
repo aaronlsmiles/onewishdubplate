@@ -25,6 +25,22 @@ export interface LedgerRules {
 export const LEDGER_RULES: LedgerRules = { contradictedCharge: "stop" };
 
 /**
+ * Where each contradicted charge stops in a history: grant id -> index of the first fork in that
+ * history that contradicted it. Under "continue" (reading A) nothing stops, so the map is empty.
+ * `ledger()` and the replay page both read this one rule.
+ */
+export function stopIndexes(hist: Node[], rules: LedgerRules = LEDGER_RULES): Map<string, number> {
+  const stopAt = new Map<string, number>();
+  if (rules.contradictedCharge === "stop") {
+    hist.forEach((n, i) => {
+      const c = n.arbiter.contradicts;
+      if (c !== null && !stopAt.has(c)) stopAt.set(c, i);
+    });
+  }
+  return stopAt;
+}
+
+/**
  * Pure, and computed live over the branch's whole history (its ancestors up to each fork
  * point, then its own nodes). `wishes` = wishes taken; `standing` = standing charges still billing
  * (under "stop", a charge a fork in the history contradicted no longer counts; under "continue",
@@ -35,14 +51,7 @@ export const LEDGER_RULES: LedgerRules = { contradictedCharge: "stop" };
  */
 export function ledger(world: World, branchId: string, rules: LedgerRules = LEDGER_RULES): Totals {
   const hist = history(world, branchId);
-  // Grant id -> index of the first fork in this history that contradicted it.
-  const stopAt = new Map<string, number>();
-  if (rules.contradictedCharge === "stop") {
-    hist.forEach((n, i) => {
-      const c = n.arbiter.contradicts;
-      if (c !== null && !stopAt.has(c)) stopAt.set(c, i);
-    });
-  }
+  const stopAt = stopIndexes(hist, rules);
   let chargeWishes = 0;
   let standing = 0;
   hist.forEach((n, i) => {

@@ -1,21 +1,23 @@
 // Task C1. Turns `engine export` output into what the page ships.
 //
-//   OWD_BANNED_FILE=<path> npm run engine -- export      (writes web/public/world/{world.json,frames,posters} as PNG)
-//   npm run world -w web                                  (this script)
+//   OWD_BANNED_FILE=<path> npm run engine -- export --out web/.world-export     (world.json, frames/ and posters/ as PNG)
+//   npm run world -w web                                                          (this script)
 //
+// world.json goes to src/data/ (imported at build; it carries the prompts, so it is never served from public/).
 // - thumbs/<node>.webp  192x108, from the node's billed last frame (shown at 96x54)
 // - stills/<node>-<lane>.webp  960 wide, the first frame of each lane's current final (the video poster)
 // - src/data/clips.json  the R2 rows (key, bytes, sha256) of every current final, read from MEDIA.md
-// The PNG folders are deleted afterwards. Only the current final of each lane is used by the page.
+// The export folder is deleted afterwards. Only the current final of each lane is used by the page.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repo = resolve(web, '..');
 const pub = resolve(web, 'public/world');
-const world = JSON.parse(readFileSync(resolve(pub, 'world.json'), 'utf8'));
+const exported = resolve(web, '.world-export');
+const world = JSON.parse(readFileSync(resolve(exported, 'world.json'), 'utf8'));
 
 const THUMB = { w: 192, h: 108 };
 const POSTER_W = 960;
@@ -32,14 +34,14 @@ mkdirSync(resolve(pub, 'stills'), { recursive: true });
 
 for (const n of world.nodes) {
   const billed = n.lanes.billed;
-  webp(resolve(pub, 'frames', basename(billed.frame_out)), resolve(pub, 'thumbs', `${n.id}.webp`), THUMB.w, THUMB.h);
+  webp(resolve(exported, 'frames', basename(billed.frame_out)), resolve(pub, 'thumbs', `${n.id}.webp`), THUMB.w, THUMB.h);
   for (const lane of ['wished', 'billed']) {
     const clip = n.lanes[lane].final;
-    webp(resolve(pub, 'posters', `${basename(clip.path, '.mp4')}.png`), resolve(pub, 'stills', `${n.id}-${lane}.webp`), POSTER_W, 0);
+    webp(resolve(exported, 'posters', `${basename(clip.path, '.mp4')}.png`), resolve(pub, 'stills', `${n.id}-${lane}.webp`), POSTER_W, 0);
   }
 }
-rmSync(resolve(pub, 'frames'), { recursive: true, force: true });
-rmSync(resolve(pub, 'posters'), { recursive: true, force: true });
+copyFileSync(resolve(exported, 'world.json'), resolve(web, 'src/data/world.json'));
+rmSync(exported, { recursive: true, force: true });
 
 // MEDIA.md's R2 table -> the current finals.
 const media = readFileSync(resolve(repo, 'MEDIA.md'), 'utf8');

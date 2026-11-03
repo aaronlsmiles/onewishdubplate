@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { history } from '@owd/engine/graph';
-import { ledger } from '@owd/engine/ledger';
+import { LEDGER_RULES, ledger, stopIndexes } from '@owd/engine/ledger';
 import { describe, expect, it } from 'vitest';
-import { finding, historyAt, ledgerAt, opensOwing, sentenceCount, standingAt } from '../src/lib/facts';
+import { chargesOn, finding, historyAt, ledgerAt, opensOwing, sentenceCount, standingAt } from '../src/lib/facts';
 import { world as real } from '../src/lib/world';
 import { fixtureWorld } from './fixture';
 
@@ -35,6 +35,22 @@ describe.each(Object.entries(worlds))('%s world', (_name, world) => {
         const list = standingAt(world, b.id, n.id);
         expect(list.length, `${b.id} at ${n.id}`).toBe(ledgerAt(world, b.id, n.id).standing);
         expect(new Set(list.map((s) => s.node)).size).toBe(list.length);
+      }
+    }
+  });
+
+  it('derives charge-wishes from the engine\u2019s stop rule, and lists the same ids as a direct reading of it', () => {
+    for (const b of world.branches) {
+      const full = history(world, b.id);
+      const charges = chargesOn(world, b.id);
+      for (const n of full) {
+        const cut = historyAt(world, b.id, n.id);
+        const len = cut.length;
+        const sum = charges.filter((c) => c.index < len).reduce((t, c) => t + Math.max(0, Math.min(c.stopIndex ?? len, len) - c.index - 1), 0);
+        expect(sum, `${b.id} at ${n.id}`).toBe(ledgerAt(world, b.id, n.id).charge_wishes);
+        const stops = stopIndexes(cut, LEDGER_RULES);
+        const direct = cut.filter((x) => x.arbiter.debt.kind === 'standing' && !stops.has(x.id)).map((x) => x.id);
+        expect(standingAt(world, b.id, n.id).map((s) => s.node)).toEqual(direct);
       }
     }
   });
@@ -84,7 +100,7 @@ describe('finding', () => {
     expect(finding(real)).toBe('Seven wishes on the trunk: 6 prices still standing, billed 17 times.');
   });
   it('equals the CLI ledger figures for the trunk', () => {
-    const out = execFileSync('node', ['engine/src/cli.ts', 'ledger', '--branch', 'trunk', '--world', 'web/public/world/world.json'], { cwd: repo, encoding: 'utf8' });
+    const out = execFileSync('node', ['engine/src/cli.ts', 'ledger', '--branch', 'trunk', '--world', 'web/src/data/world.json'], { cwd: repo, encoding: 'utf8' });
     const m = /wishes (\d+) · standing (\d+) · charge-wishes (\d+)/.exec(out);
     expect(m, out).not.toBeNull();
     const [, wishes, standing, charge] = m!.map(Number);

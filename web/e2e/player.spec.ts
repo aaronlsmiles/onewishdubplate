@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
-const world = JSON.parse(readFileSync(new URL('../public/world/world.json', import.meta.url), 'utf8'));
+const world = JSON.parse(readFileSync(new URL('../src/data/world.json', import.meta.url), 'utf8'));
 const atSeconds = (id: string): number => world.nodes.find((n: { id: string }) => n.id === id).arbiter.price.at_seconds;
 
 async function ready(page: import('@playwright/test').Page) {

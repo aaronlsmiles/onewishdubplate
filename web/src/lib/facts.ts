@@ -1,5 +1,5 @@
 import { history, nodeOf } from '@owd/engine/graph';
-import { LEDGER_RULES, ledger } from '@owd/engine/ledger';
+import { LEDGER_RULES, ledger, stopIndexes } from '@owd/engine/ledger';
 import type { LedgerRules } from '@owd/engine/ledger';
 import type { Branch, Node, Totals, World } from '@owd/engine/schema';
 
@@ -58,25 +58,10 @@ export interface Charge extends StandingPrice {
   stopIndex: number | null;
 }
 
-/**
- * Where each contradicted charge stops in a history: grant id -> index of the first fork in it that
- * contradicted it. Empty under reading A. Mirrors `ledger()`; a test holds the two together.
- */
-function stops(hist: Node[], rules: LedgerRules): Map<string, number> {
-  const stopAt = new Map<string, number>();
-  if (rules.contradictedCharge === 'stop') {
-    hist.forEach((n, i) => {
-      const c = n.arbiter.contradicts;
-      if (c !== null && !stopAt.has(c)) stopAt.set(c, i);
-    });
-  }
-  return stopAt;
-}
-
 /** Every standing price on the branch's whole history, oldest first, the stopped ones included. */
 export function chargesOn(world: World, branchId: string, rules: LedgerRules = LEDGER_RULES): Charge[] {
   const hist = history(world, branchId);
-  const stopAt = stops(hist, rules);
+  const stopAt = stopIndexes(hist, rules);
   const out: Charge[] = [];
   hist.forEach((n, index) => {
     if (n.arbiter.debt.kind !== 'standing') return;

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import type { World } from '@owd/engine/schema';
 
-const world = JSON.parse(readFileSync(new URL('../public/world/world.json', import.meta.url), 'utf8')) as World;
+const world = JSON.parse(readFileSync(new URL('../src/data/world.json', import.meta.url), 'utf8')) as World;
 const tab = (page: import('@playwright/test').Page) => page.locator('svg.tab-svg:visible');
 const selectedId = (page: import('@playwright/test').Page) => page.locator('svg.tab-svg:visible [aria-pressed="true"]').getAttribute('data-node');
 

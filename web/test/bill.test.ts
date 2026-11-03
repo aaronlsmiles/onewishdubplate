@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CREDITS_LABEL, billView, figure, isForkFirst, markTaken, provenanceRows } from '../src/lib/bill';
+import { CREDITS_LABEL, billView, figure, isForkFirst, markTaken, provenanceRows, regenText } from '../src/lib/bill';
 import { ledgerAt } from '../src/lib/facts';
 import { world } from '../src/lib/world';
 
@@ -65,6 +65,13 @@ describe('provenanceRows', () => {
     const withReason = world.nodes.flatMap((n) => provenanceRows(n).filter((r) => r.reason).map((r) => `${n.id}:${r.lane}`));
     expect(withReason).toEqual(['n006:billed', 'n010:billed']);
     expect(world.nodes.flatMap((n) => provenanceRows(n).filter((r) => r.regen > 0)).length).toBe(2);
+    const n006 = provenanceRows(world.nodes.find((n) => n.id === 'n006')!)[1]!;
+    expect(n006.reason).toBe('The billed lane drops the grant the wished lane shows, so the price has nothing to attach to');
+  });
+  it('prints the regeneration count, whatever it is', () => {
+    expect(regenText(0, null)).toBe('No');
+    expect(regenText(1, 'why')).toBe('1 regeneration: why');
+    expect(regenText(3, null)).toBe('3 regenerations');
   });
 });
 
