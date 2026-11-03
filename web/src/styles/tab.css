@@ -3,10 +3,14 @@
 .tab-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px var(--gap); margin-bottom: 8px; }
 .tab-head h2 { font-size: 16px; font-weight: 600; }
 .tab-head p { color: var(--muted); font-size: 12px; }
-.tab-svg { display: block; width: 100%; height: auto; overflow: visible; font: 400 12px/1 var(--font); font-variant-numeric: tabular-nums; user-select: none; }
-.tab-svg--row { display: none; }
-.tab-svg--column { max-width: 430px; }
-@media (min-width: 1100px) { .tab-svg--row { display: block; } .tab-svg--column { display: none; } }
+.tab-svg { display: none; width: 100%; height: auto; overflow: visible; font: 400 12px/1 var(--font); font-variant-numeric: tabular-nums; user-select: none; }
+/* One variant shows at a time, each drawn at the width of its box (see Tab.astro). They may grow a little, never past 1.2x. */
+.tab-svg--w324 { display: block; max-width: 390px; }
+.tab-svg--w575 { max-width: 700px; }
+.tab-svg--w730 { max-width: 880px; }
+@media (min-width: 641px) and (max-width: 780px) { .tab-svg--w324 { display: none; } .tab-svg--w575 { display: block; } }
+@media (min-width: 781px) and (max-width: 959px) { .tab-svg--w324 { display: none; } .tab-svg--w730 { display: block; } }
+@media (min-width: 1100px) { .tab-svg--w324 { display: none; } .tab-svg--row { display: block; max-width: none; } }
 
 .tab-svg .price, .tab-svg .tick { fill: none; stroke: var(--text); stroke-width: 2; }
 .tab-svg .tick { stroke: var(--faint); stroke-width: 1.5; }
@@ -17,6 +21,7 @@
 .tab-svg .frame { fill: none; stroke: var(--control); stroke-width: 1; }
 .tab-svg image { image-rendering: auto; }
 .tab-svg .num { fill: var(--text); font-weight: 600; }
+.tab-svg .chip { fill: var(--surface); }
 .tab-svg .words { fill: var(--muted); }
 .tab-svg .stopped, .tab-svg .lab, .tab-svg .cap { fill: var(--muted); }
 .tab-svg .cap { font-weight: 600; fill: var(--text); }
@@ -25,7 +30,7 @@
 .tab-svg .loop { stroke-width: 2.5; }
 .tab-svg .ring { stroke-width: 3; stroke-linecap: butt; }
 .tab-svg .node[aria-pressed="true"] .loop { display: inline; }
-.tab-svg .node[aria-pressed="true"] .frame { stroke: var(--gold-line); stroke-width: 1.5; }
+.tab-svg .node[aria-pressed="true"] .frame { stroke: var(--text); stroke-width: 2; }
 .tab-svg .node:focus-visible .ring { display: inline; }
 .tab-svg .node:hover .frame { stroke: var(--text); }
 /* The one gold flash: a price taking hold. */

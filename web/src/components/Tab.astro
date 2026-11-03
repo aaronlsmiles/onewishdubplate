@@ -4,15 +4,20 @@ import { layoutTab, tabSvg } from '../lib/timeline';
 import { DEFAULT_NODE } from '../lib/state';
 import { world } from '../lib/world';
 
-const row = tabSvg(world, layoutTab(world, { orientation: 'row' }), { selected: DEFAULT_NODE });
-const column = tabSvg(world, layoutTab(world, { orientation: 'column' }), { selected: DEFAULT_NODE });
+// Each variant is drawn at the width of the box it sits in, so nothing is scaled down: the row at 1440, the column at 390
+// (and in the 960-1099 list-detail pane), and two wider columns for 641-959 that set the totals beside the wishes.
+const variants = [
+  layoutTab(world, { orientation: 'row' }),
+  layoutTab(world, { orientation: 'column' }),
+  layoutTab(world, { orientation: 'column', width: 575 }),
+  layoutTab(world, { orientation: 'column', width: 730 }),
+].map((layout) => tabSvg(world, layout, { selected: DEFAULT_NODE }));
 ---
 <section class="tab" aria-labelledby="tab-h" data-tab>
   <div class="tab-head">
     <h2 id="tab-h">The tab</h2>
     <p>Each line is a price still being paid. Pick a wish to see it.</p>
   </div>
-  <Fragment set:html={row} />
-  <Fragment set:html={column} />
+  {variants.map((svg) => <Fragment set:html={svg} />)}
 </section>
 <script>import '../islands/tab';</script>

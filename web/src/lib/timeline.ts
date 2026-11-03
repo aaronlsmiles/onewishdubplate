@@ -1,12 +1,13 @@
 import { history, ownNodes } from '@owd/engine/graph';
 import type { Branch, Node, Totals, World } from '@owd/engine/schema';
 import { chargesOn, ledgerAt, trunkOf } from './facts';
+import { figure } from './format';
+import { branchLabel } from './wishes';
 import type { Charge } from './facts';
 import { thumbUrl } from './media';
 
 import type { Orientation } from './keys';
-export { keyAction, moveFocus } from './keys';
-export type { KeyAction, NavGraph, Orientation } from './keys';
+export type { Orientation } from './keys';
 
 /** Geometry in SVG user units. The thumbnail is the explorer's 96 x 54. */
 export const G = {
@@ -14,20 +15,29 @@ export const G = {
   thumbH: 54,
   linePitch: 4, // a 2 px price line and a 2 px gap
   // row orientation (the desktop tab)
-  pitch: 152,
+  pitch: 144,
   railGap: 20,
-  topPad: 14, // room for the selection loop above the thumbnail
-  labelH: 16,
-  linesGap: 6,
-  laneGap: 10,
-  rowWidth: 1208,
+  stub: 28, // a stopped price arrives at the rail from the left and ends in a tick
+  topPad: 6, // room for the selection loop above the thumbnail
+  linesGap: 8,
+  laneGap: 4,
+  laneMin: 84, // tall enough for the totals block
+  rowWidth: 1174, // the tab's content box at 1440 (1208 column, 1 px borders, 16 px padding): drawn at its own size
   totalsW: 176,
-  // column orientation (the phone and the tablet)
-  colWidth: 358,
-  rowH: 68,
+  // column orientation (the phone, the tablet and the list-detail pane)
+  colWidth: 324, // the content box at 390
+  wideFrom: 560, // from this width the column tab sets its totals to the right of the wishes
+  rowH: 62,
   indent: 56,
-  totalsH: 34,
+  totalsH: 38, // the totals text ends 3 px above where the next wish's loop starts
+  gutter: 6,
+  // type
+  charW: 6.3, // an average 12 px Geist character, to fit text before it is drawn
+  lineH: 14,
 } as const;
+
+/** Where the selection loop sits: an ellipse round the thumbnail, never wider than the gap to the text beside it. */
+export const LOOP = { row: { rx: 60, ry: 32 }, column: { rx: 54, ry: 32 } } as const;
 
 export interface PlacedNode {
   id: string;
@@ -35,11 +45,9 @@ export interface PlacedNode {
   lane: number;
   /** Position in the branch's history (0 = the trunk's first wish). */
   col: number;
-  /** 1-based position in the branch's history, for labels. */
-  n: number;
   x: number;
   y: number;
-  /** Where the stopped price (if this wish's fork contradicts one) is named, in the column tab. */
+  /** The wish this one's fork contradicts, named under its words in the column tab. */
   stops: string | null;
   /** Neighbours for the keys. In the row tab: prev/next walk left and right, up/down change lane. */
   prev: string | null;
@@ -63,6 +71,17 @@ export interface PlacedLine {
   stoppedAt: string | null;
 }
 
+/** Text the layout places itself (so a test can check nothing overlaps): lane notes and the stopped labels of the row tab. */
+export interface PlacedText {
+  kind: 'note-cap' | 'note' | 'stopped';
+  lane: string;
+  x: number;
+  /** Baseline. */
+  y: number;
+  anchor: 'start' | 'end';
+  text: string;
+}
+
 export interface PlacedLane {
   branch: string;
   name: string;
@@ -82,10 +101,18 @@ export interface TabLayout {
   lanes: PlacedLane[];
   nodes: PlacedNode[];
   lines: PlacedLine[];
+  texts: PlacedText[];
   /** SVG path data for the elbow from a fork's parent wish to its first wish. */
   connectors: { from: string; to: string; d: string }[];
   trunkFirst: string;
   trunkLast: string;
+}
+
+/** A box for a placed text, from its average width: enough to see two labels collide. */
+export function textBox(t: Pick<PlacedText, 'x' | 'y' | 'anchor' | 'text'>): { x1: number; x2: number; y1: number; y2: number } {
+  const w = t.text.length * G.charW;
+  const x1 = t.anchor === 'end' ? t.x - w : t.x;
+  return { x1, x2: x1 + w, y1: t.y - 11, y2: t.y + 3 };
 }
 
 /** Lanes in drawing order: the trunk, then forks by where they fork (position in their own history), then id. */
@@ -124,11 +151,6 @@ function laneInfos(world: World): LaneInfo[] {
   });
 }
 
-/** Live prices first, oldest first, then the stopped ones: the stopped end in ticks and are named below the live ones. */
-function rowOrder(charges: Charge[]): Charge[] {
-  return [...charges.filter((c) => c.stopIndex === null), ...charges.filter((c) => c.stopIndex !== null)];
-}
-
 /** The neighbours the keys use, from the tree alone (the same in both orientations). */
 function navigation(lanes: LaneInfo[]) {
   const firstOf = (l: LaneInfo) => l.own[0]?.id ?? null;
@@ -152,12 +174,20 @@ function navigation(lanes: LaneInfo[]) {
   return nav;
 }
 
-export function layoutTab(world: World, opts: { orientation: Orientation }): TabLayout {
+export interface TabOptions {
+  orientation: Orientation;
+  /** The width the SVG is drawn at, in px: the content box it will sit in. Defaults suit 1440 (row) and 390 (column). */
+  width?: number;
+}
+
+export function layoutTab(world: World, opts: TabOptions): TabLayout {
   const lanes = laneInfos(world);
   const nav = navigation(lanes);
   const trunkNodes = lanes[0]!.own;
   const base = { orientation: opts.orientation, trunkFirst: trunkNodes[0]!.id, trunkLast: trunkNodes[trunkNodes.length - 1]!.id };
-  return opts.orientation === 'row' ? { ...base, ...layoutRow(world, lanes, nav) } : { ...base, ...layoutColumn(world, lanes, nav) };
+  return opts.orientation === 'row'
+    ? { ...base, ...layoutRow(world, lanes, nav, opts.width ?? G.rowWidth) }
+    : { ...base, ...layoutColumn(world, lanes, nav, opts.width ?? G.colWidth) };
 }
 
 type Nav = ReturnType<typeof navigation>;
@@ -167,40 +197,60 @@ function totalsOf(world: World, l: LaneInfo): Totals {
   return ledgerAt(world, l.branch.id, l.own[l.own.length - 1]!.id);
 }
 
-function layoutRow(world: World, lanes: LaneInfo[], nav: Nav): Body {
+/** "Contradicts n002: “Run a river…”", cut to `max` characters. */
+function contradictionNote(world: World, first: Node, max: number): string {
+  const id = first.arbiter.contradicts;
+  const target = id ? world.nodes.find((n) => n.id === id) : undefined;
+  const full = target ? `Contradicts ${id}: “${target.wish.text}”` : `Forks from ${first.parent}`;
+  return full.length <= max ? full : `${full.slice(0, Math.max(0, max - 2)).trimEnd()}…”`;
+}
+
+function layoutRow(world: World, lanes: LaneInfo[], nav: Nav, requested: number): Body {
   const nodes: PlacedNode[] = [];
   const lines: PlacedLine[] = [];
+  const texts: PlacedText[] = [];
   const placed: PlacedLane[] = [];
   const connectors: Body['connectors'] = [];
   const xOf = (col: number) => col * G.pitch;
   const maxCol = Math.max(...lanes.map((l) => l.start + l.own.length - 1));
-  const width = Math.max(G.rowWidth, xOf(maxCol) + G.thumbW + 24 + G.totalsW);
+  const width = Math.max(requested, xOf(maxCol) + G.thumbW + 36 + G.totalsW);
   let top = 0;
   for (const l of lanes) {
-    const rows = rowOrder(l.charges);
-    const hasStopped = rows.some((c) => c.stopIndex !== null);
-    const height = G.topPad + G.thumbH + G.labelH + (rows.length ? G.linesGap + rows.length * G.linePitch + (hasStopped ? 12 : 0) : 0) + G.laneGap;
     const nodeY = top + G.topPad;
     const railX = l.start > 0 ? xOf(l.start) - G.railGap : 0;
+    const firstRowY = nodeY + G.thumbH + G.linesGap + 1;
     l.own.forEach((n, i) => {
       const col = l.start + i;
-      nodes.push({ id: n.id, branch: l.branch.id, lane: l.index, col, n: col + 1, x: xOf(col), y: nodeY, stops: n.arbiter.contradicts, ...nav.get(n.id)! });
+      nodes.push({ id: n.id, branch: l.branch.id, lane: l.index, col, x: xOf(col), y: nodeY, stops: n.arbiter.contradicts, ...nav.get(n.id)! });
     });
     const endX = xOf(l.start + l.own.length - 1) + G.thumbW;
-    rows.forEach((c, k) => {
-      const y = top + G.topPad + G.thumbH + G.labelH + G.linesGap + k * G.linePitch + 1;
-      const x1 = c.index >= l.start ? xOf(c.index) + G.thumbW / 2 : railX;
-      const x2 = c.stopIndex === null ? endX : Math.max(x1 + 8, xOf(c.stopIndex));
+    let labelY = -Infinity;
+    l.charges.forEach((c, k) => {
+      const y = firstRowY + k * G.linePitch;
+      const fromRail = c.index < l.start;
+      if (c.stopIndex === null) {
+        lines.push({ owner: c.node, lane: l.index, branch: l.branch.id, row: k, x1: fromRail ? railX : xOf(c.index) + G.thumbW / 2, y1: y, x2: endX, y2: y, stoppedAt: null });
+        return;
+      }
+      // A stopped price arrives at the rail from the left and ends in a tick there; its label sits to the left of the stub,
+      // pushed down past the previous label so two never overlap.
+      const x2 = c.stopIndex <= l.start ? railX : Math.max(xOf(c.stopIndex) - 4, G.stub);
+      const x1 = Math.max(0, x2 - G.stub);
       lines.push({ owner: c.node, lane: l.index, branch: l.branch.id, row: k, x1, y1: y, x2, y2: y, stoppedAt: c.stoppedAt });
+      labelY = Math.max(y + 4, labelY + 13);
+      texts.push({ kind: 'stopped', lane: l.branch.id, x: x1 - 6, y: labelY, anchor: 'end', text: `${c.node} stopped` });
     });
+    const linesBottom = l.charges.length ? firstRowY + (l.charges.length - 1) * G.linePitch + 1 : nodeY + G.thumbH;
+    const labelsBottom = labelY > -Infinity ? labelY + 3 : 0;
+    const height = Math.max(G.laneMin, Math.max(linesBottom, labelsBottom) - top + G.laneGap);
     if (l.branch.from_node !== null) {
       const parent = nodes.find((p) => p.id === l.branch.from_node)!;
       const first = nodes.find((p) => p.id === l.own[0]!.id)!;
-      connectors.push({
-        from: parent.id,
-        to: first.id,
-        d: `M${parent.x + G.thumbW} ${parent.y + G.thumbH / 2}H${railX}V${first.y + G.thumbH / 2}H${first.x}`,
-      });
+      connectors.push({ from: parent.id, to: first.id, d: `M${parent.x + G.thumbW} ${parent.y + G.thumbH / 2}H${railX}V${first.y + G.thumbH / 2}H${first.x}` });
+      // The fork says what it did in the empty left of its lane, in two lines that stop before the rail.
+      const max = Math.min(54, Math.floor((railX - 12) / G.charW));
+      texts.push({ kind: 'note-cap', lane: l.branch.id, x: 0, y: nodeY + 12, anchor: 'start', text: branchLabel(world, l.branch.id) });
+      if (max >= 12) texts.push({ kind: 'note', lane: l.branch.id, x: 0, y: nodeY + 28, anchor: 'start', text: contradictionNote(world, l.own[0]!, max) });
     }
     placed.push({
       branch: l.branch.id,
@@ -214,19 +264,17 @@ function layoutRow(world: World, lanes: LaneInfo[], nav: Nav): Body {
     });
     top += height;
   }
-  // Connectors are drawn after every lane is placed, so a parent in any earlier lane is found.
-  return { width, height: top, lanes: placed, nodes, lines, connectors };
+  return { width, height: top, lanes: placed, nodes, lines, texts, connectors };
 }
 
-function layoutColumn(world: World, lanes: LaneInfo[], nav: Nav): Body {
+function layoutColumn(world: World, lanes: LaneInfo[], nav: Nav, width: number): Body {
   const nodes: PlacedNode[] = [];
   const lines: PlacedLine[] = [];
   const placed: PlacedLane[] = [];
   const connectors: Body['connectors'] = [];
-  const M = 6;
-  const gutter = (l: LaneInfo) => rowOrder(l.charges).length * G.linePitch;
-  const trunkX = M + gutter(lanes[0]!) + 8;
-  const laneX = (l: LaneInfo) => (l.depth === 0 ? trunkX : trunkX + l.depth * G.indent);
+  const wide = width >= G.wideFrom;
+  const trunkX = G.gutter + lanes[0]!.charges.length * G.linePitch + 8;
+  const laneX = (l: LaneInfo) => trunkX + l.depth * G.indent;
   const info = new Map<string, { top: number }>(); // per lane: where its first row starts
   const nodeBox = new Map<string, PlacedNode>();
   let y = 8;
@@ -235,34 +283,31 @@ function layoutColumn(world: World, lanes: LaneInfo[], nav: Nav): Body {
     const firstTop = y;
     l.own.forEach((n, i) => {
       const col = l.start + i;
-      const p: PlacedNode = { id: n.id, branch: l.branch.id, lane: l.index, col, n: col + 1, x: laneX(l), y, stops: n.arbiter.contradicts, ...nav.get(n.id)! };
+      const p: PlacedNode = { id: n.id, branch: l.branch.id, lane: l.index, col, x: laneX(l), y, stops: n.arbiter.contradicts, ...nav.get(n.id)! };
       nodes.push(p);
       nodeBox.set(n.id, p);
       y += G.rowH;
       for (const child of lanes.filter((c) => c.branch.from_node === n.id)) emit(child);
     });
     info.set(l.branch.id, { top: firstTop });
-    // The lane's own totals follow its last wish (and any forks off it).
-    const index = l.index;
-    placed.push({ branch: l.branch.id, name: l.branch.name, index, depth: l.depth, top: firstTop, height: y - firstTop + G.totalsH, totals: totalsOf(world, l), totalsAt: { x: laneX(l), y } });
-    y += G.totalsH;
+    // The lane's totals follow its last wish (and any forks off it): under it when narrow, to the right of it when wide.
+    const last = nodeBox.get(l.own[l.own.length - 1]!.id)!;
+    const totalsAt = wide ? { x: width - G.totalsW, y: last.y + 2 } : { x: laneX(l), y };
+    placed.push({ branch: l.branch.id, name: l.branch.name, index: l.index, depth: l.depth, top: firstTop, height: y - firstTop, totals: totalsOf(world, l), totalsAt });
+    y += wide ? 12 : G.totalsH;
   };
   emit(lanes[0]!);
 
   for (const l of lanes) {
-    const rows = rowOrder(l.charges);
     const { top } = info.get(l.branch.id)!;
-    const gx = laneX(l) - 10 - rows.length * G.linePitch + 1;
+    const gx = laneX(l) - 10 - l.charges.length * G.linePitch + 1;
     const laneEnd = nodeBox.get(l.own[l.own.length - 1]!.id)!.y + G.thumbH;
-    rows.forEach((c, k) => {
+    l.charges.forEach((c, k) => {
       const x = gx + k * G.linePitch;
       const ownerBox = c.index >= l.start ? nodeBox.get(l.hist[c.index]!.id)! : null;
       const y1 = ownerBox ? ownerBox.y + G.thumbH / 2 : top;
       let y2 = laneEnd;
-      if (c.stopIndex !== null) {
-        const stopBox = nodeBox.get(l.hist[c.stopIndex]!.id)!;
-        y2 = Math.max(y1 + 10, stopBox.y);
-      }
+      if (c.stopIndex !== null) y2 = Math.max(y1 + 10, nodeBox.get(l.hist[c.stopIndex]!.id)!.y);
       lines.push({ owner: c.node, lane: l.index, branch: l.branch.id, row: k, x1: x, y1, x2: x, y2, stoppedAt: c.stoppedAt });
     });
     if (l.branch.from_node !== null) {
@@ -272,7 +317,7 @@ function layoutColumn(world: World, lanes: LaneInfo[], nav: Nav): Body {
     }
   }
   placed.sort((a, b) => a.index - b.index);
-  return { width: G.colWidth, height: y, lanes: placed, nodes, lines, connectors };
+  return { width, height: y, lanes: placed, nodes, lines, texts: [], connectors };
 }
 
 // ---- markup -----------------------------------------------------------------------------------
@@ -280,34 +325,50 @@ function layoutColumn(world: World, lanes: LaneInfo[], nav: Nav): Body {
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const attr = (name: string, v: string | null): string => (v === null ? '' : ` data-${name}="${v}"`);
 const num = (n: number): string => String(Math.round(n * 10) / 10);
-const credits = (n: number): string => n.toLocaleString('en-GB', { maximumFractionDigits: 0 });
 
-/** Greedy wrap to at most `lines` lines of `max` characters; the last is cut with an ellipsis. */
+/** Greedy wrap to at most `lines` lines of `max` characters. The last line is cut with an ellipsis, and so is a word too long for a line. */
 export function wrap(text: string, max: number, lines: number): string[] {
+  const cut = (w: string) => (w.length > max ? `${w.slice(0, Math.max(1, max - 1))}…` : w);
+  const words = text.split(/\s+/).filter(Boolean);
   const out: string[] = [];
   let cur = '';
-  const words = text.split(/\s+/).filter(Boolean);
   for (let i = 0; i < words.length; i++) {
     const w = words[i]!;
-    if (cur && (cur + ' ' + w).length > max) {
-      out.push(cur);
-      cur = w;
-      if (out.length === lines - 1) {
-        cur = words.slice(i).join(' ');
-        break;
-      }
-    } else cur = cur ? `${cur} ${w}` : w;
+    const next = cur ? `${cur} ${w}` : w;
+    if (next.length <= max) {
+      cur = next;
+      continue;
+    }
+    if (out.length === lines - 1) {
+      // No line left: what is here and the rest of the words become the last line, cut.
+      const rest = [cur, ...words.slice(i)].filter(Boolean).join(' ');
+      out.push(rest.length > max ? `${rest.slice(0, Math.max(1, max - 1)).trimEnd()}…` : rest);
+      return out;
+    }
+    if (cur) out.push(cur);
+    cur = cut(w);
   }
   if (cur) out.push(cur);
-  return out.map((l, i) => (i === lines - 1 && l.length > max ? `${l.slice(0, max - 1).trimEnd()}…` : l));
+  return out;
 }
 
-function loop(cx: number, cy: number): string {
-  // A grease-pencil loop: two arcs that overshoot where they meet.
-  const rx = 62;
-  const ry = 36;
-  return `M${num(cx - rx)} ${num(cy + 3)}A${rx} ${ry} 0 0 1 ${num(cx + rx)} ${num(cy - 2)}A${rx} ${ry} 0 0 1 ${num(cx - rx + 9)} ${num(cy - 7)}`;
+/**
+ * The selection loop: an ellipse round the thumbnail drawn the way a pencil does it, round once and a little past, the
+ * last stretch a touch smaller. It stays inside `LOOP`, which clears the number inside the thumbnail and every label.
+ */
+export function loopPath(cx: number, cy: number, orientation: Orientation): string {
+  const { rx, ry } = LOOP[orientation];
+  const pt = (deg: number, k = 1): string => {
+    const t = (deg * Math.PI) / 180;
+    return `${num(cx + k * rx * Math.cos(t))} ${num(cy + k * ry * Math.sin(t))}`;
+  };
+  const arc = (deg: number, k = 1): string => `A${num(k * rx)} ${num(k * ry)} 0 0 1 ${pt(deg, k)}`;
+  // Start just below the left edge, go clockwise (over the top) three thirds of a turn, then overshoot inside.
+  return `M${pt(175)}${arc(295)}${arc(415)}${arc(535)}${arc(575, 0.9)}`;
 }
+
+/** Where a column-tab row's clickable area ends: before the totals when they sit beside the wishes, at the edge otherwise. */
+const hitRight = (layout: TabLayout): number => (layout.width >= G.wideFrom ? layout.width - G.totalsW - 12 : layout.width - 2);
 
 export interface TabMarkup {
   selected: string;
@@ -316,11 +377,10 @@ export interface TabMarkup {
 /** The tab as SVG markup. Selection is a state of the markup (aria-pressed, the loop, the gold line); the page script moves it. */
 export function tabSvg(world: World, layout: TabLayout, opts: TabMarkup): string {
   const byId = new Map(world.nodes.map((n) => [n.id, n]));
-  const branchName = new Map(world.branches.map((b) => [b.id, b.name]));
   const row = layout.orientation === 'row';
   const parts: string[] = [];
   parts.push(
-    `<svg class="tab-svg tab-svg--${layout.orientation}" data-orientation="${layout.orientation}" data-first="${layout.trunkFirst}" data-last="${layout.trunkLast}" role="group" aria-label="The tab: each wish on the trunk and its forks, with a line for every price still being paid" viewBox="0 0 ${layout.width} ${layout.height}" width="${layout.width}" height="${layout.height}" xmlns="http://www.w3.org/2000/svg">`,
+    `<svg class="tab-svg tab-svg--${layout.orientation} tab-svg--w${layout.width}" data-orientation="${layout.orientation}" data-first="${layout.trunkFirst}" data-last="${layout.trunkLast}" role="group" aria-label="The tab: each wish on the trunk and its forks, with a line for every price still being paid" viewBox="0 0 ${layout.width} ${layout.height}" width="${layout.width}" height="${layout.height}" xmlns="http://www.w3.org/2000/svg">`,
   );
   // Connectors first, so the wishes sit on them.
   for (const c of layout.connectors) parts.push(`<path class="connector" d="${c.d}" data-from="${c.from}" data-to="${c.to}"/>`);
@@ -331,63 +391,59 @@ export function tabSvg(world: World, layout: TabLayout, opts: TabMarkup): string
     if (l.stoppedAt !== null) {
       const t = row ? `M${num(l.x2)} ${num(l.y2 - 4)}V${num(l.y2 + 4)}` : `M${num(l.x2 - 4)} ${num(l.y2)}H${num(l.x2 + 4)}`;
       parts.push(`<path class="tick" d="${t}" data-price-of="${l.owner}"/>`);
-      if (row) parts.push(`<text class="stopped" x="${num(l.x2 + 8)}" y="${num(l.y2 + 9)}">${l.owner} stopped</text>`);
     }
   }
+  for (const t of layout.texts) {
+    const cls = t.kind === 'note-cap' ? 'cap' : t.kind === 'note' ? 'lab' : 'stopped';
+    parts.push(`<text class="${cls}" x="${num(t.x)}" y="${num(t.y)}"${t.anchor === 'end' ? ' text-anchor="end"' : ''}>${esc(t.text)}</text>`);
+  }
   // Wishes.
+  const w = G.thumbW;
+  const h = G.thumbH;
+  const nodeNames = new Map(world.branches.map((b) => [b.id, branchLabel(world, b.id)]));
   for (const p of layout.nodes) {
     const n = byId.get(p.id)!;
     const sel = p.id === opts.selected;
-    const w = G.thumbW;
-    const h = G.thumbH;
-    const label = `${n.wish.text} Wish ${p.id}, ${branchName.get(p.branch) ?? p.branch}.`;
+    const label = `${n.wish.text} Wish ${p.id}, ${nodeNames.get(p.branch)}.`;
     parts.push(
       `<g class="node" role="button" tabindex="${sel ? 0 : -1}" aria-pressed="${sel}" aria-label="${esc(label)}" data-node="${p.id}" data-branch="${p.branch}"${attr('prev', p.prev)}${attr('next', p.next)}${attr('up', p.up)}${attr('down', p.down)}>`,
-      `<rect class="hit" x="${p.x - 6}" y="${p.y - 6}" width="${w + 12}" height="${h + (row ? 28 : 12)}"/>`,
+      // Row tab: the thumbnail and a margin. Column tab: the whole row, words included, so the gaps between lines are clickable too.
+      row
+        ? `<rect class="hit" x="${p.x - 6}" y="${p.y - 6}" width="${w + 12}" height="${h + 12}"/>`
+        : `<rect class="hit" x="${p.x - 6}" y="${p.y - 3}" width="${hitRight(layout) - p.x + 6}" height="${G.rowH - 2}"/>`,
       `<image href="${thumbUrl(p.id)}" x="${p.x}" y="${p.y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`,
       `<rect class="frame" x="${p.x + 0.5}" y="${p.y + 0.5}" width="${w - 1}" height="${h - 1}"/>`,
+      // The wish's number sits inside the thumbnail, bottom centre: the one place the selection loop never crosses.
+      `<rect class="chip" x="${p.x + 30}" y="${p.y + h - 16}" width="36" height="16"/>`,
+      `<text class="num" x="${p.x + w / 2}" y="${p.y + h - 4}" text-anchor="middle">${p.id}</text>`,
     );
-    if (row) {
-      parts.push(`<text class="num" x="${p.x + w / 2}" y="${p.y + h + 13}" text-anchor="middle">${p.id}</text>`);
-    } else {
-      const tx = p.x + w + 8;
-      const max = p.lane === 0 ? 30 : 22;
-      parts.push(`<text class="num" x="${tx}" y="${p.y + 12}">${p.id}</text>`);
-      wrap(n.wish.text, max, 2).forEach((ln, i) => parts.push(`<text class="words" x="${tx}" y="${p.y + 27 + i * 14}">${esc(ln)}</text>`));
-      if (p.stops) parts.push(`<text class="stopped" x="${tx}" y="${p.y + 55}">${p.stops} stopped</text>`);
+    if (!row) {
+      const tx = p.x + w + 10;
+      const wide = layout.width >= G.wideFrom;
+      const textW = (wide ? layout.width - G.totalsW - 12 : layout.width) - tx - 4;
+      const lines = wrap(n.wish.text, Math.max(12, Math.floor(textW / G.charW)), 3);
+      lines.forEach((ln, i) => parts.push(`<text class="words" x="${tx}" y="${p.y + 12 + i * G.lineH}">${esc(ln)}</text>`));
+      if (p.stops) parts.push(`<text class="stopped" x="${tx}" y="${p.y + 12 + lines.length * G.lineH}">${p.stops} stopped</text>`);
     }
-    parts.push(`<path class="loop" d="${loop(p.x + w / 2, p.y + h / 2)}"/>`, `<rect class="ring" x="${p.x - 3}" y="${p.y - 3}" width="${w + 6}" height="${h + 6}"/>`, `</g>`);
-  }
-  // A fork's lane starts far to the right; its left is where the fork says what it did.
-  if (row) {
-    for (const l of layout.lanes) {
-      if (l.branch === 'trunk') continue;
-      const first = world.nodes.filter((n) => n.branch === l.branch).sort((a, b) => a.order - b.order)[0]!;
-      const target = first.arbiter.contradicts ? byId.get(first.arbiter.contradicts) : undefined;
-      const y = l.top + G.topPad;
-      parts.push(`<g class="lane-note" data-lane="${l.branch}"><text class="cap" x="0" y="${y + 12}">${esc(l.name.charAt(0).toUpperCase() + l.name.slice(1))}</text>`);
-      const lines = [`Forks from ${first.parent}, contradicting ${first.arbiter.contradicts}:`, ...(target ? wrap(`“${target.wish.text}”`, 48, 2) : [])];
-      lines.forEach((ln, i) => parts.push(`<text class="lab" x="0" y="${y + 28 + i * 14}">${esc(ln)}</text>`));
-      parts.push('</g>');
-    }
+    parts.push(`<path class="loop" d="${loopPath(p.x + w / 2, p.y + h / 2, layout.orientation)}"/>`, `<rect class="ring" x="${p.x - 3}" y="${p.y - 3}" width="${w + 6}" height="${h + 6}"/>`, `</g>`);
   }
   // Totals at each branch's end.
   for (const l of layout.lanes) {
     const t = l.totals;
     const items: [number, string][] = [[t.wishes, t.wishes === 1 ? 'wish' : 'wishes'], [t.standing, 'standing'], [t.charge_wishes, 'charge-wishes'], [t.credits, 'credits']];
-    if (row) {
+    if (row || layout.width >= G.wideFrom) {
       const fx = l.totalsAt.x + 44;
-      parts.push(`<g class="totals" data-lane="${l.branch}">`, `<text class="cap" x="${l.totalsAt.x}" y="${l.totalsAt.y + 10}">${l.branch === 'trunk' ? 'Trunk' : 'This fork'}</text>`);
+      parts.push(`<g class="totals" data-lane="${l.branch}">`, `<text class="cap" x="${l.totalsAt.x}" y="${l.totalsAt.y + 10}">${l.depth === 0 ? 'Trunk' : 'This fork'}</text>`);
       items.forEach(([v, lab], i) => {
         const y = l.totalsAt.y + 26 + i * 14;
-        parts.push(`<text class="fig" x="${fx}" y="${y}" text-anchor="end">${credits(v)}</text><text class="lab" x="${fx + 8}" y="${y}">${lab}</text>`);
+        parts.push(`<text class="fig" x="${fx}" y="${y}" text-anchor="end">${figure(v)}</text><text class="lab" x="${fx + 8}" y="${y}">${lab}</text>`);
       });
       parts.push(`</g>`);
     } else {
       const y = l.totalsAt.y + 14;
       parts.push(
-        `<g class="totals" data-lane="${l.branch}"><text class="lab" x="${l.totalsAt.x}" y="${y}">${esc(l.branch === 'trunk' ? 'trunk' : l.name)}: ${credits(items[0]![0])} ${items[0]![1]} · ${credits(items[1]![0])} standing</text>`,
-        `<text class="lab" x="${l.totalsAt.x}" y="${y + 14}">${credits(items[2]![0])} charge-wishes · ${credits(items[3]![0])} credits</text></g>`,
+        `<g class="totals" data-lane="${l.branch}"><text class="lab" x="${l.totalsAt.x}" y="${y}">${esc(l.depth === 0 ? 'Trunk' : branchLabel(world, l.branch))}: ${figure(items[0]![0])} ${items[0]![1]} · ${figure(items[1]![0])} standing</text>`,
+        `<text class="lab" x="${l.totalsAt.x}" y="${y + 14}">${figure(items[2]![0])} charge-wishes · ${figure(items[3]![0])} credits</text></g>`,
       );
     }
   }

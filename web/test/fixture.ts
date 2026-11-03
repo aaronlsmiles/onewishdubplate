@@ -38,7 +38,8 @@ const zero = { wishes: 0, standing: 0, charge_wishes: 0, credits: 0 };
  *   b2 forks at a3: g1 (standing, contradicts a3)
  */
 export function fixtureWorld(): World {
-  return {
+  const parents: Record<string, string> = { a2: 'a1', a3: 'a2', a4: 'a3', f1: 'a2', f2: 'f1', g1: 'a3' };
+  const w: World = {
     version: 1,
     slug: 'onewishdubplate',
     genesis: { panel: 'x', frame: 'world/frames/genesis.png', mode: 'silent' },
@@ -57,4 +58,6 @@ export function fixtureWorld(): World {
       node('f2', 'b1', 7, 'once'),
     ],
   };
+  for (const n of w.nodes) n.parent = parents[n.id] ?? null;
+  return w;
 }

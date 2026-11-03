@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { keyAction, moveFocus } from '../src/lib/keys';
 import type { KeyAction, Orientation } from '../src/lib/keys';
-import { G, layoutTab, orderLanes, tabSvg, wrap } from '../src/lib/timeline';
+import { G, LOOP, layoutTab, loopPath, orderLanes, tabSvg, textBox, wrap } from '../src/lib/timeline';
 import { world as real } from '../src/lib/world';
 import { fixtureWorld } from './fixture';
 
@@ -30,7 +30,8 @@ describe('the real tab', () => {
     expect(at('n008').y).toBeGreaterThan(at('n006').y);
     expect(at('n009').y).toBeGreaterThan(at('n008').y);
     expect(l.connectors.map((c) => [c.from, c.to])).toEqual([['n005', 'n006'], ['n007', 'n008'], ['n007', 'n009']]);
-    expect(l.width).toBeGreaterThanOrEqual(G.rowWidth);
+    expect(l.width).toBe(G.rowWidth);
+    expect(l.height).toBeLessThanOrEqual(380); // about 440 with the card's header and padding
   });
 
   it('draws one line per standing price and a tick on each stopped one', () => {
@@ -67,6 +68,7 @@ describe('the real tab', () => {
     expect(at('n006').y).toBeLessThan(at('n007').y);
     expect(at('n009').y).toBeLessThan(at('n010').y);
     expect(l.width).toBe(G.colWidth);
+    expect(layoutTab(real, { orientation: 'column', width: 730 }).width).toBe(730);
   });
 });
 
@@ -84,12 +86,11 @@ describe('the fixture tab', () => {
     const f1 = l.nodes.find((n) => n.id === 'f1')!;
     const stopped = l.lines.filter((x) => x.stoppedAt !== null);
     expect(stopped.map((x) => [x.branch, x.owner, x.stoppedAt])).toEqual([['b1', 'a1', 'f1'], ['b2', 'a3', 'g1']]);
-    // a1's stopped line in b1 ends at f1's left edge or a short stub from the rail, whichever is longer.
     const a1 = stopped[0]!;
-    expect(a1.x2).toBe(Math.max(a1.x1 + 8, f1.x));
-    // Live lines come first in a lane, so the stopped ones sit below them.
-    const b1 = l.lines.filter((x) => x.branch === 'b1');
-    expect(b1.findIndex((x) => x.stoppedAt !== null)).toBe(b1.length - 1);
+    // A stopped price arrives at the rail from the left, so nothing of it crosses the live lines to the right.
+    const rail = f1.x - G.railGap;
+    expect(a1.x2).toBe(rail);
+    expect(a1.x1).toBe(rail - G.stub);
   });
   it('is also laid out in the column', () => {
     const l = layoutTab(w, { orientation: 'column' });
@@ -157,11 +158,60 @@ describe('markup', () => {
     expect(svg.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect(svg).toContain('data-node="a2"');
     expect(svg).toMatch(/tabindex="0"[^>]*aria-pressed="true"[^>]*data-node="a2"/);
-    expect(svg).toContain('aria-label="A &lt;b&gt;&amp;&quot;quoted&quot;&lt;/b&gt; wish Wish a1, trunk."');
+    expect(svg).toContain('aria-label="A &lt;b&gt;&amp;&quot;quoted&quot;&lt;/b&gt; wish Wish a1, Trunk."');
     expect(svg).not.toContain('<b>');
+  });
+  it('honours one line, cuts an over-long word and keeps short text whole', () => {
+    expect(wrap('one two three four', 8, 1)).toEqual(['one two…']);
+    expect(wrap('abcdefghijklmnop qrs', 8, 3)).toEqual(['abcdefg…', 'qrs']);
+    expect(wrap('', 8, 2)).toEqual([]);
   });
   it('wraps the wish words in the column', () => {
     expect(wrap('Run a river beside the track, and let the buildings pay for it.', 30, 2)).toEqual(['Run a river beside the track,', 'and let the buildings pay for…']);
     expect(wrap('Let it rain.', 30, 2)).toEqual(['Let it rain.']);
+  });
+});
+
+describe('text and the loop never collide', () => {
+  const overlap = (a: ReturnType<typeof textBox>, b: ReturnType<typeof textBox>) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
+  // A fixture where a fork opens at column 1 and another at column 2, and a lane with two stopped prices.
+  const tight = () => {
+    const w = fixtureWorld();
+    w.branches[1]!.from_node = 'a1'; // b1 now opens at column 1, so its note has room for little
+    const f1 = w.nodes.find((n) => n.id === 'f1')!;
+    f1.parent = 'a1';
+    f1.arbiter.contradicts = 'a1';
+    return w;
+  };
+  it.each([['real', real], ['fixture', tight()]] as const)('keeps lane notes and stopped labels apart and off the wishes (%s)', (_n, world) => {
+    const l = layoutTab(world, { orientation: 'row' });
+    const boxes = l.texts.map((t) => ({ t, b: textBox(t) }));
+    for (const [i, a] of boxes.entries()) {
+      for (const b of boxes.slice(i + 1)) expect(overlap(a.b, b.b), `${a.t.text} / ${b.t.text}`).toBe(false);
+      for (const n of l.nodes) {
+        const node = { x1: n.x - 6, x2: n.x + G.thumbW + 6, y1: n.y - 6, y2: n.y + G.thumbH + 6 };
+        expect(overlap(a.b, node), `${a.t.text} / ${n.id}`).toBe(false);
+      }
+      expect(a.b.x1, a.t.text).toBeGreaterThanOrEqual(0);
+    }
+  });
+  it('stacks two stopped labels in one lane without overlap', () => {
+    const w = fixtureWorld();
+    // f2 also contradicts (a1 is already stopped; a3 is a standing charge in b1's history): a lane with two stopped prices.
+    const f2 = w.nodes.find((n) => n.id === 'f2')!;
+    f2.arbiter.contradicts = 'a3';
+    f2.arbiter.verdict = 'fork';
+    const l = layoutTab(w, { orientation: 'row' });
+    const stopped = l.texts.filter((t) => t.kind === 'stopped' && t.lane === 'b1');
+    expect(stopped.length).toBeGreaterThanOrEqual(1);
+    const boxes = stopped.map(textBox);
+    for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) expect(overlap(a, b)).toBe(false);
+  });
+  it('keeps every loop clear of every label: the number is inside the thumbnail, the words start beyond the loop', () => {
+    expect(LOOP.row.ry).toBeLessThan(G.thumbH / 2 + 6);
+    // The loop's right-hand reach is less than the column tab's gap to its words (thumbnail + 10).
+    expect(LOOP.column.rx + 1.25).toBeLessThan(G.thumbW / 2 + 10);
+    const d = loopPath(48, 27, 'column');
+    expect(d).toContain(`A${LOOP.column.rx} ${LOOP.column.ry}`);
   });
 });

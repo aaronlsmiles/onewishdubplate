@@ -3,13 +3,12 @@ import clips from '../data/clips.json';
 import regenNotes from '../data/regen-notes.json';
 import { ledgerAt, opensOwing, standingAt } from './facts';
 import type { StandingPrice } from './facts';
-import { clipUrl, finalClip, LANE_NAMES } from './media';
+import { clipKey, clipUrl, finalClip, LANE_NAMES } from './media';
 import type { LaneName } from './media';
 
 export const CREDITS_LABEL = "Runway credits on this branch's clips, every take included";
 
-/** 1,234: the figure as the page prints it. */
-export const figure = (n: number): string => n.toLocaleString('en-GB', { maximumFractionDigits: 0 });
+export { figure } from './format';
 
 export interface BillView {
   /** The branch's ledger up to this wish, this wish included. */
@@ -67,7 +66,7 @@ export const LANE_CAPTION: Record<LaneName, string> = { wished: 'If it were free
 export function provenanceRows(node: Node): ProvenanceRow[] {
   return LANE_NAMES.map((lane) => {
     const c = finalClip(node, lane);
-    const key = `onewishdubplate/v1/clips/${c.path.slice(c.path.lastIndexOf('/') + 1)}`;
+    const key = clipKey(c.path);
     const media = clips.find((m) => m.key === key);
     if (!media) throw new Error(`${key} is not in MEDIA.md's current finals`);
     const notes = regenNotes as Record<string, string>;
