@@ -21,8 +21,17 @@
     "zod": "4.6.7"
   },
   "exports": {
-    "./ledger": "./src/ledger.ts",
+    "./apply": "./src/apply.ts",
+    "./arbiter": "./src/arbiter.ts",
+    "./banned": "./src/banned.ts",
+    "./chain": "./src/chain.ts",
     "./graph": "./src/graph.ts",
-    "./schema": "./src/schema.ts"
+    "./laws": "./src/laws.ts",
+    "./ledger": "./src/ledger.ts",
+    "./request": "./src/request.ts",
+    "./runway": "./src/runway.ts",
+    "./schema": "./src/schema.ts",
+    "./witness": "./src/witness.ts",
+    "./world-core": "./src/world-core.ts"
   }
 }

@@ -543,3 +543,12 @@ describe("the real SDK client, with a mocked fetch (no network)", () => {
     expect(t.rows().map((r) => r.event)).toEqual(["pre", "created", "final"]);
   });
 });
+
+describe("the API the Worker calls", () => {
+  it("is the base URL and version the pinned SDK sends", async () => {
+    const { RUNWAY_API_BASE, RUNWAY_API_VERSION } = await import("../src/runway.ts");
+    const { default: RunwayML } = await import("@runwayml/sdk");
+    const sdk = new RunwayML({ apiKey: "test", baseURL: null });
+    expect([sdk.baseURL, sdk.runwayVersion]).toEqual([RUNWAY_API_BASE, RUNWAY_API_VERSION]);
+  });
+});

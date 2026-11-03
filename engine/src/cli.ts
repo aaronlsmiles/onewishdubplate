@@ -14,15 +14,14 @@ import {
   callArbiter,
   wishIsBanned,
 } from "./arbiter.ts";
-import type { ArbiterClient, ArbiterFrame, ArbiterRequest } from "./arbiter.ts";
+import type { ArbiterClient, ArbiterRequest } from "./arbiter.ts";
 import { BannedListError, bannedHits, maskBanned, maskDeep } from "./banned.ts";
 import { loadBannedFromEnv } from "./banned-node.ts";
 import { FrameNotCurrent, LANES, PlanError, RENDER_MODEL, RegenCapError, SlotFilledError, planRender, recordRender, wishFrame } from "./chain.ts";
 import type { Kind, LaneName, RenderPlan, Rendered } from "./chain.ts";
 import { FrameError, arbiterFrame, firstFrame, lastFrame } from "./frames.ts";
 import type { LoadedFrame } from "./frames.ts";
-import { head, nodeOf, ownNodes } from "./graph.ts";
-import { GENESIS_FRAME_LINE } from "./laws.ts";
+import { nodeOf, ownNodes } from "./graph.ts";
 import { loadLaws } from "./laws-node.ts";
 import { ledger } from "./ledger.ts";
 import { appendJsonl } from "./log.ts";
@@ -57,8 +56,9 @@ import type { Seed } from "./seeds.ts";
 import { renderTranscript } from "./transcript.ts";
 import type { Entry } from "./transcript.ts";
 import { readbackText, witness } from "./witness.ts";
+import { arbiterRequest } from "./request.ts";
 import type { Witnessed } from "./witness.ts";
-import { apply, standingGrants } from "./apply.ts";
+import { apply } from "./apply.ts";
 import { DEFAULT_GENESIS, TRUNK, newWorld, parseWorld, serializeWorld } from "./world-core.ts";
 import { loadWorld, saveWorld } from "./world-store.ts";
 
@@ -159,29 +159,6 @@ function parse<const T extends ParseArgsConfig>(config: T): ReturnType<typeof pa
 
 function usd(n: number): string {
   return `$${(n * COST_PER_CALL_USD).toFixed(2)}`;
-}
-
-/**
- * The Frame line: the frame a wish on `branch` starts from (for a fork's first wish the head is its
- * from_node). With an image (sub-plan B3) it is the image's caption: the genesis scene for the root;
- * after that only where the frame comes from (the head's billed clip), with no genesis words, wish or
- * grant text, and an instruction to draw from the image. Text only (seeds run), it is the genesis
- * scene and, after the first wish, the head's billed clip told by its grant and then its price.
- */
-function frameLine(world: World, branch: string, image: boolean): string {
-  const h = head(world, branch);
-  if (image) {
-    if (h === null) return `${GENESIS_FRAME_LINE} The image is this frame.`;
-    return `The image is the frame this wish starts from: the last frame of ${h.id}'s billed clip. Draw from the image, not from any text here.`;
-  }
-  if (h === null) return GENESIS_FRAME_LINE;
-  return `${GENESIS_FRAME_LINE} The frame starts where ${h.id}'s billed clip ended: ${h.arbiter.grant.text} Then: ${h.arbiter.price.text}`;
-}
-
-function request(world: World, branch: string, wish: Wish, mode: WitnessMode, frame?: ArbiterFrame): ArbiterRequest {
-  const line = frameLine(world, branch, frame !== undefined);
-  const req = { wish, mode, standing: standingGrants(world, branch), frameLine: line, totals: ledger(world, branch) };
-  return frame === undefined ? req : { ...req, frame };
 }
 
 /**
@@ -322,7 +299,7 @@ async function cmdWish(args: string[], deps: CliDeps, banned: RegExp[]): Promise
     const w = await witness(
       mode,
       () =>
-        callArbiter(client, request(world, values.branch, wish, mode, frame.frame), {
+        callArbiter(client, arbiterRequest(world, values.branch, wish, mode, frame.frame), {
           laws,
           banned,
           onCall: (row) => appendJsonl(callsPath, maskDeep({ label: "wish", ...frameRecord(frame), ...row }, banned)),
@@ -522,7 +499,7 @@ async function cmdSeedsRun(args: string[], deps: CliDeps, banned: RegExp[]): Pro
         const wish = seedWish(seed);
         try {
           // Text only, no frame: seeds run is the round-0 tool and runs before any frame exists (sub-plan B3).
-          const w = await askLogged(client, request(world, TRUNK, wish, mode), {
+          const w = await askLogged(client, arbiterRequest(world, TRUNK, wish, mode), {
             laws,
             banned,
             mode,
@@ -795,7 +772,7 @@ async function cmdRewish(args: string[], deps: CliDeps, banned: RegExp[]): Promi
       }
       let w: Witnessed;
       try {
-        w = await askLogged(client, request(scratch, branch, was.wish, mode, frame.frame), {
+        w = await askLogged(client, arbiterRequest(scratch, branch, was.wish, mode, frame.frame), {
           laws,
           banned,
           mode,

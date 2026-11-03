@@ -201,6 +201,14 @@ export function spentCredits(rows: readonly SpendRow[]): Spent {
   return { credits, calls: est.size, reserved };
 }
 
+/**
+ * The API the engine calls: the base URL and X-Runway-Version that @runwayml/sdk (pinned in
+ * package.json) sends by default. The Worker calls the same API with fetch, so it names them here;
+ * test/runway.test.ts checks they still equal the SDK's.
+ */
+export const RUNWAY_API_BASE = "https://api.dev.runwayml.com";
+export const RUNWAY_API_VERSION = "2024-11-06";
+
 /** The one ratio the world renders at (Gen-4.5 output 1280×720, 24 fps). */
 export const RATIO = "1280:720";
 /** Runway's limit on promptText, in UTF-16 code units (api.md, image_to_video). */

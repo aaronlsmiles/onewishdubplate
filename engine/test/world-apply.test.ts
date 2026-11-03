@@ -56,6 +56,23 @@ describe("apply", () => {
     expect(planRender(r.world, "n002", "wished", "probe", false).frameIn).toBe(billedOut);
   });
 
+  it("keeps a given id (the room's v ids), on an accrete and on a fork, and names the fork after it", () => {
+    let w = newWorld(DEFAULT_GENESIS);
+    const a = apply(w, { branch: "trunk", wish: wish("Let it rain."), arbiter: fixture("accrete-rain"), stamps: stampsAt(0), source: "visitor", id: "v001" });
+    expect(a.node).toMatchObject({ id: "v001", branch: "trunk", parent: null, order: 1, source: "visitor" });
+    w = a.world;
+    const f = apply(w, { branch: "trunk", wish: wish("Let the rain stop."), arbiter: fixture("fork-rain-stops"), stamps: stampsAt(60), source: "visitor", id: "v002" });
+    expect(f.node).toMatchObject({ id: "v002", branch: "b1", parent: "v001", order: 2 });
+    expect(f.branch.name).toBe("fork at v002");
+    // Without an id, the next n-number as before.
+    expect(apply(f.world, { branch: "trunk", wish: wish("x"), arbiter: fixture("accrete-lamps"), stamps: stampsAt(90), source: "seed" }).node.id).toBe("n003");
+  });
+
+  it("refuses an id the world already has", () => {
+    const w = threeWishes();
+    expect(() => apply(w, { branch: "trunk", wish: wish("x"), arbiter: fixture("accrete-lamps"), stamps: stampsAt(300), source: "visitor", id: "n001" })).toThrow('node "n001" already exists');
+  });
+
   it("carries the witness stamps onto the node", () => {
     const n = threeWishes().nodes[0];
     expect(n).toMatchObject({ witnessed_at: "2026-11-02T10:00:00.000Z", t_grant: "2026-11-02T10:00:00.000Z", t_price: "2026-11-02T10:00:02.000Z" });

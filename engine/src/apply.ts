@@ -38,6 +38,8 @@ export interface ApplyInput {
   stamps: Stamps;
   source: "seed" | "visitor";
   visitor?: { email_hash: string };
+  /** The node's id, when it is not the next n-number: the room's visitor nodes keep their v ids (sub-plan D3). */
+  id?: string;
 }
 
 /**
@@ -47,13 +49,16 @@ export interface ApplyInput {
  * (one chain, sub-plan B2), both lanes start from the parent's billed frame_out, or the genesis frame.
  */
 export function apply(world: World, input: ApplyInput): { world: World; node: Node; branch: Branch } {
+  const id = input.id ?? nextNodeId(world);
+  // A second node with an id would make every lookup by id ambiguous.
+  if (world.nodes.some((n) => n.id === id)) throw new Error(`node "${id}" already exists`);
   const parent = head(world, input.branch);
   let branch = branchOf(world, input.branch);
   let branches = world.branches;
   if (input.arbiter.verdict === "fork") {
     branch = {
       id: nextBranchId(world),
-      name: `fork at ${nextNodeId(world)}`,
+      name: `fork at ${id}`,
       from_node: parent?.id ?? null,
       inherited: ledger(world, input.branch),
     };
@@ -61,7 +66,7 @@ export function apply(world: World, input: ApplyInput): { world: World; node: No
   }
   const frameIn = parent?.lanes.billed.frame_out ?? world.genesis.frame;
   const node: Node = {
-    id: nextNodeId(world),
+    id,
     branch: branch.id,
     parent: parent?.id ?? null,
     order: world.nodes.length + 1,
