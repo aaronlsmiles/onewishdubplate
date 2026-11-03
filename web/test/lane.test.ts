@@ -2,9 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import type { ArbiterOut, World } from '@owd/engine/schema';
 import { keyAction, moveFocus } from '../src/lib/keys';
-import { fixedScale, layoutTab, ROW_MIN_SCALE, tabSvg, VISITOR_LANE, visitorLaneWorld, type Tile } from '../src/lib/timeline';
+import { fixedScale, G, layoutTab, ROW_MIN_SCALE, tabSvg, textBox, VISITOR_LANE, visitorLaneWorld, type Tile } from '../src/lib/timeline';
 import { vlabel, vtidy } from '../src/lib/label';
 import { roomWorld, type VisitorWish } from '../src/lib/room/world';
+import { beforePromotions } from '../src/lib/room/testing/pre-promotion';
 import { world as real } from '../src/lib/world';
 
 const arbiter = (verdict: 'accrete' | 'fork', contradicts: string | null = null): ArbiterOut => ({
@@ -18,8 +19,8 @@ const visitor = (seq: number, fork = false): VisitorWish => ({
   lanes: { wished: { credits: 24, clipKey: `k/${seq}-w.mp4`, succeeded: true }, billed: { credits: 36, clipKey: `k/${seq}-b.mp4`, succeeded: true } },
 });
 /** The room's world with n visitor wishes (the one at `forkAt`, if given, forks), and the ids that sit in it. */
-function room(n: number, forkAt = 0): { world: World; ids: string[] } {
-  const rw = roomWorld(real, Array.from({ length: n }, (_, i) => visitor(i + 1, i + 1 === forkAt)));
+function room(n: number, forkAt = 0, canonical: World = real): { world: World; ids: string[] } {
+  const rw = roomWorld(canonical, Array.from({ length: n }, (_, i) => visitor(i + 1, i + 1 === forkAt)));
   return { world: rw.world, ids: rw.visitors.map((v) => v.id) };
 }
 const tiles = (ids: string[]): Map<string, Tile> => new Map(ids.map((id) => [id, { label: vlabel(id), promotedAs: null, pending: false }]));
@@ -44,7 +45,7 @@ describe.each([[1], [3], [12]])('the lane with %i visitor wishes', (n) => {
     for (const orientation of ['row', 'column'] as const) {
       const l = layoutTab(world, { orientation, visitors: ids });
       const at = (id: string) => l.nodes.find((x) => x.id === id)!;
-      expect(l.nodes).toHaveLength(10 + n);
+      expect(l.nodes).toHaveLength(real.nodes.length + n);
       // The canonical nodes are where they were; the visitors' lane is below every canonical lane.
       const canonical = layoutTab(real, { orientation });
       for (const c of canonical.nodes) expect([at(c.id).x, at(c.id).y]).toEqual([c.x, c.y]);
@@ -92,7 +93,8 @@ describe.each([[1], [3], [12]])('the lane with %i visitor wishes', (n) => {
 });
 
 describe('keys across the lane', () => {
-  const { world, ids } = room(3);
+  // n010 with no other lane opened at it (the world before any promotion), so Down from n010 is the visitors' lane.
+  const { world, ids } = room(3, 0, beforePromotions(real));
   it('walk from n010 into the lane and along it, in the row and in the column', () => {
     for (const orientation of ['row', 'column'] as const) {
       const l = layoutTab(world, { orientation, visitors: ids });
@@ -111,6 +113,47 @@ describe('keys across the lane', () => {
       expect(moveFocus(graph, 'v001', up)).toBe('n010');
       // The trunk's own ends are still the trunk's.
       expect(moveFocus(graph, 'v002', keyAction(orientation, 'End')!)).toBe('n010');
+    }
+  });
+});
+
+describe('the promoted wish\'s "Room" branch and the visitors\' lane, both opened at n010 (the real world)', () => {
+  const { world, ids } = room(3);
+  const room4 = real.branches.find((b) => b.name === 'Room')!;
+  const promoted = real.nodes.filter((n) => n.branch === room4.id).map((n) => n.id);
+  it('draws the canonical Room branch first and the visitors\' lane beneath it, each joined to n010', () => {
+    expect(room4.from_node).toBe('n010');
+    for (const orientation of ['row', 'column'] as const) {
+      const l = layoutTab(world, { orientation, visitors: ids });
+      expect(l.lanes.map((x) => x.branch).slice(-2)).toEqual([room4.id, VISITOR_LANE]);
+      expect(l.connectors.filter((c) => c.from === 'n010').map((c) => c.to)).toEqual([promoted[0], ids[0]]);
+      const at = (id: string) => l.nodes.find((x) => x.id === id)!;
+      expect(at(ids[0]!).y).toBeGreaterThan(Math.max(...promoted.map((id) => at(id).y)));
+      // The promoted wish is a canonical node, drawn with its thumbnail; only the replayed rows are tiles.
+      const svg = tabSvg(visitorLaneWorld(world, ids), l, { selected: 'n010', tiles: tiles(ids) });
+      for (const id of promoted) expect(svg).toContain(`/world/thumbs/${id}.webp`);
+      expect((svg.match(/class="tile"/g) ?? []).length).toBe(ids.length);
+    }
+  });
+  it('keeps every label apart and off every wish in the row', () => {
+    const l = layoutTab(world, { orientation: 'row', visitors: ids });
+    const overlap = (a: ReturnType<typeof textBox>, b: ReturnType<typeof textBox>) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
+    const boxes = l.texts.map((t) => ({ t, b: textBox(t) }));
+    for (const [i, a] of boxes.entries()) {
+      for (const b of boxes.slice(i + 1)) expect(overlap(a.b, b.b), `${a.t.text} / ${b.t.text}`).toBe(false);
+      for (const n of l.nodes) expect(overlap(a.b, { x1: n.x - 6, x2: n.x + G.thumbW + 6, y1: n.y - 6, y2: n.y + G.thumbH + 6 }), `${a.t.text} / ${n.id}`).toBe(false);
+    }
+  });
+  it('walks Down from n010 to the Room branch, then on Down to the visitors\' lane, and back Up the same way', () => {
+    for (const orientation of ['row', 'column'] as const) {
+      const l = layoutTab(world, { orientation, visitors: ids });
+      const graph = { nodes: l.nodes, trunkFirst: l.trunkFirst, trunkLast: l.trunkLast };
+      const down = keyAction(orientation, orientation === 'row' ? 'ArrowDown' : 'ArrowRight')!;
+      const up = keyAction(orientation, orientation === 'row' ? 'ArrowUp' : 'ArrowLeft')!;
+      expect(moveFocus(graph, 'n010', down)).toBe(promoted[0]);
+      expect(moveFocus(graph, promoted[0]!, down)).toBe('v001');
+      expect(moveFocus(graph, 'v001', up)).toBe(promoted[0]);
+      expect(moveFocus(graph, promoted[0]!, up)).toBe('n010');
     }
   });
 });
@@ -170,7 +213,8 @@ describe('a tab with no inline style', () => {
     expect(fixedScale(1316)).toBeCloseTo(1174 / 1316, 5);
   });
   it('leaves the replay\'s own markup alone (its inline min-width is what the golden holds)', () => {
-    expect(tabSvg(real, layoutTab(real, { orientation: 'row' }), { selected: 'n010' })).toContain('style="min-width:998px"');
+    const l = layoutTab(real, { orientation: 'row' });
+    expect(tabSvg(real, l, { selected: 'n010' })).toContain(`style="min-width:${Math.round(l.width * ROW_MIN_SCALE)}px"`);
   });
 });
 

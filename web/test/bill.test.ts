@@ -13,9 +13,9 @@ describe('billView', () => {
     }
   });
 
-  it('opens owing on a fork first wish only: n006, n008 and n009', () => {
+  it('opens owing on a fork first wish only: n006, n008, n009 and n011 (the first wish on Room, opened at n010)', () => {
     const owing = world.nodes.filter((n) => billView(world, n).owing !== null).map((n) => n.id);
-    expect(owing).toEqual(['n006', 'n008', 'n009']);
+    expect(owing).toEqual(['n006', 'n008', 'n009', 'n011']);
     expect(world.nodes.filter((n) => isForkFirst(world, n)).map((n) => n.id)).toEqual(owing);
   });
 

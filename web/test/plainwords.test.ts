@@ -18,17 +18,19 @@ const LABELS = CHAPTERS.map((_, i) => `${UI.label} · ${i + 1} of ${CHAPTERS.len
 const unquoted = (s: string) => s.replace(/"[^"]*"/g, '');
 
 const trunk = ledger(world, trunkOf(world).id);
-/** Gate F's "no": one wish of ten (STATUS.md, Gate F 9 of 10: the data holds no gate marks, so this is the one figure typed in). */
+/** "I made N wishes": the author's own (the seeds). A visitor's wish promoted into the world (n011 on "Room") is not one of them. */
+const mine = world.nodes.filter((n) => n.source !== 'visitor').length;
+/** Gate F's "no": one wish of ten, the author's ten (STATUS.md, Gate F 9 of 10: the data holds no gate marks, so this is the one figure typed in). */
 const GATE_F_NO = 1;
 const laws = src('../../laws.md').split('\n').filter((l) => /^\d+\. /.test(l)).length;
 const ALLOWED = new Set<string>([
-  world.nodes.length, trunk.wishes, trunk.standing, trunk.charge_wishes, GATE_F_NO, CHAPTERS.length,
+  mine, trunk.wishes, trunk.standing, trunk.charge_wishes, GATE_F_NO, CHAPTERS.length,
   ...CHAPTERS.map((_, i) => i + 1),
 ].map(String));
 
 describe('honest numbers', () => {
   test('the data says what the words say', () => {
-    expect([world.nodes.length, trunk.wishes, trunk.standing, trunk.charge_wishes]).toEqual([10, 7, 6, 17]);
+    expect([mine, trunk.wishes, trunk.standing, trunk.charge_wishes]).toEqual([10, 7, 6, 17]);
     expect(laws).toBe(4);
   });
   test('every digit has a source in the data', () => {
@@ -39,9 +41,9 @@ describe('honest numbers', () => {
   });
   test('the figures the words print are the ones the data holds', () => {
     const all = STORY.join('\n');
-    expect(all).toContain(`I made ${world.nodes.length} wishes`);
+    expect(all).toContain(`I made ${mine} wishes`);
     expect(all).toContain(`paid ${trunk.charge_wishes} times`);
-    expect(all).toContain(`In ${GATE_F_NO} wish out of ${world.nodes.length}`);
+    expect(all).toContain(`In ${GATE_F_NO} wish out of ${mine}`);
   });
   const WORDS: Record<string, number> = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, twenty: 20, hundred: 100 };
   /** spelled-out figures: what each stands for, computed from the data (two: a wish's lanes; four: the laws; six: the trunk's standing prices) */
