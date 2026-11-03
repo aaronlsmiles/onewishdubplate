@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { afterPoll, errorLine, nextDelay, plainDraft, READING_TIMEOUT_MS } from './wishbox';
+import { afterPoll, errorLine, leftFrom, nextDelay, plainDraft, READING_TIMEOUT_MS, voice } from './wishbox';
 
 describe('the wishbox\'s small parts', () => {
   it('sets no client timeout under three minutes', () => {
@@ -26,5 +26,35 @@ describe('the wishbox\'s small parts', () => {
   });
   it('says each draft state in plain words', () => {
     expect([null, 'pending', 'running', 'succeeded', 'failed'].map((s) => plainDraft(s as never))).toEqual(['waiting to start', 'waiting to start', 'rendering', 'ready', 'did not render']);
+  });
+  it('clears the live region and sets the new line a frame later, so a repeated line is read again', () => {
+    const region = { textContent: '' as string | null };
+    const frames: (() => void)[] = [];
+    const say = voice(region, (run) => frames.push(run));
+    say('Left.');
+    expect(region.textContent).toBe('');
+    frames.shift()!();
+    expect(region.textContent).toBe('Left.');
+    say('Left.');
+    expect(region.textContent).toBe('');
+    frames.shift()!();
+    expect(region.textContent).toBe('Left.');
+  });
+  it('lets a newer line win over one still waiting for its frame', () => {
+    const region = { textContent: '' as string | null };
+    const frames: (() => void)[] = [];
+    const say = voice(region, (run) => frames.push(run));
+    say('first');
+    say('second');
+    for (const f of frames.splice(0)) f();
+    expect(region.textContent).toBe('second');
+  });
+  it('counts a day the room has spent as no wishes left, and otherwise takes the server\'s count', () => {
+    expect(leftFrom({ error: 'room_day', message: 'x' })).toBe(0);
+    expect(leftFrom({ error: 'declined', left: 1 })).toBe(1);
+    expect(leftFrom({ ok: true, left: 0 } as never)).toBe(0);
+    expect(leftFrom({ error: 'bad_request' })).toBeUndefined();
+    expect(leftFrom({ left: '1' } as never)).toBeUndefined();
+    expect(leftFrom(null)).toBeUndefined();
   });
 });

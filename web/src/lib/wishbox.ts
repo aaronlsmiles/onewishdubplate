@@ -35,3 +35,25 @@ export function afterPoll(status: unknown): 'open' | 'poll' | 'stop' {
   return 'stop';
 }
 export const STOPPED_LINE = 'Your wish’s drafts have stopped. Reload the page to see where it stands.';
+
+/**
+ * The live region's voice. A screen reader hears a change of text, so the same line said twice would be silent the second time: the region is
+ * cleared, and the new text is set a frame later (`frame` runs it). A newer line replaces one still waiting for its frame.
+ */
+export function voice(region: { textContent: string | null }, frame: (run: () => void) => unknown): (text: string) => void {
+  let latest = 0;
+  return (text) => {
+    const mine = ++latest;
+    region.textContent = '';
+    frame(() => {
+      if (mine === latest) region.textContent = text;
+    });
+  };
+}
+
+/** How many wishes a visitor has left, from an answer's body: the server's own count, or none at all when the room itself has heard all it can today
+ *  (room_day), which shuts the form as a spent day does. Undefined when the answer says nothing of it. */
+export function leftFrom(body: { error?: unknown; left?: unknown } | null): number | undefined {
+  if (body?.error === 'room_day') return 0;
+  return typeof body?.left === 'number' ? body.left : undefined;
+}

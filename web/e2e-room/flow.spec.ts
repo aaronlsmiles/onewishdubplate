@@ -119,6 +119,44 @@ test.describe('every refusal the wishbox can meet', () => {
     await expect(page.locator('[data-submit]')).toBeEnabled();
   });
 
+  test('the same refusal twice is spoken twice: the live region is cleared and set again', async ({ page }) => {
+    await reset();
+    await page.goto(url('flow'));
+    const banned = "That wish can't be made here.";
+    await page.locator('[data-status]').evaluate((el) => {
+      const heard: string[] = [];
+      (window as unknown as { __heard: string[] }).__heard = heard;
+      new MutationObserver(() => { if (el.textContent) heard.push(el.textContent); }).observe(el, { childList: true, characterData: true, subtree: true });
+    });
+    for (let i = 0; i < 2; i++) {
+      await ask(page, 'let the forbiddenword in');
+      await expect.poll(() => page.evaluate(() => (window as unknown as { __heard: string[] }).__heard.filter((t) => t.startsWith('That wish')).length)).toBe(i + 1);
+      await expect(status(page)).toHaveText(banned);
+      await expect(box(page)).toHaveAttribute('data-state', 'idle');
+    }
+  });
+
+  test('a day the whole room has spent: the count goes to none and the form shuts', async ({ page }) => {
+    await reset();
+    await page.route('**/api/reading', (route) => route.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'room_day', message: 'The room has heard all the wishes it can today. Come back tomorrow.' }) }));
+    await page.goto(url('flow'));
+    await expect(page.locator('[data-left-line]')).toHaveText('2 of 2 wishes left today');
+    await ask(page, 'Let the gulls sleep.');
+    await expect(status(page)).toHaveText('The room has heard all the wishes it can today. Come back tomorrow.');
+    await expect(page.locator('[data-left-line]')).toHaveText('0 of 2 wishes left today');
+    await expect(page.locator('#wb-text')).toBeDisabled();
+    await expect(page.locator('[data-submit]')).toBeDisabled();
+    expect((await calls()).anthropic).toHaveLength(0);
+  });
+
+  test('a page that arrives with a refusal says it without moving the focus onto it', async ({ page }) => {
+    await reset();
+    await page.goto(url('flow', '/room?e=banned'));
+    await expect(status(page)).toHaveText("That wish can't be made here.");
+    await expect(status(page)).not.toBeFocused();
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  });
+
   test('a witness that declines counts the wish, and says so', async ({ page }) => {
     await reset();
     await page.goto(url('flow'));

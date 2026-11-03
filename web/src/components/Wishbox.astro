@@ -26,7 +26,7 @@ const usable = room.open && left > 0;
     <h2 id="wb-h">Make a wish</h2>
     <p class="wb-left" data-left-line>{room.open ? `${left} of ${per} ${wishes(per)} left today` : 'The room is closed for now.'}</p>
   </div>
-  <p class="wb-status" role="status" aria-live="polite" data-status tabindex="-1">{room.error?.message ?? ''}</p>
+  <p class="wb-status" role="status" aria-live="polite" data-status>{room.error?.message ?? ''}</p>
   {room.justDone && <p class="wb-done" data-done>Your wish is on the lane below, and its two drafts are open in the player.</p>}
 
   <form class="wb-form" method="post" action="/room" data-form="reading" hidden={state !== 'idle'}>
@@ -83,7 +83,7 @@ const usable = room.open && left > 0;
       <li><span class="wb-lane-name">If it were free</span> <span data-draft="wished">{plainDraft(rendering?.lanes.wished ?? null)}</span></li>
       <li><span class="wb-lane-name">What it cost</span> <span data-draft="billed">{plainDraft(rendering?.lanes.billed ?? null)}</span></li>
     </ul>
-    <p class="wb-refresh"><a href="/room" data-refresh>Refresh to see the drafts</a></p>
+    <p class="wb-refresh"><a href={rendering ? `/room?w=${rendering.id}#drafts` : '/room'} data-refresh>Refresh to see the drafts</a></p>
   </div>
 </section>
 <script>import '../islands/wishbox';</script>

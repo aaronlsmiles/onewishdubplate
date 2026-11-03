@@ -5,7 +5,7 @@
 // One live region (the wishbox's [data-status]) speaks, and only for a change of state: a reading arrived, it was taken, left or refused, the
 // drafts finished. Polling, typing and the lanes' own progress never speak.
 import { wishes } from '../lib/format';
-import { afterPoll, errorLine, nextDelay, plainDraft, READING_TIMEOUT_MS, STOPPED_LINE } from '../lib/wishbox';
+import { afterPoll, errorLine, leftFrom, nextDelay, plainDraft, READING_TIMEOUT_MS, STOPPED_LINE, voice } from '../lib/wishbox';
 import type { Lanes } from '../lib/wishbox';
 
 type State = 'idle' | 'asking' | 'read' | 'taking' | 'rendering';
@@ -41,11 +41,8 @@ if (root) {
   // With script the page follows the drafts itself; the refresh link is only for the page without it.
   refresh.hidden = true;
 
-  /** The one voice. Setting the same line twice still speaks (the text is cleared first). */
-  const say = (text: string) => {
-    status.textContent = '';
-    status.textContent = text;
-  };
+  /** The one voice. The region is cleared and the new text set a frame later, so a line said twice is heard twice. */
+  const say = voice(status, (run) => requestAnimationFrame(run));
   document.addEventListener('owd:say', (e) => say((e as CustomEvent<{ text: string }>).detail.text));
 
   function setLeft(n: unknown) {
@@ -116,7 +113,7 @@ if (root) {
     say('The witness is reading your wish…');
     const r = await call('/api/reading', { text: textEl.value, paid_by: paidEl.value, term: termEl.value }, READING_TIMEOUT_MS);
     busy = false;
-    setLeft(r.body?.left);
+    setLeft(leftFrom(r.body));
     if (r.ok) {
       showReading(r.body!);
       set('read');
@@ -148,7 +145,7 @@ if (root) {
       follow(r.body!.status === 'done' ? 0 : 3000);
       return;
     }
-    setLeft(r.body?.left);
+    setLeft(leftFrom(r.body));
     if (r.body?.error === 'taken') {
       location.reload(); // it went through while the answer was lost: let the page show where it stands
       return;
@@ -167,7 +164,7 @@ if (root) {
     set('taking');
     const r = await call('/api/leave', { id });
     busy = false;
-    setLeft(r.body?.left);
+    setLeft(leftFrom(r.body));
     if (r.ok) {
       set('idle');
       say('Left. That reading still counts as one of today’s wishes.');
@@ -217,6 +214,5 @@ if (root) {
   // ---- start ----
   set(state);
   if (state === 'rendering') follow(0);
-  if (status.textContent) status.focus();
-  else if (location.hash === '#drafts') document.getElementById('drafts')?.focus();
+  if (location.hash === '#drafts') document.getElementById('drafts')?.focus();
 }

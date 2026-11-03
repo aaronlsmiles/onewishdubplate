@@ -39,7 +39,7 @@ describe('the wishbox markup (what the page without script gets)', () => {
     expect(read).toContain('The witness reads: x');
     expect(read).toMatch(/<form[^>]*data-form="reading"[^>]*hidden/);
     const busy = await render({ wishbox: { kind: 'rendering', id: 'v007', reading: 'r', paid_by: 'a', term: 'b', verdict: 'accrete', lanes: { wished: 'succeeded', billed: 'running' } } });
-    expect(busy).toContain('<a href="/room" data-refresh>Refresh to see the drafts</a>');
+    expect(busy).toContain('<a href="/room?w=v007#drafts" data-refresh>Refresh to see the drafts</a>');
     expect(busy).toMatch(/data-draft="wished">ready</);
     expect(busy).toMatch(/data-draft="billed">rendering</);
     expect(busy).toContain('wb-take is-set');
