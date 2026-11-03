@@ -16,7 +16,7 @@ button, .control {
   min-height: var(--control-h); padding: 0 12px; border: 1px solid var(--control);
   transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease);
 }
-button:hover { background: var(--raised); }
+@media (hover: hover) and (pointer: fine) { button:hover { background: var(--raised); } }
 
 /* Top bar: 48px on the ground. */
 .bar { min-height: var(--bar-h); }
@@ -51,7 +51,7 @@ button:hover { background: var(--raised); }
 .title-text { min-width: 0; }
 .invite:empty { display: none; }
 button.primary { background: var(--text); color: var(--ground); border-color: var(--text); font-weight: 600; white-space: nowrap; }
-button.primary:hover { background: var(--muted); border-color: var(--muted); }
+@media (hover: hover) and (pointer: fine) { button.primary:hover { background: var(--muted); border-color: var(--muted); } }
 
 [hidden] { display: none !important; }
 
