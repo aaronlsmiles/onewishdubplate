@@ -463,3 +463,5 @@ This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one bli
 **Spend.** 120 credits charged against 120 estimated. The Runway total in the log is now **2,964 credits** (about £23.47); with Claude's £2.15, the total is **£25.62 of £40**.
 
 **Next:** the author re-marks n006 and n010 (page session `gatef-regen-author`), then 4.4.
+
+**Re-mark (3 Nov):** the author marked both regenerated bills yes (n006, n010). **Gate F stands at 9 of 10**, with n004 the one recorded no. Every node is within D12's one regeneration: eight with none, n006 and n010 with one each.

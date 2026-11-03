@@ -60,9 +60,9 @@ These add to the criteria above; they don't change them.
 | P | 2 Nov | Round 1b: author 5 of 10, blind Claude rater 7 of 10 (one of three decoys passed). **Kill rule fires: first strike.** |
 | P (last) | 3 Nov | Round 2: author 8 of 10, blind Claude rater 6 of 10 (one of three decoys passed). **Passes.** n002's price lands on a carriage, not the buildings (the renderer); n004's "bleed" is the chain's standing prices |
 | F | 3 Nov | Go on the finals (4.3): ten nodes in seed order, both lanes, 5 s, about 1,200 credits; one regeneration per node on a logged reason; then 4.4 |
-| F (judged) | 3 Nov | Author 7 of 10 (no on n004, n006, n010). n006 and n010 regenerated (billed lane, 120 credits: the bill dropped the grant); n004 kept as a no (a redo would re-render n005–n010). Re-mark of the two pending |
+| F (judged) | 3 Nov | Author 7 of 10 (no on n004, n006, n010). n006 and n010 regenerated (billed lane, 120 credits: the bill dropped the grant); n004 kept as a no (a redo would re-render n005–n010). Re-mark: both yes. **Gate F: 9 of 10** |
 ## Spend: £25.62 of £40 (Claude £2.15; Runway 2,964 credits ≈ £23.47) · £ per keeper: n/a
 ## Links: demo · film · thesis · repo
 _None yet._
 ## Next
-Done 3 Nov: Gate F judged (LOG.md "Gate F · 3 Nov"): author 7 of 10; n006 and n010 regenerated once each (billed lane, 120 credits). Next: the author re-marks the two (page session `gatef-regen-author`), then **4.4** (R2 mirror). Nothing else bought.
+Done 3 Nov: **Gate F at 9 of 10** (LOG.md "Gate F · 3 Nov"): the finals, with n006 and n010 regenerated once each; n004 the one no. Next: **4.4** (R2 mirror), then Phase 5.
