@@ -619,3 +619,24 @@ This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one bli
 - **Checks:** engine 449, web 914, replay e2e 90, worst 29, room e2e 116; check 0; scan 0.
 - **Redeployed** staging and production: `?w=n011` plays the canonical finals, and `?w=v001` keeps the visitor's drafts with "as n011".
 - **For Aaron:** chapter 3 of the plain words says every branch comes from a wish that can't be true next to the old pile. "Room" isn't one of those: it was opened for the room, and n011 accretes. The strip now shows 11 wishes beside "I made 10". At 1440 the tab is about 485 px, and one more lane pushes the clips below the fold.
+
+## Phase 7 · 3 Nov 2026 · the room's design pass, verified and deployed
+
+- **Decisions 1–5 (from the D5 close), applied:**
+  - a branch with no contradiction is named for what it is: Room's lane note reads "Wishes kept from the room · from n010", its totals "Room" (`6d7c0fb`);
+  - two additive plain-words sentences on the Room row (`90dfea2`);
+  - the row tab's drawing stops at 440 px (384 px in the room, where the wishbox sits above) and scrolls inside itself, keeping the selected wish in view;
+  - the wishbox re-reads `/api/room` on focus and follows a 409 `taken` to the row's real state;
+  - the price in words fills the 1440 gap; the room opens on the visitors' lane where the selection allows.
+- **Critique** (`impeccable`, two isolated assessments plus the detector): 25/40, no P0, three P1, two P2. On Aaron's four answers (`194ddb7`, `decda26`, `4183af4`):
+  - a compact idle wishbox (138 px; the rest unfolds on focus, CSS only); the player's top at 795 px in the twelve-visitor room, from 1,333;
+  - before Take it: the visitor's own words, one consequence line and what taking makes (the reading reply and the page state carry `after`, `wish`, `contradicts`);
+  - outline tiles with their first words, solid only when selected; the SVG's label names the lane;
+  - the arrival lands on the tab with the new tile ringed and a line in the player's head;
+  - "Who pays" and "For how long" everywhere; reading measures in em (the ch measure ran ~90 characters in Geist); 44 px phone targets; focus kept on a refusal; a plain-words note at the wishbox.
+- **Finding:** the criterion "player under 800 px at 1440 x 900 with the visitors' lane" holds in the room only with the compact box, a 384 px cap and the heading doubling as the wish's label (795 px). With n010 selected the lane sits below the pane, so the room's summary line links "See the newest, vN".
+- **Motion:** `improve-animations` found no HIGH or MEDIUM; two LOW plans done (`plans/`, `150cb21`). `/review-animations`: **Approve** (Aaron). Polish `853e822`: the reading rises 4 px as it fades in; deep-lane totals fit the narrow column.
+- **7.2 verify** (Sonnet 5.5 · medium): break-ui on seeded rooms `worst` (17 visitors, ten nested forks, sixty words, one word, no clips, Arabic, Chinese, a long German compound) and `twoforks`; three defects fixed (`59c149f`, `58656d8`; the specs `c0eef89`, `44c2974`). inspect `--app` 0 FAIL at 1440/768/390 on three rooms.
+- **Live look** (staging, Aaron's signed-in Chrome, about 780 px): the Trunk's and Room's totals overlapped in the wide column; fixed (`ef72e3a`) with a test at 575 and 730.
+- **Checks:** web 922, check 0, replay e2e 90, worst 30, room e2e 222 (2 skipped). Staging and production redeployed, verify-live 13 of 13 each; the identifier scan clean. No paid calls.
+- **Next:** Phase 8, the film (8.1, the script with Aaron).
