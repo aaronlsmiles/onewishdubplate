@@ -97,3 +97,7 @@
 .provenance th.num, .provenance td.num { text-align: right; padding-right: 20px; }
 @container (max-width: 640px) { .provenance td.num { padding-right: 0; } }
 @media (max-width: 640px) { .standing .pick { min-height: 44px; } }
+/* Below 640 px a standing price gets two lines, not one (the full text stays in the title and the DOM). */
+@media (max-width: 640px) {
+  .standing .p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+}

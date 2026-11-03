@@ -21,6 +21,10 @@ const description = 'A world meant to bill you: every wish granted, and the worl
     <script is:inline>
       try { const t = localStorage.getItem("owd-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
     </script>
+    <!-- The plain-words layer's choice, before first paint, so its band's space is there at once (the same rule as lib/plain.ts's resolvePlain). -->
+    <script is:inline>
+      try { const q = new URLSearchParams(location.search).get("plain"); if (q === "1" || (q !== "0" && localStorage.getItem("owd-plain") === "on")) document.documentElement.dataset.plain = "on"; } catch {}
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

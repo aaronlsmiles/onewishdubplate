@@ -5,10 +5,13 @@ import Player from '../components/Player.astro';
 import Bill from '../components/Bill.astro';
 import Reading from '../components/Reading.astro';
 import Provenance from '../components/Provenance.astro';
+import PlainWords from '../components/PlainWords.astro';
 import { finding, trunkOf } from '../lib/facts';
+import { isForkFirst } from '../lib/bill';
 import { history } from '@owd/engine/graph';
 import { world } from '../lib/world';
 
+const firstFork = [...world.nodes].sort((a, b) => a.order - b.order).find((n) => isForkFirst(world, n))?.id ?? '';
 const chain = history(world, trunkOf(world).id).map((n) => n.id).join(',');
 ---
 <Base>
@@ -25,6 +28,7 @@ const chain = history(world, trunkOf(world).id).map((n) => n.id).join(',');
       <nav aria-label="Primary">
         <a href="/" aria-current="page">Replay</a>
       </nav>
+      <PlainWords part="switch" />
       <button type="button" data-theme-toggle hidden>Theme: system</button>
     </div>
   </header>
@@ -33,7 +37,7 @@ const chain = history(world, trunkOf(world).id).map((n) => n.id).join(',');
       <div class="title-text">
         <h1>One Wish Dubplate</h1>
         <p class="finding" data-slot="finding">{finding(world)}</p>
-        <div class="invite" data-slot="invite"></div>
+        <div class="invite" data-slot="invite"><PlainWords part="invite" fork={firstFork} /></div>
       </div>
       <button type="button" class="primary" data-chain data-chain-ids={chain} hidden>Play the chain</button>
     </div>

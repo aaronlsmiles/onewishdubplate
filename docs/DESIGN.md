@@ -77,7 +77,7 @@ The film and the essay are linked from the title row once they are live. Gate ma
 
 ## Tokens
 
-The explorer's tokens are taken, with one departure (dark `--control` is `#857e73`, not `#6e675d`, so non-text marks reach 3:1 on the surface; light is unchanged): ground `#e2e2de` paper / `#1c1915` ink; surface, raised, border, rule, control, text, muted, faint and context; gold `#c4922a` and gold-line `#9a6a12` (light), gold `#d6a43c` (dark), with on-gold ink. The pencil wash, pencil and pencil-ink are for plain words only.
+The explorer's tokens are taken, with one departure: `--control` is raised so non-text marks reach 3:1 on the ground and on the surface (dark `#857e73`, not `#6e675d`; light `#7f7a71`, not `#8a857c`: 3.28:1 on the ground, 3.57:1 on the surface; a test holds both): ground `#e2e2de` paper / `#1c1915` ink; surface, raised, border, rule, control, text, muted, faint and context; gold `#c4922a` and gold-line `#9a6a12` (light), gold `#d6a43c` (dark), with on-gold ink. The pencil wash, pencil and pencil-ink are for plain words only.
 
 - **Gold** marks: the selected wish's loop, its own price line (and the one flash on it), the scrubber tick and its legend diamond, the focus ring, and the brand mark. Nothing else is gold. The "Taken from" underline is ink (2 px `--text`).
 - **Pencil blue** is the plain-words voice only.
@@ -103,17 +103,14 @@ The explorer's tokens are taken, with one departure (dark `--control` is `#857e7
 
 ## Plain-words layer (5.4)
 
-The layer is the same component and look as the explorer and studionephele.com; `?plain=1` travels on links.
-- **The invite:** under the finding.
-- **Three chapter bands:**
-  - what a wish is;
-  - what the price is;
-  - what a fork is: the pile story in the plan.
-- **Notes pinned:**
-  - at the bill panel: what "standing" and "charge-wishes" mean;
-  - at the first fork on the tab: why a contradicted price stops there.
-
-The words are Opus · high, main session. The checks from `docs/plain-words.md` run as tests.
+The layer is the same component and look as the explorer and studionephele.com (same three pencil tokens, mark, hand-drawn rule and control words); `?plain=1` travels on links. The words are `docs/plain-words-copy.md`, set exactly as written in `web/src/content/plainwords.ts`.
+- **The invite** sits in the title row's slot, under the finding: "New to this? Read it in plain words". It and the top-bar switch ("Plain words", `aria-pressed`, before the theme toggle) are the only layer markup in the HTML, both hidden until script runs. The band and the notes are built by the island with `textContent`, so with the layer off the page is exactly what it was.
+- **The band** sits between the title row and the tab: three chapters ("In plain words · 1 of 3", what a wish is, what the price is, what a fork is), one at a time, "Next: ... →" turns the chapter, "Hide plain words" in every chapter, and on wide screens (1280 and up) a story map with the current chapter ringed in blue pencil. Focus moves into the band on open and on each turn, and back to the invite on hide.
+- **Notes pinned**, each before the thing it explains: the bill (above its first figure), the scrubber (before the transport, with the gold mark) and the tab. The tab note sits above the drawing in every layout, and a blue-pencil loop rings the first fork's wish (n006, computed from the data) on each tab variant so its "Here" has something to point at.
+- **`?plain=1`** is set on `<html data-plain>` in the head before first paint, is remembered (`owd-plain`), survives wish changes and Play the chain, and is dropped from the address by the reader's own toggle. Links into other studio pages carry it (none exist on this page yet).
+- **Top bar on phones:** it wraps (the switch needs the room), so at 640 and below the theme toggle may sit on a second row.
+- **Checks** (`test/plainwords.test.ts`, `e2e/plain.spec.ts`): digits from the data, field terms only in quotes, Flesch-Kincaid grade at most 6, average sentence at most 14 words and none over 25, the words equal the copy file, the layer-off round trip leaves no trace, keyboard reach, no sideways scroll down to 320 px, AA on the wash.
+- **Also (5.4):** below 640 px a standing price in the bill gets two lines, not one.
 
 ## Data and media
 

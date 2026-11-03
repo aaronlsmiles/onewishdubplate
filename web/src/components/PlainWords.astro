@@ -1,0 +1,23 @@
+---
+/**
+ * The plain-words layer's two fixed pieces (the hub's docs/plain-words.md; the words are src/content/plainwords.ts):
+ * the invite, which sits in the title row's slot, and the switch in the top bar. Both are rendered hidden and shown by the island,
+ * because neither does anything without script. The chapter band and the pinned notes are not in the HTML at all: the island
+ * builds them (with textContent) when the layer is on, so with it off the page is exactly what it was.
+ *
+ * `fork` is the wish the fork note explains (the first wish of the first fork), computed from the data by the page.
+ */
+import '../styles/plainwords.css';
+import { PENCIL_PATH, UI } from '../content/plainwords';
+
+interface Props { part: 'invite' | 'switch'; fork?: string }
+const { part, fork = '' } = Astro.props;
+---
+{part === 'invite' && <aside class="pw-invite" aria-label={UI.label} data-plain-invite data-fork={fork} hidden>
+  <svg class="pw-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+    <path d={PENCIL_PATH} fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+  </svg>
+  <button type="button" class="pw-btn" data-plain-follow>{UI.follow} <span aria-hidden="true">→</span></button>
+</aside>}
+{part === 'invite' && <script>import '../islands/plain-words';</script>}
+{part === 'switch' && <button type="button" class="pw-switch" data-plain-switch aria-pressed="false" hidden>{UI.switch}</button>}
