@@ -108,7 +108,7 @@ Aaron can take any visitor's wish out of the room: one that is `done`, `promoted
    ```
 
    It lists the stage's prefix only, and refuses any id or stage it does not know. Running `room hide` again on an already-hidden row changes nothing and prints the keys and these steps again.
-4. **Wait up to an hour.** Room clips are served with `Cache-Control: public, max-age=3600`, so a cached copy can be served until then.
+4. **Purge the clip URLs from the edge.** The media host keeps serving a deleted clip from its cache (checked live on 3 Nov), and the deploy token cannot purge. In the Cloudflare dashboard, open studionephele.com → Caching → Configuration → Purge Cache → Custom Purge → URL, and paste each `https://media.studionephele.com/<key>`. Without a purge, the edge serves its copy for up to an hour. A cache rule on `media.studionephele.com/onewishdubplate/room*` keeps the room's own `max-age=3600` for browsers (otherwise the zone's 4-hour Browser Cache TTL wins), so a browser that already loaded the clip can keep it for up to an hour after a purge.
 
 A promoted wish's canonical node stays in `world/world.json`; taking it out of the canonical world is a separate call.
 

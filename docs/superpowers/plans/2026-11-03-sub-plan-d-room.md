@@ -382,3 +382,10 @@ The re-review of R1 and R2 found these, and R3 fixed them (the last round).
   - CPU from the logs;
   - the logs hold no email or JWT;
   - then the room is opened and his one real wish runs, with the double-submitted take.
+- **Signed in** (Aaron signed in; Claude drove his tab):
+  - `/room`, `/api/room`, `/api/whoami` and an unknown `/api/*` path return `private, no-store`, `noindex` and the CSP, with no `cf-cache-status`; `whoami` carries no email.
+  - With the room closed, a reading gets 503 "closed" and D1 stays at 0 rows.
+  - The logs over the hour hold 0 email addresses, 0 JWT-shaped strings and 0 Access cookie names.
+  - CPU on `/room` was 30, 47 and 103 ms, every one `ok`; the cron pass took 4 ms. The Free plan's 10 ms would not hold these, so the account is likely on Workers Paid; Aaron can confirm under Workers & Pages → Plans.
+- **Media cache, after Aaron's fixes:** his cache rule makes viewers get the stored `max-age=3600`. The token still cannot purge, so the takedown runbook (README) now has a dashboard Custom Purge step.
+- **Opened:** `OWD_ROOM_OPEN_STAGING=1`, redeployed (`d308bdc8`), `verify-live` 13 of 13. `/api/room` says open. A mixed-script wish is refused with its plain line (422) before anything is reserved, and D1 stays empty.
