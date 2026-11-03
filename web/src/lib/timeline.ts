@@ -432,12 +432,14 @@ export function tabSvg(world: World, layout: TabLayout, opts: TabMarkup): string
     }
     parts.push(`<path class="loop" d="${loopPath(p.x + w / 2, p.y + h / 2, layout.orientation)}"/>`, `<rect class="ring" x="${p.x - 3}" y="${p.y - 3}" width="${w + 6}" height="${h + 6}"/>`, `</g>`);
   }
-  // Totals at each branch's end.
+  // Totals at each branch's end. The figures are right-aligned in a column as wide as the longest of them (44 at the least), so a
+  // seven-digit credit count never runs left out of the block.
+  const figW = Math.max(44, Math.ceil(Math.max(...layout.lanes.flatMap((l) => Object.values(l.totals).map((v) => figure(v).length))) * G.charW) + 4);
   for (const l of layout.lanes) {
     const t = l.totals;
     const items: [number, string][] = [[t.wishes, t.wishes === 1 ? 'wish' : 'wishes'], [t.standing, 'standing'], [t.charge_wishes, 'charge-wishes'], [t.credits, 'credits']];
     if (row || layout.width >= G.wideFrom) {
-      const fx = l.totalsAt.x + 44;
+      const fx = l.totalsAt.x + figW;
       parts.push(`<g class="totals" data-lane="${l.branch}">`, `<text class="cap" x="${l.totalsAt.x}" y="${l.totalsAt.y + 10}">${l.depth === 0 ? 'Trunk' : 'This fork'}</text>`);
       items.forEach(([v, lab], i) => {
         const y = l.totalsAt.y + 26 + i * 14;
