@@ -1,6 +1,7 @@
-import { branchOf, head, history } from "./graph.ts";
+import { branchOf, head, history, nodeOf } from "./graph.ts";
 import { ledger } from "./ledger.ts";
-import type { ArbiterOut, Branch, Node, Wish, World } from "./schema.ts";
+import { stripControls } from "./schema.ts";
+import type { ArbiterOut, Branch, Node, Totals, Wish, World } from "./schema.ts";
 import { nextBranchId, nextNodeId } from "./world-core.ts";
 import type { Stamps } from "./world-core.ts";
 
@@ -40,6 +41,11 @@ export interface ApplyInput {
   visitor?: { email_hash: string };
   /** The node's id, when it is not the next n-number: the room's visitor nodes keep their v ids (sub-plan D3). */
   id?: string;
+  /**
+   * The id of the branch a fork opens, when it is not the next b-number: the room's visitor forks are vb1, vb2, ...
+   * so a canonical branch added later (a promotion's "Room") can never renumber them (sub-plan D4b). Ignored on an accrete.
+   */
+  branchId?: string;
 }
 
 /**
@@ -56,8 +62,10 @@ export function apply(world: World, input: ApplyInput): { world: World; node: No
   let branch = branchOf(world, input.branch);
   let branches = world.branches;
   if (input.arbiter.verdict === "fork") {
+    const branchId = input.branchId ?? nextBranchId(world);
+    if (world.branches.some((b) => b.id === branchId)) throw new Error(`branch "${branchId}" already exists`);
     branch = {
-      id: nextBranchId(world),
+      id: branchId,
       name: `fork at ${id}`,
       from_node: parent?.id ?? null,
       inherited: ledger(world, input.branch),
@@ -79,4 +87,29 @@ export function apply(world: World, input: ApplyInput): { world: World; node: No
     ...(input.visitor ? { visitor: input.visitor } : {}),
   };
   return { world: { ...world, branches, nodes: [...world.nodes, node] }, node, branch };
+}
+
+/** What a branch opened at `nodeId` owes: the ledger of the history up to and including that node (not the branch's later nodes). */
+export function ledgerAt(world: World, nodeId: string): Totals {
+  const at = nodeOf(world, nodeId);
+  const upto = new Set(history(world, at.branch).filter((n) => n.order <= at.order).map((n) => n.id));
+  return ledger({ ...world, nodes: world.nodes.filter((n) => upto.has(n.id)) }, at.branch);
+}
+
+export const BRANCH_NAME_MAX = 60;
+
+/**
+ * Pure. A named branch with no wish and no contradiction, opened at `fromNode`: its id is the next b-number, and it owes
+ * what a fork opened at that node would owe. Like any branch it has no nodes of its own yet, so its head is `fromNode`
+ * (graph.ts) and its first wish chains from that node's billed frame. A name that exists is refused.
+ */
+export function addBranch(world: World, input: { name: string; from: string }): { world: World; branch: Branch } {
+  const name = input.name.trim();
+  if (name === "" || name.length > BRANCH_NAME_MAX || stripControls(name) !== name) {
+    throw new Error(`a branch name is 1 to ${BRANCH_NAME_MAX} characters, with no control characters`);
+  }
+  if (world.branches.some((b) => b.name === name)) throw new Error(`a branch named "${name}" already exists`);
+  const from = nodeOf(world, input.from);
+  const branch: Branch = { id: nextBranchId(world), name, from_node: from.id, inherited: ledgerAt(world, from.id) };
+  return { world: { ...world, branches: [...world.branches, branch] }, branch };
 }

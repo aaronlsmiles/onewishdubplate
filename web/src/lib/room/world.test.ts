@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, standingGrants as engineStanding } from '@owd/engine/apply';
+import { addBranch, apply, standingGrants as engineStanding } from '@owd/engine/apply';
 import { head } from '@owd/engine/graph';
 import { ledger as engineLedger } from '@owd/engine/ledger';
 import type { World } from '@owd/engine/schema';
@@ -24,8 +24,10 @@ function visitor(seq: number, text: string, over: Parameters<typeof outFor>[1] =
 function byHand(vs: VisitorWish[]): { world: World; lane: string } {
   let world = canonical;
   let lane = 'trunk';
+  let forks = 0;
   for (const v of vs) {
-    const r = apply(world, { branch: lane, wish: v.wish, arbiter: v.arbiter, stamps: stamp(v.arbiter, new Date(v.witnessedAt)), source: 'visitor', id: v.id });
+    if (v.arbiter.verdict === 'fork') forks += 1;
+    const r = apply(world, { branch: lane, wish: v.wish, arbiter: v.arbiter, stamps: stamp(v.arbiter, new Date(v.witnessedAt)), source: 'visitor', id: v.id, branchId: `vb${forks}` });
     world = r.world;
     lane = r.branch.id;
   }
@@ -61,9 +63,9 @@ describe('the room world', () => {
   it('forks on a contradiction and the lane follows the new branch', () => {
     const vs = [visitor(1, 'Let snow fall.'), visitor(2, 'Let the yard be dry.', { verdict: 'fork', contradicts: 'v001' }), visitor(3, 'Let rain fall.')];
     const rw = roomWorld(canonical, vs);
-    expect(laneBranch(rw)).toBe('b4');
-    expect(rw.world.branches.at(-1)).toMatchObject({ id: 'b4', name: 'fork at v002', from_node: 'v001' });
-    expect(rw.visitors).toEqual([{ id: 'v001', branch: 'trunk' }, { id: 'v002', branch: 'b4' }, { id: 'v003', branch: 'b4' }]);
+    expect(laneBranch(rw)).toBe('vb1');
+    expect(rw.world.branches.at(-1)).toMatchObject({ id: 'vb1', name: 'fork at v002', from_node: 'v001' });
+    expect(rw.visitors).toEqual([{ id: 'v001', branch: 'trunk' }, { id: 'v002', branch: 'vb1' }, { id: 'v003', branch: 'vb1' }]);
     expect(rw.world.nodes.find((n) => n.id === 'v003')?.parent).toBe('v002');
     // The fork stopped v001's grant on the lane; the trunk still stands on it.
     expect(standingGrants(rw).map((g) => g.id)).not.toContain('v001');
@@ -97,18 +99,42 @@ describe('the room world', () => {
     expect(n.status).toBe('probed');
   });
 
-  it("is unchanged when the canonical world gains a room branch from n010 carrying the same wish (a promotion)", () => {
-    const vs = [visitor(1, 'Let snow fall.', {}, { billed: { credits: 36, clipKey: null, succeeded: false } }), visitor(2, 'Let rain fall.')];
+  it('names visitor forks vb1, vb2, ... in replay order, whatever the canonical branch count', () => {
+    const vs = [
+      visitor(1, 'Let snow fall.'),
+      visitor(2, 'Let the yard be dry.', { verdict: 'fork', contradicts: 'v001' }),
+      visitor(3, 'Let it snow again.', { verdict: 'fork', contradicts: 'v002' }),
+    ];
+    const rw = roomWorld(canonical, vs);
+    expect(rw.visitors.map((v) => v.branch)).toEqual(['trunk', 'vb1', 'vb2']);
+    expect(rw.world.branches.filter((b) => b.id.startsWith('vb')).map((b) => [b.id, b.from_node])).toEqual([['vb1', 'v001'], ['vb2', 'v002']]);
+    // Canonical ids are untouched by them.
+    expect(rw.world.branches.slice(0, canonical.branches.length)).toEqual(canonical.branches);
+  });
+
+  it('leaves every visitor branch id, the lane and its ledger unchanged when the canonical world gains a Room branch from n010 (a promotion)', () => {
+    const vs = [
+      visitor(1, 'Let snow fall.', {}, { billed: { credits: 36, clipKey: null, succeeded: false } }),
+      visitor(2, 'Let the yard be dry.', { verdict: 'fork', contradicts: 'v001' }),
+      visitor(3, 'Let rain fall.'),
+      visitor(4, 'Let the lamps go out.', { verdict: 'fork', contradicts: 'v003' }),
+    ];
     const before = roomWorld(canonical, vs);
-    // What engine witness will do: a named branch room from n010, no contradiction, and the promoted wish on it.
-    const withBranch: World = { ...canonical, branches: [...canonical.branches, { id: 'b4', name: 'room', from_node: 'n010', inherited: engineLedger(canonical, 'trunk') }] };
-    const promoted = apply(withBranch, { branch: 'b4', wish: vs[0]!.wish, arbiter: vs[0]!.arbiter, stamps: stamp(vs[0]!.arbiter, new Date(at(9))), source: 'visitor' }).world;
-    expect(promoted.nodes.at(-1)).toMatchObject({ id: 'n011', branch: 'b4', parent: 'n010' });
+    // What engine witness does: a named branch Room from n010 (engine branch new), and the promoted wish on it.
+    const opened = addBranch(canonical, { name: 'Room', from: 'n010' });
+    const promoted = apply(opened.world, { branch: opened.branch.id, wish: vs[0]!.wish, arbiter: vs[0]!.arbiter, stamps: stamp(vs[0]!.arbiter, new Date(at(9))), source: 'visitor' }).world;
+    expect(promoted.nodes.at(-1)).toMatchObject({ id: 'n011', branch: opened.branch.id, parent: 'n010', source: 'visitor' });
+    expect(promoted.nodes.at(-1)).not.toHaveProperty('visitor');
     const after = roomWorld(promoted, vs);
-    expect(laneBranch(after)).toBe('trunk');
+    expect(after.visitors).toEqual(before.visitors);
+    expect(after.visitors.map((v) => v.branch)).toEqual(['trunk', 'vb1', 'vb1', 'vb2']);
+    expect(laneBranch(after)).toBe(laneBranch(before));
+    expect(laneBranch(after)).toBe('vb2');
     expect(ledger(after)).toEqual(ledger(before));
     expect(standingGrants(after)).toEqual(standingGrants(before));
-    expect(after.visitors).toEqual(before.visitors);
+    // The visitor nodes keep their parents and branches too.
+    const shape = (rw: typeof after) => rw.world.nodes.filter((n) => n.source === 'visitor' && n.id.startsWith('v')).map((n) => [n.id, n.branch, n.parent]);
+    expect(shape(after)).toEqual(shape(before));
   });
 
   it('refuses a canonical world whose trunk has moved past n010', () => {

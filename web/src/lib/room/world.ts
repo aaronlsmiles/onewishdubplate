@@ -13,6 +13,8 @@ import type { VisitorRow } from './db';
 /** Every visitor wish starts from this node's billed final last frame (call 73), on this branch. */
 export const ROOM_START = 'n010';
 export const ROOM_START_BRANCH = 'trunk';
+/** A visitor fork's branch id is this and its number in replay order (vb1, vb2, ...). */
+export const VISITOR_BRANCH_PREFIX = 'vb';
 /** Where the room's clips live in R2 and on the media host. Keys carry 128 random bits, so a public URL can't be guessed. */
 export const MEDIA_ORIGIN = 'https://media.studionephele.com/';
 export const ROOM_KEY_PREFIX = 'onewishdubplate/room/';
@@ -90,9 +92,17 @@ export function roomWorld(canonical: World, visitors: readonly VisitorWish[]): R
   const frameIn = start.lanes.billed.frame_out ?? canonical.genesis.frame;
   let world = canonical;
   let lane = ROOM_START_BRANCH;
+  let forks = 0;
   const placed: { id: string; branch: string }[] = [];
   for (const v of [...visitors].sort((a, b) => a.seq - b.seq)) {
-    const r = apply(world, { branch: lane, wish: v.wish, arbiter: v.arbiter, stamps: stamp(v.arbiter, new Date(v.witnessedAt)), source: 'visitor', id: v.id });
+    // A visitor fork is vb1, vb2, ... in replay order. The canonical world's own branch ids (b1, b2, ..., and the
+    // "Room" branch a promotion adds) are counted on a different series, so a promotion can never renumber one.
+    const fork = v.arbiter.verdict === 'fork';
+    if (fork) forks += 1;
+    const r = apply(world, {
+      branch: lane, wish: v.wish, arbiter: v.arbiter, stamps: stamp(v.arbiter, new Date(v.witnessedAt)), source: 'visitor', id: v.id,
+      ...(fork ? { branchId: `${VISITOR_BRANCH_PREFIX}${forks}` } : {}),
+    });
     // Both drafts start from n010's frame, whatever the lane's head: apply() would chain from the parent's billed frame.
     const node = { ...r.node, lanes: { wished: draft(v, 'wished', frameIn), billed: draft(v, 'billed', frameIn) } };
     node.status = node.lanes.wished.probe || node.lanes.billed.probe ? 'probed' : 'unrendered';

@@ -485,9 +485,9 @@ describe('GET /api/room', () => {
     await reading(h, wish('Let the yard be dry.'), B);
     await take(h, 'v002', B);
     const rm = await room(h, B);
-    expect(rm.body).toMatchObject({ lane: 'b4', rendering: 1, branches: [{ id: 'b4', from_node: 'v001' }], left: 1 });
+    expect(rm.body).toMatchObject({ lane: 'vb1', rendering: 1, branches: [{ id: 'vb1', from_node: 'v001' }], left: 1 });
     expect((rm.body.visitors as { id: string }[]).map((v) => v.id)).toEqual(['v001']);
-    expect(rm.body.mine).toMatchObject({ id: 'v002', status: 'rendering', branch: 'b4', parent: 'v001', verdict: 'fork', contradicts: 'v001' });
+    expect(rm.body.mine).toMatchObject({ id: 'v002', status: 'rendering', branch: 'vb1', parent: 'v001', verdict: 'fork', contradicts: 'v001' });
     expect(rm.body.standing).not.toContain('v001');
     expect((await room(h, A)).body.mine).toBeNull();
   });

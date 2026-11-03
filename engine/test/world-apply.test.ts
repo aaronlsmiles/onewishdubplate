@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { apply, standingGrants } from "../src/apply.ts";
+import { addBranch, apply, ledgerAt, standingGrants } from "../src/apply.ts";
 import { planRender, recordRender } from "../src/chain.ts";
-import { nodeOf } from "../src/graph.ts";
+import { head, history, nodeOf } from "../src/graph.ts";
 import { ledger } from "../src/ledger.ts";
 import { DEFAULT_GENESIS, newWorld, serializeWorld } from "../src/world-core.ts";
 import { stampsAt, threeWishes } from "./build.ts";
@@ -68,6 +68,24 @@ describe("apply", () => {
     expect(apply(f.world, { branch: "trunk", wish: wish("x"), arbiter: fixture("accrete-lamps"), stamps: stampsAt(90), source: "seed" }).node.id).toBe("n003");
   });
 
+  it("names a fork's branch from branchId (the room's vb ids), and ignores it on an accrete", () => {
+    const w = threeWishes();
+    const f = apply(w, { branch: "trunk", wish: wish("Let the rain stop."), arbiter: fixture("fork-rain-stops"), stamps: stampsAt(300), source: "visitor", id: "v001", branchId: "vb1" });
+    expect(f.branch).toMatchObject({ id: "vb1", name: "fork at v001" });
+    expect(f.node.branch).toBe("vb1");
+    const a = apply(w, { branch: "trunk", wish: wish("x"), arbiter: fixture("accrete-lamps"), stamps: stampsAt(300), source: "visitor", id: "v001", branchId: "vb1" });
+    expect(a.world.branches).toEqual(w.branches);
+    expect(a.node.branch).toBe("trunk");
+  });
+
+  it("refuses a branch id the world already has", () => {
+    const w = threeWishes();
+    const fork = (branchId: string) =>
+      apply(w, { branch: "trunk", wish: wish("Let the rain stop."), arbiter: fixture("fork-rain-stops"), stamps: stampsAt(300), source: "visitor", id: "v001", branchId });
+    expect(() => fork("b1")).toThrow('branch "b1" already exists');
+    expect(() => fork("trunk")).toThrow('branch "trunk" already exists');
+  });
+
   it("refuses an id the world already has", () => {
     const w = threeWishes();
     expect(() => apply(w, { branch: "trunk", wish: wish("x"), arbiter: fixture("accrete-lamps"), stamps: stampsAt(300), source: "visitor", id: "n001" })).toThrow('node "n001" already exists');
@@ -98,5 +116,59 @@ describe("standingGrants", () => {
 describe("the golden world", () => {
   it("is what apply builds from the three fixtures", () => {
     expect(serializeWorld(threeWishes())).toBe(golden());
+  });
+});
+
+describe("addBranch (engine branch new)", () => {
+  it("opens a named branch at a node: next b id, no contradiction, owing the ledger at that node", () => {
+    const w = threeWishes();
+    const r = addBranch(w, { name: "Room", from: "n002" });
+    expect(r.branch).toEqual({ id: "b2", name: "Room", from_node: "n002", inherited: ledger(w, "trunk") });
+    expect(r.world.branches.at(-1)).toEqual(r.branch);
+    expect(r.world.nodes).toEqual(w.nodes);
+  });
+
+  it("owes the ledger at the node, not the branch's later nodes", () => {
+    const w = threeWishes();
+    // n001 is mid-trunk: n002 came after it, and so did n003's fork.
+    expect(addBranch(w, { name: "Early", from: "n001" }).branch.inherited).toEqual({ wishes: 1, standing: 1, charge_wishes: 0, credits: 0 });
+    expect(ledgerAt(w, "n001")).toEqual({ wishes: 1, standing: 1, charge_wishes: 0, credits: 0 });
+    // On a fork's own node: the trunk up to the fork point, then the fork's.
+    expect(ledgerAt(w, "n003")).toEqual(ledger(w, "b1"));
+  });
+
+  it("is a branch like any other: history, head, ledger, standing grants and a first wish", () => {
+    const w = threeWishes();
+    const { world, branch } = addBranch(w, { name: "Room", from: "n002" });
+    expect(history(world, branch.id).map((n) => n.id)).toEqual(["n001", "n002"]);
+    expect(head(world, branch.id)?.id).toBe("n002");
+    expect(ledger(world, branch.id)).toEqual(branch.inherited);
+    expect(standingGrants(world, branch.id).map((g) => g.id)).toEqual(["n001"]);
+    const first = apply(world, { branch: branch.id, wish: wish("Light the lamps again."), arbiter: fixture("accrete-lamps"), stamps: stampsAt(300), source: "visitor" });
+    expect(first.node).toMatchObject({ id: "n004", branch: "b2", parent: "n002" });
+    expect(first.branch).toEqual(branch);
+    expect(ledger(first.world, branch.id).wishes).toBe(3);
+    // The trunk and the fork are untouched by it.
+    expect(ledger(first.world, "trunk")).toEqual(ledger(w, "trunk"));
+    expect(ledger(first.world, "b1")).toEqual(ledger(w, "b1"));
+  });
+
+  it("refuses a name that exists, an unknown node and a bad name", () => {
+    const w = threeWishes();
+    expect(() => addBranch(w, { name: "trunk", from: "n001" })).toThrow('a branch named "trunk" already exists');
+    expect(() => addBranch(w, { name: "fork at n003", from: "n001" })).toThrow("already exists");
+    const once = addBranch(w, { name: "Room", from: "n002" }).world;
+    expect(() => addBranch(once, { name: "Room", from: "n001" })).toThrow('a branch named "Room" already exists');
+    expect(() => addBranch(w, { name: "Room", from: "n999" })).toThrow('no node "n999"');
+    expect(() => addBranch(w, { name: "  ", from: "n001" })).toThrow("a branch name is 1 to 60 characters");
+    expect(() => addBranch(w, { name: "a\nb", from: "n001" })).toThrow("a branch name is 1 to 60 characters");
+    expect(() => addBranch(w, { name: "x".repeat(61), from: "n001" })).toThrow("a branch name is 1 to 60 characters");
+  });
+
+  it("is pure", () => {
+    const w = threeWishes();
+    const before = structuredClone(w);
+    addBranch(w, { name: "Room", from: "n002" });
+    expect(w).toEqual(before);
   });
 });
