@@ -231,3 +231,10 @@ for (const plain of [false, true]) {
     });
   }
 }
+
+test('provenance stacked: the label column and the values start at the left', async ({ page }) => {
+  await page.goto('/');
+  const aligns = await page.locator('[data-provenance] [data-for]:visible td.num').evaluateAll((els) => els.map((e) => getComputedStyle(e).textAlign));
+  expect(aligns.length).toBeGreaterThan(0);
+  for (const a of aligns) expect(['left', 'start']).toContain(a);
+});

@@ -42,6 +42,10 @@ const chain = history(world, trunkOf(world).id).map((n) => n.id).join(',');
       </div>
       <button type="button" class="primary" data-chain data-chain-ids={chain} hidden>Play the chain</button>
     </div>
+    <!-- With the plain-words layer on (set in the head, before first paint) the band's place is held from the first paint, so nothing shifts when the island fills it. With the layer off this does nothing. -->
+    <script is:inline>
+      try { if (document.documentElement.dataset.plain === "on") { var shell = document.createElement("div"); shell.className = "pw-shell"; shell.setAttribute("aria-hidden", "true"); document.currentScript.before(shell); } } catch (e) {}
+    </script>
     <div class="stage">
       <Tab />
       <div class="wish">

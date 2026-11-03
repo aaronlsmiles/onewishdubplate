@@ -42,7 +42,7 @@ Everything else stays ink and grey. Clicking a wish selects it; the arrow keys w
    - links: Replay (current), Essay and Code (each appears only once it is live);
    - the theme toggle.
 
-   On the phone, the links fold into a menu sheet.
+   On the phone "Replay" is hidden (the wordmark is the way home) and the controls are compact.
 2. **Title row:**
    - h1 "One Wish Dubplate", 24/600;
    - the finding line;
@@ -96,7 +96,7 @@ The explorer's tokens are taken, with one departure: `--control` is raised so no
 ## Layout by width
 
 - **At 1100 and wider:** the tab across the column (the row tab above), then two rows of two: the player with the bill, the reading with the provenance. A row's cards end together; a shorter bill keeps its own height.
-- **960 to 1099:** list-detail. The column tab is the left pane (about 40%) and sticks while the wish scrolls when the window is at least 900 px tall (a shorter window lets it scroll away rather than hide its last wishes); the wish (player with the clips stacked, bill, reading, provenance) is the right pane.
+- **960 to 1099:** list-detail. The column tab is the left pane (about 40%) and sticks while the wish scrolls. It is never taller than the window: when its drawing is (a short window, or the plain-words note above it) the pane scrolls inside itself and keeps the selected wish in view, so no wish is hidden; the wish (player with the clips stacked, bill, reading, provenance) is the right pane.
 - **Below 960:** everything full width, in the order tab, player, bill, reading, provenance. The tab is a column: the trunk runs down the left edge, forks indent at their wish, price lines run beside it. From 641 px it is drawn wider (575, then 730) and sets each branch's totals beside its wishes. Choosing a wish scrolls to it, and a "Back to the tab" link sits above it. Arrow keys swap: Up and Down walk along a branch, Left and Right change lane.
 - **At 390:** the column tab is drawn at 324 px, its content box, so nothing is scaled down. The clips stack, promise above bill, under one scrubber. "Play the chain" stays in the title row and brings the wish into view as it starts.
 - The standing prices in the bill are one line each, cut with an ellipsis (the full text is in the element's title), and each wish number and its words select that wish.
@@ -108,9 +108,14 @@ The layer is the same component and look as the explorer and studionephele.com (
 - **The band** sits between the title row and the tab: three chapters ("In plain words · 1 of 3", what a wish is, what the price is, what a fork is), one at a time, "Next: ... →" turns the chapter, "Hide plain words" in every chapter, and on wide screens (1280 and up) a story map with the current chapter ringed in blue pencil. Focus moves into the band on open and on each turn, and back to the invite on hide.
 - **Notes pinned**, each before the thing it explains: the bill (above its first figure), the scrubber (before the transport, with the gold mark) and the tab. The tab note sits above the drawing in every layout, and a blue-pencil loop rings the first fork's wish (n006, computed from the data) on each tab variant so its "Here" has something to point at.
 - **`?plain=1`** is set on `<html data-plain>` in the head before first paint, is remembered (`owd-plain`), survives wish changes and Play the chain, and is dropped from the address by the reader's own toggle. Links into other studio pages carry it (none exist on this page yet).
-- **Top bar on phones:** it wraps (the switch needs the room), so at 640 and below the theme toggle may sit on a second row.
+- **Top bar on phones:** one row from 360 px up. At 640 and below "Replay" is hidden (it is the only page; the wordmark is the way home), and the switch and the theme toggle are compact (12 px, 6 px padding); the toggle shows just its value, with "Theme: " kept in its accessible name, and keeps its 1 px border so it reads as a control. Below 360 px the bar wraps to two rows. The switch is pushed to the right at every width, beside the toggle. No sideways scroll at 390, 360 or 320, layer on or off.
+- **First paint:** with the layer on, an empty band shell (the wash, sized to the first chapter at each breakpoint) is put in the band's place by a small inline script right after the title row, so the page does not jump when the island fills it. With the layer off nothing is added.
+- **The notes row (1100 and up):** the bill's and the scrubber's notes sit in a row of their own above the player and the bill, each as wide as its words, at the foot of the row, so the cards still end together. Below 1100 they sit inside the cards. A chapter turn on a phone scrolls the band's top into view.
+- **The fork ring:** the pencil loop round n006 (8 px outside the frame) tightens to 2 px outside it when n006 is selected, so it sits just inside the gold selection loop and the two never cross (a test samples both).
 - **Checks** (`test/plainwords.test.ts`, `e2e/plain.spec.ts`): digits from the data, field terms only in quotes, Flesch-Kincaid grade at most 6, average sentence at most 14 words and none over 25, the words equal the copy file, the layer-off round trip leaves no trace, keyboard reach, no sideways scroll down to 320 px, AA on the wash.
-- **Also (5.4):** below 640 px a standing price in the bill gets two lines, not one.
+- **Also (5.4):** below 640 px a standing price in the bill gets two lines, not one. The "Taken from" underline is ink (`--text`), never gold.
+
+- **A clip that will not load:** one line, "The films didn't load.", with a "Try again" button that reloads the current wish's clips.
 
 ## Data and media
 

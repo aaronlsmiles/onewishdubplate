@@ -25,6 +25,11 @@
 .bar [data-plain-switch] + [data-theme-toggle] { margin-left: 0; }
 @media (max-width: 359px) { .bar [data-plain-switch] + [data-theme-toggle] { margin-left: auto; } }
 
+/* The band's place, held from first paint when the layer is on (index.astro); the island replaces it with the band. Sized to the first chapter (measured at each breakpoint). */
+.pw-shell { background: var(--pencil-wash); margin-top: 8px; min-height: 262px; }
+@media (max-width: 1023px) { .pw-shell { min-height: 340px; } }
+@media (max-width: 640px) { .pw-shell { min-height: 570px; } }
+
 /* The chapter band, one chapter at a time, between the title row and the tab: the position and the title with the way on at
    the left, the story beside them, and (wide screens) the story's map at the right edge. */
 .pw-band { background: var(--pencil-wash); margin-top: 8px; }
@@ -91,7 +96,8 @@
 /* From 1100 px the bill's and the scrubber's notes sit in a row of their own, each over its card (see islands/plain-words.ts), so the cards in a row still end together. */
 @media (min-width: 1100px) {
   html[data-plain="on"] .wish { grid-template-areas: "pnote bnote" "player bill" "reading provenance"; }
-  .wish > .pw-note { margin: 0; max-width: none; }
+  /* each note is as wide as its words need, sits at the foot of its row (so the scrubber's note is as close above the scrubber as the layout allows), and does not stretch */
+  .wish > .pw-note { margin: 0; max-width: 64ch; align-self: end; justify-self: start; }
   .wish > .pw-note[data-note="scrub"] { grid-area: pnote; }
   .wish > .pw-note[data-note="bill"] { grid-area: bnote; }
 }

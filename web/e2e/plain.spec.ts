@@ -241,3 +241,56 @@ test('on a phone, Next brings the new chapter\'s top onto the screen', async ({ 
     await expect(band(page).locator('.pw-title')).toHaveText(CHAPTERS[i + 1]!.title);
   }
 });
+
+test('the blue fork ring and the gold selection loop never cross, whichever tab width', async ({ page }, info) => {
+  const widths = info.project.name === 'phone' ? [390, 360] : [1440, 1100, 1024, 900, 700];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/?plain=1');
+    for (const id of ['n006', 'n005', 'n006']) {
+      await tabSvg(page).locator(`[data-node="${id}"]`).click();
+      const crossings = await page.evaluate(() => {
+        const svg = [...document.querySelectorAll('svg.tab-svg')].find((s) => getComputedStyle(s).display !== 'none') as SVGSVGElement;
+        const ring = svg.querySelector('path.pw-fork-ring') as SVGPathElement;
+        const loop = svg.querySelector('[data-node="n006"] path.loop') as SVGPathElement;
+        if (getComputedStyle(loop).display === 'none') return { skipped: true, hits: 0 };
+        const m = ring.transform.baseVal.consolidate()!.matrix;
+        let hits = 0;
+        const n = ring.getTotalLength();
+        for (let i = 0; i <= 240; i += 1) {
+          const p = ring.getPointAtLength((n * i) / 240);
+          const pt = new DOMPoint(p.x * m.a + m.e, p.y * m.d + m.f);
+          if (loop.isPointInStroke(pt)) hits += 1;
+        }
+        return { skipped: false, hits };
+      });
+      expect(crossings.hits, `${id} selected at ${width}`).toBe(0);
+    }
+  }
+});
+
+test('the band\'s place is held from first paint when the layer is on, and nothing shifts when it is filled', async ({ page }) => {
+  await page.route('**/_astro/**', (r) => (r.request().url().endsWith('.js') ? r.abort() : r.continue()));
+  await page.goto('/?plain=1');
+  await expect(page.locator('.pw-shell')).toHaveCount(1);
+  const held = (await page.locator('.tab').boundingBox())!.y;
+  await page.unroute('**/_astro/**');
+  await page.goto('/?plain=1');
+  await expect(band(page)).toBeVisible();
+  await expect(page.locator('.pw-shell')).toHaveCount(0);
+  const filled = (await page.locator('.tab').boundingBox())!.y;
+  expect(Math.abs(filled - held), 'the tab moves by less than 60 px when the band replaces its shell').toBeLessThan(60);
+  // off: no shell at all
+  await page.goto('/?plain=0');
+  await expect(page.locator('.pw-shell')).toHaveCount(0);
+});
+
+test('at 1100 px and up the notes row: each note is as wide as its words and sits at its row\'s foot, above its card', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop only');
+  await page.goto('/?plain=1');
+  const [s, b, player, bill] = await Promise.all(['[data-note="scrub"]', '[data-note="bill"]', '.player', '.bill'].map((q) => page.locator(q).first().boundingBox()));
+  // the foot of each note meets the top of its card (one gap)
+  expect(Math.abs(s!.y + s!.height + 16 - player!.y)).toBeLessThanOrEqual(2);
+  expect(Math.abs(b!.y + b!.height + 16 - bill!.y)).toBeLessThanOrEqual(2);
+  expect(s!.width).toBeLessThan(player!.width); // not stretched across the card
+});

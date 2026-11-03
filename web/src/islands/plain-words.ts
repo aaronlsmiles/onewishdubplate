@@ -2,6 +2,7 @@
 // docs/plain-words.md). The invite and the top-bar switch are in the HTML, hidden; everything else is built here with textContent, so
 // with the layer off nothing of it is in the DOM. ?plain=1 or ?plain=0 wins, then the remembered choice (lib/plain.ts).
 import { CHAPTERS, NOTES, PENCIL_PATH, RING_PATH, UI, type NoteId } from '../content/plainwords';
+import { selected } from './select';
 import { PLAIN_KEY, carryHref, resolvePlain, withoutPlain } from '../lib/plain';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -161,17 +162,27 @@ function placeNotes() {
   }
 }
 
-/** A pencil loop round the first fork's wish on every tab variant, so the note's "here" has something to point at. */
+/** A pencil loop round the first fork's wish on every tab variant, so the note's "here" has something to point at. When that wish is the selected one, the gold
+ *  selection loop is already round it, so the pencil loop tightens to sit just inside the gold one (two ellipses, one in the other: they never cross). */
+function fitRings() {
+  if (!forkId) return;
+  const pad = selected() === forkId ? 2 : 8;
+  for (const p of document.querySelectorAll<SVGPathElement>('.pw-fork-ring')) {
+    const f = p.previousElementSibling?.querySelector('rect.frame');
+    if (!f) continue;
+    const x = Number(f.getAttribute('x')) - pad, y = Number(f.getAttribute('y')) - pad, w = Number(f.getAttribute('width')) + 2 * pad + 1, h = Number(f.getAttribute('height')) + 2 * pad + 1;
+    p.setAttribute('transform', `translate(${x} ${y}) scale(${w / 100} ${h / 32})`);
+  }
+}
+
 function markFork() {
   if (!forkId) return;
   for (const g of document.querySelectorAll<SVGGElement>(`svg.tab-svg [data-node="${forkId}"]`)) {
-    const f = g.querySelector('rect.frame');
-    if (!f) continue;
-    const x = Number(f.getAttribute('x')) - 8, y = Number(f.getAttribute('y')) - 8, w = Number(f.getAttribute('width')) + 17, h = Number(f.getAttribute('height')) + 17;
-    const p = svg('path', { class: 'pw-fork-ring', d: RING_PATH, transform: `translate(${x} ${y}) scale(${w / 100} ${h / 32})`, 'aria-hidden': 'true', 'vector-effect': 'non-scaling-stroke' });
-    g.after(p);
+    g.after(svg('path', { class: 'pw-fork-ring', d: RING_PATH, 'aria-hidden': 'true', 'vector-effect': 'non-scaling-stroke' }));
   }
+  fitRings();
 }
+document.addEventListener('owd:selected', fitRings);
 
 // ---- On and off ----------------------------------------------------------------------------------------------------------------
 
@@ -210,6 +221,7 @@ function turn(i: number, moveFocus = true) {
 /** `from` says what the reader used: focus follows them (into the band on open; back to the invite on hide). */
 function set(on: boolean, remember: boolean, from: 'invite' | 'band' | 'switch' | null = null) {
   clear();
+  if (!on) document.querySelector('.pw-shell')?.remove();
   if (remember) { store(on ? 'on' : 'off'); dropParam(); }
   if (invite) invite.hidden = on;
   root.dataset.plain = on ? 'on' : 'off';
@@ -221,7 +233,9 @@ function set(on: boolean, remember: boolean, from: 'invite' | 'band' | 'switch' 
     return;
   }
   band = buildBand(() => set(false, true, 'band'), (i) => turn(i));
-  document.querySelector('.title-row')?.after(band.el);
+  // The band goes where the shell held its place (set from the head before first paint), else straight after the title row.
+  const shell = document.querySelector('.pw-shell');
+  if (shell) shell.replaceWith(band.el); else document.querySelector('.title-row')?.after(band.el);
   band.show(0);
   placeNotes();
   markFork();

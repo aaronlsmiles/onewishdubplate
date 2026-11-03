@@ -18,14 +18,24 @@ describe('tokens.css', () => {
   const block = (re: RegExp) => css.match(re)![0];
   const light = block(/:root \{[^}]*\}/s);
   const dark = block(/:root\[data-theme="dark"\] \{[^}]*\}/s);
+  const systemDark = block(/@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) \{[^}]*\}/s);
   const tok = (b: string, name: string) => b.match(new RegExp(`--${name}: (#[0-9a-f]{6})`))![1]!;
+  const themes = { light, 'forced dark': dark, 'system dark': systemDark };
 
-  it('keeps --control at 3:1 on the ground and on the surface, light and dark', () => {
-    for (const b of [light, dark]) for (const on of ['ground', 'surface']) expect(ratio(tok(b, 'control'), tok(b, on)), on).toBeGreaterThanOrEqual(3);
+  it('keeps the system-dark and forced-dark blocks the same palette', () => {
+    for (const name of ['ground', 'surface', 'raised', 'border', 'rule', 'control', 'text', 'muted', 'faint', 'gold', 'pencil', 'pencil-ink', 'pencil-wash']) expect(tok(systemDark, name), name).toBe(tok(dark, name));
+  });
+
+  it('keeps --control at 3:1 on the ground and on the surface, in all three palettes', () => {
+    for (const [name, b] of Object.entries(themes)) for (const on of ['ground', 'surface']) expect(ratio(tok(b, 'control'), tok(b, on)), `${name} on ${on}`).toBeGreaterThanOrEqual(3);
     expect(tok(light, 'control')).toBe('#7f7a71');
   });
 
-  it('keeps the plain-words text AA on the wash, light and dark', () => {
-    for (const b of [light, dark]) for (const t of ['pencil-ink', 'text']) expect(ratio(tok(b, t), tok(b, 'pencil-wash')), t).toBeGreaterThanOrEqual(4.5);
+  it('keeps the plain-words text AA: ink, muted and the pencil ink on the wash, and the pencil ink on the ground', () => {
+    for (const [name, b] of Object.entries(themes)) {
+      for (const t of ['pencil-ink', 'text', 'muted']) expect(ratio(tok(b, t), tok(b, 'pencil-wash')), `${name} ${t} on the wash`).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(tok(b, 'pencil-ink'), tok(b, 'ground')), `${name} pencil-ink on the ground`).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(tok(b, 'pencil-ink'), tok(b, 'surface')), `${name} pencil-ink on the surface`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
