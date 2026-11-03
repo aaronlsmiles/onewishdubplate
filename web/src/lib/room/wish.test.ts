@@ -5,12 +5,12 @@ import { seedFor } from '@owd/engine/chain';
 import { ledger as engineLedger } from '@owd/engine/ledger';
 import { RATIO } from '@owd/engine/runway';
 import { world as canonical } from '../world';
-import { getRow, insertReading, moveStatus, reserveCredits, DEFAULT_CAPS, updateRow, usage } from './db';
+import { getRow, insertReading, moveStatus, reserveCredits, DEFAULT_CAPS, updateRow, usage, type VisitorRow } from './db';
 import type { D1Like, D1Stmt } from './d1';
 import { RunwayCallError } from './runway';
 import { START_FRAME_KEY } from './store';
 import { A, B, CLIP_BYTES, finish, harness, JPEG, NOW, outFor, post, read, SECRETS, textResponse, wishText, type Harness } from './testing/fakes';
-import { getRoom, getTask, MESSAGES, PASS_ROWS, postLeave, postReading, postTake, roomPass, SWEEP_AFTER_MS, TAKE_CREDITS, visitorDayLine, type WishDeps } from './wish';
+import { getRoom, getTask, MESSAGES, PASS_ROWS, RENDER_DEADLINE_MS, postLeave, postReading, postTake, roomPass, SWEEP_AFTER_MS, TAKE_CREDITS, visitorDayLine, type WishDeps } from './wish';
 
 const DAY = '2026-11-03';
 const MONTH = '2026-11';
@@ -669,6 +669,51 @@ describe('the room pass', () => {
     const r2 = await roomPass(h.d);
     expect(r2.advanced[0]).toBe('v004');
     expect(r2.advanced).toHaveLength(3);
+  });
+
+  it("a stale pass racing the owner's poll never changes a clip key once set, and the stored object matches the key", async () => {
+    const h = harness();
+    await takes(h, 1);
+    finish(h.runway, 'wished', 'SUCCEEDED');
+    finish(h.runway, 'billed', 'SUCCEEDED');
+    // The pass claims v001 and stalls at Runway; 3 s later the owner's own poll stores both clips and lands the row.
+    let release!: () => void;
+    const stalled = new Promise<void>((r) => (release = r));
+    const retrieve = h.runway.retrieve.bind(h.runway);
+    let stall = true;
+    h.runway.retrieve = async (id) => (stall && (await stalled), retrieve(id));
+    const pass = roomPass(h.d);
+    await new Promise((r) => setTimeout(r, 0));
+    stall = false;
+    h.clock.now += 3000;
+    expect((await task(h, 'v001')).body.status).toBe('done');
+    const keys = (r: VisitorRow | null) => [r?.wished_clip_key, r?.billed_clip_key];
+    const set = keys(await getRow(h.db, 'v001'));
+    // The pass wakes with its own claimed copy, which has no keys: it must write to the owner's, never make its own.
+    release();
+    expect((await pass).advanced).toEqual(['v001']);
+    expect(keys(await getRow(h.db, 'v001'))).toEqual(set);
+    expect((await getRow(h.db, 'v001'))?.status).toBe('done');
+    const stored = [...h.r2.objects.keys()].filter((k) => k.includes('/v001-')).sort();
+    expect(stored).toEqual([...set].sort());
+    for (const k of stored) expect(h.r2.objects.get(k)?.bytes).toEqual(CLIP_BYTES);
+  });
+
+  it('ends a row still rendering 30 minutes after its take: open lanes fail and keep their credits, the row is done', async () => {
+    const h = harness();
+    await takes(h, 2);
+    finish(h.runway, 'wished', 'SUCCEEDED');
+    h.clock.now = NOW + RENDER_DEADLINE_MS - 1;
+    await task(h, 'v001');
+    expect((await getRow(h.db, 'v001'))?.status).toBe('rendering'); // the billed lane is still pending
+    h.clock.now = NOW + RENDER_DEADLINE_MS;
+    const before = h.runway.retrieves.length;
+    expect(await task(h, 'v001')).toMatchObject({ status: 200, body: { status: 'done', lanes: { wished: { status: 'succeeded' }, billed: { status: 'failed' } } } });
+    expect(h.runway.retrieves.length).toBe(before);
+    // The pass ends any other row past it, however many there are.
+    expect((await roomPass(h.d)).expired).toEqual(['v002']);
+    expect(await getRow(h.db, 'v002')).toMatchObject({ status: 'done', wished_status: 'failed', billed_status: 'failed', wished_refunded_ms: null, billed_refunded_ms: null });
+    expect((await spent(h)).creditsDay).toBe(120);
   });
 
   it('is gated by claimPoll: a row polled under 3 s ago is not asked again', async () => {

@@ -25,3 +25,13 @@ export function errorLine(status: number, body: { message?: unknown } | null): s
 export function nextDelay(base: number, tries: number): number {
   return Math.min(10_000, Math.round(base * 1.4 ** Math.max(0, tries - 1)));
 }
+
+/** What a poll of the drafts answers the island: open them (done, or promoted since), keep polling (still taken or
+ *  rendering), or stop (any other status is final: the wish failed, was left or was taken down), so no answer keeps
+ *  the island polling for ever. */
+export function afterPoll(status: unknown): 'open' | 'poll' | 'stop' {
+  if (status === 'done' || status === 'promoted') return 'open';
+  if (status === 'rendering' || status === 'taken') return 'poll';
+  return 'stop';
+}
+export const STOPPED_LINE = 'Your wish’s drafts have stopped. Reload the page to see where it stands.';

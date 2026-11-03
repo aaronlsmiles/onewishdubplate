@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { errorLine, nextDelay, plainDraft, READING_TIMEOUT_MS } from './wishbox';
+import { afterPoll, errorLine, nextDelay, plainDraft, READING_TIMEOUT_MS } from './wishbox';
 
 describe('the wishbox\'s small parts', () => {
   it('sets no client timeout under three minutes', () => {
@@ -13,6 +13,11 @@ describe('the wishbox\'s small parts', () => {
     expect(errorLine(0, null)).toMatch(/could not be reached/);
     expect(errorLine(500, {})).toMatch(/Something went wrong/);
     expect(errorLine(401, { message: '' })).toMatch(/sign-in/);
+  });
+  it('stops polling on every final status, and opens the drafts only once they are done', () => {
+    expect(['done', 'promoted'].map(afterPoll)).toEqual(['open', 'open']);
+    expect(['rendering', 'taken'].map(afterPoll)).toEqual(['poll', 'poll']);
+    expect(['failed', 'left', 'hidden', 'read', undefined, 'anything'].map(afterPoll)).toEqual(Array(6).fill('stop'));
   });
   it('backs polling off by 40% a try from the server\'s gap, to 10 s', () => {
     expect([1, 2, 3, 4].map((n) => nextDelay(3000, n))).toEqual([3000, 4200, 5880, 8232]);

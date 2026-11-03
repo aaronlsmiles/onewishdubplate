@@ -13,7 +13,7 @@ import { imageToVideoBody, RequestError, videoCredits } from '@owd/engine/runway
 import { ArbiterOut, Wish, type World } from '@owd/engine/schema';
 import type { D1Like } from './d1';
 import {
-  capsFromEnv, claimPoll, dbFrom, getRow, getRowFor, insertReading, LANES, laneTerminal, latestRowFor, moveStatus, refundCredits, refundReading,
+  capsFromEnv, claimClipKey, claimPoll, dbFrom, expireRendering, getRow, getRowFor, insertReading, LANES, laneTerminal, latestRowFor, moveStatus, refundCredits, refundReading,
   refundReadingRow, reserveCredits, reserveReading, rowsWithStatus, takenRows, updateRow, usage, utcDay, utcMonth,
   type Caps, type Lane, type LaneState, type Patch, type VisitorRow,
 } from './db';
@@ -451,12 +451,10 @@ async function pollLane(row: VisitorRow, lane: Lane, runway: RoomRunway, media: 
     return;
   }
   if (!task.output) return;
-  // The key is made once and stored before the upload, so a retried poll writes the same object.
-  let key = row[`${lane}_clip_key`];
-  if (!key) {
-    key = `${ROOM_KEY_PREFIX}${row.id}-${lane}-${d.randomHex()}.mp4`;
-    await updateRow(db, row.id, { [cols.clip]: key } as Patch);
-  }
+  // The key is made once and stored before the upload, so a retried poll writes the same object. Only a lane with no
+  // key takes one; any other poller reads that key back and writes to it.
+  const key = row[`${lane}_clip_key`] ?? (await claimClipKey(db, row.id, lane, `${ROOM_KEY_PREFIX}${row.id}-${lane}-${d.randomHex()}.mp4`));
+  if (!key) return;
   let stored;
   try {
     stored = await storeClip(media, key, task.output, d.fetch, d.fixedLength);
@@ -479,13 +477,26 @@ export async function getTask(id: string, viewer: Viewer | undefined, d: WishDep
   return json(200, { ok: true, id: row.id, status: row.status, lanes: lanesView(row), ...(row.status === 'rendering' ? { retry_ms: POLL_GAP_MS } : {}) });
 }
 
+/** Past this long after its take, a rendering row stops waiting: Runway's drafts take a minute or two, and a task
+ *  that never ends must not keep the row, its poller or the page's progress line going for ever. */
+export const RENDER_DEADLINE_MS = 30 * 60_000;
+const pastDeadline = (row: VisitorRow, now: number): boolean =>
+  now - (Date.parse(row.witnessed_at ?? '') || row.created_ms) >= RENDER_DEADLINE_MS;
+
 /** One claimPoll-gated poll of a rendering row: each lane retrieved and, once done, stored; then done if both lanes
- *  are terminal. Drafts already paid for finish even with the switch off: polling spends nothing. */
+ *  are terminal. The poll works from the row the claim returned, never the caller's copy. A row past its deadline is
+ *  ended instead: its open lanes fail and keep their credits. Drafts already paid for finish even with the switch
+ *  off: polling spends nothing. */
 async function advance(db: D1Like, row: VisitorRow, d: WishDeps): Promise<VisitorRow | null> {
+  if (row.status !== 'rendering') return row;
+  const now = d.now();
+  if (pastDeadline(row, now)) return (await expireRendering(db, row.id)) ?? (await getRow(db, row.id));
   const runway = d.runway(d.env);
   const media = isR2(d.env.MEDIA) ? d.env.MEDIA : null;
-  if (row.status !== 'rendering' || !runway || !media || !(await claimPoll(db, row.id, d.now(), POLL_GAP_MS))) return row;
-  await Promise.all(LANES.map((lane) => pollLane(row, lane, runway, media, db, d)));
+  if (!runway || !media) return row;
+  const claimed = await claimPoll(db, row.id, now, POLL_GAP_MS);
+  if (!claimed) return row;
+  await Promise.all(LANES.map((lane) => pollLane(claimed, lane, runway, media, db, d)));
   return settle(db, row.id);
 }
 
@@ -512,14 +523,14 @@ async function unstick(db: D1Like, row: VisitorRow, now: number): Promise<void> 
   if ((await moveStatus(db, row.id, 'rendering', patch, { from: ['taken'], paid: true })).moved) await settle(db, row.id);
 }
 
-export interface PassResult { swept: string[]; advanced: string[] }
+export interface PassResult { swept: string[]; expired: string[]; advanced: string[] }
 
 /** The room pass, run after a page's response (and by the cron): sweeps stuck takes, then advances up to PASS_ROWS
  *  rendering rows, whoever's they are, least recently polled first. Every step is guarded in D1, so passes that overlap
  *  (two page loads, the cron) cannot double a poll or a move. */
 export async function roomPass(d: WishDeps): Promise<PassResult> {
   const db = dbOf(d.env);
-  const out: PassResult = { swept: [], advanced: [] };
+  const out: PassResult = { swept: [], expired: [], advanced: [] };
   if (!db) return out;
   const now = d.now();
   for (const row of await rowsWithStatus(db, ['taken'])) {
@@ -533,7 +544,17 @@ export async function roomPass(d: WishDeps): Promise<PassResult> {
       warn(`sweep ${row.id}`, err);
     }
   }
-  const rendering = (await rowsWithStatus(db, ['rendering'])).sort((a, b) => a.last_polled_ms - b.last_polled_ms || a.seq - b.seq);
+  const all = await rowsWithStatus(db, ['rendering']);
+  // Every row past its deadline is ended (cheap, no upstream call); the rest share the pass's polls.
+  for (const row of all.filter((r) => pastDeadline(r, now))) {
+    try {
+      await expireRendering(db, row.id);
+      out.expired.push(row.id);
+    } catch (err) {
+      warn(`expire ${row.id}`, err);
+    }
+  }
+  const rendering = all.filter((r) => !pastDeadline(r, now)).sort((a, b) => a.last_polled_ms - b.last_polled_ms || a.seq - b.seq);
   for (const row of rendering.slice(0, PASS_ROWS)) {
     try {
       await advance(db, row, d);

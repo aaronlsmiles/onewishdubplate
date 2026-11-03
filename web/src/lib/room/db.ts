@@ -348,14 +348,35 @@ export async function updateRow(db: D1Like, id: string, patch: Patch): Promise<b
   return (await db.prepare(`UPDATE visitor_nodes SET ${sql} WHERE id = ?1 RETURNING id`).bind(id, ...args).all()).results?.length === 1;
 }
 
-/** Claims a poll of this row if the last one was at least `gapMs` ago, atomically, so two requests at once cannot both
- *  poll. Returns whether this call may poll. */
-export async function claimPoll(db: D1Like, id: string, now: number, gapMs: number): Promise<boolean> {
-  const r = await db
-    .prepare('UPDATE visitor_nodes SET last_polled_ms = ?2 WHERE id = ?1 AND last_polled_ms + ?3 <= ?2 RETURNING id')
+/** Claims a poll of a rendering row if the last one was at least `gapMs` ago, atomically, so two requests at once
+ *  cannot both poll. Returns the row as the claim left it (null: no claim), so the poll works from what the database
+ *  holds now, never from a copy read earlier. */
+export const claimPoll = (db: D1Like, id: string, now: number, gapMs: number): Promise<VisitorRow | null> =>
+  db
+    .prepare("UPDATE visitor_nodes SET last_polled_ms = ?2 WHERE id = ?1 AND status = 'rendering' AND last_polled_ms + ?3 <= ?2 RETURNING *")
     .bind(id, now, gapMs)
-    .all();
-  return r.results?.length === 1;
+    .first<VisitorRow>();
+
+const CLIP_COL: Readonly<Record<Lane, string>> = { wished: 'wished_clip_key', billed: 'billed_clip_key' };
+
+/** Gives a lane its clip key if it has none yet, and returns the key the row holds afterwards: the first poller's key
+ *  wins and every later one writes to it, so a stored key never changes and the object under it is the clip. */
+export async function claimClipKey(db: D1Like, id: string, lane: Lane, key: string): Promise<string | null> {
+  const col = CLIP_COL[lane];
+  need(col !== undefined, 'lane');
+  await db.prepare(`UPDATE visitor_nodes SET ${col} = ?2 WHERE id = ?1 AND ${col} IS NULL`).bind(id, key).run();
+  const r = await db.prepare(`SELECT ${col} AS key FROM visitor_nodes WHERE id = ?1`).bind(id).first<{ key: string | null }>();
+  return r?.key ?? null;
+}
+
+/** Ends a rendering row whose drafts ran out of time: each lane not yet terminal fails (its credits stay counted) and
+ *  the row is done, in one statement guarded by status. Returns the row, or null if it was no longer rendering. */
+export function expireRendering(db: D1Like, id: string): Promise<VisitorRow | null> {
+  const end = (c: string) => `${c} = CASE WHEN ${c} IN ('succeeded', 'failed') THEN ${c} ELSE 'failed' END`;
+  return db
+    .prepare(`UPDATE visitor_nodes SET status = 'done', ${end('wished_status')}, ${end('billed_status')} WHERE id = ?1 AND status = 'rendering' RETURNING *`)
+    .bind(id)
+    .first<VisitorRow>();
 }
 
 /** Where each status may come from. A move is an UPDATE conditional on the current status being one of these, so the

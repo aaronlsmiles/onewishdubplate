@@ -4,7 +4,7 @@
 //
 // One live region (the wishbox's [data-status]) speaks, and only for a change of state: a reading arrived, it was taken, left or refused, the
 // drafts finished. Polling, typing and the lanes' own progress never speak.
-import { errorLine, nextDelay, plainDraft, READING_TIMEOUT_MS } from '../lib/wishbox';
+import { afterPoll, errorLine, nextDelay, plainDraft, READING_TIMEOUT_MS, STOPPED_LINE } from '../lib/wishbox';
 import type { Lanes } from '../lib/wishbox';
 
 type State = 'idle' | 'asking' | 'read' | 'taking' | 'rendering';
@@ -187,7 +187,9 @@ if (root) {
       const r = await call(`/api/task/${id}`, null);
       if (r.ok) {
         lanesText(r.body!.lanes as Lanes);
-        if (r.body!.status === 'done') return finish(r.body!.lanes as Lanes);
+        const next = afterPoll(r.body!.status);
+        if (next === 'open') return finish(r.body!.lanes as Lanes);
+        if (next === 'stop') return say(STOPPED_LINE);
         tries++;
         timer = window.setTimeout(step, nextDelay(Number(r.body!.retry_ms) || 3000, tries));
         return;

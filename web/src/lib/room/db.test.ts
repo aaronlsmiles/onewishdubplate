@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  capsFromEnv, claimPoll, DEFAULT_CAPS, dbFrom, getRow, getRowFor, insertReading, laneHeadSeq, moveStatus, refundCredits, refundReading, refundReadingRow,
+  capsFromEnv, claimClipKey, claimPoll, DEFAULT_CAPS, expireRendering, dbFrom, getRow, getRowFor, insertReading, laneHeadSeq, moveStatus, refundCredits, refundReading, refundReadingRow,
   reserveCredits, reserveReading, takenRows, updateRow, usage, utcDay, utcMonth, MOVES_INTO, STATUSES, type Caps, type Status,
 } from './db';
 import type { D1Like, D1Stmt } from './d1';
@@ -640,14 +640,34 @@ describe('rows', () => {
     expect(await updateRow(db, 'v404', { branch: 'x' })).toBe(false);
     expect(await updateRow(db, id, {})).toBe(true);
   });
-  it('lets one of two simultaneous polls through inside the gap', async () => {
+  it('lets one of two simultaneous polls through inside the gap, and hands it the row as it stands', async () => {
     const db = slow(fakeD1());
-    const { id } = await insertReading(db, reading(1));
+    const id = await takenRow(db);
+    expect(await claimPoll(db, id, NOW, 3000)).toBeNull(); // only a rendering row is polled
+    await moveStatus(db, id, 'rendering');
     const r = await Promise.all([claimPoll(db, id, NOW, 3000), claimPoll(db, id, NOW, 3000)]);
     expect(r.filter(Boolean)).toHaveLength(1);
-    expect(await claimPoll(db, id, NOW + 2999, 3000)).toBe(false);
-    expect(await claimPoll(db, id, NOW + 3000, 3000)).toBe(true);
-    expect(await claimPoll(db, 'v404', NOW, 3000)).toBe(false);
+    expect(r.find(Boolean)).toMatchObject({ id, status: 'rendering', last_polled_ms: NOW });
+    expect(await claimPoll(db, id, NOW + 2999, 3000)).toBeNull();
+    expect(await claimPoll(db, id, NOW + 3000, 3000)).toMatchObject({ last_polled_ms: NOW + 3000 });
+    expect(await claimPoll(db, 'v404', NOW, 3000)).toBeNull();
+  });
+  it('gives a lane its clip key once: a later key reads back the first', async () => {
+    const db = fakeD1();
+    const id = await takenRow(db);
+    expect(await claimClipKey(db, id, 'wished', 'k-first')).toBe('k-first');
+    expect(await claimClipKey(db, id, 'wished', 'k-second')).toBe('k-first');
+    expect(await claimClipKey(db, id, 'billed', 'k-billed')).toBe('k-billed');
+    expect(await getRow(db, id)).toMatchObject({ wished_clip_key: 'k-first', billed_clip_key: 'k-billed' });
+    await expect(claimClipKey(db, id, 'x' as never, 'k')).rejects.toThrow(RangeError);
+  });
+  it('expires a rendering row: open lanes fail, finished ones stay, the row is done', async () => {
+    const db = fakeD1();
+    const id = await takenRow(db);
+    expect(await expireRendering(db, id)).toBeNull();
+    await moveStatus(db, id, 'rendering', { wished_status: 'succeeded', billed_status: 'running' });
+    expect(await expireRendering(db, id)).toMatchObject({ status: 'done', wished_status: 'succeeded', billed_status: 'failed' });
+    expect(await expireRendering(db, id)).toBeNull();
   });
   it('never stores an email: only hashes appear in any column', async () => {
     const db = fakeD1();
