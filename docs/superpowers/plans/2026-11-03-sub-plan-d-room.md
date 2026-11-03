@@ -389,3 +389,14 @@ The re-review of R1 and R2 found these, and R3 fixed them (the last round).
   - CPU on `/room` was 30, 47 and 103 ms, every one `ok`; the cron pass took 4 ms. The Free plan's 10 ms would not hold these, so the account is likely on Workers Paid; Aaron can confirm under Workers & Pages → Plans.
 - **Media cache, after Aaron's fixes:** his cache rule makes viewers get the stored `max-age=3600`. The token still cannot purge, so the takedown runbook (README) now has a dashboard Custom Purge step.
 - **Opened:** `OWD_ROOM_OPEN_STAGING=1`, redeployed (`d308bdc8`), `verify-live` 13 of 13. `/api/room` says open. A mixed-script wish is refused with its plain line (422) before anything is reserved, and D1 stays empty.
+- **Aaron's one real wish** (on his go; "I wish for a million dollars!"):
+  - **The reading:** one Opus call with the start frame, 24 s wall and 83 ms CPU, 4,308 tokens in and 1,974 out. The verdict was accretes, blank fields reading as nearest and forever.
+  - **The double take:** on his word "take", Claude sent `/api/take` twice at once from his tab. One got 200, the other 409 `taken`. D1 shows 60 credits for the day and the month (24 wished + 36 billed), one reading and one call.
+  - **The drafts:** both succeeded, stored as `room-staging/v001-<lane>-<32 hex>.mp4`. Served as `video/mp4` with `max-age=3600`; 1280×720, 2.04 s and 3.04 s.
+  - **On the page:** the room shows "1 wish from visitors so far". `?w=v001` plays both drafts, and the visitors' bill reads 8 wishes, 7 standing, 23 charge-wishes and 2,076 credits.
+  - **The cron finished the row** (17:15:10, 19 ms CPU), so the cron and `roomPass` are proved live. The tab never polled, because its island never saw the scripted take. The island's own polling is proved by the first real Take click in production.
+  - **The logs** over the wish hold 0 email addresses, 0 JWT-shaped strings and 0 key-shaped strings.
+  - **Cost:** about £0.53 (60 credits ≈ £0.48; the Opus call about £0.05, estimated from the earlier per-call rate).
+- **Not done on staging:**
+  - the mid-upload takedown (wait for Aaron's word: it would hide his wish and delete its clips; the race itself is covered by tests);
+  - the look-alike spot-check of a real banned word (it would print a listed word into the transcript; the mixed-script refusal and the unit tests cover the fold).

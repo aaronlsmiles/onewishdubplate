@@ -581,3 +581,20 @@ This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one bli
 
   The controller re-ran the unit suites, the check and the scan after R3: engine 446 (1 skipped), web 906, check 0, scan 0. The agent reports room e2e 116, replay e2e 90, worst-case 29 and media 10.
 - **The room's build side is done.** Nothing has been paid for or deployed. D5 waits on Gate A.
+
+## D5 · 3 Nov 2026 · staging, live
+
+- **Gate A done** (Aaron). Live, the staging host hands out the staging audience. The login is the email form only.
+- **Staging is deployed, probed and opened:**
+  - the D1 created and migrated (0001–0004), the start frame uploaded, four secrets put;
+  - the build env split from the secrets;
+  - verify-live 13 of 13;
+  - the real-D1 smoke test of the reservation batches, 15 of 15;
+  - the signed-in checks: headers `private, no-store`, a closed room spends nothing, the logs hold no email or token;
+  - `/room` CPU 30–103 ms.
+- **Finding: the media host's caching.**
+  - The zone's 4-hour Browser Cache TTL overrode the room clips' one hour, and the edge kept serving a deleted clip.
+  - Aaron added a cache rule (`media…/onewishdubplate/room*`, respect origin). Viewers now get `max-age=3600`.
+  - The deploy token cannot purge, so the takedown runbook has a dashboard purge step.
+- **Aaron's one real wish** ("I wish for a million dollars!") ran end to end. The double-submitted take charged once (60 credits). Both drafts succeeded and play on the visitors' lane. The cron finished the row. About £0.53.
+- **Next:** production, on Aaron's go on the invitee list.
