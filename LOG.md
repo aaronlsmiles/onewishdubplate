@@ -640,3 +640,10 @@ This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one bli
 - **Live look** (staging, Aaron's signed-in Chrome, about 780 px): the Trunk's and Room's totals overlapped in the wide column; fixed (`ef72e3a`) with a test at 575 and 730.
 - **Checks:** web 922, check 0, replay e2e 90, worst 30, room e2e 222 (2 skipped). Staging and production redeployed, verify-live 13 of 13 each; the identifier scan clean. No paid calls.
 - **Next:** Phase 8, the film (8.1, the script with Aaron).
+
+## The live Take · 3 Nov 2026 · production
+
+- Staging's month cap (60 credits) was spent by the D5 wish, so the take ran in the production room (Aaron chose it). Aaron was not on production's Access list; he attached the "Aaron only" policy to the production app.
+- On his words, in his signed-in Chrome: "Let the gulls sleep on the roof." Reading in about 30 s (accretes; nearest, forever; "the roof the gulls sleep on pays"); the read state showed his words, "It fits the world: it joins the visitors' lane after n010." and the effect line. He said take.
+- **The form's own polling, live** (Worker tail, method, path and status only): `POST /api/take` 200, then `GET /api/task/v001` at +4 s and backing off to 10 s; the wished draft was ready first, the billed one about a minute later; the page reloaded onto `?w=v001#drafts` the next second. `/api/room` re-reads on focus (decision 4) also appeared before the take.
+- The arrival at about 1,040 px (the list-detail layout): v1 solid and ringed on the visitors' lane in the tab pane, the line in the player's head, both drafts and the price in words. About £0.53 (one Opus call; 60 credits).
