@@ -148,6 +148,27 @@ describe('the room page data', () => {
     expect(hidden.arbiter.debt.kind).toBe('standing');
   });
 
+  it('keeps a drafting visitor\'s clip URLs off another visitor\'s page until the wish is ready, but shows the owner theirs', async () => {
+    const h = harness();
+    await handleForm(form({ action: 'reading', text: 'One draft done, one still going.' }), A, h.d);
+    await handleForm(form({ action: 'take', id: 'v001' }), A, h.d);
+    finish(h.runway, 'wished', 'SUCCEEDED');
+    h.clock.now += 3000;
+    await getTask('v001', A, h.d);
+    const mine = await page(h, A);
+    const theirs = await page(h, B);
+    expect(mine.infos.get('v001')!.lanes.wished.url).toMatch(/^https:\/\/media\.studionephele\.com\//);
+    expect(theirs.infos.get('v001')!.lanes.wished).toMatchObject({ status: 'succeeded', url: null });
+    const node = JSON.stringify(theirs.world.nodes.find((n) => n.id === 'v001'));
+    expect(node).not.toContain('media.studionephele.com');
+    expect(node).not.toContain('v001-wished-');
+    // Once both drafts are in, the wish is ready and everyone sees it.
+    finish(h.runway, 'billed', 'SUCCEEDED');
+    h.clock.now += 3000;
+    await getTask('v001', A, h.d);
+    expect((await page(h, B)).infos.get('v001')!.lanes.wished.url).toMatch(/^https:\/\/media\.studionephele\.com\//);
+  });
+
   it('opens a visitor\'s own rendering wish where they left it, and a reading they have not taken', async () => {
     const h = harness();
     await handleForm(form({ action: 'reading', text: 'Taking this.' }), A, h.d);

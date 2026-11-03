@@ -72,11 +72,16 @@ export function errorFor(code: string | null, caps: { readingsVisitor: number })
   return { code, message: MESSAGES[code as keyof typeof MESSAGES] };
 }
 
+/** A draft with its address taken off: another visitor's clip stays off the page until their wish is ready (a public URL, once seen, can't be taken back). */
+const unaddressed = (lane: Node['lanes']['wished']): Node['lanes']['wished'] =>
+  lane.probe ? { ...lane, probe: { ...lane.probe, path: '', url: undefined } } : lane;
+
 /** A visitor node with nothing of what the lane has not published, and none of the prompts: the page needs the ledger's shape, not these. */
 function scrub(n: Node, show: boolean): Node {
   const a = n.arbiter;
   return {
     ...n,
+    lanes: show ? n.lanes : { wished: unaddressed(n.lanes.wished), billed: unaddressed(n.lanes.billed) },
     wish: show ? n.wish : { text: MASKED_WISH, paid_by: null, term: null },
     arbiter: {
       ...a,
@@ -89,12 +94,12 @@ function scrub(n: Node, show: boolean): Node {
   };
 }
 
-const laneOf = (row: VisitorRow, lane: LaneName, node: Node): LaneInfo => {
+const laneOf = (row: VisitorRow, lane: LaneName, node: Node, show: boolean): LaneInfo => {
   const probe = node.lanes[lane].probe;
   const status = row[`${lane}_status`];
   return {
     status,
-    url: status === 'succeeded' && probe?.url ? probe.url : null,
+    url: show && status === 'succeeded' && probe?.url ? probe.url : null,
     seconds: secondsFor('probe', lane),
     credits: probe?.credits ?? 0,
   };
@@ -110,8 +115,10 @@ export function roomPage(data: RoomData, viewer: Viewer, canonical: World, searc
     if (!row || !ids.includes(n.id)) return n;
     const mine = row.email_hash === viewer.emailHash;
     const ready = row.status === 'done' || row.status === 'promoted';
-    infos.set(n.id, { id: n.id, label: vlabel(n.id), mine, ready, promotedAs: row.promoted_as, lanes: { wished: laneOf(row, 'wished', n), billed: laneOf(row, 'billed', n) } });
-    return scrub(n, ready || mine);
+    // A drafting visitor's clips stay hidden until the wish is ready, unless they are the viewer's own.
+    const show = ready || mine;
+    infos.set(n.id, { id: n.id, label: vlabel(n.id), mine, ready, promotedAs: row.promoted_as, lanes: { wished: laneOf(row, 'wished', n, show), billed: laneOf(row, 'billed', n, show) } });
+    return scrub(n, show);
   });
   // Drawn as the tab draws it: the visitor wishes that carry on from n010 sit on a lane of their own, so the bill, the reading and the grey line name it.
   const world: World = visitorLaneWorld({ ...rw.world, nodes }, ids);
