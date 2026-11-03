@@ -141,11 +141,13 @@ test('promoted, pending and failed wishes say so', async ({ page }) => {
   await expect(tab(page).locator('text', { hasText: /Fork at v9/ }).first()).toBeVisible();
 });
 
-test('keys walk from n010 into the lane, along it, and into a visitor fork', async ({ page }) => {
+test('keys walk from n010 past the Room branch into the lane, along it, and into a visitor fork', async ({ page }) => {
   await page.goto(url('twelve'));
   const { down, next } = await keyFor(page);
   await tab(page).locator('[aria-pressed="true"]').focus();
   const pick = async (id: string) => { await page.keyboard.press('Enter'); expect(await selectedId(page), id).toBe(id); };
+  // Room (b4, the promoted n011) opens at n010 too, and is canonical: its lane comes first, the visitors' lane beneath it.
+  await page.keyboard.press(down); await pick('n011');
   await page.keyboard.press(down); await pick('v001');
   await page.keyboard.press(next); await pick('v002');
   for (const id of ['v003', 'v004', 'v005', 'v006', 'v007', 'v008']) { await page.keyboard.press(next); await pick(id); }
