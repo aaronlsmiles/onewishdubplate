@@ -185,6 +185,18 @@ describe('gate: the origin of a state-changing call', () => {
   it('a POST from this host passes', async () => {
     expect(status(await run('api', await token(), { method: 'POST', headers: SAME }))).toBe(200);
   });
+  // The room page takes the no-script form posts, so it holds to the api's rule: a state change comes from this host.
+  it('a POST to the room page with no Origin, or from another origin: 403 as a plain page', async () => {
+    const none = await run('page', await token(), { method: 'POST' });
+    expect(status(none)).toBe(403);
+    expect(status(await run('page', await token(), { method: 'POST', headers: { origin: 'https://evil.example' } }))).toBe(403);
+    expect(status(await run('page', await token(), { method: 'POST', headers: { origin: HOST, 'sec-fetch-site': 'cross-site' } }))).toBe(403);
+    if (!none.pass) expect(none.response.headers.get('content-type')).toMatch(/text\/html/);
+  });
+  it('a POST to the room page from this host passes, and a GET needs no Origin', async () => {
+    expect(status(await run('page', await token(), { method: 'POST', headers: SAME }))).toBe(200);
+    expect(status(await run('page', await token()))).toBe(200);
+  });
   it('a bad token is a 401 before the origin is looked at', async () => {
     quiet();
     expect(status(await run('api', await token({ key: other }), { method: 'POST' }))).toBe(401);

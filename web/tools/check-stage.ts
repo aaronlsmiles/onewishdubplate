@@ -18,6 +18,10 @@ const PRIVATE_SEGMENT = /(^|\/)(room|private)(\/|$)/i;
 /** A client file whose first path segment starts with "room", in any case (room.html, Room/x.html, room-cv.pdf), would
  *  be served as a static asset beside the gated room, never through the Worker. */
 const ROOM_LIKE = /^room/i;
+/** What only a local build may carry: the e2e's test keys and the overrides that point the two upstream clients at the e2e's fake servers (src/lib/room/upstream.ts;
+ *  `runway-output.test` is the fake's address for a finished draft). Each is a var name or an address that exists in the code only inside a branch a stage build folds away. */
+export const LOCAL_ONLY_VARS = ['LOCAL_ACCESS_JWKS', 'LOCAL_ANTHROPIC_BASE', 'LOCAL_RUNWAY_BASE'] as const;
+export const LOCAL_ONLY_CODE = [...LOCAL_ONLY_VARS, 'runway-output.test'] as const;
 /** Worker secrets: set with `wrangler secret put`, never in the config's vars. */
 export const SECRET_NAMES = ['ANTHROPIC_API_KEY', 'RUNWAYML_API_SECRET', 'OWD_EMAIL_SALT', 'OWD_BANNED'] as const;
 
@@ -99,8 +103,10 @@ export function checkStage(dist: string, stage: Stage, ids: string[] = [], wrang
   // The kill switch, when set, is "1" (open) or "0" (closed). The Worker reads anything else as closed, but a typo
   // should stop the deploy rather than quietly close the room.
   if (OPEN_VAR in vars && vars[OPEN_VAR] !== '0' && vars[OPEN_VAR] !== '1') fails.push(`vars.${OPEN_VAR} is not 0 or 1`);
-  // The e2e's test keys are opt-in for a local build only (F5 call 53): never in vars, never in a file, never in server code.
+  // The e2e's test keys are opt-in for a local build only (F5 call 53): never in vars, never in a file, never in server code. The same holds for the
+  // overrides that point the arbiter and Runway at the e2e's fake servers: a stage build must reach only the real APIs.
   if ('LOCAL_ACCESS_JWKS' in vars) fails.push('vars carry the local test keys');
+  for (const k of LOCAL_ONLY_VARS) if (k !== 'LOCAL_ACCESS_JWKS' && k in vars) fails.push(`vars carry the local-only override ${k}`);
   // A secret is a Worker secret (wrangler secret put), never a plain var: vars are readable in the dashboard and in
   // wrangler's output. Only the name is reported.
   for (const k of SECRET_NAMES) if (k in vars) fails.push(`vars carry the secret ${k}`);
@@ -111,7 +117,9 @@ export function checkStage(dist: string, stage: Stage, ids: string[] = [], wrang
   for (const f of walk(code)) {
     if (!/\.(mjs|js|cjs)$/.test(f)) continue;
     scanned++;
-    if (readFileSync(f, 'utf8').includes('LOCAL_ACCESS_JWKS')) fails.push(`the local key path ships in ${relative(dist, f)}`);
+    const text = readFileSync(f, 'utf8');
+    if (text.includes('LOCAL_ACCESS_JWKS')) fails.push(`the local key path ships in ${relative(dist, f)}`);
+    for (const m of LOCAL_ONLY_CODE) if (m !== 'LOCAL_ACCESS_JWKS' && text.includes(m)) fails.push(`a local-only upstream override (${m}) ships in ${relative(dist, f)}`);
   }
   if (!scanned) fails.push('no server code found to check');
   if ('account_id' in w) fails.push('the Worker config must not carry account_id');

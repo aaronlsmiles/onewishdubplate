@@ -3,6 +3,7 @@
 import { world } from '../world';
 import { arbiterFor, LAWS } from './arbiter';
 import { roomEnv } from './runtime';
+import { outputUrl } from './upstream';
 import { runwayFor } from './runway';
 import type { FixedLength } from './store';
 import type { WishDeps } from './wish';
@@ -26,7 +27,8 @@ export function liveDeps(waitUntil?: WishDeps['waitUntil']): WishDeps {
     laws: LAWS,
     arbiter: (env) => arbiterFor(env),
     runway: (env) => runwayFor(env),
-    fetch: (input, init) => fetch(input, init),
+    // A finished draft's address; a local build alone may point it at the e2e's fake server (upstream.ts).
+    fetch: (input, init) => fetch(typeof input === 'string' ? outputUrl(input, roomEnv as { LOCAL_RUNWAY_BASE?: unknown }) : input, init),
     fixedLength: ((length) => new FixedLengthStream(length)) satisfies FixedLength,
     randomHex: () => hex(crypto.getRandomValues(new Uint8Array(16))),
     ...(waitUntil ? { waitUntil } : {}),

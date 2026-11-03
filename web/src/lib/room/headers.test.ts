@@ -14,13 +14,23 @@ describe('withRoomHeaders', () => {
   it('works on a response whose headers are immutable', () => {
     expect(withRoomHeaders(Response.redirect('https://onewishdubplate.studionephele.com/room', 303)).headers.get('x-robots-tag')).toBe('noindex, nofollow');
   });
-  it('lets no script run and no page frame the room', () => {
-    expect(ROOM_HEADERS['Content-Security-Policy']).toMatch(/default-src 'none'/);
-    expect(ROOM_HEADERS['Content-Security-Policy']).not.toMatch(/script-src/);
-    expect(ROOM_HEADERS['Content-Security-Policy']).toMatch(/frame-ancestors 'none'/);
+  const policy = () => Object.fromEntries(ROOM_HEADERS['Content-Security-Policy']!.split('; ').map((d) => [d.split(' ')[0], d.split(' ').slice(1)]));
+
+  it('lets only the page\'s own scripts run, and no page frame the room', () => {
+    expect(policy()['script-src']).toEqual(["'self'"]);
+    expect(policy()['default-src']).toEqual(["'none'"]);
+    expect(policy()['frame-ancestors']).toEqual(["'none'"]);
+    expect(policy()['base-uri']).toEqual(["'none'"]);
   });
-  it('allows no inline style either: styles come only from the linked sheet', () => {
-    expect(ROOM_HEADERS['Content-Security-Policy']).toMatch(/style-src 'self';/);
-    expect(ROOM_HEADERS['Content-Security-Policy']).not.toMatch(/unsafe-inline/);
+  it('lets the page fetch its own api, play the media host\'s clips and load its own fonts, and nothing else', () => {
+    expect(policy()['connect-src']).toEqual(["'self'"]);
+    expect(policy()['media-src']).toEqual(['https://media.studionephele.com']);
+    expect(policy()['font-src']).toEqual(["'self'"]);
+    expect(policy()['form-action']).toEqual(["'self'"]);
+    expect(Object.keys(policy()).sort()).toEqual(['base-uri', 'connect-src', 'default-src', 'font-src', 'form-action', 'frame-ancestors', 'img-src', 'media-src', 'script-src', 'style-src']);
+  });
+  it('allows nothing inline: styles come only from linked sheets, scripts only from linked files, and no source is a wildcard', () => {
+    expect(policy()['style-src']).toEqual(["'self'"]);
+    expect(ROOM_HEADERS['Content-Security-Policy']).not.toMatch(/unsafe-inline|unsafe-eval|sha256-|nonce-|\*/);
   });
 });

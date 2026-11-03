@@ -1,7 +1,8 @@
 // The Worker's Runway client: image_to_video create and task retrieve over fetch, against the API the engine pins
 // (RUNWAY_API_BASE, RUNWAY_API_VERSION). Bodies are built by the engine's imageToVideoBody, so its request checks run
 // before anything is sent. Never retried: a create carries no idempotency key, so a second POST could bill a second task.
-import { RUNWAY_API_BASE, RUNWAY_API_VERSION, submitRefused, type ImageToVideoBody } from '@owd/engine/runway';
+import { RUNWAY_API_VERSION, submitRefused, type ImageToVideoBody } from '@owd/engine/runway';
+import { runwayBase } from './upstream';
 
 /** A create that did not answer with a task. `refused` is true only when Runway said no before making one (the engine's
  *  REFUSED_SUBMIT_STATUSES): only then are the lane's credits given back. Anything else (a network error, a 5xx, a
@@ -35,14 +36,15 @@ const TASK_ID = /^[A-Za-z0-9-]{1,128}$/;
 const CALL_TIMEOUT_MS = 30_000;
 
 /** A client for this env's key, or null when the key is missing (the room then stays closed). */
-export function runwayFor(env: { RUNWAYML_API_SECRET?: unknown }, doFetch: typeof fetch = (u, i) => fetch(u, i)): RoomRunway | null {
+export function runwayFor(env: { RUNWAYML_API_SECRET?: unknown; LOCAL_RUNWAY_BASE?: unknown }, doFetch: typeof fetch = (u, i) => fetch(u, i)): RoomRunway | null {
   const key = env.RUNWAYML_API_SECRET;
   if (typeof key !== 'string' || key.trim() === '') return null;
+  const base = runwayBase(env);
   const headers = { Authorization: `Bearer ${key}`, 'X-Runway-Version': RUNWAY_API_VERSION };
   const call = async (path: string, init: RequestInit): Promise<unknown> => {
     let res: Response;
     try {
-      res = await doFetch(`${RUNWAY_API_BASE}${path}`, { ...init, signal: AbortSignal.timeout(CALL_TIMEOUT_MS) });
+      res = await doFetch(`${base}${path}`, { ...init, signal: AbortSignal.timeout(CALL_TIMEOUT_MS) });
     } catch {
       throw new RunwayCallError(null);
     }

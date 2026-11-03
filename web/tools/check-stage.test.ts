@@ -304,6 +304,20 @@ describe('the room bindings', () => {
     writeFileSync(join(dist, 'server', 'entry.mjs'), 'if (x) env.LOCAL_ACCESS_JWKS;');
     expect(checkStage(dist, 'staging', [], undefined, { expect: expectFor('staging') })).toContain('the local key path ships in server/entry.mjs');
   });
+  it.each(['LOCAL_ANTHROPIC_BASE', 'LOCAL_RUNWAY_BASE'])('fails a build whose server code still holds the fake-upstream override %s', (name) => {
+    const dist = makeDist('staging');
+    writeFileSync(join(dist, 'server', 'entry.mjs'), `if (LOCAL) base = env.${name};`);
+    expect(checkStage(dist, 'staging', [], undefined, { expect: expectFor('staging') })).toContain(`a local-only upstream override (${name}) ships in server/entry.mjs`);
+  });
+  it("fails a build that still holds the fake Runway's output address, and a var that sets either override", () => {
+    const dist = makeDist('staging');
+    writeFileSync(join(dist, 'server', 'entry.mjs'), "const FAKE='https://runway-output.test/';");
+    expect(checkStage(dist, 'staging')).toContain('a local-only upstream override (runway-output.test) ships in server/entry.mjs');
+    for (const k of ['LOCAL_ANTHROPIC_BASE', 'LOCAL_RUNWAY_BASE']) {
+      const vars = { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, [k]: 'http://127.0.0.1:9' };
+      expect(checkStage(makeDist('staging', {}, { vars }), 'staging')).toContain(`vars carry the local-only override ${k}`);
+    }
+  });
   it('requires a UUID database id', () => {
     for (const id of ['x', '', '22222222222242228222222222222222']) {
       expect(checkStage(makeDist('staging', {}, { d1_databases: [{ binding: 'DB', database_name: 'onewishdubplate-room-staging', database_id: id }] }), 'staging'))

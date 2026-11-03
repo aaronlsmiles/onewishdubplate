@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { errorLine, nextDelay, plainDraft, READING_TIMEOUT_MS } from './wishbox';
+
+describe('the wishbox\'s small parts', () => {
+  it('sets no client timeout under three minutes', () => {
+    expect(READING_TIMEOUT_MS).toBeGreaterThanOrEqual(180_000);
+  });
+  it('shows the server\'s own line when there is one, and a plain line for the gate\'s bare answers and a lost connection', () => {
+    expect(errorLine(429, { message: "You have made today's two wishes. Come back tomorrow." })).toBe("You have made today's two wishes. Come back tomorrow.");
+    expect(errorLine(401, null)).toMatch(/sign-in has run out/);
+    expect(errorLine(403, { ok: false } as never)).toMatch(/refused that request/);
+    expect(errorLine(503, null)).toMatch(/unavailable/);
+    expect(errorLine(0, null)).toMatch(/could not be reached/);
+    expect(errorLine(500, {})).toMatch(/Something went wrong/);
+    expect(errorLine(401, { message: '' })).toMatch(/sign-in/);
+  });
+  it('backs polling off by 40% a try from the server\'s gap, to 10 s', () => {
+    expect([1, 2, 3, 4].map((n) => nextDelay(3000, n))).toEqual([3000, 4200, 5880, 8232]);
+    expect(nextDelay(3000, 50)).toBe(10_000);
+    expect(nextDelay(3000, 0)).toBe(3000);
+  });
+  it('says each draft state in plain words', () => {
+    expect([null, 'pending', 'running', 'succeeded', 'failed'].map((s) => plainDraft(s as never))).toEqual(['waiting to start', 'waiting to start', 'rendering', 'ready', 'did not render']);
+  });
+});

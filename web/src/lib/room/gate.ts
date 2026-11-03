@@ -69,7 +69,7 @@ function stop(kind: RouteKind, status: 401 | 403 | 503): GateResult {
 
 /** The room's gate, failing closed at every step: no token, an oversized one or a bad one → 401 (possible only if
  *  Access was bypassed); missing config, a missing or short salt, or keys that cannot load → 503. Past that, a state
- *  changing api call must come from this host (sameOrigin) or it is a 403. */
+ *  changing call (an api POST or the room page's form post) must come from this host (sameOrigin) or it is a 403. */
 export async function gate(i: GateInput): Promise<GateResult> {
   const token = i.request.headers.get('cf-access-jwt-assertion');
   if (!token) return stop(i.kind, 401);
@@ -84,7 +84,8 @@ export async function gate(i: GateInput): Promise<GateResult> {
     warn('verify', err);
     return stop(i.kind, tokenFault(err) ? 401 : 503);
   }
-  // Every method but GET and HEAD, so a PUT or DELETE added later is covered without a change here.
-  if (i.kind === 'api' && i.request.method !== 'GET' && i.request.method !== 'HEAD' && !sameOrigin(i.request, i.url)) return stop(i.kind, 403);
+  // Every method but GET and HEAD, so a PUT or DELETE added later is covered without a change here. The room page takes the
+  // form posts of its no-script path, so it holds to the same rule as the api: a state change comes from this host.
+  if (i.request.method !== 'GET' && i.request.method !== 'HEAD' && !sameOrigin(i.request, i.url)) return stop(i.kind, 403);
   return { pass: true, viewer: { emailHash: await emailHash(salt, email) } };
 }

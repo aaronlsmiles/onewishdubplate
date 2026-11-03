@@ -21,41 +21,13 @@ import type { RoomEnv, Viewer } from './gate';
 import { acceptableJson, readBody } from './origin';
 import { RunwayCallError, type RoomRunway } from './runway';
 import { isR2, startFrame, storeClip, type FixedLength, type R2Like } from './store';
+import { MESSAGES, visitorDayLine, type ErrorCode } from './messages';
 import { ledger, roomClipUrl, roomWorld, ROOM_KEY_PREFIX, ROOM_START, standingGrants, laneBranch, visitorFromRow, type RoomWorld } from './world';
 
 // ---- Messages -------------------------------------------------------------------------------------------------
 
-/** The lines the page shows, by code. D4 renders `message` as it comes. */
-export const MESSAGES = {
-  unauthorised: 'This room is for invitees.',
-  closed: 'The room is closed for now.',
-  bad_request: 'That request could not be read.',
-  wish_length: 'Write a wish of 1 to 400 characters.',
-  field_length: 'Who pays and for how long take up to 120 characters each.',
-  banned: "That wish can't be made here.",
-  room_day: 'The room has heard all the wishes it can today. Come back tomorrow.',
-  declined: "The witness would not read this wish. It counts as one of today's wishes.",
-  unclear: "The witness could not give this wish a clear reading. It counts as one of today's wishes.",
-  cut_off: "The witness was cut off before the reading was done. It counts as one of today's wishes.",
-  unreachable: 'The witness could not be reached. This try did not count against your day.',
-  not_found: 'There is no such reading.',
-  taken: 'This reading has already been taken.',
-  left: 'This reading was left, so it can no longer be taken.',
-  gone: 'This reading can no longer be taken.',
-  stale: "Another visitor's wish landed first, so this reading no longer fits the world. It doesn't count against your day.",
-  budget_day: "The room has spent today's budget. Come back tomorrow.",
-  budget_month: "The room has spent this month's budget. Come back next month.",
-  budget_day_refunded: "The room spent today's budget before this reading could be taken. It doesn't count against your day.",
-  budget_month_refunded: "The room spent this month's budget before this reading could be taken. It doesn't count against your day.",
-} as const;
-export type ErrorCode = keyof typeof MESSAGES | 'visitor_day';
-
-const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-/** The visitor's own day, worded for their cap: "today's two wishes" at the default, "today's wish" at 1 (staging). */
-export function visitorDayLine(cap: number): string {
-  const wishes = cap === 1 ? "today's wish" : `today's ${WORDS[cap] ?? cap} wishes`;
-  return `You have made ${wishes}. Come back tomorrow.`;
-}
+// The lines the page shows live in messages.ts (no engine imports, so the e2e and the page can read them); re-exported here, where the handlers use them.
+export { MESSAGES, visitorDayLine, type ErrorCode } from './messages';
 
 const json = (status: number, body: Record<string, unknown>): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
@@ -547,21 +519,25 @@ function rowView(row: VisitorRow, branch: string | undefined, parent: string | n
   };
 }
 
-export async function getRoom(viewer: Viewer | undefined, d: WishDeps): Promise<Response> {
-  if (!viewer) return fail(401, 'unauthorised');
-  const db = dbOf(d.env);
-  if (!db) return fail(503, 'closed');
-  const caps = capsFromEnv(d.env);
-  const rows = await takenRows(db);
-  const rw = roomWorld(d.world, rows.map(visitorFromRow));
+/** Everything /api/room says and the page needs besides: the replayed world and the rows behind it. One read of the rows,
+ *  so the page and the api agree. Null when the room has no database. */
+export interface RoomData {
+  /** The body of GET /api/room. */
+  payload: ReturnType<typeof payloadOf>;
+  rw: RoomWorld;
+  /** The lane's rows in seq order (taken, rendering, done, promoted). */
+  rows: VisitorRow[];
+  /** This visitor's latest row, whatever its status. */
+  latest: VisitorRow | null;
+  caps: Caps;
+}
+
+/** The api's body, from the pieces. */
+function payloadOf(d: WishDeps, rw: RoomWorld, rows: VisitorRow[], mine: VisitorRow | null, left: number, caps: Caps) {
   const node = (id: string) => rw.world.nodes.find((n) => n.id === id);
   const shown = rows.filter((r) => r.status === 'done' || r.status === 'promoted');
-  const mine = await latestRowFor(db, viewer.emailHash);
-  const now = d.now();
-  // Anyone's drafts move on after this response, so the page never waits on Runway.
-  d.waitUntil?.(roomPass(d).catch((err: unknown) => warn('pass', err)));
-  return json(200, {
-    ok: true,
+  return {
+    ok: true as const,
     open: openRoom(d) !== null,
     start: ROOM_START,
     lane: laneBranch(rw),
@@ -570,9 +546,28 @@ export async function getRoom(viewer: Viewer | undefined, d: WishDeps): Promise<
     rendering: rows.filter((r) => r.status === 'taken' || r.status === 'rendering').length,
     ledger: ledger(rw),
     standing: standingGrants(rw).map((g) => g.id),
-    left: await leftToday(db, caps, viewer.emailHash, now),
+    left,
     per_day: caps.readingsVisitor,
     // The visitor's own unfinished row, so the page can pick up where they were (a reading to take, drafts rendering).
     mine: mine && ['read', 'taken', 'rendering'].includes(mine.status) ? rowView(mine, node(mine.id)?.branch, node(mine.id)?.parent ?? null) : null,
-  });
+  };
+}
+
+export async function roomData(viewer: Viewer, d: WishDeps): Promise<RoomData | null> {
+  const db = dbOf(d.env);
+  if (!db) return null;
+  const caps = capsFromEnv(d.env);
+  const rows = await takenRows(db);
+  const rw = roomWorld(d.world, rows.map(visitorFromRow));
+  const latest = await latestRowFor(db, viewer.emailHash);
+  // Anyone's drafts move on after this response, so the page never waits on Runway.
+  d.waitUntil?.(roomPass(d).catch((err: unknown) => warn('pass', err)));
+  const left = await leftToday(db, caps, viewer.emailHash, d.now());
+  return { payload: payloadOf(d, rw, rows, latest, left, caps), rw, rows, latest, caps };
+}
+
+export async function getRoom(viewer: Viewer | undefined, d: WishDeps): Promise<Response> {
+  if (!viewer) return fail(401, 'unauthorised');
+  const data = await roomData(viewer, d);
+  return data ? json(200, data.payload) : fail(503, 'closed');
 }
