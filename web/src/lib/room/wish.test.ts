@@ -38,7 +38,7 @@ describe('the happy path: a reading, a take, two drafts, two clips', () => {
     const r = await reading(h, wish('Let snow fall on the yard.'));
     expect(r).toEqual({
       status: 200,
-      body: { ok: true, id: 'v001', reading: 'The witness reads: Let snow fall on the yard.', paid_by: 'nearest', term: 'forever', verdict: 'accrete', left: 1 },
+      body: { ok: true, id: 'v001', wish: 'Let snow fall on the yard.', reading: 'The witness reads: Let snow fall on the yard.', paid_by: 'nearest', term: 'forever', verdict: 'accrete', after: 'n010', left: 1 },
     });
     // The arbiter saw n010's frame, the lane's grants and totals, through the engine's request.
     const params = h.arbiter.calls[0]!;

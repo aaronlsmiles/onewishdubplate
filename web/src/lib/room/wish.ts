@@ -276,8 +276,9 @@ export async function postReading(request: Request, viewer: Viewer | undefined, 
   });
   const fork = out.verdict === 'fork';
   return json(200, {
-    ok: true, id, reading: out.reading, paid_by: out.fields.paid_by, term: out.fields.term, verdict: out.verdict,
-    // A fork leaves from the lane's head and stops the grant it contradicts.
+    ok: true, id, wish: wish.text, reading: out.reading, paid_by: out.fields.paid_by, term: out.fields.term, verdict: out.verdict,
+    // Where it would go: after the lane's head. A fork leaves from there and stops the grant it contradicts.
+    after: rw.visitors.at(-1)?.id ?? ROOM_START,
     ...(fork ? { forks_from: rw.visitors.at(-1)?.id ?? ROOM_START, contradicts: out.contradicts } : {}),
     left: await leftToday(db, caps, viewer.emailHash, now),
   });
@@ -674,6 +675,8 @@ function payloadOf(d: WishDeps, rw: RoomWorld, rows: VisitorRow[], mine: Visitor
     open: roomIsOpen(d.env),
     start: ROOM_START,
     lane: laneBranch(rw),
+    /** The lane's last wish: where a reading not yet taken would go. */
+    head: rw.visitors.at(-1)?.id ?? ROOM_START,
     branches: rw.world.branches.filter((b) => rw.visitors.some((v) => v.branch === b.id && b.id !== 'trunk')).map((b) => ({ id: b.id, from_node: b.from_node })),
     visitors: shown.map((r) => rowView(r, node(r.id)?.branch, node(r.id)?.parent ?? null)),
     rendering: rows.filter((r) => r.status === 'taken' || r.status === 'rendering').length,

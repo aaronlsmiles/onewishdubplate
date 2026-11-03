@@ -28,7 +28,7 @@ describe('the form path (no script)', () => {
     expect(await handleForm(form({ action: 'reading', text: 'Let snow fall on the yard.', paid_by: '', term: '' }), A, h.d)).toBe('/room');
     expect(h.arbiter.calls).toHaveLength(1);
     const p = await page(h);
-    expect(p.wishbox).toMatchObject({ kind: 'read', id: 'v001', reading: 'The witness reads: Let snow fall on the yard.' });
+    expect(p.wishbox).toMatchObject({ kind: 'read', id: 'v001', wish: 'Let snow fall on the yard.', reading: 'The witness reads: Let snow fall on the yard.', verdict: 'accrete', after: 'n010', contradicts: null });
     expect(await handleForm(form({ action: 'take', id: 'v001' }), A, h.d)).toBe('/room');
     expect((await page(h)).wishbox).toMatchObject({ kind: 'rendering', id: 'v001' });
     expect(await handleForm(form({ action: 'reading', text: 'A second wish.' }), A, h.d)).toBe('/room');

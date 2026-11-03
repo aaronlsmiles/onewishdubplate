@@ -8,6 +8,7 @@ import { visitorLaneWorld, type Tile } from '../timeline';
 import type { LaneState, VisitorRow } from './db';
 import type { Viewer } from './gate';
 import { MESSAGES, visitorDayLine, type RoomData } from './wish';
+import { ROOM_START } from './world';
 
 /** The wish another visitor's drafts are still rendering for: their words are not shown until the lane shows them. */
 export const MASKED_WISH = 'A visitor’s wish, still being drawn';
@@ -38,8 +39,11 @@ export interface VisitorInfo {
 /** The wishbox as the server draws it: idle, a reading to take or leave, or drafts rendering. */
 export type WishboxState =
   | { kind: 'idle' }
-  | { kind: 'read'; id: string; reading: string; paid_by: string; term: string; verdict: 'accrete' | 'fork' }
-  | { kind: 'rendering'; id: string; reading: string; paid_by: string; term: string; verdict: 'accrete' | 'fork'; lanes: Record<LaneName, LaneState | null> };
+  | ({ kind: 'read' } & ReadingView)
+  | ({ kind: 'rendering'; lanes: Record<LaneName, LaneState | null> } & ReadingView);
+
+/** A reading as the wishbox shows it: the visitor's own words, the witness's reading and fields, and where the wish would go (after which wish, and what it contradicts). */
+export interface ReadingView { id: string; wish: string; reading: string; paid_by: string; term: string; verdict: 'accrete' | 'fork'; after: string; contradicts: string | null }
 
 export interface RoomPage {
   /** The room's world for drawing: every visitor wish replayed and set on its lane (visitorLaneWorld), text another visitor has not published masked, no prompts. */
@@ -126,11 +130,13 @@ export function roomPage(data: RoomData, viewer: Viewer, canonical: World, searc
   const valid = world.nodes.map((n) => n.id);
   const selected = selectedFromSearch(search, valid, DEFAULT_NODE);
   const m = payload.mine;
-  const wishbox: WishboxState = !m
+  // A reading not yet taken would go after the lane's head; a taken one sits after its parent.
+  const view = m && { id: m.id, wish: m.wish.text, reading: m.reading, paid_by: m.fields.paid_by, term: m.fields.term, verdict: m.verdict, after: m.parent ?? rw.visitors.at(-1)?.id ?? ROOM_START, contradicts: m.contradicts };
+  const wishbox: WishboxState = !m || !view
     ? { kind: 'idle' }
     : m.status === 'read'
-      ? { kind: 'read', id: m.id, reading: m.reading, paid_by: m.fields.paid_by, term: m.fields.term, verdict: m.verdict }
-      : { kind: 'rendering', id: m.id, reading: m.reading, paid_by: m.fields.paid_by, term: m.fields.term, verdict: m.verdict, lanes: { wished: m.lanes.wished.status, billed: m.lanes.billed.status } };
+      ? { kind: 'read', ...view }
+      : { kind: 'rendering', ...view, lanes: { wished: m.lanes.wished.status, billed: m.lanes.billed.status } };
   const q = new URLSearchParams(search);
   return {
     world, canonical, ids, infos, tiles, selected, wishbox,

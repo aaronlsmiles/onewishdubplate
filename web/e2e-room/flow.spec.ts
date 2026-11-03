@@ -355,3 +355,38 @@ test('a visitor who reloads while their drafts render finds them still rendering
   await expect.poll(() => tiles(page).count(), { timeout: 45_000 }).toBeGreaterThan(0);
   void tab;
 });
+
+test('the wishbox re-reads the room: a take from another page shows on focus, and a take refused as taken follows the row', async ({ page }) => {
+  await reset();
+  const origin = url('flow', '').replace(/\/$/, '');
+  // One visitor, two pages. The first reads; the second opens on that reading and takes it.
+  await page.goto(url('flow'));
+  await ask(page, 'Let the kettle sing once.');
+  await expect(box(page)).toHaveAttribute('data-state', 'read');
+  const other = await page.context().newPage();
+  await other.goto(url('flow'));
+  await expect(box(other)).toHaveAttribute('data-state', 'read');
+  await other.locator('[data-take-button]').click();
+  await expect(box(other)).toHaveAttribute('data-state', 'rendering');
+  await other.close();
+  // Back on the first page: it no longer offers Take it, it follows the drafts and opens them.
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(box(page)).toHaveAttribute('data-state', 'rendering');
+  await expect(status(page)).toHaveText('This wish was taken on another page. Its two drafts are rendering.');
+  await expect(page.locator('[data-take]')).toHaveClass(/is-set/);
+  await expect(page.locator('[data-take-button]')).toBeHidden();
+  await page.waitForURL(/[?&]w=v\d{3}.*#drafts/, { timeout: 60_000 });
+  await expect(box(page)).toHaveAttribute('data-state', 'idle');
+
+  // The second wish of the day: taken through the api behind the page's back, then Take it on the page answers 409 taken.
+  await ask(page, 'Let the stairs keep count.');
+  await expect(box(page)).toHaveAttribute('data-state', 'read');
+  const id = await page.locator('[data-form="take"] [data-id-field]').inputValue();
+  expect((await page.request.post(url('flow', '/api/take'), { data: { id }, headers: { origin } })).status()).toBe(200);
+  await page.locator('[data-take-button]').click();
+  // No dead end and no reload: the row's real state, and the box follows it to the drafts.
+  await expect(box(page)).toHaveAttribute('data-state', 'rendering');
+  await expect(status(page)).toHaveText('This wish was taken on another page. Its two drafts are rendering.');
+  await page.waitForURL(new RegExp(`[?&]w=${id}.*#drafts`), { timeout: 60_000 });
+  await expect(page.locator('[data-left-line]')).toHaveText('0 of 2 wishes left today');
+});

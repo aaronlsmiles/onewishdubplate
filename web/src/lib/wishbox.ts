@@ -1,4 +1,5 @@
 // The wishbox's small pure parts, kept apart from the island so they can be tested.
+import { vlabel } from './label';
 
 /** No client timeout under three minutes: the witness can think for a long while, and a dropped request would still count the reading. */
 export const READING_TIMEOUT_MS = 300_000;
@@ -67,3 +68,15 @@ export function leftFrom(body: { left?: unknown } | null): number | undefined {
 export function roomSpent(body: { error?: unknown } | null): boolean {
   return body?.error === 'room_day';
 }
+
+/** What the wish would do to the world, read before it is taken: it fits and joins the lane, or it forks and stops a price. Built from the reading's
+ *  verdict, the wish it would follow (`after`) and the one it contradicts; the server's page and the island say it in the same words. */
+export function consequence(verdict: 'accrete' | 'fork', after: string, contradicts: string | null): string {
+  if (verdict === 'accrete') return `It fits the world: it joins the visitors’ lane after ${vlabel(after)}.`;
+  if (!contradicts) return `It can’t be true beside a wish already made, so it starts a new branch from ${vlabel(after)}.`;
+  const c = vlabel(contradicts);
+  return `It can’t be true beside ${c}, so it starts a new branch from ${vlabel(after)}, and ${c}’s price stops there.`;
+}
+
+/** What Take it does, said beside the button that does it. */
+export const TAKE_EFFECT = 'Taking it makes its two short films, in a minute or two, and puts your wish and this reading on the visitors’ lane, as ‘a visitor’.';

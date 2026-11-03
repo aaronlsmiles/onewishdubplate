@@ -6,7 +6,7 @@
 // drafts finished. Polling, typing and the lanes' own progress never speak.
 import { wishes } from '../lib/format';
 import { MESSAGES } from '../lib/room/messages';
-import { afterPoll, errorLine, leftFrom, nextDelay, plainDraft, READING_TIMEOUT_MS, readingStands, roomSpent, STOPPED_LINE, voice } from '../lib/wishbox';
+import { afterPoll, consequence, errorLine, leftFrom, nextDelay, plainDraft, READING_TIMEOUT_MS, readingStands, roomSpent, STOPPED_LINE, voice } from '../lib/wishbox';
 import type { Lanes } from '../lib/wishbox';
 
 type State = 'idle' | 'asking' | 'read' | 'taking' | 'rendering';
@@ -98,6 +98,10 @@ if (root) {
 
   function showReading(b: Json) {
     id = String(b.id);
+    q('[data-reading-wish]').textContent = String(b.wish ?? '');
+    q('[data-reading-consequence]').textContent = b.verdict === 'accrete' || b.verdict === 'fork'
+      ? consequence(b.verdict, String(b.after ?? 'n010'), typeof b.contradicts === 'string' ? b.contradicts : null)
+      : '';
     q('[data-reading-text]').textContent = String(b.reading);
     q('[data-reading-paid]').textContent = String(b.paid_by);
     q('[data-reading-term]').textContent = String(b.term);
@@ -105,6 +109,8 @@ if (root) {
     takeLine.classList.remove('is-set', 'is-taking');
   }
   const focusHeading = (which: 'reading' | 'progress') => q<HTMLElement>(`[data-focus="${which}"]`).focus();
+  /** Back to the form after a refusal: the wish, or the box's heading when the form is shut, so focus never falls to the page. */
+  const focusForm = () => (usable() ? textEl : q<HTMLElement>('#wb-h')).focus();
 
   function lanesText(lanes: Lanes | undefined) {
     for (const lane of ['wished', 'billed'] as const) q(`[data-draft="${lane}"]`).textContent = plainDraft(lanes?.[lane]?.status ?? null);
@@ -135,6 +141,7 @@ if (root) {
     }
     set('idle');
     say(errorLine(r.status, r.body));
+    focusForm();
   });
 
   // ---- taking ----
@@ -159,13 +166,19 @@ if (root) {
     }
     setLeft(leftFrom(r.body));
     if (r.body?.error === 'taken') {
-      location.reload(); // it went through while the answer was lost: let the page show where it stands
+      // It went through elsewhere (another tab, or a take whose answer was lost): show the row as it stands and follow it.
+      await adopt(id);
       return;
     }
     say(errorLine(r.status, r.body));
     // A server that could not be reached, or failed, leaves the reading standing; any other refusal ends it.
-    if (readingStands(r.status)) set('read');
-    else set('idle');
+    if (readingStands(r.status)) {
+      set('read');
+      q<HTMLButtonElement>('[data-take-button]').focus();
+    } else {
+      set('idle');
+      focusForm();
+    }
   });
 
   // ---- leaving ----
@@ -223,8 +236,66 @@ if (root) {
     window.setTimeout(() => location.assign(to), 900);
   }
 
+  // ---- re-reading the room ----
+  /** Where the reading in hand now stands, read again (another tab may have taken or left it): follow it, open it, or let it go. */
+  async function adopt(rowId: string) {
+    const r = await call(`/api/task/${rowId}`, null);
+    if (!r.ok) {
+      say(errorLine(r.status, r.body));
+      set(readingStands(r.status) ? 'read' : 'idle');
+      return;
+    }
+    const st = r.body!.status;
+    if (st === 'read') return set('read');
+    lanesText(r.body!.lanes as Lanes);
+    if (st === 'taken' || st === 'rendering') {
+      takeLine.classList.add('is-set');
+      set('rendering');
+      say('This wish was taken on another page. Its two drafts are rendering.');
+      focusHeading('progress');
+      return follow(0);
+    }
+    if (afterPoll(st) === 'open') return finish(r.body!.lanes as Lanes);
+    set('idle');
+    say(st === 'left' ? 'That reading was left on another page. It still counts as one of today’s wishes.' : STOPPED_LINE);
+  }
+
+  /** The room, read again when the page comes back into view: the wishes left, and the visitor's own unfinished row if another page moved it. */
+  let lastSync = 0;
+  async function resync() {
+    if (busy || document.visibilityState !== 'visible' || Date.now() - lastSync < 2000) return;
+    if (state !== 'idle' && state !== 'read') return;
+    lastSync = Date.now();
+    const r = await call('/api/room', null);
+    if (!r.ok || busy) return;
+    setLeft(leftFrom(r.body));
+    const mine = r.body!.mine as { id: string; status: string; wish: { text: string }; reading: string; fields: { paid_by: string; term: string }; verdict: string; contradicts: string | null; parent: string | null } | null;
+    if (state === 'read') {
+      if (mine?.id === id && mine.status === 'read') return;
+      return adopt(id);
+    }
+    if (state === 'idle' && mine) {
+      showReading({ id: mine.id, wish: mine.wish.text, reading: mine.reading, paid_by: mine.fields.paid_by, term: mine.fields.term, verdict: mine.verdict, after: mine.parent ?? r.body!.head, contradicts: mine.contradicts });
+      if (mine.status !== 'read') return adopt(id);
+      set('read');
+      say('A reading from another page is waiting. Take it or leave it.');
+      return;
+    }
+    set(state); // the count may have reached zero, or come back with a new day
+  }
+  document.addEventListener('visibilitychange', () => void resync());
+  window.addEventListener('focus', () => void resync());
+
   // ---- start ----
   set(state);
   if (state === 'rendering') follow(0);
-  if (location.hash === '#drafts') document.getElementById('drafts')?.focus();
+  if (location.hash === '#drafts') {
+    // The arrival. Where the row tab sits above the player (1100 px and up) the page opens on the tab, the new wish selected and ringed in its lane, with the
+    // player's head (and its line saying so) below it; focus goes to the wish's heading without moving the view. Narrower, the player is the place to land.
+    const drafts = document.getElementById('drafts');
+    if (matchMedia('(min-width: 1100px)').matches) {
+      drafts?.focus({ preventScroll: true });
+      document.querySelector('[data-tab]')?.scrollIntoView({ block: 'start' });
+    } else drafts?.focus();
+  }
 }

@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { afterPoll, errorLine, leftFrom, nextDelay, plainDraft, READING_TIMEOUT_MS, readingStands, roomSpent, voice } from './wishbox';
+import { afterPoll, consequence, errorLine, leftFrom, nextDelay, plainDraft, READING_TIMEOUT_MS, readingStands, roomSpent, voice } from './wishbox';
 
 describe('the wishbox\'s small parts', () => {
+  it('says what a reading would do before it is taken: joins the lane, or forks and stops a price, with ids as the page writes them', () => {
+    expect(consequence('accrete', 'v008', null)).toBe('It fits the world: it joins the visitors’ lane after v8.');
+    expect(consequence('accrete', 'n010', null)).toBe('It fits the world: it joins the visitors’ lane after n010.');
+    expect(consequence('fork', 'v008', 'v004')).toBe('It can’t be true beside v4, so it starts a new branch from v8, and v4’s price stops there.');
+    expect(consequence('fork', 'n010', 'n002')).toBe('It can’t be true beside n002, so it starts a new branch from n010, and n002’s price stops there.');
+    expect(consequence('fork', 'v003', null)).toMatch(/^It can’t be true beside a wish already made/);
+  });
   it('sets no client timeout under three minutes', () => {
     expect(READING_TIMEOUT_MS).toBeGreaterThanOrEqual(180_000);
   });

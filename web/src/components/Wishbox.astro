@@ -2,7 +2,7 @@
 import '../styles/wishbox.css';
 import { wishes } from '../lib/format';
 import { WISH_FIELD_MAX, WISH_TEXT_MAX } from '../lib/room/wish';
-import { plainDraft } from '../lib/wishbox';
+import { consequence, plainDraft, TAKE_EFFECT } from '../lib/wishbox';
 import type { RoomPage } from '../lib/room/page';
 
 /**
@@ -26,30 +26,33 @@ const refreshHref = rendering ? `/room?w=${rendering.id}${room.selected === rend
 ---
 <section class="wishbox" aria-labelledby="wb-h" data-wishbox data-state={state} data-open={room.open ? '1' : '0'} data-left={left} data-per-day={per} data-id={reading?.id ?? ''}>
   <div class="wb-head">
-    <h2 id="wb-h">Make a wish</h2>
+    {/* The heading is the wish's label too, so the compact form is one heading row and one field row. */}
+    <h2 id="wb-h" tabindex="-1"><label for="wb-text">Make a wish</label> <span class="wb-limit" id="wb-text-limit">Up to {WISH_TEXT_MAX} characters</span></h2>
     <p class="wb-left" data-left-line>{room.open ? `${left} of ${per} ${wishes(per)} left today` : 'The room is closed for now.'}</p>
   </div>
   <p class="wb-status" role="status" aria-live="polite" data-status>{room.error?.message ?? ''}</p>
-  {room.justDone && <p class="wb-done" data-done>Your wish is on the lane below, and its two drafts are open in the player.</p>}
 
+  {/* Compact until it is used: the wish and its button on one row; Who pays, For how long and the two notes unfold once the form has focus or words
+      (wishbox.css, no script needed), so the room's first screen shows the tab, not a form. */}
   <form class="wb-form" method="post" action="/room" data-form="reading" hidden={state !== 'idle'}>
     <input type="hidden" name="action" value="reading" />
-    <div class="wb-field">
-      <label for="wb-text">Your wish <span class="wb-limit" id="wb-text-limit">Up to {WISH_TEXT_MAX} characters</span></label>
-      <textarea id="wb-text" name="text" rows="3" maxlength={WISH_TEXT_MAX} required aria-describedby="wb-text-limit" disabled={!usable} autocomplete="off"></textarea>
+    <div class="wb-field wb-wish-field">
+      <textarea id="wb-text" name="text" rows="1" maxlength={WISH_TEXT_MAX} required aria-describedby="wb-text-limit" disabled={!usable} autocomplete="off" placeholder="Let the lamps come on, for one night."></textarea>
     </div>
-    <div class="wb-pair">
-      <div class="wb-field">
-        <label for="wb-paid">Who pays <span class="wb-limit" id="wb-paid-limit">Optional, up to {WISH_FIELD_MAX} characters</span></label>
-        <input id="wb-paid" name="paid_by" type="text" maxlength={WISH_FIELD_MAX} aria-describedby="wb-paid-limit" disabled={!usable} autocomplete="off" />
+    <div class="wb-more">
+      <div class="wb-pair">
+        <div class="wb-field">
+          <label for="wb-paid">Who pays <span class="wb-limit" id="wb-paid-limit">Optional, up to {WISH_FIELD_MAX} characters. Left blank, the nearest thing pays.</span></label>
+          <input id="wb-paid" name="paid_by" type="text" maxlength={WISH_FIELD_MAX} aria-describedby="wb-paid-limit" disabled={!usable} autocomplete="off" placeholder="the nearest thing" />
+        </div>
+        <div class="wb-field">
+          <label for="wb-term">For how long <span class="wb-limit" id="wb-term-limit">Optional, up to {WISH_FIELD_MAX} characters. Left blank, it lasts forever.</span></label>
+          <input id="wb-term" name="term" type="text" maxlength={WISH_FIELD_MAX} aria-describedby="wb-term-limit" disabled={!usable} autocomplete="off" placeholder="forever" />
+        </div>
       </div>
-      <div class="wb-field">
-        <label for="wb-term">For how long <span class="wb-limit" id="wb-term-limit">Optional, up to {WISH_FIELD_MAX} characters</span></label>
-        <input id="wb-term" name="term" type="text" maxlength={WISH_FIELD_MAX} aria-describedby="wb-term-limit" disabled={!usable} autocomplete="off" />
-      </div>
+      <p class="wb-consent" id="wb-consent">Your wish and its reading appear on this page as ‘a visitor’. Your email is never shown or kept.</p>
+      <p class="wb-help" id="wb-help">The witness is an AI model held to four rules: it reads your wish and finds its price. A reading counts as one of today’s wishes whether or not you take it, and closing the page during a reading still counts it.</p>
     </div>
-    <p class="wb-consent" id="wb-consent">Your wish and its reading appear on this page as ‘a visitor’. Your email is never shown or kept.</p>
-    <p class="wb-help" id="wb-help">A reading counts as one of today’s wishes whether or not you take it, and closing the page during a reading still counts it.</p>
     <div class="wb-actions">
       <button type="submit" class="primary" data-submit aria-describedby="wb-consent wb-help" disabled={!usable}>Ask for a reading</button>
       <span class="wb-wait" data-wait hidden>The witness is reading your wish…</span>
@@ -60,17 +63,20 @@ const refreshHref = rendering ? `/room?w=${rendering.id}${room.selected === rend
 
   <div class="wb-read" data-block="reading" hidden={!reading}>
     <h3 id="reading" tabindex="-1" data-focus="reading">The witness’s reading</h3>
+    <p class="wb-wish">Your wish: <q data-reading-wish>{reading?.wish}</q></p>
     <p class="reading-text" data-reading-text>{reading?.reading}</p>
     <dl class="fields">
       <div><dt>Who pays</dt><dd data-reading-paid>{reading?.paid_by}</dd></div>
       <div><dt>For how long</dt><dd data-reading-term>{reading?.term}</dd></div>
     </dl>
+    <p class="wb-consequence" data-reading-consequence>{reading && consequence(reading.verdict, reading.after, reading.contradicts)}</p>
     <span class:list={['wb-take', { 'is-set': Boolean(rendering) }]} data-take aria-hidden="true"></span>
     <div class="wb-actions" data-take-actions hidden={state !== 'read'}>
+      <p class="wb-effect" id="wb-effect">{TAKE_EFFECT}</p>
       <form method="post" action="/room" data-form="take">
         <input type="hidden" name="action" value="take" />
         <input type="hidden" name="id" value={reading?.id ?? ''} data-id-field />
-        <button type="submit" class="primary" data-take-button>Take it</button>
+        <button type="submit" class="primary" data-take-button aria-describedby="wb-effect">Take it</button>
       </form>
       <form method="post" action="/room" data-form="leave">
         <input type="hidden" name="action" value="leave" />
