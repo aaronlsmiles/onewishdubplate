@@ -31,3 +31,8 @@ web/.wrangler
 web/wrangler.stage.jsonc
 web/test-results
 web/playwright-report
+
+# Film score audio: local, mirrored at publish (README and the prompt stay tracked)
+film/score/*.wav
+film/score/*.mp3
+film/score/*.m4a
