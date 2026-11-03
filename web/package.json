@@ -10,11 +10,13 @@
     "dev": "astro dev",
     "dev:worst": "OWD_WORST=1 astro dev",
     "build": "astro build",
-    "preview": "wrangler dev -c dist/client/wrangler.json",
+    "preview": "wrangler dev -c dist/server/wrangler.json",
     "test": "vitest run",
     "check": "astro check",
     "e2e": "playwright test",
     "e2e:worst": "playwright test -c playwright.worst.config.ts",
+    "build:e2e": "OWD_WRANGLER_CONFIG=wrangler.e2e.jsonc PUBLIC_OWD_STAGE=local astro build",
+    "e2e:room": "playwright test -c playwright.room.config.ts",
     "world": "node scripts/build-world.mjs"
   },
   "dependencies": {

@@ -1,5 +1,5 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "src/**/*", "tools/**/*", "test/**/*", "e2e/**/*", "e2e-worst/**/*", "playwright.config.ts", "playwright.worst.config.ts", "vitest.config.ts"],
+  "include": [".astro/types.d.ts", "src/**/*", "tools/**/*", "test/**/*", "e2e/**/*", "e2e-worst/**/*", "e2e-room/**/*", "playwright.config.ts", "playwright.worst.config.ts", "playwright.room.config.ts", "vitest.config.ts"],
   "exclude": ["dist", "dist-worst", "node_modules", "shots"]
 }

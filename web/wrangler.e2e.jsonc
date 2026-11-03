@@ -1,0 +1,27 @@
+// Local e2e only (sub-plan D4a): the built room Worker on this machine, with a local D1 and R2 and test Access vars, beside two fake servers
+// (tools/e2e-fakes.ts) standing in for Anthropic and Runway. No real ids, no routes and no account; it is never deployed (tools/stage.sh generates the
+// stage config and unsets OWD_WRANGLER_CONFIG, and check-stage refuses this name, these vars and the local-only code they switch on).
+// global_fetch_strictly_public is left out on purpose: the Worker must be able to reach the fakes on 127.0.0.1. The secrets are test values in
+// dist/server/.dev.vars (tools/e2e-setup.ts), in no real key's shape.
+{
+  "name": "owd-e2e",
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-10-16",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "binding": "ASSETS", "directory": "./dist/client", "not_found_handling": "404-page", "run_worker_first": ["/room", "/room/*", "/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "owd-room-e2e", "database_id": "00000000-0000-4000-8000-000000000e2e", "migrations_dir": "migrations" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "owd-media-e2e" }],
+  "vars": {
+    "TEAM_DOMAIN": "e2e-test.cloudflareaccess.com",
+    "POLICY_AUD": "e2e0000000000000000000000000000000000000000000000000000000000000",
+    "OWD_CAP_READINGS_VISITOR": "2",
+    "OWD_CAP_READINGS_ALL": "1000",
+    "OWD_CAP_CREDITS_DAY": "100000",
+    "OWD_CAP_CREDITS_MONTH": "100000",
+    "OWD_ROOM_OPEN": "1",
+    "LOCAL_ANTHROPIC_BASE": "http://127.0.0.1:4390",
+    "LOCAL_RUNWAY_BASE": "http://127.0.0.1:4390"
+  }
+}
