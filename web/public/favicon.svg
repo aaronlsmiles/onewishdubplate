@@ -1,5 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <style>.f{stroke:#1c1915}@media (prefers-color-scheme:dark){.f{stroke:#ecebe6}}</style>
-  <rect class="f" x="9" y="10" width="14" height="12" fill="none" stroke-width="2.5"/>
-  <path d="M6 15c1-6 9-9 15-8 6 1 7 7 5 11-2 5-10 7-15 5-4-1-6-4-5-8" fill="none" stroke="#c4922a" stroke-width="2.5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none">
+  <style>
+    .ink { stroke: #1c1915; }
+    .loop { stroke: #9a6a12; }
+    @media (prefers-color-scheme: dark) { .ink { stroke: #ecebe6; } .loop { stroke: #d6a43c; } }
+  </style>
+  <rect class="ink" x="0.75" y="0.75" width="14.5" height="14.5" stroke-width="1.5" />
+  <line class="ink" x1="8" y1="0.75" x2="8" y2="15.25" stroke-width="1.5" />
+  <ellipse class="loop" cx="8" cy="8" rx="5" ry="3.6" stroke-width="1.5" transform="rotate(-18 8 8)" />
 </svg>

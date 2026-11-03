@@ -19,14 +19,17 @@ button, .control {
 button:hover { background: var(--raised); }
 
 /* Top bar: 48px on the ground. */
-.bar { height: var(--bar-h); display: flex; align-items: center; gap: var(--gap); padding: 0 var(--margin); }
+.bar { height: var(--bar-h); }
+/* The bar's content sits on the same 1208 px column as the page. */
+.bar-in { max-width: var(--column); height: 100%; margin: 0 auto; display: flex; align-items: center; gap: var(--gap); padding: 0 var(--margin); }
+@media (min-width: 1280px) { .bar-in { padding-left: 0; padding-right: 0; } }
 .brand { white-space: nowrap; display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; text-decoration: none; }
 .brand svg { width: 16px; height: 16px; flex: none; }
 .bar nav { display: flex; gap: var(--gap); margin-left: var(--gap); }
 .bar nav a { color: var(--muted); text-decoration: none; padding: 4px 0; }
 .bar nav a[aria-current="page"] { color: var(--text); box-shadow: 0 2px 0 var(--text); }
 .bar [data-theme-toggle] { margin-left: auto; white-space: nowrap; }
-@media (max-width: 640px) { .bar { gap: 12px; } .bar nav { margin-left: 0; } .brand { font-size: 14px; } button, .control { padding: 0 8px; } }
+@media (max-width: 640px) { .bar-in { gap: 12px; } .bar nav { margin-left: 0; } .brand { font-size: 14px; } button, .control { padding: 0 8px; } }
 
 /* Centred column. */
 .column { max-width: var(--column); margin: 0 auto; padding: 0 var(--margin) 48px; }
@@ -48,3 +51,5 @@ button:hover { background: var(--raised); }
 .invite:empty { display: none; }
 button.primary { background: var(--text); color: var(--ground); border-color: var(--text); font-weight: 600; white-space: nowrap; }
 button.primary:hover { background: var(--muted); border-color: var(--muted); }
+
+[hidden] { display: none !important; }

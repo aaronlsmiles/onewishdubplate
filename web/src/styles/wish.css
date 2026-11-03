@@ -1,9 +1,27 @@
-/* The wish: the player (two thirds), the bill (one third), the reading and the provenance. */
-.wish { display: grid; grid-template-columns: 2fr 1fr; gap: var(--gap); margin-top: var(--gap); align-items: start; }
-.panel { border: 1px solid var(--border); background: var(--surface); padding: var(--gap); }
+/* The wish: the player, the reading, the bill and the provenance.
+   >= 1100: the tab across the top, then two rows of two: the player with the bill, the reading with the provenance.
+   960-1099: list-detail: the column tab on the left, the whole wish stacked on the right.
+   < 960: everything full width, in the order player, bill, reading, provenance. */
+.stage { margin-top: var(--gap); }
+.panel { min-width: 0; border: 1px solid var(--border); background: var(--surface); padding: var(--gap); }
 .panel h2 { font-size: 16px; font-weight: 600; }
 .wish [hidden] { display: none; }
-@media (max-width: 1099px) { .wish { grid-template-columns: 1fr; } }
+.wish { display: flex; flex-direction: column; gap: var(--gap); }
+.stage > .tab { margin-top: 0; margin-bottom: var(--gap); }
+@media (min-width: 960px) and (max-width: 1099px) {
+  .stage { display: grid; grid-template-columns: minmax(300px, 40%) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+  .stage > .tab { margin-bottom: 0; }
+  .wish .clips { grid-template-columns: 1fr; }
+}
+/* The tab pane stays in view while the wish scrolls. The wish pane is far taller than any window, so it is the tab that sticks;
+   where the window is shorter than the tab, the pane scrolls inside itself. */
+@media (min-width: 960px) and (max-width: 1099px) { .stage > .tab { position: sticky; top: var(--gap); max-height: calc(100vh - 2 * var(--gap)); overflow-y: auto; } }
+@media (min-width: 1100px) {
+  /* Two rows of two that match in height: the player with the bill, the reading with the provenance. A shorter bill keeps its own height. */
+  .wish { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-areas: "player bill" "reading provenance"; align-items: stretch; }
+  .wish .player { grid-area: player; } .wish .bill { grid-area: bill; align-self: start; }
+  .wish .reading { grid-area: reading; } .wish .provenance { grid-area: provenance; }
+}
 
 .player { border: 1px solid var(--border); background: var(--surface); padding: var(--gap); }
 .wish-head h2 { font-size: 24px; font-weight: 600; line-height: 1.25; }
@@ -30,13 +48,6 @@
 .tick-key { width: 8px; height: 8px; border: 2px solid var(--gold-line); transform: rotate(45deg); flex: none; }
 @media (max-width: 640px) { .keys-note { display: none; } .transport { gap: 8px; } }
 
-/* Areas: the player and the reading stack on the left, the bill spans both rows on the right. Below 1100 px: player, bill, reading. */
-.wish { grid-template-areas: "player bill" "reading bill"; grid-template-rows: auto 1fr; }
-.wish > .player { grid-area: player; }
-.wish > .bill { grid-area: bill; }
-.wish > .reading { grid-area: reading; }
-@media (max-width: 1099px) { .wish { grid-template-areas: "player" "bill" "reading"; grid-template-rows: none; } }
-
 .panel h3 { font-size: 14px; font-weight: 600; margin-top: var(--gap); }
 .panel .meta { color: var(--muted); margin-top: 4px; }
 .panel .note { color: var(--muted); font-size: 12px; margin-top: 4px; }
@@ -48,10 +59,14 @@
 .owing { margin-top: var(--gap); padding: 0 0 var(--gap); border-bottom: 1px solid var(--border); }
 .owing h3 { margin-top: 0; }
 .standing { list-style: none; margin: 8px 0 0; padding: 0; }
-.standing li { display: grid; grid-template-columns: 48px 1fr; gap: 0 8px; padding: 8px 0; border-top: 1px solid var(--rule); }
-.standing .n { color: var(--muted); grid-row: span 2; }
-.standing .w { font-weight: 600; }
-.standing .p { color: var(--muted); grid-column: 2; }
+/* One line each: the wish (a control that selects it) then its price, cut with an ellipsis. The full text is in the title and the DOM. */
+.standing li { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--rule); min-height: 32px; }
+.standing .pick { display: flex; gap: 8px; align-items: baseline; flex: 0 1 50%; min-width: 0; min-height: var(--control-h); padding: 0; border: 0; text-align: left; white-space: nowrap; }
+.standing .pick:hover { background: transparent; }
+.standing .pick:hover .w { text-decoration: underline; }
+.standing .n { color: var(--muted); flex: none; }
+.standing .w { font-weight: 600; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.standing .p { color: var(--muted); flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .reading-text { margin-top: 8px; font-size: 16px; line-height: 1.5; max-width: 72ch; }
 .fields { margin: var(--gap) 0 0; }
@@ -62,23 +77,23 @@
 .reading mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--gold-line); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .reasoning { margin-top: 4px; max-width: 72ch; color: var(--muted); }
 
-.provenance { margin-top: var(--gap); }
+.provenance { container-type: inline-size; }
 .provenance table { width: 100%; border-collapse: collapse; margin-top: 8px; }
 .provenance th, .provenance td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-top: 1px solid var(--rule); font-weight: 400; }
 .provenance thead th { color: var(--muted); font-size: 12px; border-top: 0; }
 .provenance tbody th a { font-weight: 600; }
 .provenance code.id { font-size: 12px; overflow-wrap: anywhere; word-break: break-all; }
-@media (max-width: 640px) {
+@container (max-width: 640px) {
   .provenance thead { display: none; }
   .provenance table, .provenance tbody, .provenance tr, .provenance th, .provenance td { display: block; }
   .provenance tr { border-top: 1px solid var(--border); padding: 8px 0; }
-  .provenance th, .provenance td { border: 0; padding: 2px 0; display: grid; grid-template-columns: 112px 1fr; gap: 8px; }
+  .provenance th, .provenance td { border: 0; padding: 1px 0; display: grid; grid-template-columns: 88px 1fr; gap: 8px; }
   .provenance td::before, .provenance th[scope="row"]::before { content: attr(data-label); color: var(--muted); }
 }
 .provenance td[data-label="Seed"] code.id { white-space: nowrap; word-break: normal; overflow-wrap: normal; }
 
 /* Phone and tablet: the tab is a column, so choosing a wish scrolls to it and offers the way back. */
 .back { display: none; color: var(--muted); font-size: 12px; margin-bottom: 8px; width: fit-content; }
-@media (max-width: 1099px) { .back { display: inline-block; padding: 8px 0; } }
+@media (max-width: 959px) { .back { display: inline-block; padding: 8px 0; } }
 .provenance th.num, .provenance td.num { text-align: right; padding-right: 20px; }
-@media (max-width: 640px) { .provenance td.num { padding-right: 0; } }
+@container (max-width: 640px) { .provenance td.num { padding-right: 0; } }

@@ -5,7 +5,7 @@ import { world } from '../lib/world';
 ---
 <section class="panel provenance" aria-label="Provenance" data-provenance>
   <h2>Provenance</h2>
-  <p class="note">Each clip is the current final for its lane, hosted unchanged on the media host.</p>
+  <p class="note">Each clip is the current final for its lane, hosted unchanged on the media host. Credits count every take of the clip.</p>
   {world.nodes.map((n) => (
     <div data-for={n.id} hidden={n.id !== DEFAULT_NODE}>
       {/* The roles are explicit on purpose: below 640 px the rows are stacked with display:block, which some browsers read as the end of the table semantics. */}
@@ -17,7 +17,7 @@ import { world } from '../lib/world';
             <th role="columnheader" scope="col" class="num">Seconds</th>
             <th role="columnheader" scope="col" class="num">Seed</th>
             <th role="columnheader" scope="col">Runway task id</th>
-            <th role="columnheader" scope="col" class="num">Credits, every take</th>
+            <th role="columnheader" scope="col" class="num">Credits</th>
             <th role="columnheader" scope="col">Regenerated</th>
             <th role="columnheader" scope="col">sha256</th>
           </tr>
@@ -29,7 +29,7 @@ import { world } from '../lib/world';
               <td role="cell" class="num" data-label="Seconds">{r.seconds}</td>
               <td role="cell" class="num" data-label="Seed"><code class="id">{r.seed}</code></td>
               <td role="cell" data-label="Runway task id"><code class="id">{r.taskId}</code></td>
-              <td role="cell" class="num" data-label="Credits, every take">{figure(r.credits)}</td>
+              <td role="cell" class="num" data-label="Credits">{figure(r.credits)}</td>
               <td role="cell" data-label="Regenerated">{regenText(r.regen, r.reason)}</td>
               <td role="cell" data-label="sha256"><code class="id">{r.sha256}</code></td>
             </tr>

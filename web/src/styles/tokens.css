@@ -15,7 +15,8 @@
   font-display: swap;
 }
 
-/* The StillDrawn explorer's tokens, unchanged (its docs/DESIGN.md "Tokens"). Achromatic ledger on paper; gold marks one meaning. */
+/* The StillDrawn explorer's tokens (its docs/DESIGN.md "Tokens"), with one departure: dark --control is #857e73, not #6e675d,
+   so non-text marks reach 3:1 on the surface. Achromatic ledger on paper; gold marks one meaning. */
 :root {
   color-scheme: light;
   --ground: #e2e2de; --surface: #ecebe7; --raised: #d3d3ce;
@@ -37,7 +38,7 @@
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --ground: #1c1915; --surface: #23201c; --raised: #2c2924;
-    --border: #37332d; --rule: #2e2a25; --control: #6e675d;
+    --border: #37332d; --rule: #2e2a25; --control: #857e73;
     --text: #ecebe6; --muted: #b3aa9e; --faint: #9c9488; --context: #7d766b;
     --gold: #d6a43c; --gold-line: #d6a43c; --on-gold: #1c1915;
     --neg-bg: #3a1f1b; --neg-ink: #f0a69b;
@@ -47,7 +48,7 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --ground: #1c1915; --surface: #23201c; --raised: #2c2924;
-  --border: #37332d; --rule: #2e2a25; --control: #6e675d;
+  --border: #37332d; --rule: #2e2a25; --control: #857e73;
   --text: #ecebe6; --muted: #b3aa9e; --faint: #9c9488; --context: #7d766b;
   --gold: #d6a43c; --gold-line: #d6a43c; --on-gold: #1c1915;
   --neg-bg: #3a1f1b; --neg-ink: #f0a69b;

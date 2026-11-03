@@ -13,18 +13,20 @@ const chain = history(world, trunkOf(world).id).map((n) => n.id).join(',');
 ---
 <Base>
   <header class="bar">
-    <a class="brand" href="/" aria-label="One Wish Dubplate, home">
-      <svg viewBox="0 0 16 16" aria-hidden="true" fill="none">
-        <rect x="0.75" y="0.75" width="14.5" height="14.5" stroke="currentColor" stroke-width="1.5" />
-        <line x1="8" y1="0.75" x2="8" y2="15.25" stroke="currentColor" stroke-width="1.5" />
-        <ellipse cx="8" cy="8" rx="5" ry="3.6" stroke="var(--gold-line)" stroke-width="1.5" transform="rotate(-18 8 8)" />
-      </svg>
-      <span>One Wish Dubplate</span>
-    </a>
-    <nav aria-label="Primary">
-      <a href="/" aria-current="page">Replay</a>
-    </nav>
-    <button type="button" data-theme-toggle hidden>Theme: system</button>
+    <div class="bar-in">
+      <a class="brand" href="/" aria-label="One Wish Dubplate, home">
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="none">
+          <rect x="0.75" y="0.75" width="14.5" height="14.5" stroke="currentColor" stroke-width="1.5" />
+          <line x1="8" y1="0.75" x2="8" y2="15.25" stroke="currentColor" stroke-width="1.5" />
+          <ellipse cx="8" cy="8" rx="5" ry="3.6" stroke="var(--gold-line)" stroke-width="1.5" transform="rotate(-18 8 8)" />
+        </svg>
+        <span>One Wish Dubplate</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="/" aria-current="page">Replay</a>
+      </nav>
+      <button type="button" data-theme-toggle hidden>Theme: system</button>
+    </div>
   </header>
   <main id="main" class="column">
     <div class="title-row">
@@ -35,13 +37,32 @@ const chain = history(world, trunkOf(world).id).map((n) => n.id).join(',');
       </div>
       <button type="button" class="primary" data-chain data-chain-ids={chain} hidden>Play the chain</button>
     </div>
-    <Tab />
-    <div class="wish">
-      <Player />
-      <Bill />
-      <Reading />
+    <div class="stage">
+      <Tab />
+      <div class="wish">
+        <Player />
+        <Bill />
+        <Reading />
+        <Provenance />
+      </div>
     </div>
-    <Provenance />
   </main>
+  <!-- A link to a wish (?w=n003) is painted on that wish at once, before the page's scripts have loaded: no flash of n010. -->
+  <script is:inline>
+    (function () {
+      try {
+        var w = new URLSearchParams(location.search).get('w');
+        if (!w || !document.querySelector('[data-node="' + w + '"]')) return;
+        document.querySelectorAll('[data-for]').forEach(function (e) { e.hidden = e.dataset.for !== w; });
+        document.querySelectorAll('[data-node]').forEach(function (g) { var on = g.dataset.node === w; g.setAttribute('aria-pressed', String(on)); g.setAttribute('tabindex', on ? '0' : '-1'); });
+        document.querySelectorAll('path.price').forEach(function (p) { p.classList.toggle('is-own', p.dataset.priceOf === w); });
+        var d = JSON.parse(document.getElementById('owd-clips').textContent)[w];
+        if (d) [['wished', d.clips.wished], ['billed', d.clips.billed]].forEach(function (x) {
+          var v = document.querySelector('video[data-clip="' + x[0] + '"]');
+          v.setAttribute('poster', x[1].poster); v.setAttribute('src', x[1].src);
+        });
+      } catch (e) { /* the page's own scripts do the same a moment later */ }
+    })();
+  </script>
   <script>import '../islands/chain';</script>
 </Base>

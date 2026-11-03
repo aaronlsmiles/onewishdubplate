@@ -45,9 +45,11 @@ const lines = [
         <ol class="standing">
           {v.standing.map((s) => (
             <li data-standing={s.node}>
-              <span class="n">{s.node}</span>
-              <span class="w">{s.wish}</span>
-              <span class="p">{s.price}</span>
+              <button type="button" class="pick" data-select={s.node} aria-label={`Show wish ${s.node}: ${s.wish}`}>
+                <span class="n">{s.node}</span>
+                <span class="w">{s.wish}</span>
+              </button>
+              <span class="p" title={s.price}>{s.price}</span>
             </li>
           ))}
         </ol>

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CREDITS_LABEL, billView, figure, isForkFirst, markTaken, provenanceRows, regenText } from '../src/lib/bill';
 import { ledgerAt } from '../src/lib/facts';
 import { world } from '../src/lib/world';
+import { fixtureWorld } from './fixture';
 
 describe('billView', () => {
   it('is ledgerAt for every node, and its standing list is as long as the standing count', () => {
@@ -16,6 +17,15 @@ describe('billView', () => {
     const owing = world.nodes.filter((n) => billView(world, n).owing !== null).map((n) => n.id);
     expect(owing).toEqual(['n006', 'n008', 'n009']);
     expect(world.nodes.filter((n) => isForkFirst(world, n)).map((n) => n.id)).toEqual(owing);
+  });
+
+  it('opens owing on a fork\u2019s first wish only, in a fixture too: f1 yes, f2 no', () => {
+    const w = fixtureWorld();
+    const at = (id: string) => w.nodes.find((n) => n.id === id)!;
+    expect(billView(w, at('f1')).owing).not.toBeNull();
+    expect(billView(w, at('f2')).owing).toBeNull();
+    expect(billView(w, at('g1')).owing).not.toBeNull();
+    expect(billView(w, at('a4')).owing).toBeNull();
   });
 
   it('computes the opens-owing row live, so its credits are not the fork’s stored zero', () => {
