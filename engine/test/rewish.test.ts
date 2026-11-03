@@ -372,7 +372,7 @@ describe("engine rewish: a run (one chain: --from asks one node, then stops at t
     const t = await setup(clientFor(["n003"]), probedWorld(["n001", "n002", "n003"]));
     expect(await main(["rewish", "--from", "n003", "--witness", "readback", "--yes"], t.deps)).toBe(0);
     // The fork was asked on the trunk (its parent's branch), so it saw n001 standing.
-    expect(userText(t.client.calls[0] as ArbiterParams)).toContain("- n001 | grant: Rain falls across the yard.");
+    expect(userText(t.client.calls[0] as ArbiterParams)).toContain("- n001 | grant: \"Rain falls across the yard.\"");
     expect(t.out.at(-1)).toContain("clips now predate their answers: n003");
   });
 
@@ -398,7 +398,7 @@ describe("engine rewish: a run (one chain: --from asks one node, then stops at t
     expect(JSON.stringify(nodeOf(w, "n001"))).toBe(JSON.stringify(nodeOf(t.old, "n001")));
     expect(nodeOf(w, "n002").arbiter.reasoning.startsWith("rewished: ")).toBe(true);
     // n002 was asked against the world n001 left: n001 stands.
-    expect(userText(t.client.calls[0] as ArbiterParams)).toContain("- n001 | grant: Rain falls across the yard.");
+    expect(userText(t.client.calls[0] as ArbiterParams)).toContain("- n001 | grant: \"Rain falls across the yard.\"");
   });
 
   it("--dry runs against the injected client and leaves world.json byte-identical", async () => {

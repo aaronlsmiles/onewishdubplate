@@ -147,7 +147,9 @@ function fold(s: string): string {
 
 export function buildUserTurn(req: ArbiterRequest): string {
   const grants = req.standing.length
-    ? req.standing.map((g) => `- ${g.id} | grant: ${g.grant} | price: ${g.price} | term: ${g.term}`).join("\n")
+    // Each grant's words are quoted as the wish's are: they came from earlier wishes (a visitor's, in the room), so a
+    // line break or a forged "Ledger:" inside one stays inside its quotes.
+    ? req.standing.map((g) => `- ${g.id} | grant: ${JSON.stringify(g.grant)} | price: ${JSON.stringify(g.price)} | term: ${JSON.stringify(g.term)}`).join("\n")
     : "(none)";
   const t = req.totals;
   return [
@@ -258,7 +260,7 @@ export function validate(out: ArbiterOut, req: ArbiterRequest, banned: readonly 
   if (forever !== (out.debt.kind === "standing")) {
     v.push({
       field: "debt.kind",
-      message: `fields.term is "${out.fields.term}" but debt.kind is "${out.debt.kind}"; a named term is "once", and only a "forever" term is "standing"`,
+      message: `fields.term is ${JSON.stringify(out.fields.term)} but debt.kind is "${out.debt.kind}"; a named term is "once", and only a "forever" term is "standing"`,
     });
   }
   // Sub-plan B2: the billed probe is 3 s, so a price timed at 1 or 2 s leaves it at least a second to
