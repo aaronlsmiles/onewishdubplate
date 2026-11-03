@@ -6,6 +6,8 @@ import { wishViews } from '../lib/wishes';
 import { world } from '../lib/world';
 
 const views = wishViews(world);
+/** Over this many characters a wish (the form takes up to 500) is set at 16, not 24, so the clips stay near the first screen. */
+const LONG_HEADING = 120;
 const first = views.find((v) => v.id === DEFAULT_NODE)!;
 const data = Object.fromEntries(views.map((v) => [v.id, { priceAt: v.priceAt, clips: v.clips }]));
 ---
@@ -14,7 +16,7 @@ const data = Object.fromEntries(views.map((v) => [v.id, { priceAt: v.priceAt, cl
   <div class="wish-head" aria-live="polite">
     {views.map((v) => (
       <div data-for={v.id} hidden={v.id !== DEFAULT_NODE}>
-        <h2>{v.words}</h2>
+        <h2 class:list={{ 'is-long': v.words.length > LONG_HEADING }}>{v.words}</h2>
         <p class="meta">{v.verdict}</p>
       </div>
     ))}

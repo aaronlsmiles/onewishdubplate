@@ -32,6 +32,7 @@
 
 .player { border: 1px solid var(--border); background: var(--surface); padding: var(--gap); }
 .wish-head h2 { font-size: 24px; font-weight: 600; line-height: 1.25; }
+.wish-head h2.is-long { font-size: 16px; line-height: 1.45; max-width: 72ch; }
 .wish-head .meta { color: var(--muted); margin-top: 4px; }
 .clips { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); margin-top: var(--gap); }
 .clips figure { margin: 0; }
