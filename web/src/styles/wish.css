@@ -95,6 +95,8 @@
 .fields > div:last-child { border-bottom: 1px solid var(--rule); }
 .fields dt { color: var(--muted); }
 .fields dd { margin: 0; }
+/* A visitor's words can hold one long unbroken word (a German compound, a URL): it breaks only when it must, so no card pushes the page sideways at 390. */
+.wish-head h2, .reading-text, .fields dd, .reasoning, .reading mark { overflow-wrap: anywhere; }
 .reading mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--text); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .reasoning { margin-top: 4px; max-width: 34em; color: var(--muted); }
 

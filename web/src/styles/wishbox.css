@@ -57,6 +57,7 @@ button.primary:disabled { background: var(--raised); color: var(--muted); }
 .wb-read h3, .wb-progress h3 { font-size: 14px; font-weight: 600; }
 .wb-read h3:focus, .wb-progress h3:focus { outline-offset: 4px; }
 .wb-read .reading-text { margin-top: 4px; }
+.wb-wish, .wb-consequence, .wb-effect { overflow-wrap: anywhere; }
 .wb-wish { margin-top: 4px; color: var(--muted); max-width: 34em; }
 .wb-wish q { color: var(--text); font-weight: 600; quotes: '“' '”'; }
 /* What the wish would do, read before it is taken. */
