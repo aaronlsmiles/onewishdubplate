@@ -16,11 +16,13 @@ export const MESSAGES = {
   taken: 'This reading has already been taken.',
   left: 'This reading was left, so it can no longer be taken.',
   gone: 'This reading can no longer be taken.',
+  gone_refunded: "This reading can no longer be taken. It doesn't count against your day.",
+  take_broke: "Something went wrong before the drafts could start. This reading doesn't count against your day.",
   stale: "Another visitor's wish landed first, so this reading no longer fits the world. It doesn't count against your day.",
   budget_day: "The room has spent today's budget. Come back tomorrow.",
   budget_month: "The room has spent this month's budget. Come back next month.",
-  budget_day_refunded: "The room spent today's budget before this reading could be taken. It doesn't count against your day.",
-  budget_month_refunded: "The room spent this month's budget before this reading could be taken. It doesn't count against your day.",
+  budget_day_refunded: "The room spent today's budget before this reading could be taken. It doesn't count against your day. Come back tomorrow.",
+  budget_month_refunded: "The room spent this month's budget before this reading could be taken. It doesn't count against your day. Come back next month.",
 } as const;
 export type ErrorCode = keyof typeof MESSAGES | 'visitor_day';
 

@@ -374,6 +374,11 @@ export type MoveResult = { moved: true; row: VisitorRow } | { moved: false; reas
 export interface MoveOpts {
   /** Only this visitor's row moves. */
   emailHash?: string;
+  /** Only from these statuses (each one MOVES_INTO allows): a caller that knows which status it saw names it, so a
+   *  move meant for a `read` row can never catch the same row after another request took it. Default: any allowed. */
+  from?: readonly Status[];
+  /** Only a row whose credits are (true) or are not (false) recorded: what tells a paid take from an unpaid one. */
+  paid?: boolean;
 }
 
 /** Moves a row to `to` if it is in a status that may move there, applying the patch in the same statement. Taking a row
@@ -383,19 +388,23 @@ export interface MoveOpts {
 export async function moveStatus(db: D1Like, id: string, to: Status, patch: Patch = {}, opts: MoveOpts = {}): Promise<MoveResult> {
   need((STATUSES as readonly string[]).includes(to), 'status');
   const { sql, args } = setClause(patch, 3);
-  const from = MOVES_INTO[to].map((s) => `'${s}'`).join(', ') || "''";
+  const allowed = opts.from ?? MOVES_INTO[to];
+  need(allowed.every((s) => MOVES_INTO[to].includes(s)), 'move');
+  const from = allowed.map((s) => `'${s}'`).join(', ') || "''";
   const params: (string | number | null)[] = [id, to, ...args];
   let where = `id = ?1 AND status IN (${from})`;
   if (opts.emailHash !== undefined) {
     params.push(opts.emailHash);
     where += ` AND email_hash = ?${params.length}`;
   }
+  if (opts.paid !== undefined) where += ` AND credits_day IS ${opts.paid ? 'NOT ' : ''}NULL`;
   if (to === 'taken') where += ` AND lane_head_seq = (SELECT COALESCE(MAX(seq), 0) FROM visitor_nodes WHERE status IN ${LANE_IN})`;
   const moved = await db.prepare(`UPDATE visitor_nodes SET status = ?2${sql ? ', ' + sql : ''} WHERE ${where} RETURNING *`).bind(...params).first<VisitorRow>();
   if (moved) return { moved: true, row: moved };
   const now = await getRow(db, id);
   if (!now) return { moved: false, reason: 'missing' };
   if (opts.emailHash !== undefined && now.email_hash !== opts.emailHash) return { moved: false, reason: 'owner' };
-  if (!MOVES_INTO[to].includes(now.status)) return { moved: false, reason: 'status' };
+  if (!allowed.includes(now.status)) return { moved: false, reason: 'status' };
+  if (opts.paid !== undefined && (now.credits_day !== null) !== opts.paid) return { moved: false, reason: 'status' };
   return { moved: false, reason: 'stale' };
 }

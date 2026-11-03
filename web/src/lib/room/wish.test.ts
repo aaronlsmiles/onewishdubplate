@@ -362,6 +362,100 @@ describe('POST /api/take', () => {
     expect((await room(h)).body.ledger).toEqual(engineLedger(canonical, 'trunk'));
   });
 
+  it('a second take of one row at the budget edge neither fails the first nor gives its reading back (cap 60)', async () => {
+    const h = harness({ OWD_CAP_CREDITS_DAY: '60' });
+    await reading(h, wish('Let snow fall.'));
+    // Take 2 reads the row while it is still `read`; take 1 then runs to the end, so take 2's look at the budget comes
+    // after take 1's reservation.
+    const late = { ...h.d, env: { ...h.env, DB: tapped(h.db, { after: once((sql: string[]) => OWN_ROW_READ.test(sql[0]!), async () => {
+      expect((await take(h, 'v001')).status).toBe(200);
+    }) }) } };
+    expect(await take(h, 'v001', A, late)).toEqual({ status: 409, body: refusal('taken') });
+    expect(await getRow(h.db, 'v001')).toMatchObject({ status: 'rendering', reading_refunded_ms: null });
+    expect(await spent(h)).toMatchObject({ visitorReadings: 1, creditsDay: 60 });
+    expect(h.runway.creates).toHaveLength(2);
+  });
+
+  it('a double submit with budget to spare gives one take and one honest refusal', async () => {
+    const h = harness();
+    await reading(h, wish('Let snow fall.'));
+    const late = { ...h.d, env: { ...h.env, DB: tapped(h.db, { after: once((sql: string[]) => OWN_ROW_READ.test(sql[0]!), async () => {
+      expect((await take(h, 'v001')).status).toBe(200);
+    }) }) } };
+    expect(await take(h, 'v001', A, late)).toEqual({ status: 409, body: refusal('taken') });
+    expect(await getRow(h.db, 'v001')).toMatchObject({ status: 'rendering', reading_refunded_ms: null });
+    expect(await spent(h)).toMatchObject({ visitorReadings: 1, creditsDay: 60 });
+    expect(h.runway.creates).toHaveLength(2);
+  });
+
+  it('a stale take whose row another request moved first gives nothing back', async () => {
+    const h = harness();
+    await reading(h, wish('Let snow fall.'));
+    await reading(h, wish('Let rain fall.'), B);
+    expect((await take(h, 'v001')).status).toBe(200);
+    // B leaves v002 in another tab right after this take finds it stale (moveStatus reads the row to say why), so the
+    // move to `left` that follows finds nothing to move.
+    const db = tapped(h.db, { after: once((sql: string[]) => sql[0] === 'SELECT * FROM visitor_nodes WHERE id = ?1', async () => {
+      await leave(h, 'v002', B);
+    }) });
+    const r = await take(h, 'v002', B, { ...h.d, env: { ...h.env, DB: db } });
+    expect(r).toEqual({ status: 409, body: refusal('left') });
+    expect((await spent(h, B.emailHash)).visitorReadings).toBe(1);
+  });
+
+  it('a write that throws after the take ends the row, unpaid: failed, the reading given back, nothing created', async () => {
+    const h = harness();
+    await reading(h, wish('Let snow fall.'));
+    let taken = false;
+    const db = tapped(h.db, {
+      // The first write after the take is the credits' batch; D1 fails it.
+      before: (sql) => {
+        if (taken && sql.length > 1 && sql[0]!.startsWith('INSERT INTO quota_month')) {
+          taken = false;
+          throw new Error('D1_ERROR');
+        }
+      },
+      after: (sql) => {
+        if (/^UPDATE visitor_nodes SET status = \?2/.test(sql[0]!) && sql[0]!.includes('witnessed_at')) taken = true;
+      },
+    });
+    expect(await take(h, 'v001', A, { ...h.d, env: { ...h.env, DB: db } })).toEqual({ status: 503, body: { ...refusal('take_broke'), left: 2 } });
+    expect(await getRow(h.db, 'v001')).toMatchObject({ status: 'failed', credits_day: null });
+    expect((await getRow(h.db, 'v001'))?.reading_refunded_ms).toBe(NOW);
+    expect(await spent(h)).toMatchObject({ visitorReadings: 0, creditsDay: 0 });
+    expect(h.runway.creates).toHaveLength(0);
+    expect((await room(h)).body.ledger).toEqual(engineLedger(canonical, 'trunk'));
+  });
+
+  it('a write that throws after the credits leaves the paid wish in the world, rendering what got a task', async () => {
+    const h = harness();
+    await reading(h, wish('Let snow fall.'));
+    const db = tapped(h.db, {
+      before: (sql) => {
+        // The wished lane's task id never gets written.
+        if (/^UPDATE visitor_nodes SET wished_task_id/.test(sql[0]!)) throw new Error('D1_ERROR');
+      },
+    });
+    const t = await take(h, 'v001', A, { ...h.d, env: { ...h.env, DB: db } });
+    expect(t).toEqual({ status: 200, body: { ok: true, id: 'v001', status: 'rendering', lanes: { wished: { status: 'failed' }, billed: { status: 'pending' } } } });
+    expect(await spent(h)).toMatchObject({ visitorReadings: 1, creditsDay: 60 });
+    expect(h.runway.creates).toHaveLength(2);
+  });
+
+  it('answers a take whose row the sweeper ended under it with a line that says the reading was given back', async () => {
+    const h = harness();
+    await reading(h, wish('Let snow fall.'));
+    // The take's request stalls past the sweep's 5 minutes between the move and the credits; the sweeper ends the
+    // unpaid row and gives its reading back, once.
+    const db = tapped(h.db, { after: once((sql: string[]) => /^UPDATE visitor_nodes SET status = \?2/.test(sql[0]!) && sql[0]!.includes('witnessed_at'), async () => {
+      expect((await roomPass({ ...h.d, now: () => NOW + SWEEP_AFTER_MS })).swept).toEqual(['v001']);
+    }) });
+    expect(await take(h, 'v001', A, { ...h.d, env: { ...h.env, DB: db } })).toEqual({ status: 409, body: { ...refusal('gone_refunded'), left: 2 } });
+    expect(await getRow(h.db, 'v001')).toMatchObject({ status: 'failed', credits_day: null });
+    expect(await spent(h)).toMatchObject({ visitorReadings: 0, creditsDay: 0 });
+    expect(h.runway.creates).toHaveLength(0);
+  });
+
   it("gives back a lane's credits when its create made no task, and keeps them when it may have", async () => {
     const h = harness();
     h.runway.onCreate = (body) => (body.duration === 2 ? new RunwayCallError(400) : { id: 'task-billed-ok' });
@@ -602,15 +696,57 @@ describe('the room pass', () => {
     expect((await room(h)).body.ledger).toMatchObject({ wishes: engineLedger(canonical, 'trunk').wishes + 1 });
   });
 
-  it('sweeps a take that got one task on to rendering, so its draft still finishes', async () => {
+  it('sweeps a paid take that got one task on to rendering, so its draft still finishes', async () => {
     const h = harness();
     const { id } = await insertReading(h.db, { emailHash: A.emailHash, now: NOW, readingDay: DAY, laneHeadSeq: 0, wishJson: JSON.stringify({ text: 'Let snow fall.', paid_by: null, term: null }), arbiterJson: JSON.stringify(outFor('Let snow fall.')) });
     await moveStatus(h.db, id, 'taken', { witnessed_at: new Date(NOW).toISOString() });
-    h.runway.tasks.set('task-billed-9-x', { status: 'SUCCEEDED', output: 'https://runway.example/out/b.mp4' });
+    await reserveCredits(h.db, { ...DEFAULT_CAPS }, DAY, MONTH, 60, { id, wished: 24, billed: 36 });
+    h.runway.tasks.set('task-billed-9-x', { status: 'PENDING' });
     await updateRow(h.db, id, { billed_task_id: 'task-billed-9-x' });
     h.clock.now = NOW + SWEEP_AFTER_MS;
+    expect((await roomPass(h.d)).swept).toEqual([id]);
+    expect(await getRow(h.db, id)).toMatchObject({ status: 'rendering', wished_status: 'failed', billed_status: 'pending' });
+    h.runway.tasks.set('task-billed-9-x', { status: 'SUCCEEDED', output: 'https://runway.example/out/b.mp4' });
+    h.clock.now += 3000;
     await roomPass(h.d);
     expect(await getRow(h.db, id)).toMatchObject({ status: 'done', wished_status: 'failed', billed_status: 'succeeded' });
+  });
+
+  it('never lets an unpaid take into the world: one stuck in taken with no credits fails and gives its reading back', async () => {
+    const h = harness();
+    await reading(h, wish('Let snow fall.'));
+    // A take that died between the move and the credits.
+    await moveStatus(h.db, 'v001', 'taken', { witnessed_at: new Date(NOW).toISOString() });
+    expect((await spent(h)).visitorReadings).toBe(1);
+    h.clock.now = NOW + SWEEP_AFTER_MS;
+    expect((await roomPass(h.d)).swept).toEqual(['v001']);
+    expect(await getRow(h.db, 'v001')).toMatchObject({ status: 'failed', credits_day: null, reading_refunded_ms: NOW + SWEEP_AFTER_MS });
+    expect(await spent(h)).toMatchObject({ visitorReadings: 0, creditsDay: 0 });
+    expect((await room(h)).body.ledger).toEqual(engineLedger(canonical, 'trunk'));
+    // A late take request for it finds it gone, its reading given back once.
+    expect(await take(h, 'v001')).toEqual({ status: 409, body: refusal('gone') });
+    expect((await spent(h)).visitorReadings).toBe(0);
+  });
+
+  it('keeps sweeping when one stuck row throws', async () => {
+    const h = harness();
+    for (const v of [A, B]) {
+      const r = await reading(h, wish('Let snow fall.'), v);
+      await moveStatus(h.db, String(r.body.id), 'taken', { witnessed_at: new Date(NOW).toISOString() });
+    }
+    h.clock.now = NOW + SWEEP_AFTER_MS;
+    let thrown = false;
+    const db = tapped(h.db, {
+      before: (sql) => {
+        if (thrown || !/^UPDATE visitor_nodes SET status = \?2/.test(sql[0]!)) return;
+        thrown = true;
+        throw new Error('D1_ERROR');
+      },
+    });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect((await roomPass({ ...h.d, env: { ...h.env, DB: db } })).swept).toEqual(['v002']);
+    expect(warn).toHaveBeenCalledWith('room', 'sweep v001', 'Error');
+    warn.mockRestore();
   });
 });
 
@@ -698,3 +834,40 @@ function afterTake(db: D1Like, hook: () => void): D1Like {
   };
   return { prepare: (sql) => wrap(db.prepare(sql), sql), batch: (st) => db.batch(st.map((x) => inner.get(x) ?? x)) };
 }
+
+/** A database that runs `db`'s statements, calling `before` with each one's SQL as it is about to run (a throw there
+ *  stands for D1 failing, and nothing runs) and `after` once it has answered (an await there lets another request run
+ *  in between). A batch is one call with all of its statements' SQL. */
+function tapped(db: D1Like, tap: { before?: (sql: string[]) => void; after?: (sql: string[]) => void | Promise<void> }): D1Like {
+  const inner = new WeakMap<D1Stmt, { s: D1Stmt; sql: string }>();
+  const around = async <R,>(sql: string[], run: () => Promise<R>): Promise<R> => {
+    tap.before?.(sql);
+    const r = await run();
+    await tap.after?.(sql);
+    return r;
+  };
+  const wrap = (s: D1Stmt, sql: string): D1Stmt => {
+    const w: D1Stmt = {
+      bind: (...v) => wrap(s.bind(...v), sql),
+      all: <T,>() => around([sql], () => s.all<T>()),
+      run: () => around([sql], () => s.run()),
+      first: <T,>() => around([sql], () => s.first<T>()),
+    };
+    inner.set(w, { s, sql });
+    return w;
+  };
+  return {
+    prepare: (sql) => wrap(db.prepare(sql), sql),
+    batch: (st) => around(st.map((x) => inner.get(x)?.sql ?? ''), () => db.batch(st.map((x) => inner.get(x)?.s ?? x))),
+  };
+}
+/** Fires `fn` once, the first time `test` passes. */
+const once = <A extends unknown[]>(test: (...a: A) => boolean, fn: () => void | Promise<void>) => {
+  let done = false;
+  return async (...a: A) => {
+    if (done || !test(...a)) return;
+    done = true;
+    await fn();
+  };
+};
+const OWN_ROW_READ = /^SELECT \* FROM visitor_nodes WHERE id = \?1 AND email_hash = \?2/;

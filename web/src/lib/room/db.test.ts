@@ -563,6 +563,23 @@ describe('moving a row between statuses', () => {
     expect((await moveStatus(db, id, 'taken', {}, { emailHash: A })).moved).toBe(true);
     expect(await moveStatus(db, 'v999', 'taken')).toEqual({ moved: false, reason: 'missing' });
   });
+  it('moves only from the statuses the caller names, and never from one MOVES_INTO does not allow', async () => {
+    const db = fakeD1();
+    const id = await takenRow(db);
+    // A refusal meant for a `read` row cannot catch it once taken.
+    expect(await moveStatus(db, id, 'failed', {}, { from: ['read'] })).toEqual({ moved: false, reason: 'status' });
+    expect((await getRow(db, id))?.status).toBe('taken');
+    expect((await moveStatus(db, id, 'failed', {}, { from: ['taken'] })).moved).toBe(true);
+    await expect(moveStatus(db, id, 'taken', {}, { from: ['failed'] })).rejects.toThrow(RangeError);
+  });
+  it('moves a paid or an unpaid row only, when asked', async () => {
+    const db = fakeD1();
+    const id = await takenRow(db);
+    expect(await moveStatus(db, id, 'rendering', {}, { paid: true })).toEqual({ moved: false, reason: 'status' });
+    expect((await reserveCredits(db, CAPS, DAY, MONTH, 60, { id, wished: 24, billed: 36 })).ok).toBe(true);
+    expect(await moveStatus(db, id, 'failed', {}, { from: ['taken'], paid: false })).toEqual({ moved: false, reason: 'status' });
+    expect((await moveStatus(db, id, 'rendering', {}, { paid: true })).moved).toBe(true);
+  });
   it('applies the patch in the same statement, and only when the move happens', async () => {
     const db = fakeD1();
     const { id } = await insertReading(db, reading(1));

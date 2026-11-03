@@ -270,6 +270,14 @@ function lanesView(row: VisitorRow): Record<Lane, { status: LaneState | null; ur
 const notTakeable = (row: VisitorRow): Response =>
   row.status === 'left' ? fail(409, 'left') : row.status === 'failed' ? fail(409, 'gone') : fail(409, 'taken');
 
+/** The answer for a row some other request moved first: what it is now, read again. */
+async function standing(db: D1Like, id: string, viewer: Viewer): Promise<Response> {
+  const now = await getRowFor(db, id, viewer.emailHash);
+  return now ? notTakeable(now) : fail(404, 'not_found');
+}
+
+const takenView = (row: VisitorRow): Response => json(200, { ok: true, id: row.id, status: row.status, lanes: lanesView(row) });
+
 export async function postTake(request: Request, viewer: Viewer | undefined, d: WishDeps): Promise<Response> {
   if (!viewer) return fail(401, 'unauthorised');
   const room = openRoom(d);
@@ -290,70 +298,100 @@ export async function postTake(request: Request, viewer: Viewer | undefined, d: 
   const now = d.now();
   const day = utcDay(now);
   const month = utcMonth(now);
-  // The reading checked the budget, so a take that finds it gone lost a race with other takes: the row ends failed and
-  // the reading is given back.
-  const refuseForBudget = async (which: 'budget_day' | 'budget_month') => {
-    await moveStatus(db, row.id, 'failed', {}, owner);
-    await refundReadingRow(db, row.id, now);
-    return fail(429, `${which}_refunded` as const, { left: await leftToday(db, caps, viewer.emailHash, now) });
-  };
+  const left = () => leftToday(db, caps, viewer.emailHash, now);
 
-  // A read-only look at the budget first, so a take that can't be paid for never enters the world even briefly.
+  // A read-only look at the budget first, so a take that can't be paid for never enters the world even briefly. Only
+  // a row still in `read` is ended: a second submit of the same row, arriving after the first took it, finds it taken
+  // and must neither fail it nor give its reading back.
   const early = overBudget(caps, await usage(db, '', day, month));
-  if (early) return refuseForBudget(early);
-  const taken = await moveStatus(db, row.id, 'taken', { witnessed_at: new Date(now).toISOString() }, owner);
+  if (early) {
+    if (!(await moveStatus(db, row.id, 'failed', {}, { ...owner, from: ['read'] })).moved) return standing(db, row.id, viewer);
+    await refundReadingRow(db, row.id, now);
+    return fail(429, `${early}_refunded` as const, { left: await left() });
+  }
+  const taken = await moveStatus(db, row.id, 'taken', { witnessed_at: new Date(now).toISOString() }, { ...owner, from: ['read'] });
   if (!taken.moved) {
     if (taken.reason === 'stale') {
-      await moveStatus(db, row.id, 'left', {}, owner);
+      if (!(await moveStatus(db, row.id, 'left', {}, { ...owner, from: ['read'] })).moved) return standing(db, row.id, viewer);
       await refundReadingRow(db, row.id, now);
-      return fail(409, 'stale', { left: await leftToday(db, caps, viewer.emailHash, now) });
+      return fail(409, 'stale', { left: await left() });
     }
-    if (taken.reason === 'status') {
-      const again = await getRowFor(db, row.id, viewer.emailHash);
-      return again ? notTakeable(again) : fail(404, 'not_found');
-    }
+    if (taken.reason === 'status') return standing(db, row.id, viewer);
     return fail(404, 'not_found');
   }
-  const paid = await reserveCredits(db, caps, day, month, TAKE_CREDITS, { id: row.id, ...LANE_CREDITS });
-  if (!paid.ok) {
-    // The budget went between the look and the take: the wish leaves the world again.
-    if (paid.reason === 'row') {
-      await moveStatus(db, row.id, 'failed', {}, owner);
-      return fail(409, 'gone');
+  // From here the row is in the world. A failure anywhere below must not leave it `taken` for the sweeper alone.
+  try {
+    return await payAndRender(db, room, row.id, out, frame.dataUri, { day, month, now }, viewer, left);
+  } catch (err) {
+    warn('take', err);
+    try {
+      const stuck = await getRow(db, row.id);
+      if (stuck?.status === 'taken') await unstick(db, stuck, now);
+      const after = await settle(db, row.id);
+      if (after?.status === 'rendering' || after?.status === 'done') return takenView(after);
+      if (after?.status === 'failed' && after.reading_refunded_ms !== null) return fail(503, 'take_broke', { left: await left() });
+    } catch (again) {
+      warn('take recovery', again);
     }
-    return refuseForBudget(paid.reason === 'month' ? 'budget_month' : 'budget_day');
+    throw err;
+  }
+}
+
+/** The take's paid half: the credits, then the two creates, then `rendering`. Every move here starts from `taken`. */
+async function payAndRender(
+  db: D1Like, room: Open, id: string, out: ArbiterOut, dataUri: string, at: { day: string; month: string; now: number }, viewer: Viewer,
+  left: () => Promise<number>,
+): Promise<Response> {
+  const fromTaken = { emailHash: viewer.emailHash, from: ['taken'] as const };
+  const paid = await reserveCredits(db, room.caps, at.day, at.month, TAKE_CREDITS, { id, ...LANE_CREDITS });
+  if (!paid.ok) {
+    // The budget went between the look and the take, or the row stopped being an unpaid `taken` row (the sweeper got
+    // there): the wish leaves the world again, and the reading is given back, once, by whichever got there.
+    const moved = (await moveStatus(db, id, 'failed', {}, fromTaken)).moved;
+    if (moved) await refundReadingRow(db, id, at.now);
+    if (paid.reason === 'row') {
+      const now = await getRowFor(db, id, viewer.emailHash);
+      if (now?.status === 'failed' && now.reading_refunded_ms !== null) return fail(409, 'gone_refunded', { left: await left() });
+      return now ? notTakeable(now) : fail(404, 'not_found');
+    }
+    if (!moved) return standing(db, id, viewer);
+    return fail(429, paid.reason === 'month' ? 'budget_month_refunded' : 'budget_day_refunded', { left: await left() });
   }
 
-  // Two creates, side by side, never retried. A create that made no task gives that lane's credits back.
-  const seed = seedFor(row.id, 0);
+  // Two creates, side by side, never retried. A create that made no task gives that lane's credits back. Both are
+  // settled before anything else runs, so a failure in one never leaves the other writing after the recovery.
+  const seed = seedFor(id, 0);
   const prompts: Record<Lane, string> = { wished: out.grant.prompt, billed: out.price.prompt };
-  await Promise.all(
+  const results = await Promise.allSettled(
     LANES.map(async (lane) => {
       const cols = laneCols(lane);
       const failLane = async (refund: boolean) => {
-        if (refund) await refundCredits(db, row.id, lane, now);
-        await updateRow(db, row.id, { [cols.status]: 'failed' } as Patch);
+        if (refund) await refundCredits(db, id, lane, at.now);
+        await updateRow(db, id, { [cols.status]: 'failed' } as Patch);
       };
       let reqBody;
       try {
-        reqBody = imageToVideoBody({ model: RENDER_MODEL, promptImage: frame.dataUri, promptText: prompts[lane], duration: secondsFor('probe', lane), seed });
+        reqBody = imageToVideoBody({ model: RENDER_MODEL, promptImage: dataUri, promptText: prompts[lane], duration: secondsFor('probe', lane), seed });
       } catch (err) {
         if (!(err instanceof RequestError)) throw err;
         warn(`${lane} request`, err);
         return failLane(true);
       }
+      let task;
       try {
-        const task = await room.runway.create(reqBody);
-        await updateRow(db, row.id, { [cols.task]: task.id, [cols.status]: 'pending' } as Patch);
+        task = await room.runway.create(reqBody);
       } catch (err) {
         warn(`${lane} create`, err);
         return failLane(err instanceof RunwayCallError && err.refused);
       }
+      await updateRow(db, id, { [cols.task]: task.id, [cols.status]: 'pending' } as Patch);
     }),
   );
-  await moveStatus(db, row.id, 'rendering', {}, owner);
-  const after = await settle(db, row.id);
-  return json(200, { ok: true, id: row.id, status: after?.status ?? 'rendering', lanes: after ? lanesView(after) : undefined });
+  const broke = results.find((r) => r.status === 'rejected');
+  if (broke) throw (broke as PromiseRejectedResult).reason;
+  await moveStatus(db, id, 'rendering', {}, fromTaken);
+  const after = await settle(db, id);
+  return after ? takenView(after) : json(200, { ok: true, id, status: 'rendering' });
 }
 
 // ---- POST /api/leave ------------------------------------------------------------------------------------------
@@ -366,7 +404,7 @@ export async function postLeave(request: Request, viewer: Viewer | undefined, d:
   if (!db) return fail(503, 'closed');
   const body = await jsonBody(request);
   if (!body || typeof body.id !== 'string' || !ID.test(body.id)) return fail(400, 'bad_request');
-  const moved = await moveStatus(db, body.id, 'left', {}, { emailHash: viewer.emailHash });
+  const moved = await moveStatus(db, body.id, 'left', {}, { emailHash: viewer.emailHash, from: ['read'] });
   if (!moved.moved) {
     if (moved.reason === 'missing' || moved.reason === 'owner') return fail(404, 'not_found');
     const row = await getRowFor(db, body.id, viewer.emailHash);
@@ -380,7 +418,7 @@ export async function postLeave(request: Request, viewer: Viewer | undefined, d:
 async function settle(db: D1Like, id: string): Promise<VisitorRow | null> {
   const row = await getRow(db, id);
   if (row?.status === 'rendering' && LANES.every((l) => laneTerminal(laneState(row, l)))) {
-    const moved = await moveStatus(db, id, 'done');
+    const moved = await moveStatus(db, id, 'done', {}, { from: ['rendering'] });
     return moved.moved ? moved.row : await getRow(db, id);
   }
   return row;
@@ -451,17 +489,27 @@ async function advance(db: D1Like, row: VisitorRow, d: WishDeps): Promise<Visito
   return settle(db, row.id);
 }
 
-/** A take whose request died after the row went `taken`: lanes that got a task go on rendering, lanes that did not
- *  are failed, and the credits stay counted (a witnessed wish stays in the world, and the spend guard over-counts). The
- *  move is guarded by status, so a take still in flight is never overtaken. */
-async function sweep(db: D1Like, row: VisitorRow): Promise<void> {
+/** A take whose request stopped after the row went `taken` (a Worker that died, a write that threw). Unpaid (no
+ *  credits recorded), the take never happened: the row fails and its reading is given back. Paid, the wish was
+ *  witnessed and stays in the world: lanes that got a task go on rendering, lanes that did not are failed, and the
+ *  credits stay counted (the spend guard over-counts). Each move is guarded by status and by whether the row is paid,
+ *  so a take that pays in the meantime is never failed under it. */
+async function unstick(db: D1Like, row: VisitorRow, now: number): Promise<void> {
+  if (row.credits_day === null) {
+    if ((await moveStatus(db, row.id, 'failed', {}, { from: ['taken'], paid: false })).moved) {
+      await refundReadingRow(db, row.id, now);
+      return;
+    }
+    row = (await getRow(db, row.id)) ?? row;
+    if (row.status !== 'taken') return;
+  }
   const patch: Patch = {};
   for (const lane of LANES) {
     const cols = laneCols(lane);
     if (!row[`${lane}_task_id`]) Object.assign(patch, { [cols.status]: 'failed' });
     else if (laneState(row, lane) === null) Object.assign(patch, { [cols.status]: 'pending' });
   }
-  if ((await moveStatus(db, row.id, 'rendering', patch)).moved) await settle(db, row.id);
+  if ((await moveStatus(db, row.id, 'rendering', patch, { from: ['taken'], paid: true })).moved) await settle(db, row.id);
 }
 
 export interface PassResult { swept: string[]; advanced: string[] }
@@ -477,8 +525,13 @@ export async function roomPass(d: WishDeps): Promise<PassResult> {
   for (const row of await rowsWithStatus(db, ['taken'])) {
     const since = Date.parse(row.witnessed_at ?? '') || row.created_ms;
     if (now - since < SWEEP_AFTER_MS) continue;
-    await sweep(db, row);
-    out.swept.push(row.id);
+    // One row that throws is logged and passed over: the others are still swept.
+    try {
+      await unstick(db, row, now);
+      out.swept.push(row.id);
+    } catch (err) {
+      warn(`sweep ${row.id}`, err);
+    }
   }
   const rendering = (await rowsWithStatus(db, ['rendering'])).sort((a, b) => a.last_polled_ms - b.last_polled_ms || a.seq - b.seq);
   for (const row of rendering.slice(0, PASS_ROWS)) {
