@@ -44,7 +44,7 @@ Files: `web/src/lib/facts.ts` and its tests.
 - Import `ledger`, `history` and the types from the engine workspace; one source of truth, no copy of the arithmetic. If the engine package doesn't export them for the web workspace, add the export there and say so.
 - `ledgerAt(world, branchId, nodeId)` gives the totals for the branch's history cut at `nodeId`, with nodeId included. It is pure. Build it by running `ledger()` over a world truncated to that history, so the rules (reading B) apply unchanged.
 - `standingAt(world, branchId, nodeId)` lists the standing prices still billing at that wish: node id, wish text, price text, and the node where each stopped, if any. Its length equals `ledgerAt(...).standing`.
-- `finding(world)`: "Seven wishes on the trunk: 6 prices still standing, billed 17 times." Build the sentence from `ledger(world, "trunk")`: the numbers in words up to ten, and figures above ten.
+- `finding(world)`: "Seven wishes on the trunk: 6 prices still standing, billed 17 times." Build the sentence from `ledger(world, "trunk")`. The count that opens the sentence is a word up to ten (and a figure above); the figures after the colon stay figures.
 - Tests:
   - for every branch, `ledgerAt(head) === ledger(world, branch)`;
   - for every branch with `from_node`, the opens-owing row is `ledgerAt(parent, from_node)`;
@@ -138,3 +138,26 @@ Files: `web/src/pages/index.astro` and the client state module.
 - The film and the essay links: added when those are live.
 - `noindex` stays until publication clearance; the deploy comes later.
 - The room (Phase 6).
+
+## After review (3 Nov 2026)
+
+Two reviews (spec: compliant with fixes; quality: approve with fixes) and the controller's decisions changed the build as follows.
+
+**Departures from the text above, now settled**
+- **The tab below 1100 px is a column**, not the row. Its arrow keys swap (Up and Down walk along a branch, Left and Right change lane). From 641 px it is drawn wider (575, then 730) with the totals beside the wishes; 960 to 1099 is a list-detail layout (column tab left, the wish right); below 960 everything is full width.
+- **Selecting a wish on the stacked layouts scrolls to it**, with a "Back to the tab" link (the wish cannot open inside one SVG). "Play the chain" scrolls to the player once as it starts.
+- **Tab height:** about 380 px (440 with its card) at 1440, not 240: four lanes each hold a 54 px thumbnail. Each variant is drawn at its box's own width, so nothing is scaled down at 1440 or 390.
+- **Thumbnails:** `cwebp` (this machine's ffmpeg has no libwebp). `world.json` lives in `src/data/` and is not served; the export goes to a gitignored folder first.
+- **Engine exports:** `engine/package.json` exports `./ledger`, `./graph` and `./schema`, and `ledger.ts` exports `stopIndexes()`, the one stop rule used by `ledger()` and by the page.
+- **`regen-notes.json`:** the logged Gate F reason without its prefix, first letter capitalised, replaces the world's missing record.
+- **Gold:** the Taken-from underline is ink. Gold keeps the selected wish's loop, its own price line (and the 640 ms flash on it), the scrubber tick and its legend diamond, the focus ring and the brand mark. The selected thumbnail's frame is ink.
+- **Dark `--control`** is `#857e73` (3:1 on the surface for non-text marks).
+- **Row 2 of the wish at 1100+:** the reading with the provenance (the provenance moved out of its own full-width row so the two rows match in height).
+
+**Fixes made**
+- One stop rule (engine helper), with a test tying charge-wishes and the standing ids to it at every node of every branch.
+- Standing prices: one line each, a control that selects the wish. Provenance: no note about the mono face; the regeneration count is printed as it is.
+- Stopped labels sit left of their stub; lane notes are two lines and stop before the rail; a test checks no two labels overlap and none touches a wish, including a fork that opens at column 1 or 2. The number moved inside the thumbnail so the loop never crosses text (a test samples the loop at every tab width).
+- Player: native controls without script; keys act only while focus is inside the player; the readout is a span, and the range carries `aria-valuetext`; a stalled clip holds the other; the resync waits while a clip is seeking; a failed clip shows one line and Play is off; the first paint of a `?w=` link is on that wish.
+- Page: the top bar sits on the page's column; the favicon is this app's own mark.
+- Tests: a local fixture clip stands in for the media host (one live smoke test keeps the real one); the specs parse the world with the engine's schema; the Tab key reaches the tab; the second press of Play the chain stops it; the flash class is set on the price-taken event; a fork's first wish shows "Opens owing" and its second does not (fixture).

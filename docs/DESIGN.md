@@ -23,20 +23,21 @@ The banned list (`OWD_BANNED_FILE`) runs over every built page.
 
 ## Signature element: the tab
 
-This is a branching SVG across the column, about 240 px tall at 1440.
+This is a branching SVG across the column, drawn at its own size (1174 px wide at 1440, no scaling) and about 380 px tall, so about 440 px with its card: four lanes each hold a 54 px thumbnail, and that is the floor. The wish's heading and the top of both clips sit on the first screen at 1440 x 900.
 - **Trunk:** runs left to right.
 - **Forks:** drop into lanes below at their `from_node`. b1 opens at n005; b2 and b3 open at n007.
-- **Each wish:** a 96 × 54 thumbnail of its billed last frame, with the wish's number under it.
+- **Each wish:** a 96 × 54 thumbnail of its billed last frame, with the wish's number in a small chip inside it, bottom centre. That is the one place the selection loop never crosses.
 - **Under the thumbnails:** one 2 px ink line per standing price, starting at its wish and ending where a fork contradicts it. It ends in a short tick with the word "stopped" in grey.
 - **Column totals:** the number of lines crossing a column is that wish's standing count. At each branch's end, its totals (wishes, standing, charge-wishes, credits) are set in tabular figures.
-- **Selection:** the selected wish is circled in `--gold-line`, the explorer's grease-pencil keeper loop, and its own price line turns gold.
+- **Selection:** the selected wish is circled in `--gold-line`, the explorer's grease-pencil keeper loop, and its own price line turns gold. Its frame turns a 2 px ink line, not gold. The loop never crosses a label, in any tab width (a test samples it).
+- **A stopped price:** it arrives at the fork's rail from the left and ends in a tick, with "n002 stopped" to its left. Each fork lane says in its empty left what it did, in two lines.
 
 Everything else stays ink and grey. Clicking a wish selects it; the arrow keys walk the chain, and Up and Down change lane at a fork.
 
 ## Blocks, in reading order
 
-1. **Top bar:** 48 px, on the ground. It holds:
-   - the mark: a 16 px square frame with a gold loop, the explorer's mark with the frame split in two, for promise and bill;
+1. **Top bar:** 48 px, on the ground, its content on the same 1208 px column as the page (the mark on the column's left edge, the theme toggle on its right). It holds:
+   - the mark, also the favicon: a 16 px square frame with a gold loop, the explorer's mark with the frame split in two, for promise and bill;
    - the wordmark "One Wish Dubplate";
    - links: Replay (current), Essay and Code (each appears only once it is live);
    - the theme toggle.
@@ -76,9 +77,9 @@ The film and the essay are linked from the title row once they are live. Gate ma
 
 ## Tokens
 
-The explorer's tokens are taken unchanged: ground `#e2e2de` paper / `#1c1915` ink; surface, raised, border, rule, control, text, muted, faint and context; gold `#c4922a` and gold-line `#9a6a12` (light), gold `#d6a43c` (dark), with on-gold ink. The pencil wash, pencil and pencil-ink are for plain words only.
+The explorer's tokens are taken, with one departure (dark `--control` is `#857e73`, not `#6e675d`, so non-text marks reach 3:1 on the surface; light is unchanged): ground `#e2e2de` paper / `#1c1915` ink; surface, raised, border, rule, control, text, muted, faint and context; gold `#c4922a` and gold-line `#9a6a12` (light), gold `#d6a43c` (dark), with on-gold ink. The pencil wash, pencil and pencil-ink are for plain words only.
 
-- **Gold** marks one meaning: the selected wish, its price line, and the moment the price takes hold. Nothing else is gold.
+- **Gold** marks: the selected wish's loop, its own price line (and the one flash on it), the scrubber tick and its legend diamond, the focus ring, and the brand mark. Nothing else is gold. The "Taken from" underline is ink (2 px `--text`).
 - **Pencil blue** is the plain-words voice only.
 - **Type:**
   - Geist 400/600/800 at a scale of 12 / 14 / 16 / 24. Figures are tabular. No figure is over 32 px.
@@ -89,14 +90,16 @@ The explorer's tokens are taken unchanged: ground `#e2e2de` paper / `#1c1915` in
   - page margin 24 at 1440, 16 at 390;
   - a centred 1208 px column, per the sheet's shell;
   - control height 32, with 44 px touch targets on phones.
-- **Motion:** feedback only, with the explorer's ease (160 ms). The one gold flash at the price's moment is a status change, not an entrance. `prefers-reduced-motion` makes it a plain fill.
+- **Motion:** feedback only, with the explorer's ease (160 ms). The one status animation is the 640 ms pulse of the wish's price line at the price's moment, which is a status change, not an entrance. `prefers-reduced-motion` makes it a plain fill (the class is still set).
 - **Focus:** a 3 px `--gold-line` outline with a 2 px offset.
 
-## The phone (390)
+## Layout by width
 
-- The tab turns vertical: the trunk runs top to bottom down the left edge, forks indent to the right at their wish, and price lines run down beside it. It scrolls with the page, and there's no horizontal scroll.
-- Selecting a wish opens it in place. The clips stack, promise above bill, each full width, under one scrubber. Then come the bill, the reading and the provenance.
-- "Play the chain" stays in the title row.
+- **At 1100 and wider:** the tab across the column (the row tab above), then two rows of two: the player with the bill, the reading with the provenance. A row's cards end together; a shorter bill keeps its own height.
+- **960 to 1099:** list-detail. The column tab is the left pane (about 40%) and sticks while the wish scrolls (it scrolls inside itself in a short window); the wish (player with the clips stacked, bill, reading, provenance) is the right pane.
+- **Below 960:** everything full width, in the order tab, player, bill, reading, provenance. The tab is a column: the trunk runs down the left edge, forks indent at their wish, price lines run beside it. From 641 px it is drawn wider (575, then 730) and sets each branch's totals beside its wishes. Choosing a wish scrolls to it, and a "Back to the tab" link sits above it. Arrow keys swap: Up and Down walk along a branch, Left and Right change lane.
+- **At 390:** the column tab is drawn at 324 px, its content box, so nothing is scaled down. The clips stack, promise above bill, under one scrubber. "Play the chain" stays in the title row and brings the wish into view as it starts.
+- The standing prices in the bill are one line each, cut with an ellipsis (the full text is in the element's title), and each wish number and its words select that wish.
 
 ## Plain-words layer (5.4)
 
