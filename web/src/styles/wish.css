@@ -34,6 +34,13 @@
 .wish-head h2 { font-size: 24px; font-weight: 600; line-height: 1.25; }
 .wish-head h2.is-long { font-size: 16px; line-height: 1.45; max-width: 72ch; }
 .wish-head .meta { color: var(--muted); margin-top: 4px; }
+/* The arrival after a wish is taken: one line in the player's head, where the reader lands, not in the wishbox far above. */
+.wish-head .done-line { margin-top: 8px; font-weight: 600; max-width: 34em; }
+/* A heading the page scrolls or focuses to keeps a margin, so its focus ring is never cut at the window's top. */
+#drafts, .wish-head, .tab, #tab-h, #reading, #progress, #wb-h { scroll-margin-top: 24px; }
+/* The price in words at the player's foot. */
+.price-words { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--rule); }
+.price-words .price-cap { font-weight: 600; margin-right: 4px; }
 .clips { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); margin-top: var(--gap); }
 .clips figure { margin: 0; }
 .clips video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--raised); object-fit: cover; }
@@ -81,15 +88,15 @@
 .standing .w { font-weight: 600; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .standing .p { color: var(--muted); flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
 
-/* Measures in ch run long in Geist (72ch set about 88 characters): these hold the reading near 72 characters a line and the reasoning near 75. */
-.reading-text { margin-top: 8px; font-size: 16px; line-height: 1.5; max-width: 60ch; }
+/* Measures in ch run long in Geist (60ch set about 90 characters, measured 3 Nov): em holds the reading near 72 characters a line and the reasoning near 75. */
+.reading-text { margin-top: 8px; font-size: 16px; line-height: 1.5; max-width: 32em; }
 .fields { margin: var(--gap) 0 0; }
 .fields > div { display: grid; grid-template-columns: 112px 1fr; gap: 8px; padding: 6px 0; border-top: 1px solid var(--rule); }
 .fields > div:last-child { border-bottom: 1px solid var(--rule); }
 .fields dt { color: var(--muted); }
 .fields dd { margin: 0; }
 .reading mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--text); text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.reasoning { margin-top: 4px; max-width: 60ch; color: var(--muted); }
+.reasoning { margin-top: 4px; max-width: 34em; color: var(--muted); }
 
 .provenance { container-type: inline-size; }
 .provenance table { width: 100%; border-collapse: collapse; margin-top: 8px; }
@@ -117,3 +124,9 @@
 
 /* A visitor wish's draft with no clip says why, in plain words, under its caption. */
 .lane-note { margin-top: 4px; color: var(--muted); font-size: 12px; }
+
+/* Touch targets on phones: the small links reach 44 px tall without changing how they read. */
+@media (max-width: 959px) {
+  .back { display: inline-flex; align-items: center; min-height: 44px; padding: 0; }
+  th[data-label="Clip"] a { display: inline-flex; align-items: center; min-height: 44px; }
+}

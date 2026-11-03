@@ -52,7 +52,9 @@ test('the trail: open from the invite, read the three chapters, see the notes, h
     const a = document.querySelector(n!), b = document.querySelector(t!);
     return !!a && !!b && !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
   }, [`[data-note="${note}"]`, thing]);
-  for (const id of Object.keys(NOTES)) await expect(page.locator(`[data-note="${id}"]`)).toBeVisible();
+  // The wishbox's note belongs to the room; the replay has no wishbox.
+  for (const id of Object.keys(NOTES).filter((n) => n !== 'wish')) await expect(page.locator(`[data-note="${id}"]`)).toBeVisible();
+  await expect(page.locator('[data-note="wish"]')).toHaveCount(0);
   await expect(page.locator('[data-note="bill"]')).toContainText('This box is the bill');
   expect(await before('bill', '[data-bill] [data-for]:not([hidden]) .figures')).toBe(true);
   // From 1100 px the bill's and the scrubber's notes sit in a row above the cards (so the cards end together); below, inside them.

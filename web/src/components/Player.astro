@@ -4,6 +4,7 @@ import { DEFAULT_NODE } from '../lib/state';
 import { tickFraction, DEFAULT_DURATION } from '../lib/player';
 import { START_POSTER, type RoomPage } from '../lib/room/page';
 import { wishViews } from '../lib/wishes';
+import { vlabel } from '../lib/label';
 import { world as canonical } from '../lib/world';
 
 /** `room`: the room page's data. A visitor's wish plays its two drafts (wished 2 s, billed 3 s) from the room's clips, with n010's still as the poster. */
@@ -26,6 +27,7 @@ const data = Object.fromEntries(views.map((v) => [v.id, { priceAt: v.priceAt, cl
       <div data-for={v.id} hidden={v.id !== selected}>
         <h2 class:list={{ 'is-long': v.words.length > LONG_HEADING }}>{v.words}</h2>
         <p class="meta">{v.verdict}</p>
+        {room?.justDone === v.id && <p class="done-line" data-done>Your wish, {vlabel(v.id)}: its tile is ringed on the visitors’ lane above, and its two drafts are below.</p>}
       </div>
     ))}
   </div>
@@ -52,6 +54,12 @@ const data = Object.fromEntries(views.map((v) => [v.id, { priceAt: v.priceAt, cl
   <p class="clip-error" role={room ? undefined : 'status'} data-error hidden>The films didn't load. <button type="button" data-retry>Try again</button></p>
   <p class="tick-note" data-tick-wrap hidden><span class="tick-key" aria-hidden="true"></span><span data-tick-note>The gold mark is where the price takes hold, at {first.priceAt.toFixed(1)} s.</span></p>
   <p class="keys-note" data-keys-note hidden>With the player focused: Space plays and pauses, comma and full stop step a frame, Home goes back to the start.</p>
+  {/* The price in words, at the player's foot: it fills the room the bill's two-line prices leave beside it at 1440. */}
+  <div class="price-words">
+    {views.map((v) => (
+      <p data-for={v.id} hidden={v.id !== selected}><span class="price-cap">The price</span> {v.price}</p>
+    ))}
+  </div>
   <script type="application/json" id="owd-clips" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
 </section>
 <script>import '../islands/reveal';

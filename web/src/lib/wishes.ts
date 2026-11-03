@@ -32,6 +32,8 @@ export interface WishView {
   verdict: string;
   /** Seconds into the bill at which the price takes hold. */
   priceAt: number;
+  /** The price in words, as the witness wrote it (masked for a visitor wish not yet published). */
+  price: string;
   clips: { wished: ClipView; billed: ClipView };
   /** A visitor wish only. Its drafts are unequal (wished 2 s, billed 3 s): the scrubber spans the longer and the shorter holds its last frame. */
   room?: {
@@ -75,6 +77,7 @@ export function wishViews(world: World, visitors: ReadonlyMap<string, VisitorDra
         branchLabel: branchLabel(world, n.branch),
         verdict: `A visitor’s wish · ${verdictLine(world, n)}`,
         priceAt: n.arbiter.price.at_seconds,
+        price: n.arbiter.price.text,
         clips: { wished: view('wished'), billed: view('billed') },
         room: { duration: Math.max(d.lanes.wished.seconds, d.lanes.billed.seconds), notes: { wished: draftNote(d, 'wished'), billed: draftNote(d, 'billed') }, mine: d.mine },
       };
@@ -91,6 +94,7 @@ function canonicalView(world: World, n: Node): WishView {
     branchLabel: branchLabel(world, n.branch),
     verdict: verdictLine(world, n),
     priceAt: n.arbiter.price.at_seconds,
+    price: n.arbiter.price.text,
     clips: {
       wished: { src: clipUrl(finalClip(n, 'wished').path), poster: stillUrl(n.id, 'wished') },
       billed: { src: clipUrl(finalClip(n, 'billed').path), poster: stillUrl(n.id, 'billed') },

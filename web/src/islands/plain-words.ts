@@ -153,6 +153,7 @@ const PLACE: Record<NoteId, () => { parent: Element; before: Element | null } | 
     const t = document.querySelector('[data-player] .transport'); return t && { parent: t.parentElement!, before: t };
   },
   fork: () => { const h = document.querySelector('[data-tab] .tab-head'); return h && { parent: h.parentElement!, before: h.nextElementSibling }; },
+  wish: () => { const h = document.querySelector('[data-wishbox] .wb-head'); return h && { parent: h.parentElement!, before: h.nextElementSibling }; },
 };
 
 function placeNotes() {

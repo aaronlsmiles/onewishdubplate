@@ -26,9 +26,10 @@
 @media (max-width: 359px) { .bar [data-plain-switch] + [data-theme-toggle] { margin-left: auto; } }
 
 /* The band's place, held from first paint when the layer is on (index.astro); the island replaces it with the band. Sized to the first chapter (measured at each breakpoint). */
-.pw-shell { background: var(--pencil-wash); margin-top: 8px; min-height: 262px; }
-@media (max-width: 1023px) { .pw-shell { min-height: 340px; } }
-@media (max-width: 640px) { .pw-shell { min-height: 570px; } }
+/* Sized to the first chapter as it renders (measured 3 Nov, after the Room sentence: 287 px from 1024, 350-400 px between, 610 px at 390). */
+.pw-shell { background: var(--pencil-wash); margin-top: 8px; min-height: 287px; }
+@media (max-width: 1023px) { .pw-shell { min-height: 375px; } }
+@media (max-width: 640px) { .pw-shell { min-height: 610px; } }
 
 /* The chapter band, one chapter at a time, between the title row and the tab: the position and the title with the way on at
    the left, the story beside them, and (wide screens) the story's map at the right edge. */

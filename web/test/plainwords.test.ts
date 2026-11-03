@@ -128,7 +128,7 @@ test('the words are the copy file, paragraph for paragraph, in order', () => {
   expect(copy.chapters.map((c) => c.paras)).toEqual(CHAPTERS.map((c) => [...c.band]));
   expect(copy.chapters.map((c) => c.last)).toEqual([...CHAPTERS.slice(1).map((c) => `Next: ${c.title} →`), UI.hide]);
   expect(copy.notes).toEqual(Object.values(NOTES).map((n) => n[0]));
-  expect(Object.keys(NOTES)).toEqual(['bill', 'scrub', 'fork']);
+  expect(Object.keys(NOTES)).toEqual(['bill', 'scrub', 'fork', 'wish']);
 });
 
 test('the quoted labels are the page\'s visible captions', () => {

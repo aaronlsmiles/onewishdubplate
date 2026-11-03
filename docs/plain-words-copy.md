@@ -58,3 +58,6 @@ The gold mark is the moment the price arrives. Drag the slider past it and watch
 
 **At the first fork on the strip** (beside n006, where b1 drops):
 Here the river runs dry. That can't be true next to the river from the second wish, so a new branch starts. The river's price stops here.
+
+**At the wishbox** (the room only, above the form):
+Here you can make a wish of your own. The witness is the helper from the start: it reads your wish and finds its price. Then you choose. Take it, and two short films are made. Leave it, and nothing is made, but it still counts as one of your wishes today.
