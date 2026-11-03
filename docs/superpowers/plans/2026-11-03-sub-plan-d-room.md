@@ -253,3 +253,12 @@ For the later tasks:
   - A task that fails later keeps its credits counted. The counter is a spend guard and must over-count, never under-count.
   - The page says a failed draft in plain words.
 - **Room clips have unguessable keys:** `onewishdubplate/room/<id>-<lane>-<128-bit random hex>.mp4`. The media host is public and `v001` is guessable. The room's clips are unreviewed visitor work; only a promoted wish reaches the canonical `v1/` prefix.
+
+## Controller's rulings for D4 (3 Nov, after `c5e2683`, `428f3a9`)
+
+D4 runs as two tasks, one after the other: **D4b** (engine: visitor branch ids, `engine branch new`, `engine witness`), then **D4a** (the room page).
+- **Visitor forks get their own ids.** They are `vb1`, `vb2`, … (an optional branch id on `ApplyInput`, like the node id). Today they take the next canonical `bN`, so a canonical `room` branch would renumber every visitor fork. `RowView.branch` comes from the replay.
+- **The canonical world never holds an email hash.** `world.json` goes public at Gate G. A promoted node has `source: "visitor"` and no `visitor` field; the link from the room's row to the canonical node lives only in D1 (`promoted_as`).
+- **The canonical branch is found by its name, "Room",** never by an assumed id.
+- **Visitor drafts are unequal:** 2 s wished, 3 s billed. On a visitor node the scrubber spans the longer clip, and the promise holds its last frame after it ends. Otherwise the bill's last second, where a price at 2 s lands, would never show.
+- **Upstream base URLs** (Anthropic, Runway) can be changed only in a `PUBLIC_OWD_STAGE=local` build, and `check-stage` proves the override folded away, as the local JWKS does.
