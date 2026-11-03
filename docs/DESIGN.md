@@ -23,7 +23,7 @@ The banned list (`OWD_BANNED_FILE`) runs over every built page.
 
 ## Signature element: the tab
 
-This is a branching SVG across the column, drawn at its own size (1174 px wide at 1440, no scaling) and about 380 px tall, so about 440 px with its card: four lanes each hold a 54 px thumbnail, and that is the floor. The wish's heading and the top of both clips sit on the first screen at 1440 x 900.
+This is a branching SVG across the column, drawn at its own size (1174 px wide at 1440, no scaling; from 1100 to 1279 it narrows to fit, never below 85% of its drawn size, and a trunk too long for that scrolls sideways in its card with a drawn thin scrollbar, keeping the chosen wish in view) and about 380 px tall, so about 440 px with its card: four lanes each hold a 54 px thumbnail, and that is the floor. The wish's heading and the top of both clips sit on the first screen at 1440 x 900.
 - **Trunk:** runs left to right.
 - **Forks:** drop into lanes below at their `from_node`. b1 opens at n005; b2 and b3 open at n007.
 - **Each wish:** a 96 × 54 thumbnail of its billed last frame, with the wish's number in a small chip inside it, bottom centre. That is the one place the selection loop never crosses.
@@ -45,19 +45,19 @@ Everything else stays ink and grey. Clicking a wish selects it; the arrow keys w
    On the phone "Replay" is hidden (the wordmark is the way home) and the controls are compact.
 2. **Title row:**
    - h1 "One Wish Dubplate", 24/600;
-   - the finding line;
+   - the finding line, in ink at 16 px (the step under the h1: it is the screen's answer);
    - the plain-words invite (blue pencil, as on the explorer);
-   - on the right, the primary "Play the chain": near-black, square, 32 px.
+   - on the right, the primary "Play the chain": near-black, square, 32 px. While it runs it reads "Stop the chain · 3 of 7".
 3. **The tab:** the full column width.
 4. **The wish:** a two-thirds and one-third split.
    - **Left (two-thirds): the player.**
-     - Heading: the wish's words as an h2 ("Let me stay here."), with its branch and verdict in grey.
+     - Heading: the wish's words as an h2 ("Let me stay here."), with its branch and verdict in grey. A wish over 120 characters (the form takes 500) is set at 16/600, in full.
      - Clips: promise and bill side by side at equal width, 16:9, square corners, synced under one scrubber.
      - Captions: each clip is captioned with its role, "If it were free" and "What it cost".
      - The moment the price takes hold: a gold tick on the scrubber at `price.at_seconds`. When playback crosses it, the tick fills and this wish's price line on the tab flashes gold once. This is the only time gold moves.
      - Keys: Space plays and pauses, the comma and full-stop keys step a frame, Home restarts.
    - **Right (one-third): the bill.** This is the ledger for the selected wish's branch up to this wish:
-     - wishes, standing, charge-wishes and credits, in tabular figures and right-aligned;
+     - wishes, standing, charge-wishes and credits, in tabular figures and right-aligned, with one note saying what charge-wishes and credits count;
      - the standing prices listed by wish, each with its one-line price text;
      - a fork's first wish adds an "opens owing" row with the inherited totals.
 
@@ -71,7 +71,7 @@ Everything else stays ink and grey. Clicking a wish selects it; the arrow keys w
    - **Per clip:** lane, seconds, seed, Runway task id, credits, regeneration (with its logged reason for n006 and n010);
    - **For the page:** a link to MEDIA.md's sha256 for each clip.
 
-   Ids and hashes are set in Geist Mono; nothing else is.
+   Ids and hashes are set in Geist Mono; nothing else is. A task id the world does not have reads "Not recorded".
 
 The film and the essay are linked from the title row once they are live. Gate marks and rater results stay in the process log, not on this page.
 
@@ -90,16 +90,16 @@ The explorer's tokens are taken, with one departure: `--control` is raised so no
   - page margin 24 at 1440, 16 at 390;
   - a centred 1208 px column, per the sheet's shell;
   - control height 32, with 44 px touch targets on phones.
-- **Motion:** feedback only, with the explorer's ease (160 ms). The one status animation is the 640 ms pulse of the wish's price line at the price's moment, which is a status change, not an entrance. `prefers-reduced-motion` makes it a plain fill (the class is still set).
+- **Motion:** feedback only, with the explorer's ease (160 ms). The one status animation is the 640 ms pulse of the wish's price line at the price's moment, which is a status change, not an entrance. It moves opacity only: a 6 px gold copy laid just after each price line swells in and out (0, 1 at 30%, 0). `prefers-reduced-motion` makes it a plain fill for the 640 ms the class is set. Hover fills apply only where hover is real (`hover: hover` and a fine pointer).
 - **Focus:** a 3 px `--gold-line` outline with a 2 px offset.
 
 ## Layout by width
 
 - **At 1100 and wider:** the tab across the column (the row tab above), then two rows of two: the player with the bill, the reading with the provenance. A row's cards end together; a shorter bill keeps its own height.
-- **960 to 1099:** list-detail. The column tab is the left pane (about 40%) and sticks while the wish scrolls. It is never taller than the window: when its drawing is (a short window, or the plain-words note above it) the pane scrolls inside itself and keeps the selected wish in view, so no wish is hidden; the wish (player with the clips stacked, bill, reading, provenance) is the right pane.
+- **960 to 1099:** list-detail. The column tab is the left pane (about 40%) and sticks while the wish scrolls. It is never taller than the window (and stops 48 px short, so it still starts inside the window at the page's end): when its drawing does not fit (a short window, or the plain-words note above it) the drawing alone scrolls inside the pane, under the heading and the note, and keeps the selected wish in view, so no wish is hidden and the heading and the note are never cut; the wish (player with the clips stacked, bill, reading, provenance) is the right pane.
 - **Below 960:** everything full width, in the order tab, player, bill, reading, provenance. The tab is a column: the trunk runs down the left edge, forks indent at their wish, price lines run beside it. From 641 px it is drawn wider (575, then 730) and sets each branch's totals beside its wishes. Choosing a wish scrolls to it, and a "Back to the tab" link sits above it. Arrow keys swap: Up and Down walk along a branch, Left and Right change lane.
 - **At 390:** the column tab is drawn at 324 px, its content box, so nothing is scaled down. The clips stack, promise above bill, under one scrubber. "Play the chain" stays in the title row and brings the wish into view as it starts.
-- The standing prices in the bill are one line each, cut with an ellipsis (the full text is in the element's title), and each wish number and its words select that wish.
+- The standing prices in the bill are one line each in two aligned columns, the wish in 40% and its price in 60% (the price is what the list is for), cut with an ellipsis (the full text is in the element's title), and each wish number and its words select that wish.
 
 ## Plain-words layer (5.4)
 
@@ -136,3 +136,4 @@ The layer is the same component and look as the explorer and studionephele.com (
 - The bill panel equals `ledger()` for every branch and wish, and a fork's row shows the inherited totals.
 - Console clean; `?plain=1` opens the invite; the plain-words checks pass.
 - `p02-scan` exit 0 on the built page.
+- The worst case holds (break-ui, 3 Nov): `test/worst/world.ts` is the real world with its realistic worst values (wishes near the 500-character cap, long prices, ten standing prices on one branch, five forks, seven-digit credits, an unrecorded task id). `OWD_WORST=1` builds the page from it into `dist-worst/` (dev and tests only; nothing of it is in the production build): `npm run dev:worst` to look, `npm run e2e:worst` and `test/worst.test.ts` to hold it.
