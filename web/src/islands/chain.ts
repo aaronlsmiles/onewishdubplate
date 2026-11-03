@@ -1,4 +1,5 @@
 // Play the chain: the trunk's wishes in order, one pair at a time. Pressing the button again, or Escape, stops it.
+import { STACKED_MAX } from '../lib/breakpoints';
 import { onSelected, requestSelect } from './select';
 
 const btn = document.querySelector<HTMLButtonElement>('[data-chain]');
@@ -36,7 +37,8 @@ if (btn && ids.length) {
     if (running) return stop();
     running = true;
     label();
-    // Always from the trunk's first wish.
+    // Always from the trunk's first wish. Where the wish sits below the tab, bring it into view once, as the chain starts.
+    if (matchMedia(`(max-width: ${STACKED_MAX}px)`).matches) document.querySelector('[data-player]')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     step(0);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') stop(); });

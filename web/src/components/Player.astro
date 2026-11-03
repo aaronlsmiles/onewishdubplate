@@ -21,11 +21,11 @@ const data = Object.fromEntries(views.map((v) => [v.id, { priceAt: v.priceAt, cl
   </div>
   <div class="clips">
     <figure>
-      <video data-clip="wished" muted playsinline preload="metadata" poster={first.clips.wished.poster} src={first.clips.wished.src} aria-label="If it were free"></video>
+      <video data-clip="wished" controls muted playsinline preload="metadata" poster={first.clips.wished.poster} src={first.clips.wished.src} aria-label="If it were free"></video>
       <figcaption>If it were free</figcaption>
     </figure>
     <figure>
-      <video data-clip="billed" muted playsinline preload="metadata" poster={first.clips.billed.poster} src={first.clips.billed.src} aria-label="What it cost"></video>
+      <video data-clip="billed" controls muted playsinline preload="metadata" poster={first.clips.billed.poster} src={first.clips.billed.src} aria-label="What it cost"></video>
       <figcaption>What it cost</figcaption>
     </figure>
   </div>
@@ -35,10 +35,11 @@ const data = Object.fromEntries(views.map((v) => [v.id, { priceAt: v.priceAt, cl
       <input type="range" min="0" max={DEFAULT_DURATION} step="0.0416667" value="0" aria-label="Position in both clips" data-scrub hidden />
       <span class="tick" data-tick aria-hidden="true"></span>
     </div>
-    <output class="time" data-time>0.0 s of 5.0 s</output>
+    <span class="time" data-time hidden>0.0 s of 5.0 s</span>
   </div>
+  <p class="clip-error" role="status" data-error hidden>This clip would not load. Check the connection and choose the wish again.</p>
   <p class="tick-note"><span class="tick-key" aria-hidden="true"></span><span data-tick-note>The gold mark is where the price takes hold, at {first.priceAt.toFixed(1)} s.</span></p>
-  <p class="keys-note">Space plays and pauses. Comma and full stop step a frame. Home goes back to the start.</p>
+  <p class="keys-note" data-keys-note hidden>With the player focused: Space plays and pauses, comma and full stop step a frame, Home goes back to the start.</p>
   <script type="application/json" id="owd-clips" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
 </section>
 <script>import '../islands/reveal';
