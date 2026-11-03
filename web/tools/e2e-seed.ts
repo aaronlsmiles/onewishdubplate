@@ -3,7 +3,7 @@
 // (the lane is the room's, shared by everyone, so the scenarios cannot share a database).
 import type { ArbiterOut } from '@owd/engine/schema';
 
-export type Scenario = 'closed' | 'one' | 'three' | 'twelve' | 'flow';
+export type Scenario = 'closed' | 'one' | 'three' | 'twelve' | 'flow' | 'worst' | 'twoforks';
 export type DraftSeed = 'ok' | 'failed' | 'pending';
 
 export interface RowSeed {
@@ -86,6 +86,14 @@ const WORDS = [
 /** A wish near the 400-character cap, in ordinary words (the page must hold it in a tile row, a heading and a bill line). */
 export const LONG_WISH = `Let the whole house breathe slowly, in and out, once a minute, so that the curtains lift and settle, the stairs creak in a steady pattern, the lamps dim and brighten with it, and every room agrees on one gentle tempo for the evening, ${'and then let it carry on, softly, ' .repeat(5)}until I say stop.`.slice(0, 399);
 
+/** Sixty ordinary words (about 330 characters): the longest wish a visitor is likely to write, as a heading, a tile row and a bill line. */
+export const SIXTY_WORDS = 'Let the whole house learn to breathe slowly, in and out, once a minute, so that the curtains lift and settle, the stairs creak in a steady pattern, the lamps dim and brighten with it, and every room agrees on one gentle tempo for the evening while the rain keeps time and the neighbours, hearing it, put down their tools.';
+/** An all-Arabic and an all-Chinese wish: no Latin letter to mix with, so the room accepts them (a mixed word is refused with a 422 before anything is reserved). */
+export const ARABIC_WISH = 'لتفتح كل نافذة في البيت على بحر هادئ ولتبق المصابيح دافئة طوال الليل';
+export const CHINESE_WISH = '愿每一扇门都通向一座花园，愿雨声为整座房子打着节拍。';
+/** A long compound a German speaker would really write, with no break opportunity in it. */
+export const LONG_WORD_WISH = 'Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft soll ein Fenster haben.';
+
 export function scenarioRows(s: Scenario): RowSeed[] {
   switch (s) {
     case 'closed':
@@ -99,6 +107,37 @@ export function scenarioRows(s: Scenario): RowSeed[] {
         { seq: 2, owner: 'other', status: 'promoted', wish: WORDS[1]!, promotedAs: 'n011' },
         { seq: 3, owner: 'other', status: 'done', wish: WORDS[2]!, lanes: { wished: 'failed', billed: 'ok' } },
       ];
+    case 'worst': {
+      // The break-ui room (Phase 7.2). Every difficult wish on the trunk lane, then ten visitor forks in a row (vb1 to vb10); the last tile is still rendering.
+      const rows: RowSeed[] = [
+        { seq: 1, owner: 'other', status: 'done', wish: SIXTY_WORDS, priceAt: 2, paidBy: 'the nearest neighbour and anyone who happens to be listening', term: 'until the rain stops, or the clock does' },
+        { seq: 2, owner: 'other', status: 'done', wish: 'Rain.' },
+        { seq: 3, owner: 'other', status: 'done', wish: 'Let the stairs go up for ever.', lanes: { wished: 'failed', billed: 'failed' } },
+        { seq: 4, owner: 'other', status: 'done', wish: ARABIC_WISH },
+        { seq: 5, owner: 'other', status: 'promoted', wish: CHINESE_WISH, promotedAs: 'n011' },
+        { seq: 6, owner: 'other', status: 'done', wish: LONG_WORD_WISH },
+        { seq: 7, owner: 'other', status: 'done', wish: LONG_WISH, lanes: { wished: 'failed', billed: 'ok' } },
+      ];
+      for (let i = 1; i <= 10; i++) {
+        const seq = 7 + i;
+        rows.push({ seq, owner: 'other', status: i === 10 ? 'rendering' : 'done', wish: i % 3 === 0 ? `Fork ${i}: ${WORDS[i % WORDS.length]!}` : WORDS[i % WORDS.length]!, verdict: 'fork', contradicts: 'n004', branch: i === 1 ? 'trunk' : `vb${i - 1}`, ...(i === 10 ? { lanes: { wished: 'pending', billed: 'pending' } as const } : {}) });
+      }
+      return rows;
+    }
+    case 'twoforks': {
+      // Twelve visitors with two visitor forks: five on the lane, a fork and one more on vb1, a second fork and three more on vb2, and one still rendering.
+      const w = (i: number) => WORDS[i % WORDS.length]!;
+      const rows: RowSeed[] = [];
+      for (let i = 1; i <= 5; i++) rows.push({ seq: i, owner: 'other', status: 'done', wish: w(i) });
+      rows.push({ seq: 6, owner: 'other', status: 'done', wish: w(5), verdict: 'fork', contradicts: 'n004' });
+      rows.push({ seq: 7, owner: 'other', status: 'done', wish: w(6), branch: 'vb1' });
+      rows.push({ seq: 8, owner: 'other', status: 'done', wish: LONG_WISH, branch: 'vb1', priceAt: 2 });
+      rows.push({ seq: 9, owner: 'other', status: 'done', wish: w(8), verdict: 'fork', contradicts: 'n004', branch: 'vb1' });
+      rows.push({ seq: 10, owner: 'other', status: 'done', wish: w(9), branch: 'vb2' });
+      rows.push({ seq: 11, owner: 'other', status: 'done', wish: w(10), branch: 'vb2' });
+      rows.push({ seq: 12, owner: 'other', status: 'rendering', wish: w(11), branch: 'vb2', lanes: { wished: 'pending', billed: 'pending' } });
+      return rows;
+    }
     case 'twelve': {
       // Eight on the trunk lane (one promoted, one with a failed draft, one near the cap), a fork that drops below the lane and carries on for two more, and
       // a last wish still rendering: twelve in all.

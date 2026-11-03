@@ -1,5 +1,5 @@
 // The room's local e2e servers (sub-plan D4a): one built Worker, run once per scenario on its own port with its own local D1 and R2,
-// because the visitors' lane belongs to the whole room, so a lane of 0, 1, 3 and 12 wishes needs four rooms. The fifth is the one the flows change.
+// because the visitors' lane belongs to the whole room, so a lane of 0, 1, 3 and 12 wishes needs four rooms. The fifth is the one the flows change; the sixth and seventh are the break-ui rooms (every difficult wish and ten forks; twelve wishes with two forks).
 import type { Scenario } from './e2e-seed.ts';
 
 export interface E2eServer { name: Scenario; port: number; /** `--var` overrides on top of wrangler.e2e.jsonc. */ vars: Record<string, string> }
@@ -11,6 +11,8 @@ export const SERVERS: E2eServer[] = [
   { name: 'three', port: BASE_PORT + 2, vars: {} },
   { name: 'twelve', port: BASE_PORT + 3, vars: {} },
   { name: 'flow', port: BASE_PORT + 4, vars: {} },
+  { name: 'worst', port: BASE_PORT + 5, vars: {} },
+  { name: 'twoforks', port: BASE_PORT + 6, vars: {} },
 ];
 export const portOf = (name: Scenario): number => SERVERS.find((s) => s.name === name)!.port;
 

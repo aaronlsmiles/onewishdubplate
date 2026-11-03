@@ -51,5 +51,5 @@ if (isMain(import.meta.url)) {
     if (sql.trim()) wrangler(['d1', 'execute', D1_NAME, ...common, '--file', `.wrangler/e2e/${s.name}.sql`]);
     wrangler(['r2', 'object', 'put', `${BUCKET}/${START_FRAME_KEY}`, ...common, '--file', frame, '--content-type', 'image/jpeg']);
   }
-  console.log('e2e: test key, secrets, five local rooms and the start frame ready');
+  console.log('e2e: test key, secrets, seven local rooms and the start frame ready');
 }

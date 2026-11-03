@@ -97,6 +97,7 @@
 .fields dd { margin: 0; }
 /* A visitor's words can hold one long unbroken word (a German compound, a URL): it breaks only when it must, so no card pushes the page sideways at 390. */
 .wish-head h2, .reading-text, .fields dd, .reasoning, .reading mark { overflow-wrap: anywhere; }
+.wish-head h2, .standing .w { unicode-bidi: plaintext; } /* an Arabic or Hebrew wish reads from the right and is cut at its end, not its start */
 .reading mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--text); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .reasoning { margin-top: 4px; max-width: 34em; color: var(--muted); }
 
