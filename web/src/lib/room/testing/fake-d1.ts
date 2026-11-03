@@ -3,7 +3,7 @@
 // tools/fake-cf.ts imports it under plain Node (strip-only), so no parameter properties, enums or namespaces here.
 import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import type { D1Like, D1Stmt } from '../d1';
+import type { D1Like, D1Result, D1Stmt } from '../d1';
 
 const MIGRATIONS = new URL('../../../../migrations/', import.meta.url);
 
@@ -12,9 +12,9 @@ export function migrate(db: DatabaseSync): void {
 }
 
 class Stmt implements D1Stmt {
-  private readonly db: DatabaseSync;
-  private readonly sql: string;
-  private readonly args: unknown[];
+  readonly db: DatabaseSync;
+  readonly sql: string;
+  readonly args: unknown[];
   constructor(db: DatabaseSync, sql: string, args: unknown[] = []) {
     this.db = db;
     this.sql = sql;
@@ -27,11 +27,17 @@ class Stmt implements D1Stmt {
     const r = this.db.prepare(this.sql).get(...(this.args as never[]));
     return r ? ({ ...r } as T) : null;
   }
-  async all<T>(): Promise<{ results: T[] }> {
+  async all<T>(): Promise<D1Result<T>> {
     return { results: this.db.prepare(this.sql).all(...(this.args as never[])).map((r) => ({ ...r }) as T) };
   }
-  async run(): Promise<unknown> {
-    return this.db.prepare(this.sql).run(...(this.args as never[]));
+  async run(): Promise<D1Result> {
+    return this.exec();
+  }
+  /** One statement, synchronously: rows if it returns any columns, else the change count. */
+  exec(): D1Result {
+    const st = this.db.prepare(this.sql);
+    if (st.columns().length > 0) return { results: st.all(...(this.args as never[])).map((r) => ({ ...r })) };
+    return { results: [], meta: { changes: Number(st.run(...(this.args as never[])).changes) } };
   }
 }
 
@@ -40,5 +46,20 @@ export function fakeD1(): D1Like & { raw: DatabaseSync } {
   const raw = new DatabaseSync(':memory:');
   raw.exec('PRAGMA foreign_keys = ON;');
   migrate(raw);
-  return { raw, prepare: (sql: string) => new Stmt(raw, sql) };
+  return {
+    raw,
+    prepare: (sql: string) => new Stmt(raw, sql),
+    // D1's batch is one transaction; so is this. It runs without an await inside, which makes it atomic here.
+    async batch(statements: D1Stmt[]): Promise<D1Result[]> {
+      raw.exec('BEGIN');
+      try {
+        const out = statements.map((s) => (s as Stmt).exec());
+        raw.exec('COMMIT');
+        return out;
+      } catch (err) {
+        raw.exec('ROLLBACK');
+        throw err;
+      }
+    },
+  };
 }

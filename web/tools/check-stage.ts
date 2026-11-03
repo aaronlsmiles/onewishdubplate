@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { UUID_RE } from './cf-api.ts';
+import { CAP_VARS } from '../src/lib/room/db.ts';
 import { D1_NAMES, HOSTS, NAMES, normTeamDomain, ROOM_PATHS, type Stage } from './gen-wrangler.ts';
 import { identifierValues, idPattern } from './ids.ts';
 import { isMain } from './is-main.ts';
@@ -88,6 +89,8 @@ export function checkStage(dist: string, stage: Stage, ids: string[] = [], wrang
     if (e.policyAud && vars.POLICY_AUD !== norm(e.policyAud)) fails.push(`vars.POLICY_AUD is not the ${stage} audience`);
     if (e.otherAud && vars.POLICY_AUD === norm(e.otherAud)) fails.push("vars.POLICY_AUD is the other stage's audience");
   }
+  // A cap var that is set must be a whole number (db.ts reads anything else as 0, which would close the room).
+  for (const name of Object.values(CAP_VARS)) if (name in vars && !/^\d{1,9}$/.test(String(vars[name]))) fails.push(`vars.${name} is not a whole number`);
   // The e2e's test keys are opt-in for a local build only (F5 call 53): never in vars, never in a file, never in server code.
   if ('LOCAL_ACCESS_JWKS' in vars) fails.push('vars carry the local test keys');
   // A secret is a Worker secret (wrangler secret put), never a plain var: vars are readable in the dashboard and in

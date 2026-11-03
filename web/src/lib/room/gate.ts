@@ -1,10 +1,23 @@
 import { errors, type JWTVerifyGetKey } from 'jose';
 import { accessConfig, AccessTokenError, verifyAccess, type AccessConfig } from './access';
+import type { D1Like } from './d1';
 import { emailHash, MIN_SALT_LENGTH } from './identity';
 import { sameOrigin } from './origin';
 import type { RouteKind } from './routes';
 
-export interface RoomEnv { TEAM_DOMAIN?: unknown; POLICY_AUD?: unknown; OWD_EMAIL_SALT?: unknown; [k: string]: unknown }
+export interface RoomEnv {
+  TEAM_DOMAIN?: unknown;
+  POLICY_AUD?: unknown;
+  OWD_EMAIL_SALT?: unknown;
+  /** The room's D1 binding. */
+  DB?: D1Like;
+  /** Caps, as strings in the Worker's vars (db.ts capsFromEnv reads them): readings per visitor and in all, credits a day and a month. */
+  OWD_CAP_READINGS_VISITOR?: unknown;
+  OWD_CAP_READINGS_ALL?: unknown;
+  OWD_CAP_CREDITS_DAY?: unknown;
+  OWD_CAP_CREDITS_MONTH?: unknown;
+  [k: string]: unknown;
+}
 export interface GateInput {
   kind: RouteKind;
   request: Request;

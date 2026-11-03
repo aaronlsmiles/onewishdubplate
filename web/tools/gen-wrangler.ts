@@ -5,6 +5,7 @@
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CAP_VARS, DEFAULT_CAPS, type Caps } from '../src/lib/room/db.ts';
 import { isMain } from './is-main.ts';
 
 export type Stage = 'staging' | 'production';
@@ -25,7 +26,15 @@ export function normTeamDomain(v: string | undefined): string | undefined {
   return t.includes('.') ? t : `${t}.cloudflareaccess.com`;
 }
 
-export interface StageIds { d1Id?: string; teamDomain?: string; policyAud?: string }
+/** Caps as the Worker's vars hold them: whole numbers as strings. Unset ones take db.ts's defaults. */
+export type CapVars = Partial<Record<keyof Caps, string>>;
+export interface StageIds { d1Id?: string; teamDomain?: string; policyAud?: string; caps?: CapVars }
+
+/** The four cap vars for a stage: its own value where given, else the default. They are written beside the Access vars
+ *  so a stage's ceiling is visible in its config (staging can set 1). */
+function capVars(caps: CapVars = {}): Record<string, string> {
+  return Object.fromEntries((Object.keys(CAP_VARS) as (keyof Caps)[]).map((k) => [CAP_VARS[k], caps[k] ?? String(DEFAULT_CAPS[k])]));
+}
 
 function block(stage: Stage, ids: StageIds) {
   return {
@@ -35,7 +44,7 @@ function block(stage: Stage, ids: StageIds) {
     routes: [{ pattern: HOSTS[stage], custom_domain: true }],
     assets: { binding: 'ASSETS', directory: './dist/client', not_found_handling: '404-page', run_worker_first: ROOM_PATHS },
     ...(ids.d1Id ? { d1_databases: [{ binding: 'DB', database_name: D1_NAMES[stage], database_id: ids.d1Id, migrations_dir: 'migrations' }] } : {}),
-    ...(ids.teamDomain && ids.policyAud ? { vars: { TEAM_DOMAIN: ids.teamDomain, POLICY_AUD: ids.policyAud } } : {}),
+    ...(ids.teamDomain && ids.policyAud ? { vars: { TEAM_DOMAIN: ids.teamDomain, POLICY_AUD: ids.policyAud, ...capVars(ids.caps) } } : {}),
   };
 }
 
@@ -59,10 +68,24 @@ export function normPolicyAud(v: string | undefined): string | undefined {
 /** A D1 id trimmed, as the audiences are; blank is none. */
 export const trimId = (v: string | undefined): string | undefined => v?.trim() || undefined;
 
+/** A stage's cap overrides from the environment: OWD_CAP_<NAME> for production, OWD_CAP_<NAME>_STAGING for staging. Blank
+ *  is unset; anything but a whole number throws, naming the variable and never the value. */
+export function capsFromEnv(env: NodeJS.ProcessEnv, suffix: '' | '_STAGING'): CapVars {
+  const out: CapVars = {};
+  for (const k of Object.keys(CAP_VARS) as (keyof Caps)[]) {
+    const name = CAP_VARS[k] + suffix;
+    const v = env[name]?.trim();
+    if (!v) continue;
+    if (!/^\d{1,9}$/.test(v)) throw new Error(`${name} must be a whole number`);
+    out[k] = String(Number(v));
+  }
+  return out;
+}
+
 export function idsFromEnv(env: NodeJS.ProcessEnv = process.env): Record<Stage, StageIds> {
   return {
-    production: { d1Id: trimId(env.OWD_D1_ID), teamDomain: normTeamDomain(env.OWD_TEAM_DOMAIN), policyAud: normPolicyAud(env.OWD_POLICY_AUD) },
-    staging: { d1Id: trimId(env.OWD_D1_ID_STAGING), teamDomain: normTeamDomain(env.OWD_TEAM_DOMAIN), policyAud: normPolicyAud(env.OWD_POLICY_AUD_STAGING) },
+    production: { d1Id: trimId(env.OWD_D1_ID), teamDomain: normTeamDomain(env.OWD_TEAM_DOMAIN), policyAud: normPolicyAud(env.OWD_POLICY_AUD), caps: capsFromEnv(env, '') },
+    staging: { d1Id: trimId(env.OWD_D1_ID_STAGING), teamDomain: normTeamDomain(env.OWD_TEAM_DOMAIN), policyAud: normPolicyAud(env.OWD_POLICY_AUD_STAGING), caps: capsFromEnv(env, '_STAGING') },
   };
 }
 

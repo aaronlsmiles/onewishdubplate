@@ -1,7 +1,8 @@
 // Committed template, kept equal to tools/gen-wrangler.ts by tools/gen-wrangler.test.ts. The real stage config
 // (wrangler.stage.jsonc, gitignored) is generated under op run; the account id never appears in either. D1 and the Access
 // vars are added by the generator only once their ids exist. Never put real ids or secrets in this file: the
-// salt, the API keys and the banned list are Worker secrets (wrangler secret put), not vars.
+// salt, the API keys and the banned list are Worker secrets (wrangler secret put), not vars. The OWD_CAP_* vars are the room's
+// ceilings (db.ts); a stage sets its own with OWD_CAP_<NAME>[_STAGING] in the environment (staging can set 1).
 {
   "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-10-16",
@@ -41,7 +42,11 @@
   ],
   "vars": {
     "TEAM_DOMAIN": "<TEAM_DOMAIN>",
-    "POLICY_AUD": "<POLICY_AUD>"
+    "POLICY_AUD": "<POLICY_AUD>",
+    "OWD_CAP_READINGS_VISITOR": "2",
+    "OWD_CAP_READINGS_ALL": "10",
+    "OWD_CAP_CREDITS_DAY": "500",
+    "OWD_CAP_CREDITS_MONTH": "2000"
   },
   "env": {
     "staging": {
@@ -74,7 +79,11 @@
       ],
       "vars": {
         "TEAM_DOMAIN": "<TEAM_DOMAIN>",
-        "POLICY_AUD": "<POLICY_AUD_STAGING>"
+        "POLICY_AUD": "<POLICY_AUD_STAGING>",
+        "OWD_CAP_READINGS_VISITOR": "2",
+        "OWD_CAP_READINGS_ALL": "10",
+        "OWD_CAP_CREDITS_DAY": "500",
+        "OWD_CAP_CREDITS_MONTH": "2000"
       }
     }
   }

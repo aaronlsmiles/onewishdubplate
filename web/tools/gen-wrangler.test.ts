@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { idsFromEnv, normTeamDomain, renderConfig, ROOM_PATHS } from './gen-wrangler.ts';
+import { capsFromEnv, idsFromEnv, normTeamDomain, renderConfig, ROOM_PATHS } from './gen-wrangler.ts';
 
 const PLACEHOLDERS = {
   production: { d1Id: '<D1_DATABASE_ID>', teamDomain: '<TEAM_DOMAIN>', policyAud: '<POLICY_AUD>' },
@@ -73,10 +73,30 @@ describe('the team domain', () => {
     expect(ids.production.policyAud).toBeUndefined();
     const cfg = renderConfig(ids) as Record<string, unknown> & { env: { staging: Record<string, unknown> } };
     expect('vars' in cfg).toBe(false);
-    expect(cfg.env.staging.vars).toEqual({ TEAM_DOMAIN: 'fixture.cloudflareaccess.com', POLICY_AUD: 'c'.repeat(64) });
+    expect(cfg.env.staging.vars).toMatchObject({ TEAM_DOMAIN: 'fixture.cloudflareaccess.com', POLICY_AUD: 'c'.repeat(64) });
   });
   it('is applied to both stages by idsFromEnv', () => {
     const ids = idsFromEnv({ OWD_TEAM_DOMAIN: 'https://Fixture' });
     expect([ids.production.teamDomain, ids.staging.teamDomain]).toEqual(['fixture.cloudflareaccess.com', 'fixture.cloudflareaccess.com']);
+  });
+});
+
+describe('the caps', () => {
+  const ids = { teamDomain: 'fixture.cloudflareaccess.com', policyAud: 'a'.repeat(64) };
+  it('writes the defaults as vars beside the Access vars', () => {
+    const c = renderConfig({ production: ids, staging: ids });
+    expect(c.vars).toMatchObject({ OWD_CAP_READINGS_VISITOR: '2', OWD_CAP_READINGS_ALL: '10', OWD_CAP_CREDITS_DAY: '500', OWD_CAP_CREDITS_MONTH: '2000' });
+  });
+  it('lets staging set its own and leaves production alone', () => {
+    const e = idsFromEnv({ OWD_TEAM_DOMAIN: 'fixture', OWD_POLICY_AUD: 'a'.repeat(64), OWD_POLICY_AUD_STAGING: 'b'.repeat(64), OWD_CAP_READINGS_VISITOR_STAGING: ' 1 ', OWD_CAP_CREDITS_DAY_STAGING: '60' });
+    const c = renderConfig(e);
+    expect(c.env.staging.vars).toMatchObject({ OWD_CAP_READINGS_VISITOR: '1', OWD_CAP_READINGS_ALL: '10', OWD_CAP_CREDITS_DAY: '60', OWD_CAP_CREDITS_MONTH: '2000' });
+    expect(c.vars).toMatchObject({ OWD_CAP_READINGS_VISITOR: '2', OWD_CAP_CREDITS_DAY: '500' });
+  });
+  it('reads a blank as unset and refuses anything but a whole number, naming the variable and not the value', () => {
+    expect(capsFromEnv({ OWD_CAP_READINGS_ALL: '  ' }, '')).toEqual({});
+    expect(() => capsFromEnv({ OWD_CAP_READINGS_ALL_STAGING: 'ten-secret' }, '_STAGING')).toThrow(/OWD_CAP_READINGS_ALL_STAGING must be a whole number$/);
+    expect(() => capsFromEnv({ OWD_CAP_CREDITS_DAY: '-5' }, '')).toThrow();
+    expect(() => capsFromEnv({ OWD_CAP_CREDITS_DAY: '1.5' }, '')).toThrow();
   });
 });

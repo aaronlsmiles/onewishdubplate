@@ -271,6 +271,10 @@ describe('the room bindings', () => {
   it('passes the stage with its own D1, team and audience', () => {
     for (const s of ['staging', 'production'] as const) expect(checkStage(makeDist(s), s, [], undefined, { expect: expectFor(s) })).toEqual([]);
   });
+  it('passes a config that carries the cap vars as whole numbers, 0 included', () => {
+    const vars = { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, OWD_CAP_READINGS_VISITOR: '1', OWD_CAP_READINGS_ALL: '10', OWD_CAP_CREDITS_DAY: '0', OWD_CAP_CREDITS_MONTH: '2000' };
+    expect(checkStage(makeDist('staging', {}, { vars }), 'staging', [], undefined, { expect: expectFor('staging') })).toEqual([]);
+  });
   it.each([
     ['no D1 binding', { d1_databases: [] }, 'the Worker needs exactly one D1 binding, DB'],
     ["the other stage's database", { d1_databases: [{ binding: 'DB', database_name: 'onewishdubplate-room-staging', database_id: FIXTURE_IDS.d1.production }] }, 'd1 database_id is not the staging database'],
@@ -278,6 +282,7 @@ describe('the room bindings', () => {
     ['another team', { vars: { TEAM_DOMAIN: 'other.cloudflareaccess.com', POLICY_AUD: FIXTURE_IDS.aud.staging } }, "vars.TEAM_DOMAIN is not this account's team"],
     ['no audience', { vars: { TEAM_DOMAIN: FIXTURE_IDS.team } }, 'vars.POLICY_AUD is not an Access audience tag'],
     ["production's audience on staging", { vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.production } }, 'vars.POLICY_AUD is not the staging audience'],
+    ['a cap that is not a number', { vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, OWD_CAP_CREDITS_DAY: 'lots' } }, 'vars.OWD_CAP_CREDITS_DAY is not a whole number'],
     ['the test keys', { vars: { TEAM_DOMAIN: FIXTURE_IDS.team, POLICY_AUD: FIXTURE_IDS.aud.staging, LOCAL_ACCESS_JWKS: '{}' } }, 'vars carry the local test keys'],
   ])('fails %s', (_n, wrangler, msg) => {
     expect(checkStage(makeDist('staging', {}, wrangler), 'staging', [], undefined, { expect: expectFor('staging') })).toContain(msg);
