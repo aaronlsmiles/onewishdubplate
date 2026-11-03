@@ -236,3 +236,20 @@ For the later tasks:
 - **Request bodies.** `origin.ts`'s `acceptableJson` and `readBody` (4 KiB cap) are for D3's POSTs.
 - **Before Gate G, production is verified as staging is** (the whole host behind Access). `verify-live.sh`'s production mode assumes a public home page, which is only true after Gate G.
 - **The stage scripts have only stub tests.** D5 runs them for real for the first time; read them before running.
+
+## D3's fact, checked (3 Nov, controller; Cloudflare's Workers limits page via context7)
+
+- **No wall-clock limit while the client stays connected.** An HTTP-triggered Worker has no duration limit while its client is connected, and a subrequest `fetch` has no time limit of its own. `ctx.waitUntil()` extends work for only 30 s after the response.
+- **So `/api/reading` stays one synchronous request.** No Durable Object, no Queue. The page shows "The witness is reading your wish…" and sets no client timeout shorter than three minutes.
+- **A dropped client cancels the call,** and nothing runs after it. The reading was reserved before the call, so it stays spent; the visitor dropped it. This is the honest, simple rule. Put it in the room's help line. The arbiter call itself must never move into `waitUntil`.
+
+## Controller's rulings before D3 (3 Nov, after D2 `a6c4db7`)
+
+- **Freshness is taken before the arbiter is asked.** `lane_head_seq` is read in the same snapshot as the standing grants and the totals the arbiter sees, before the call. D2's note to read it after the arbiter answers would let a take made during the call go unnoticed.
+- **A take refused for budget never enters the world.** The visitor gets the 429 line; the row ends `failed`. A read-only budget pre-check before the atomic take keeps the brief `taken` window rare.
+- **A witnessed wish stays in the world even if its drafts fail** (law 1: a wish exists as its witnessed record). Row `failed` means the take never happened. A witnessed row goes `rendering`, then `done` once both lanes are terminal, each lane `succeeded` or `failed`. So the lane head never moves back after a take.
+- **Credits.**
+  - A create that makes no task is refunded.
+  - A task that fails later keeps its credits counted. The counter is a spend guard and must over-count, never under-count.
+  - The page says a failed draft in plain words.
+- **Room clips have unguessable keys:** `onewishdubplate/room/<id>-<lane>-<128-bit random hex>.mp4`. The media host is public and `v001` is guessable. The room's clips are unreviewed visitor work; only a promoted wish reaches the canonical `v1/` prefix.
