@@ -224,3 +224,15 @@ Aaron redeploys. The node's `source` is `visitor`, and its email hash is kept ou
 - Narrowing Access to `/room*` and `/api/*`, and taking off `noindex`: both are Gate G.
 - Phase 7's design pass, including the 75 px gap at 1440, which gets the price in words, and break-ui on the room.
 - The film and the essay.
+
+## Notes from D1 (3 Nov, `04d3ea7`)
+
+For the later tasks:
+- **The gate's output.** `locals.room` is `{ emailHash }` (`Viewer` in `gate.ts`). `RoomEnv` has no `DB` yet; D2 adds it and the D1 accessor in `runtime.ts`. Migrations go in `web/migrations/`; `fake-d1` applies every `.sql` there in order.
+- **Secrets are read at run time only,** from the Worker's env (the bindings), never through `import.meta.env`. Astro and Vite inline `import.meta.env` values at build time, and the stage build runs under `op run` with the model keys in its environment.
+  - D3 adds a test that no server module reads a secret through `import.meta.env`.
+  - D5 splits the env file, so the build gets only the Cloudflare and Access values, and greps the built Worker for each secret's value. It prints counts only, never a value.
+- **CSP.** `ROOM_HEADERS` still has F5's no-script CSP. D4 adds `script-src 'self'`, `connect-src 'self'` and `media-src https://media.studionephele.com`, and updates `headers.test.ts`.
+- **Request bodies.** `origin.ts`'s `acceptableJson` and `readBody` (4 KiB cap) are for D3's POSTs.
+- **Before Gate G, production is verified as staging is** (the whole host behind Access). `verify-live.sh`'s production mode assumes a public home page, which is only true after Gate G.
+- **The stage scripts have only stub tests.** D5 runs them for real for the first time; read them before running.

@@ -512,3 +512,24 @@ This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one bli
   - the player keeping its own height;
   - the finding as the h1;
   - opening on n001.
+
+## Motion review · 3 Nov 2026 · `726d697`
+- **`/review-animations` (Aaron typed it): Approve.** The one status animation (the price flash, opacity only, 640 ms, a plain fill under reduced motion) and the feedback transitions passed. Follow-ups, all taken in `726d697`:
+  - the two hover rules are gated on `(hover: hover) and (pointer: fine)`;
+  - selecting a wish or turning a chapter from the keyboard jumps instead of smooth-scrolling (`web/src/lib/scroll.ts`).
+- **Aaron's answers to the polish proposals:** two lines per standing price at every width (taken in `726d697`); no charge-wishes definition on the bill, no own height for the player, no finding as the h1; the page keeps opening on n010.
+- **New WARN, kept for Phase 7:** at 1440 the taller bill leaves a 75 px band under the player. It gets the selected wish's price in words, since the room changes that layout anyway.
+
+## Phase 6 · 3 Nov 2026 · the room under way
+- **Settled with Aaron (hub call 73):**
+  - every visitor wish starts from n010's billed final frame;
+  - the drafts are Gen-4.5 probes at 60 credits;
+  - take only (Gate W);
+  - a visitor fork is recorded and the one lane carries on along it;
+  - `engine witness` promotes onto a named branch `room`;
+  - the room opens after staging, with Access on the whole host until Gate G.
+- **Sub-plan D** (`4fa52ec`): tasks D1–D5, with spec, quality and security reviews after D4.
+- **D1, the room base from F5** (`04d3ea7`, Sonnet 5.5 · medium):
+  - The Access JWT gate gives a salted email hash. `/room` and `/api/*` are server-rendered and get 401 without a token; non-GET requests need the same origin.
+  - The deploy tooling is renamed to `OWD_`, and `check-stage` refuses secrets in `vars`.
+  - Web tests went from 90 to 512, and the scan exits 0. A local `wrangler dev` smoke test: `/` 200, `/room` and `/api/whoami` 401.
