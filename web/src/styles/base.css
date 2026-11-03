@@ -54,9 +54,12 @@ button.primary:hover { background: var(--muted); border-color: var(--muted); }
 
 [hidden] { display: none !important; }
 
-/* Phones: the bar stays one row. The two controls are compact: the theme shows just its value ("Theme: " stays in the accessible name). */
+/* Phones: the bar stays one row down to 360 px. "Replay" goes (it is the only page, and the wordmark is the way home), the switch and the
+   theme toggle are compact, and the toggle shows just its value ("Theme: " stays in its accessible name) and keeps its border so it reads as a control.
+   Below 360 px the controls wrap to a second row. */
 @media (max-width: 640px) {
+  .bar nav { display: none; }
   .bar [data-theme-toggle], .bar [data-plain-switch] { padding: 0 6px; font-size: 12px; }
-  .bar [data-theme-toggle] { border: 0; padding-right: 0; }
   .bar .theme-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+@media (max-width: 359px) { .bar-in { flex-wrap: wrap; row-gap: 4px; padding-block: 2px; } }

@@ -170,7 +170,7 @@ test('no sideways scroll with the layer on, down to a 320 px window, in every ch
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/?plain=1');
     for (let i = 0; i < CHAPTERS.length; i += 1) {
-      if (width >= 360) expect(await noSideScroll(page), `${width}px, chapter ${i + 1}`).toBeLessThanOrEqual(0); // (the top bar's three controls need about 360)
+      expect(await noSideScroll(page), `${width}px, chapter ${i + 1}`).toBeLessThanOrEqual(0);
       const spill = await page.evaluate(() => [...document.querySelectorAll('.pw-band, .pw-note')].filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5).length);
       expect(spill).toBe(0);
       if (i < CHAPTERS.length - 1) await band(page).locator('[data-plain-next]').click();
@@ -202,14 +202,42 @@ test('with the layer on, the player and the bill still end together at 1100 px a
   expect(Math.abs((await bottom('.reading')) - (await bottom('.provenance')))).toBeLessThanOrEqual(2);
 });
 
-test('the top bar is one row at 390 px, with the layer on or off, and its edge text sits on the margin', async ({ page }, info) => {
+test('the top bar: one row from 360 px, two below, never sideways, the controls read as controls', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'sets its own viewports');
+  for (const width of [390, 360, 320]) {
+    for (const url of ['/', '/?plain=1']) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(url);
+      const mids = await page.locator('.bar-in > *:visible').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }));
+      const rows = Math.max(...mids) - Math.min(...mids) < 6 ? 1 : 2;
+      expect(rows, `${width} ${url}`).toBe(width >= 360 ? 1 : 2);
+      await expect(page.locator('.bar nav')).toBeHidden(); // "Replay" is the only page: the wordmark is the way home
+      await expect(page.locator('[data-theme-toggle]')).toHaveAccessibleName(/^Theme: (system|light|dark)$/);
+      expect(await page.locator('[data-theme-toggle]').evaluate((b) => getComputedStyle(b).borderTopWidth)).toBe('1px');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${width} ${url}`).toBeLessThanOrEqual(0);
+      // The switch sits at the bar's right, beside the toggle, never floating mid-bar (480-640 too).
+      const [sw, th] = await Promise.all([page.locator('[data-plain-switch]').boundingBox(), page.locator('[data-theme-toggle]').boundingBox()]);
+      if (rows === 1) expect(th!.x - (sw!.x + sw!.width)).toBeLessThanOrEqual(12);
+    }
+  }
+  for (const width of [600, 500]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const [sw, th] = await Promise.all([page.locator('[data-plain-switch]').boundingBox(), page.locator('[data-theme-toggle]').boundingBox()]);
+    expect(th!.x - (sw!.x + sw!.width), `${width}`).toBeLessThanOrEqual(12);
+  }
+});
+
+test('on a phone, Next brings the new chapter\'s top onto the screen', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'phone only');
-  for (const url of ['/', '/?plain=1']) {
-    await page.goto(url);
-    const tops = await page.locator('.bar-in > *:visible').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }));
-    expect(Math.max(...tops) - Math.min(...tops), url).toBeLessThan(6);
-    expect(await page.locator('[data-theme-toggle]').getAttribute('aria-label')).toBeNull();
-    await expect(page.locator('[data-theme-toggle]')).toHaveAccessibleName(/^Theme: (system|light|dark)$/);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  await page.goto('/?plain=1');
+  for (let i = 0; i < CHAPTERS.length - 1; i += 1) {
+    await band(page).locator('[data-plain-next]').scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(0, 300)); // the chapter's head is well above the screen
+    expect((await band(page).boundingBox())!.y).toBeLessThan(0);
+    await band(page).locator('[data-plain-next]').click();
+    await expect.poll(async () => (await band(page).boundingBox())!.y).toBeGreaterThanOrEqual(-1);
+    expect((await band(page).boundingBox())!.y).toBeLessThan(200);
+    await expect(band(page).locator('.pw-title')).toHaveText(CHAPTERS[i + 1]!.title);
   }
 });

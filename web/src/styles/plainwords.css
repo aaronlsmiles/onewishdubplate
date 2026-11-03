@@ -22,7 +22,8 @@
 .pw-switch[aria-pressed="true"] { background: var(--pencil-wash); border-color: var(--pencil-ink); color: var(--pencil-ink); font-weight: 600; }
 .bar [data-plain-switch] { margin-left: auto; }
 @media (max-width: 640px) { .bar [data-plain-switch] { gap: 0; } }
-@media (min-width: 641px) { .bar [data-plain-switch] + [data-theme-toggle] { margin-left: 0; } }
+.bar [data-plain-switch] + [data-theme-toggle] { margin-left: 0; }
+@media (max-width: 359px) { .bar [data-plain-switch] + [data-theme-toggle] { margin-left: auto; } }
 
 /* The chapter band, one chapter at a time, between the title row and the tab: the position and the title with the way on at
    the left, the story beside them, and (wide screens) the story's map at the right edge. */

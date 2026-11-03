@@ -203,6 +203,8 @@ function turn(i: number, moveFocus = true) {
   if (!band || i < 0 || i >= CHAPTERS.length) return;
   band.show(i);
   if (moveFocus) band.el.focus({ preventScroll: true });
+  // On a phone the chapter is long and "Next" is at its foot: the new chapter must start on screen, not above it.
+  if (band.el.getBoundingClientRect().top < 0) band.el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
 /** `from` says what the reader used: focus follows them (into the band on open; back to the invite on hide). */
