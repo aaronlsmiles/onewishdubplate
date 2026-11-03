@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { ClientOptions } from "@anthropic-ai/sdk";
-import { bannedHits } from "./banned.ts";
+import { bannedHits, mixesScripts } from "./banned.ts";
 import { systemBlock } from "./laws.ts";
 import { ArbiterOut, Wish } from "./schema.ts";
 import type { Totals, WitnessMode } from "./schema.ts";
@@ -85,6 +85,19 @@ export class WishBanned extends Error {
 /** True when the wish's text, paid_by or term hits the banned list. */
 export function wishIsBanned(wish: Wish, banned: readonly RegExp[]): boolean {
   return [wish.text, wish.paid_by ?? "", wish.term ?? ""].some((t) => bannedHits(t, banned).length > 0);
+}
+
+/** A word in the wish mixes Latin letters with Cyrillic or Greek ones; no call was made. The message never echoes it. */
+export class WishMixedScript extends Error {
+  constructor() {
+    super("a word in this wish mixes Latin letters with Cyrillic or Greek ones; write each word in one alphabet");
+    this.name = "WishMixedScript";
+  }
+}
+
+/** True when a word of the wish's text, paid_by or term mixes Latin with Cyrillic or Greek (banned.ts mixesScripts). */
+export function wishMixesScripts(wish: Wish): boolean {
+  return [wish.text, wish.paid_by ?? "", wish.term ?? ""].some(mixesScripts);
 }
 
 export interface Violation {

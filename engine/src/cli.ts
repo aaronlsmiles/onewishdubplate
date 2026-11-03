@@ -13,6 +13,8 @@ import {
   anthropicClient,
   callArbiter,
   wishIsBanned,
+  wishMixesScripts,
+  WishMixedScript,
 } from "./arbiter.ts";
 import type { ArbiterClient, ArbiterRequest } from "./arbiter.ts";
 import { BannedListError, bannedHits, maskBanned, maskDeep } from "./banned.ts";
@@ -273,6 +275,10 @@ async function cmdWish(args: string[], deps: CliDeps, banned: RegExp[]): Promise
   }
   if (wishIsBanned(wish, banned)) {
     deps.err(new WishBanned().message);
+    return EXIT.usage;
+  }
+  if (wishMixesScripts(wish)) {
+    deps.err(new WishMixedScript().message);
     return EXIT.usage;
   }
   const worst = CALLS_PER_ANSWER_WORST;
@@ -1711,6 +1717,10 @@ async function cmdWitness(args: string[], deps: CliDeps, banned: RegExp[]): Prom
     }
     if (wishIsBanned(wish, banned)) {
       deps.err(new WishBanned().message);
+      return EXIT.usage;
+    }
+    if (wishMixesScripts(wish)) {
+      deps.err(new WishMixedScript().message);
       return EXIT.usage;
     }
     // The canonical branch is found by its name, never by an assumed id. It is opened here, in memory, and saved only

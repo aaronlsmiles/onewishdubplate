@@ -51,13 +51,14 @@ export const Lane = z.object({
 export type Lane = z.infer<typeof Lane>;
 
 /**
- * Line breaks and tabs become spaces; every other control character (C0, DEL, C1) is removed,
- * and so are zero-width and bidi controls (U+200B-U+200F, U+202A-U+202E, U+2066-U+2069).
+ * Line breaks and tabs become spaces; every other control character (C0, DEL, C1) is removed, and so is every format
+ * character (\p{Cf}: zero-width and bidi controls, the soft hyphen, the BOM, tag characters) and every default-ignorable
+ * code point (joiners, variation selectors, the Hangul fillers), so stored and shown text never hides one.
  */
 export function stripControls(s: string): string {
   return s
     .replace(/[\t\n\v\f\r\u2028\u2029]/g, " ")
-    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "");
+    .replace(/[\u0000-\u001f\u007f-\u009f\p{Cf}\p{Default_Ignorable_Code_Point}]/gu, "");
 }
 
 export const WISH_MAX_CHARS = 500;

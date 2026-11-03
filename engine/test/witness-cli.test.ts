@@ -347,6 +347,15 @@ describe("engine witness: refusals", () => {
     expect(t.read().branches).toHaveLength(1);
   });
 
+  it("refuses a wish whose word mixes Latin with Cyrillic or Greek, without asking the arbiter", async () => {
+    const t = await setup();
+    const id = seedRow(t, 1, {}, "Let it r\u0430in.");
+    expect(await main(WITNESS(id, ...GO), t.deps)).toBe(2);
+    expect(t.calls()).toBe(0);
+    expect(t.err.join("\n")).toContain("mixes Latin letters with Cyrillic or Greek ones");
+    expect(rowOf(t, id).status).toBe("done");
+  });
+
   it("leaves the row, the world and the log untouched when the readback is declined", async () => {
     const t = await setup({ confirm: async () => Promise.reject(new WitnessClosed()) });
     const before = readFileSync(t.worldFile, "utf8");

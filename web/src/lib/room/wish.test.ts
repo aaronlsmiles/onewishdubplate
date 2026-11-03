@@ -175,6 +175,9 @@ describe('POST /api/reading refusals', () => {
     ['in the payer', wish('Let snow fall.', { paid_by: 'the NOPEWORD' })],
     ['in the term', wish('Let snow fall.', { term: 'until forbiddenword' })],
     ['split by a zero-width space', wish('Let the forbidden​word fall.')],
+    ['split by the Hangul filler', wish('Let the forbidden\u3164word fall.')],
+    ['in fullwidth letters', wish('Let the \uFF46\uFF4F\uFF52\uFF42\uFF49\uFF44\uFF44\uFF45\uFF4E\uFF57\uFF4F\uFF52\uFF44 fall.')],
+    ['with diacritics', wish('Let the forb\u00EDddenwo\u0301rd fall.')],
   ])('refuses a banned word %s with 422, never echoing it, calling nothing and reserving nothing', async (_n, body) => {
     const h = harness();
     const r = await reading(h, body);
@@ -182,6 +185,23 @@ describe('POST /api/reading refusals', () => {
     expect(JSON.stringify(r.body).toLowerCase()).not.toMatch(/forbiddenword|nopeword/);
     expect(h.arbiter.calls).toHaveLength(0);
     expect(await spent(h)).toEqual({ visitorReadings: 0, allReadings: 0, creditsDay: 0, creditsMonth: 0 });
+  });
+
+  it('refuses a word that mixes Latin with Cyrillic or Greek with 422, calling nothing and reserving nothing', async () => {
+    for (const body of [wish('Let the f\u043Erbiddenword fall.'), wish('Let snow fall.', { term: 'until t\u03BFmorrow' })]) {
+      const h = harness();
+      expect(await reading(h, body)).toEqual({ status: 422, body: refusal('mixed_script') });
+      expect(h.arbiter.calls).toHaveLength(0);
+      expect((await spent(h)).allReadings).toBe(0);
+    }
+    // Words of one script each are a wish like any other.
+    expect((await reading(harness(), wish('Let snow fall on Москва.'))).status).toBe(200);
+  });
+
+  it('stores and shows the wish without the hidden characters it came with', async () => {
+    const h = harness();
+    await reading(h, wish('Let\u2060 snow\u00AD fall.\uFEFF', { paid_by: 'the\u{E0041} trains' }));
+    expect(JSON.parse((await getRow(h.db, 'v001'))!.wish_json)).toEqual({ text: 'Let snow fall.', paid_by: 'the trains', term: null });
   });
 
   it("refuses a visitor's third reading of the day with their line, and words a cap of 1", async () => {

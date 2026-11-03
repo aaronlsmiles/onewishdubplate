@@ -5,7 +5,7 @@
 //
 // Every answer is JSON: { ok: true, ... } or { ok: false, error: <code>, message: <the plain line the page shows> }.
 // Nothing returned carries a prompt, a task id, an email hash or a secret.
-import { ArbiterDeclined, ArbiterInvalid, callArbiter, WishBanned, wishIsBanned, type ArbiterClient } from '@owd/engine/arbiter';
+import { ArbiterDeclined, ArbiterInvalid, callArbiter, WishBanned, wishIsBanned, wishMixesScripts, type ArbiterClient } from '@owd/engine/arbiter';
 import { BannedListError, compileBanned } from '@owd/engine/banned';
 import { secondsFor, seedFor, RENDER_MODEL } from '@owd/engine/chain';
 import { arbiterRequest } from '@owd/engine/request';
@@ -196,9 +196,10 @@ export async function postReading(request: Request, viewer: Viewer | undefined, 
   if (!body) return fail(400, 'bad_request');
   const wish = wishFrom(body);
   if (typeof wish === 'string') return fail(400, wish);
-  // Checked on the cleaned wish (what the arbiter would see), so a zero-width character cannot split a banned word.
-  // Nothing is reserved and nothing is called.
+  // Checked on the cleaned wish (what the arbiter would see), folded by the engine, so neither a hidden character nor
+  // a look-alike letter gets a banned word through. Nothing is reserved and nothing is called.
   if (wishIsBanned(wish, room.banned)) return fail(422, 'banned');
+  if (wishMixesScripts(wish)) return fail(422, 'mixed_script');
   const frame = await startFrame(room.media).catch((err: unknown) => (warn('start frame', err), null));
   if (!frame) {
     warnOnce('the start frame is missing');

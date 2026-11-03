@@ -371,6 +371,25 @@ describe("engine wish", () => {
     expect(existsSync(join(cwd, "world/world.json"))).toBe(false);
   });
 
+  it("exits 2 when a word of the wish mixes Latin with Cyrillic or Greek, before any call and without echoing it", async () => {
+    const client = echoClient();
+    const { deps, err, out } = setup(client);
+    expect(await main(["wish", "Bring a z\u0435brafoo to the yard.", "--witness", "silent", "--yes"], deps)).toBe(2);
+    expect(err).toEqual(["a word in this wish mixes Latin letters with Cyrillic or Greek ones; write each word in one alphabet"]);
+    expect([...err, ...out].join("\n")).not.toContain("z\u0435brafoo");
+    expect(client.calls).toHaveLength(0);
+  });
+
+  it("exits 2 when a banned word is spelled past the patterns (a joiner, fullwidth letters)", async () => {
+    for (const spelled of ["zebra\u2060foo", "\uFF5A\uFF45\uFF42\uFF52\uFF41\uFF46\uFF4F\uFF4F"]) {
+      const client = echoClient();
+      const { deps, err } = setup(client);
+      expect(await main(["wish", `Bring a ${spelled} to the yard.`, "--witness", "silent", "--yes"], deps)).toBe(2);
+      expect(err).toEqual(["this wish uses a word the project keeps out; reword it"]);
+      expect(client.calls).toHaveLength(0);
+    }
+  });
+
   it("exits 2 for readback without a terminal, before any call", async () => {
     for (const argv of [["wish", "Let it rain.", "--witness", "readback", "--yes"], ["wish", "Let it rain.", "--yes"]]) {
       const client = echoClient();

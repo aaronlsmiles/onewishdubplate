@@ -2,7 +2,9 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BannedListError, bannedHits, compileBanned, maskBanned, maskDeep } from "../src/banned.ts";
+import { BannedListError, bannedHits, compileBanned, foldForMatch, maskBanned, maskDeep, mixesScripts } from "../src/banned.ts";
+import { WishMixedScript, wishIsBanned, wishMixesScripts } from "../src/arbiter.ts";
+import { Wish, stripControls } from "../src/schema.ts";
 import { loadBannedFromEnv } from "../src/banned-node.ts";
 import { BANNED_FIXTURE } from "./fixtures.ts";
 
@@ -10,8 +12,9 @@ describe("compileBanned + bannedHits (pure)", () => {
   it("finds case-insensitive matches, ignoring comments and blanks", () => {
     const rx = compileBanned("# a comment line\nzebrafoo\n\nquux(bar|baz)\n");
     expect(rx).toHaveLength(2);
-    expect(bannedHits("a Zebrafoo by the track", rx)).toEqual(["Zebrafoo"]);
-    expect(bannedHits("QUUXBAZ and zebrafoo", rx)).toEqual(["zebrafoo", "QUUXBAZ"]);
+    // The match runs on the folded text, so a hit comes back lower-cased.
+    expect(bannedHits("a Zebrafoo by the track", rx)).toEqual(["zebrafoo"]);
+    expect(bannedHits("QUUXBAZ and zebrafoo", rx)).toEqual(["zebrafoo", "quuxbaz"]);
     expect(bannedHits("rain over the yard", rx)).toEqual([]);
     expect(bannedHits("a comment line", rx)).toEqual([]);
   });
@@ -54,6 +57,49 @@ describe("maskBanned + maskDeep (pure)", () => {
   it("masks every string inside objects and arrays, keys and other values untouched", () => {
     const row = { seed: "s01", attempt: 2, ok: null, answer: { reasoning: "zebrafoo", list: ["quuxbar", 3] } };
     expect(maskDeep(row, rx)).toEqual({ seed: "s01", attempt: 2, ok: null, answer: { reasoning: "[withheld]", list: ["[withheld]", 3] } });
+  });
+});
+
+describe("the fold: a banned word can't slip past by its spelling", () => {
+  // An invented pattern (never a real banned word).
+  const rx = compileBanned("\\bforbiddenword\\b\n");
+  const bypasses: Array<[string, string]> = [
+    ["a word joiner (U+2060)", "forbidden\u2060word"],
+    ["a BOM (U+FEFF)", "forbidden\uFEFFword"],
+    ["a soft hyphen (U+00AD)", "forbidden\u00ADword"],
+    ["a combining grapheme joiner (U+034F)", "forbidden\u034Fword"],
+    ["tag characters (U+E0041, U+E007F)", "forbidden\u{E0041}\u{E007F}word"],
+    ["a variation selector (VS16, U+FE0F)", "forbidden\uFE0Fword"],
+    ["a precomposed diacritic (í, U+00ED)", "forb\u00EDddenword"],
+    ["a combining diacritic (i + U+0301)", "forbi\u0301ddenword"],
+    ["fullwidth letters", "\uFF46\uFF4F\uFF52\uFF42\uFF49\uFF44\uFF44\uFF45\uFF4E\uFF57\uFF4F\uFF52\uFF44"],
+    ["the Hangul filler (U+3164)", "forbidden\u3164word"],
+    ["upper case", "FORBIDDENWORD"],
+  ];
+  it.each(bypasses)("catches %s", (_name, spelled) => {
+    expect(bannedHits(`a wish with ${spelled} in it`, rx)).toEqual(["forbiddenword"]);
+    expect(wishIsBanned({ text: "Let it rain.", paid_by: spelled, term: null }, rx)).toBe(true);
+    expect(maskBanned(`a wish with ${spelled} in it`, rx)).not.toMatch(/forbidden/i);
+  });
+  it("leaves ordinary text alone", () => {
+    expect(bannedHits("forbidden words, word for word", rx)).toEqual([]);
+    expect(foldForMatch("Café ﬁre")).toBe("cafe fire");
+  });
+  it("refuses a word that mixes Latin with Cyrillic or Greek (the Cyrillic о no fold can undo)", () => {
+    const cyrillic = "f\u043Erbiddenword";
+    expect(bannedHits(cyrillic, rx)).toEqual([]);
+    expect(mixesScripts(cyrillic)).toBe(true);
+    expect(mixesScripts("forbidd\u03B5nword")).toBe(true); // Greek epsilon
+    expect(mixesScripts("forbidden\u2060\u043Eword")).toBe(true); // a joiner does not split the word
+    expect(wishMixesScripts({ text: "Let it rain.", paid_by: null, term: cyrillic })).toBe(true);
+    expect(new WishMixedScript().message).not.toContain(cyrillic);
+    // Whole words in one script, side by side, are fine.
+    expect(mixesScripts("snow on Москва and on Αθήνα, café")).toBe(false);
+  });
+  it("cleans the wish of format and default-ignorable characters, so stored text never hides one", () => {
+    expect(stripControls("a\u2060b\uFEFFc\u00ADd\u034Fe\u{E0041}f\uFE0Fg\u3164h\u200Di")).toBe("abcdefghi");
+    expect(Wish.parse({ text: "rain\u2060fall", paid_by: "the\u00ADtrains", term: null })).toEqual({ text: "rainfall", paid_by: "thetrains", term: null });
+    expect(stripControls("café, Москва")).toBe("café, Москва");
   });
 });
 

@@ -7,6 +7,7 @@ export const MESSAGES = {
   wish_length: 'Write a wish of 1 to 400 characters.',
   field_length: 'Who pays and for how long take up to 120 characters each.',
   banned: "That wish can't be made here.",
+  mixed_script: 'A word in this wish mixes Latin letters with Cyrillic or Greek ones. Write each word in one alphabet.',
   room_day: 'The room has heard all the wishes it can today. Come back tomorrow.',
   declined: "The witness would not read this wish. It counts as one of today's wishes.",
   unclear: "The witness could not give this wish a clear reading. It counts as one of today's wishes.",
