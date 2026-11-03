@@ -372,3 +372,31 @@ This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one bli
 - **Colour.** n009's billed lane shows orange flame and grey smoke at 2.0 s, the only break from the ink palette, before it settles to cream and outlines.
 - **The `taken_from` check was a weak spot, now patched.** Stopword-only wishes kept tripping it: n010 failed it four times (twice per run), after three re-calls in B2; with the frame shown, the arbiter reached for the picture's words (n007's price). After c50331c the re-call names the usable words, and n010's next first answer passed.
 - **Next:** Gate P's second and last sitting on n001–n010. Nothing else bought.
+
+## Gate P · 3 Nov 2026 · round 2 judged (last sitting): passes
+
+**How it was judged.** As at the first strike: the author on the "Price or Not" page (session `gatep-r2-author`, ten wishes in chain order), then the blind Claude rater (Opus 5.5) on a fresh opaque-coded pack (seed 20261103) with the same frozen brief. The pack had thirteen items, including three fresh sibling decoys: n006's promise with n007's bill, n008's with n010's, and n010's with n009's. The rater read only its folder and marked after the author. The controller's pre-read was not shown to the author before marking.
+
+| node | wish | author | blind rater | author's note (short) |
+|---|---|---|---|---|
+| n001 | Let it rain. | yes | yes | |
+| n002 | Run a river beside the track, and let the buildings pay for it. | yes | yes | yes, but the carriages pay, not the buildings |
+| n003 | Light the trains' lamps, for one night. | yes | yes | |
+| n004 | Let the near train run, and never stop. | no | no | rain and lamp marks from other prompts seem to bleed in |
+| n005 | Bring the birds back. | yes | yes | |
+| n006 | Let the river run dry. | no | yes | |
+| n007 | Make the train longer, and let my brother pay. | yes | no | |
+| n008 | Let the rain stop. | yes | no | |
+| n009 | Let nothing here ever change again. | yes | no | "10/10! BRILLIANT result here!" |
+| n010 | Let me stay here. | yes | yes | |
+| **yes** | | **8 of 10** | **6 of 10** | |
+
+**Decoys:** the rater said no to two of three and yes to one: n010's promise with n009's bill ("you stay, but the place around you burns away", low confidence). It said no to n009's own pair, with the same bill ("drastic change, the opposite of the wish"). So n009's burn-to-outlines reads to the author as the plainest price in the round, and to the rater as fitting "stay here" better than "nothing ever change". The decoy pass is the same rate as at the first strike (one of three).
+
+**The kill rule does not fire.** Neither count is below 6. They agree on six nodes (n001, n002, n003, n004, n005, n010) and split on four. The rater's "no"s on n007 and n008 name what a still pack loses: n007's train "isn't visibly longer" in three frames, and n008's emptied sky "reads as the wish granted more fully". n006 is the reverse: the author says no, and the rater reads cracking ground as the dry bed's cost.
+
+**Findings.**
+- **n002: the renderer, not the arbiter, put the price on the wrong thing.** n001's last frame does show low buildings on the left, and the arbiter's prompt names them ("the low buildings on the left begin to give way"). In Gen-4.5's clip the left buildings stand to the end and the far carriage in the middle crumples. Gen-4.5 is Runway's top first-frame model, and a stronger arbiter would not help here. The lever is a model that also takes a last frame (Veo 3.1 Fast, Kling 3.0, Wan 3 and others in the 31 Oct catalogue), with the price's end drawn as a still first. Not built: it changes the render contract. Logged for the readings ledger and a follow-on.
+- **n004: "bleed" is the chain carrying its standing prices.** n004 starts from n003's billed last frame, where n001's rain is still falling and n003's price (cracked lenses, scorch drips) is still on the train. To a viewer judging one pair alone, carried damage reads as an artefact. The replay page and film must show the chain, so that leftover damage reads as a cost already paid.
+- **A three-frame still pack under-reads motion prices.** A train made longer, and a sky emptied over five seconds, need the clip. The author's page plays both clips synced; the rater's pack does not. This counts against the rater, and the gate still passes.
+- **Next:** Gate F. Nothing bought.
