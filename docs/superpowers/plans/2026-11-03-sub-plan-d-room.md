@@ -349,3 +349,36 @@ The re-review of R1 and R2 found these, and R3 fixed them (the last round).
 
 **The calls cap counts readings, not API calls.** One reading can make up to `CALLS_PER_ANSWER_WORST` calls (2: the answer and one re-call), so a day of 20 readings can mean up to 2 × 20 = 40 arbiter calls. The Anthropic workspace's spend limit (D5) is the backstop for that.
 
+
+## D5 so far (3 Nov, controller)
+
+- **Gate A done** (Aaron). Both audiences are in 1Password (64 hex each, distinct). Live, the staging host hands out the staging audience (`kid` compared under `op run`, never printed). The login page is the email form only, with no other identity provider. The deploy token has no Access read scope, so the policy is taken from Aaron's setup.
+- **The Workers plan is unread:** the token has no billing scope. CPU per request is measured from the Worker's logs once a signed-in request has run.
+- **The env file is split.** `tools/onewishdubplate-deploy.env.op` in the hub holds only the Cloudflare and Access values, the staging caps and the kill switch, and the stage build runs under it (`ENV_OP=…`). The model keys, salt and banned list never reach `astro build`: none of the four is set in that environment. The secrets are put from the full `tools/onewishdubplate.env.op`.
+- **D1 `onewishdubplate-room-staging`** was created and migrated 0001 to 0004. No database existed before 0004, so the "a seeded row survives 0004" check has nothing to protect; the production database will also start fresh. No bookmark was needed.
+- **Start frame** `v1/frames/n010-billed-last.jpg`: uploaded, and the served bytes match the sha256 (MEDIA.md).
+- **Staging deployed closed** (`OWD_ROOM_OPEN=0`, caps 1/1/60/60/2, prefix `room-staging/`).
+  - The pre-deploy gates passed: check-stage, the dry run, the identifier scan, and the tracked-ids check on both repos.
+  - The secrets are put (4) and listed by name.
+  - The built bundle holds 0 secret values, 0 banned patterns and 0 `.map` files; the P02 scan of `dist` exits 0.
+- **`verify-live` staging: 13 of 13 OK.** Every path spelling and both forged sign-ins end at Access (302), and both workers.dev addresses answer 404.
+  - The first run was inconclusive: the Mac had cached "no such host" from probes made before the custom domain existed.
+  - The rerun pinned the address with a scratch `.curlrc` (`resolve`).
+- **Real-D1 smoke test, 15 of 15 OK.** It ran `db.ts` through a remote binding (`getPlatformProxy`), with a fake visitor on 2099-01-01, and the rows were deleted after; the staging D1 holds 0 rows. It covered:
+  - the batches with `RETURNING`;
+  - a third reading refused for calls after two refunds;
+  - the double take: two concurrent moves, one moved; two concurrent paid reservations at the 60 cap, one ok;
+  - the clip key written once;
+  - lane and row refunds, once each.
+- **The media edge and takedowns** (a finding for Aaron before production):
+  - The edge caches a room `.mp4` (GET HIT; a HEAD always shows DYNAMIC) and kept serving it after the R2 delete.
+  - The zone's Browser Cache TTL is 14400, so viewers receive `max-age=14400`, not the 3600 R2 stores: a browser can hold a taken-down draft for up to 4 hours.
+  - The deploy token cannot purge (10000).
+  - The fix is Aaron's: a Cache Rule on `media.studionephele.com/onewishdubplate/room*` with Browser TTL "respect origin" (or the zone setting "Respect Existing Headers"), and either Cache Purge on the token or a manual purge in the takedown runbook.
+- **`r2.dev` is unread** (the token has no R2 scope): Aaron checks R2 → `stilldrawn-media` → Settings → Public Development URL is Disabled.
+- **Still to do, signed in** (Aaron signs in; Claude drives the tab):
+  - `/room` and `/api/room` headers, with no cache hit;
+  - a closed-room reading makes no upstream call;
+  - CPU from the logs;
+  - the logs hold no email or JWT;
+  - then the room is opened and his one real wish runs, with the double-submitted take.

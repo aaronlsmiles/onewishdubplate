@@ -23,6 +23,9 @@ The genesis frame (`world/frames/genesis.png`, 1280×720) is one establishing pa
 
 | Path | Bytes | sha256 |
 |---|---|---|
+| `onewishdubplate/v1/frames/n010-billed-last.jpg` | 292036 | `c2f4c7460e3a349bdaabfd5ff11d4ecc8cedae8274bedd0cff67b5d54e482907` |
+
+The room's start frame (uploaded 3 Nov, D5): the last frame of n010's billed final (`world/frames/n010-billed-final-1-last.png`) at 1280×720, JPEG q2, made with the command in the D3 notes of sub-plan D. Served as `image/jpeg`; the served bytes hash to the value above.
 
 <!-- r2-manifest:begin -->
 ## R2 mirror
