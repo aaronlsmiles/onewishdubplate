@@ -2,6 +2,7 @@
 // docs/plain-words.md). The invite and the top-bar switch are in the HTML, hidden; everything else is built here with textContent, so
 // with the layer off nothing of it is in the DOM. ?plain=1 or ?plain=0 wins, then the remembered choice (lib/plain.ts).
 import { CHAPTERS, NOTES, PENCIL_PATH, RING_PATH, UI, type NoteId } from '../content/plainwords';
+import { originOfClick, scrollBehaviorFor, type Origin } from '../lib/scroll';
 import { selected } from './select';
 import { PLAIN_KEY, carryHref, resolvePlain, withoutPlain } from '../lib/plain';
 
@@ -59,7 +60,7 @@ interface Band {
   show(i: number): void;
 }
 
-function buildBand(onHide: () => void, onTurn: (i: number) => void): Band {
+function buildBand(onHide: () => void, onTurn: (i: number, origin: Origin) => void): Band {
   const band = el('section', 'pw-band');
   band.setAttribute('role', 'region');
   band.setAttribute('aria-labelledby', 'pw-band-label');
@@ -90,7 +91,7 @@ function buildBand(onHide: () => void, onTurn: (i: number) => void): Band {
     const b = el('button', 'pw-stop');
     b.type = 'button';
     b.append(el('span', 'pw-n', String(i + 1)), document.createTextNode(c.title));
-    b.addEventListener('click', () => onTurn(i));
+    b.addEventListener('click', (e) => onTurn(i, originOfClick(e)));
     li.append(b);
     list.append(li);
     return b;
@@ -100,7 +101,7 @@ function buildBand(onHide: () => void, onTurn: (i: number) => void): Band {
   band.append(head, body, foot, map);
   hideBtn.addEventListener('click', onHide);
   let current = 0;
-  nextBtn.addEventListener('click', () => onTurn(current + 1));
+  nextBtn.addEventListener('click', (e) => onTurn(current + 1, originOfClick(e)));
 
   return {
     el: band,
@@ -210,12 +211,12 @@ function carry(on: boolean) {
   }
 }
 
-function turn(i: number, moveFocus = true) {
+function turn(i: number, origin: Origin = 'pointer', moveFocus = true) {
   if (!band || i < 0 || i >= CHAPTERS.length) return;
   band.show(i);
   if (moveFocus) band.el.focus({ preventScroll: true });
   // On a phone the chapter is long and "Next" is at its foot: the new chapter must start on screen, not above it.
-  if (band.el.getBoundingClientRect().top < 0) band.el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  if (band.el.getBoundingClientRect().top < 0) band.el.scrollIntoView({ block: 'start', behavior: scrollBehaviorFor(origin, matchMedia('(prefers-reduced-motion: reduce)').matches) });
 }
 
 /** `from` says what the reader used: focus follows them (into the band on open; back to the invite on hide). */
@@ -232,7 +233,7 @@ function set(on: boolean, remember: boolean, from: 'invite' | 'band' | 'switch' 
     if (from === 'band') followBtn?.focus();
     return;
   }
-  band = buildBand(() => set(false, true, 'band'), (i) => turn(i));
+  band = buildBand(() => set(false, true, 'band'), (i, origin) => turn(i, origin));
   // The band goes where the shell held its place (set from the head before first paint), else straight after the title row.
   const shell = document.querySelector('.pw-shell');
   if (shell) shell.replaceWith(band.el); else document.querySelector('.title-row')?.after(band.el);

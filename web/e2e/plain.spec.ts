@@ -183,8 +183,7 @@ test('no sideways scroll with the layer on, down to a 320 px window, in every ch
   expect(await page.evaluate(() => [...document.querySelectorAll('.pw-band, .pw-note')].filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5).length)).toBe(0);
 });
 
-test('below 640 px a standing price gets two lines, not one', async ({ page }, info) => {
-  test.skip(info.project.name !== 'phone', 'the phone layout');
+test('a standing price gets two lines at every width, not one', async ({ page }) => {
   await page.goto('/');
   const lines = await page.locator('[data-bill] [data-for]:visible .standing .p').evaluateAll((els) => els.map((e) => {
     const h = e.getBoundingClientRect().height, lh = parseFloat(getComputedStyle(e).lineHeight);

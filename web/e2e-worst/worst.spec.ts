@@ -53,11 +53,11 @@ test('a wish near the 500-character cap is set a step smaller, in full', async (
   await expect(page.locator('.wish-head [data-for="n010"] h2')).not.toHaveClass(/is-long/);
 });
 
-test('ten standing prices: one line each, every one a control that selects its wish', async ({ page }) => {
+test('ten standing prices: two lines each, every one a control that selects its wish', async ({ page }) => {
   await page.goto('/?w=n014');
   const items = page.locator('[data-bill] [data-for="n014"] .standing li');
   await expect(items).toHaveCount(10);
-  for (const li of await items.all()) expect((await li.boundingBox())!.height).toBeLessThanOrEqual(46);
+  for (const li of await items.all()) expect((await li.boundingBox())!.height).toBeLessThanOrEqual(56);
   await items.nth(9).locator('.pick').click();
   await expect(page).toHaveURL(/w=n014/);
   await items.first().locator('.pick').click();

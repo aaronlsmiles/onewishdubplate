@@ -189,9 +189,29 @@ test('the standing prices in the bill are controls that select their wish', asyn
   await page.goto('/');
   await page.locator('[data-bill] [data-for]:visible [data-select="n004"]').click();
   expect(await selectedId(page)).toBe('n004');
-  // One line each: the row is no taller than a control.
+  // Two lines each at most, at every width: the row is no taller than two lines of price text.
   const heights = await page.locator('[data-bill] [data-for]:visible .standing li').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
-  for (const h of heights) expect(h).toBeLessThanOrEqual(46);
+  for (const h of heights) expect(h).toBeLessThanOrEqual(56);
+});
+
+test('on a phone, a keyboard-started selection jumps and a pointer one smooths', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'the column tab is the phone layout');
+  await page.addInitScript(() => {
+    (window as unknown as { __scrolls: unknown[] }).__scrolls = [];
+    const orig = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (arg?: boolean | ScrollIntoViewOptions) {
+      (window as unknown as { __scrolls: unknown[] }).__scrolls.push(typeof arg === 'object' ? (arg.behavior ?? null) : null);
+      return orig.call(this, arg as ScrollIntoViewOptions);
+    };
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const scrolls = () => page.evaluate(() => (window as unknown as { __scrolls: unknown[] }).__scrolls);
+  await tab(page).locator('[data-node="n002"]').focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(scrolls).toEqual(['auto']);
+  await tab(page).locator('[data-node="n003"]').click();
+  await expect.poll(scrolls).toEqual(['auto', 'smooth']);
 });
 
 test('on a phone, choosing a wish scrolls to it and the way back is offered', async ({ page }, info) => {

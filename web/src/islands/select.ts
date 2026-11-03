@@ -1,4 +1,5 @@
 // The page's selected wish: held in the URL (`?w=n010`), announced to the other islands as `owd:selected`.
+import type { Origin } from '../lib/scroll';
 import { DEFAULT_NODE, searchWith, selectedFromSearch } from '../lib/state';
 
 const valid = [...new Set([...document.querySelectorAll<HTMLElement>('[data-node]')].map((g) => g.dataset.node!))];
@@ -12,7 +13,7 @@ export function onSelected(fn: (id: string) => void): void {
 }
 
 /** Select a wish: update the URL in place (no history entry per wish) and tell every island. */
-export function requestSelect(id: string, user = false): void {
+export function requestSelect(id: string, user: Origin | false = false): void {
   if (!valid.includes(id) || id === current) return;
   current = id;
   try {

@@ -2,6 +2,7 @@
 // The page owns the selection (src/islands/select.ts); this file only asks for changes and reflects them.
 import { keyAction, moveFocus } from '../lib/keys';
 import type { NavGraph, Orientation } from '../lib/keys';
+import { originOfClick } from '../lib/scroll';
 import { onSelected, requestSelect } from './select';
 
 const root = document.querySelector<HTMLElement>('[data-tab]');
@@ -23,7 +24,7 @@ if (root) {
     const layout = layoutOf(svg);
     svg.addEventListener('click', (e) => {
       const g = (e.target as Element).closest<SVGGElement>('[data-node]');
-      if (g) requestSelect(g.dataset.node!, true);
+      if (g) requestSelect(g.dataset.node!, originOfClick(e));
     });
     svg.addEventListener('keydown', (e) => {
       const g = (e.target as Element).closest<SVGGElement>('[data-node]');
@@ -32,7 +33,7 @@ if (root) {
       if (!action) return;
       e.preventDefault();
       if (action === 'select') {
-        requestSelect(g.dataset.node!, true);
+        requestSelect(g.dataset.node!, 'key');
         return;
       }
       const to = moveFocus(layout, g.dataset.node!, action);

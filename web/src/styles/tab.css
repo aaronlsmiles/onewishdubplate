@@ -36,7 +36,7 @@
 .tab-svg .node[aria-pressed="true"] .loop { display: inline; }
 .tab-svg .node[aria-pressed="true"] .frame { stroke: var(--text); stroke-width: 2; }
 .tab-svg .node:focus-visible .ring { display: inline; }
-.tab-svg .node:hover .frame { stroke: var(--text); }
+@media (hover: hover) and (pointer: fine) { .tab-svg .node:hover .frame { stroke: var(--text); } }
 /* The one gold flash: a price taking hold. The class is set on the line for 640 ms (islands/tab.ts); the gold copy laid just after it swells in and out by opacity
    alone, so nothing is repainted frame by frame. Reduced motion: the copy shows as a plain fill for those 640 ms, then goes. */
 .tab-svg .price-glow { fill: none; stroke: var(--gold-line); stroke-width: 6; opacity: 0; pointer-events: none; }

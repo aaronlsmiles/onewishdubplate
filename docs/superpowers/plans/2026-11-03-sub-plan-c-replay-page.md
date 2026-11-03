@@ -93,7 +93,7 @@ Files: `web/src/components/Bill.astro`, `Reading.astro`, `Provenance.astro`.
 
 - **The bill**, for the selected wish's branch up to that wish (`ledgerAt`):
   - wishes, standing, charge-wishes and credits, right-aligned in tabular figures, with the credits label from the departures above;
-  - the standing prices as a list (wish number, wish words, one line of price text);
+  - the standing prices as a list (wish number, wish words, up to two lines of price text);
   - on a fork's first wish, an "Opens owing" row with `ledgerAt(parent, from_node)`.
 - **The reading:** the arbiter's own words, unedited.
   - the reading;
@@ -156,7 +156,7 @@ Two reviews (spec: compliant with fixes; quality: approve with fixes) and the co
 
 **Fixes made**
 - One stop rule (engine helper), with a test tying charge-wishes and the standing ids to it at every node of every branch.
-- Standing prices: one line each, a control that selects the wish. Provenance: no note about the mono face; the regeneration count is printed as it is.
+- Standing prices: two lines each at every width (motion review, 3 Nov), a control that selects the wish. Provenance: no note about the mono face; the regeneration count is printed as it is.
 - Stopped labels sit left of their stub; lane notes are two lines and stop before the rail; a test checks no two labels overlap and none touches a wish, including a fork that opens at column 1 or 2. The number moved inside the thumbnail so the loop never crosses text (a test samples the loop at every tab width).
 - Player: native controls without script; keys act only while focus is inside the player; the readout is a span, and the range carries `aria-valuetext`; a stalled clip holds the other; the resync waits while a clip is seeking; a failed clip shows one line and Play is off; the first paint of a `?w=` link is on that wish.
 - Page: the top bar sits on the page's column; the favicon is this app's own mark.
