@@ -1,0 +1,60 @@
+{
+  "title": "One Wish Dubplate: film cut v0 (task 8.2, silent first cut, scratch timing)",
+  "fps": 30,
+  "bpm": 80,
+  "bar_s": 3.0,
+  "notes": [
+    "Beat times are the script's (0, 5, 12, 30, 50, 65, 78, 92, 102, 106 s) moved to 3 s bar lines at 80 BPM: 0, 6, 12, 30, 51, 66, 78, 93, 102, 108. Inside beat 4 the first two cuts (35 s, 40 s) sit between bar lines so each wish keeps its whole 5 s clip.",
+    "Every `node` segment plays that node's current finals (world.json lanes.<lane>.final, the clip the replay page plays). A clip plays at `speed` to its end and then holds its last frame. The gold tick is drawn at world.json price.at_seconds.",
+    "Deviation 1 (beat 3): the canonical wishes were never typed into the wishbox, so beat 3 is the replay page picking n001 (its reading on the page), then the split screen.",
+    "Deviation 2 (beat 7): the room lives only behind Cloudflare Access, so beat 7 is a marked placeholder slate until it is hand-captured in a signed-in browser.",
+    "Beat 2: the wishbox is in the room too, so the cursor does not arrive at it; the still holds with the caption. The hand capture of the room can supply that shot."
+  ],
+  "beats": [
+    {"n": 1, "name": "the yard alone", "start": 0, "end": 6,
+     "segments": [{"kind": "still", "image": "world/frames/genesis.png", "dur": 6}]},
+    {"n": 2, "name": "a machine that grants wishes", "start": 6, "end": 12,
+     "captions": [{"text": "A machine that grants wishes inside a picture. Nothing is free.", "at": 0.4, "to": 5.9}],
+     "segments": [{"kind": "still", "image": "world/frames/genesis.png", "dur": 6}]},
+    {"n": 3, "name": "let it rain", "start": 12, "end": 30,
+     "captions": [{"text": "The price is taken from the wish itself.", "at": 0.4, "to": 17.9}],
+     "segments": [
+       {"kind": "page", "capture": "ins-b3", "trim": 0.0, "dur": 9, "why": "the replay page: the cursor picks n001; its reading is on the page"},
+       {"kind": "split", "node": "n001", "source": "final", "tick": true, "taken": true, "dur": 9, "why": "n001 current finals, tick at price.at_seconds (1 s); 5 s clips then the last frame holds"}
+     ]},
+    {"n": 4, "name": "three wishes, the bill", "start": 30, "end": 51,
+     "captions": [{"text": "The bill ticking: wishes {n002[wishes]} → {n005[wishes]}, standing prices {n002[standing]} → {n005[standing]}.", "at": 15.4, "to": 20.9}],
+     "segments": [
+       {"kind": "split", "node": "n002", "source": "final", "tick": true, "taken": true, "bill": true, "dur": 5},
+       {"kind": "split", "node": "n004", "source": "final", "tick": true, "taken": true, "bill": true, "dur": 5},
+       {"kind": "split", "node": "n005", "source": "final", "tick": true, "taken": true, "bill": true, "dur": 5},
+       {"kind": "page", "capture": "ins-b4", "trim": 0.0, "dur": 6, "why": "the tab: n002, n004, n005 picked in turn, the bill beside each"}
+     ]},
+    {"n": 5, "name": "the fork", "start": 51, "end": 66,
+     "captions": [{"text": "A wish that can't be true here starts a new world. It opens owing everything the old one owed.", "at": 0.4, "to": 14.9}],
+     "segments": [
+       {"kind": "split", "node": "n008", "source": "final", "tick": true, "taken": true, "dur": 6},
+       {"kind": "page", "capture": "ins-b5", "trim": 0.0, "dur": 9, "why": "the branch drops on the tab at n008; 'n001 stopped' is the page's own label"}
+     ]},
+    {"n": 6, "name": "the turn", "start": 66, "end": 78,
+     "captions": [{"text": "First try: the video model drew things nobody asked for. The test failed. So the witness had to look at the picture first.", "at": 0.4, "to": 11.9}],
+     "segments": [
+       {"kind": "split", "node": "n002", "source": "explicit", "left": "n002-wished-probe-1.mp4", "right": "n002-billed-probe-1.mp4", "speed": 0.5, "tick": false,
+        "tag": "round 1b · the witness never saw the frame · half speed", "dur": 6,
+        "why": "round 1b = regen 1 re-probe under one chain (runway-calls.jsonl 2 Nov 02:32-02:33 UTC, reason 'round 1 re-probe: one chain (sub-plan B2)', seed 2029870112); LOG.md Gate P round 1b marks n002 'no / no: hallucinates'"},
+       {"kind": "split", "node": "n002", "source": "explicit", "left": "n002-wished-probe-2.mp4", "right": "n002-billed-probe-2.mp4", "speed": 0.5, "tick": false,
+        "tag": "round 2 · the witness shown the frame · half speed", "dur": 6,
+        "why": "round 2 = regen 2 probes, 'round 2: the arbiter sees the frame (sub-plan B3)' (runway-calls.jsonl 2 Nov 07:55-07:56 UTC, seed 2080202969); both rounds start from the same frame, n001-billed-probe-1-last.png"}
+     ]},
+    {"n": 7, "name": "the room (placeholder)", "start": 78, "end": 93,
+     "captions": [{"text": "A wish made in the room. Every decision is shown beside the thing it decided.", "at": 0.4, "to": 14.9}],
+     "segments": [{"kind": "slate", "title": "BEAT 7: the room — hand capture to come",
+       "lines": ["Aaron's signed-in browser, the production room (behind Cloudflare Access).", "Type: \"Let the gulls sleep on the roof.\" → the reading → Take it → the two drafts → the tile joins the visitors' lane.", "Length: 15 s (78 s to 93 s)."], "dur": 15}]},
+    {"n": 8, "name": "the tab, the laws", "start": 93, "end": 102,
+     "captions": [{"text": "{laws_line}", "at": 0.4, "to": 5.0}, {"text": "A world is mostly what you didn't ask for.", "at": 5.0, "to": 8.9}],
+     "segments": [{"kind": "page", "capture": "ins-b8", "trim": 0.0, "dur": 9, "why": "the tab, the whole world, held"}]},
+    {"n": 9, "name": "end card", "start": 102, "end": 108,
+     "segments": [{"kind": "card", "title": "One Wish Dubplate", "address": "onewishdubplate.studionephele.com",
+       "credit": "Made with Runway Gen-4.5 and Claude; voice by Hume; score made with Suno; drawing from StillDrawn (CC BY).", "dur": 6}]}
+  ]
+}
