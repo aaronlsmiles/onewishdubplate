@@ -261,9 +261,13 @@ test.describe('without script', () => {
     // The wish is on the lane as soon as it is taken (a pending tile of its own); refresh until its drafts are in and the progress block goes.
     expect(await tiles(page).count()).toBe(before + 1);
     await expect(tiles(page).last()).toContainText('drafting');
+    // The link names the wish and the player; once the page is on that wish it drops the fragment, so following it again reloads instead of only scrolling.
+    const pendingId = (await tiles(page).last().getAttribute('data-node'))!;
+    await expect(page.locator('[data-refresh]')).toHaveAttribute('href', `/room?w=${pendingId}#drafts`);
     for (let i = 0; i < 14 && (await page.locator('#progress').isVisible()); i++) {
       await page.waitForTimeout(3300);
       await page.locator('[data-refresh]').click();
+      if (await page.locator('#progress').isVisible()) await expect(page.locator('[data-refresh]')).toHaveAttribute('href', `/room?w=${pendingId}`);
     }
     await expect(page.locator('#progress')).toBeHidden();
     await expect(tiles(page).last()).not.toContainText('drafting');

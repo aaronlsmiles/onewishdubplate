@@ -20,6 +20,9 @@ const per = room.perDay;
 const reading = box.kind === 'read' || box.kind === 'rendering' ? box : null;
 const rendering = box.kind === 'rendering' ? box : null;
 const usable = room.open && left > 0;
+// Without script the link brings the page back with this wish selected, at the player. Once this wish is already the selected one the address already
+// says so, and a link to the same address with the same #fragment would only scroll: it drops the fragment, so the click reloads the page.
+const refreshHref = rendering ? `/room?w=${rendering.id}${room.selected === rendering.id ? '' : '#drafts'}` : '/room';
 ---
 <section class="wishbox" aria-labelledby="wb-h" data-wishbox data-state={state} data-open={room.open ? '1' : '0'} data-left={left} data-per-day={per} data-id={reading?.id ?? ''}>
   <div class="wb-head">
@@ -83,7 +86,7 @@ const usable = room.open && left > 0;
       <li><span class="wb-lane-name">If it were free</span> <span data-draft="wished">{plainDraft(rendering?.lanes.wished ?? null)}</span></li>
       <li><span class="wb-lane-name">What it cost</span> <span data-draft="billed">{plainDraft(rendering?.lanes.billed ?? null)}</span></li>
     </ul>
-    <p class="wb-refresh"><a href={rendering ? `/room?w=${rendering.id}#drafts` : '/room'} data-refresh>Refresh to see the drafts</a></p>
+    <p class="wb-refresh"><a href={refreshHref} data-refresh>Refresh to see the drafts</a></p>
   </div>
 </section>
 <script>import '../islands/wishbox';</script>

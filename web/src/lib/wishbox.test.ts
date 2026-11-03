@@ -50,7 +50,7 @@ describe('the wishbox\'s small parts', () => {
     expect(region.textContent).toBe('second');
   });
   it('counts a day the room has spent as no wishes left, and otherwise takes the server\'s count', () => {
-    expect(leftFrom({ error: 'room_day', message: 'x' })).toBe(0);
+    expect(leftFrom({ error: 'room_day', left: 2 })).toBe(0);
     expect(leftFrom({ error: 'declined', left: 1 })).toBe(1);
     expect(leftFrom({ ok: true, left: 0 } as never)).toBe(0);
     expect(leftFrom({ error: 'bad_request' })).toBeUndefined();

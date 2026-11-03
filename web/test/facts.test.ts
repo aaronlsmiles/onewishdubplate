@@ -62,7 +62,6 @@ describe.each(Object.entries(worlds))('%s world', (_name, world) => {
         expect(opensOwing(world, b.id)).toBeNull();
         continue;
       }
-      const parent = history(world, b.id).find((n) => n.id === b.from_node)!;
       expect(opensOwing(world, b.id)).toEqual(ledgerAt(world, b.from_node));
     }
   });
