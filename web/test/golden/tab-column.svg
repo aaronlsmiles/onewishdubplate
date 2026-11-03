@@ -1,7 +1,8 @@
-<svg class="tab-svg tab-svg--column tab-svg--w324" data-orientation="column" data-first="n001" data-last="n010" role="group" aria-label="The tab: each wish on the trunk and its forks, with a line for every price still being paid" viewBox="0 0 324 780" width="324" height="780" xmlns="http://www.w3.org/2000/svg">
+<svg class="tab-svg tab-svg--column tab-svg--w324" data-orientation="column" data-first="n001" data-last="n010" role="group" aria-label="The tab: each wish on the trunk and its forks, with a line for every price still being paid" viewBox="0 0 324 880" width="324" height="880" xmlns="http://www.w3.org/2000/svg">
 <path class="connector" d="M50 310V345H94" data-from="n005" data-to="n006"/>
 <path class="connector" d="M50 472V507H94" data-from="n007" data-to="n008"/>
 <path class="connector" d="M50 472V607H94" data-from="n007" data-to="n009"/>
+<path class="connector" d="M50 734V769H94" data-from="n010" data-to="n011"/>
 <path class="price" d="M5 35V734" data-price-of="n001" data-lane="trunk"/>
 <path class="price-glow" d="M5 35V734" aria-hidden="true"/>
 <path class="price" d="M9 97V734" data-price-of="n002" data-lane="trunk"/>
@@ -51,6 +52,20 @@
 <path class="price-glow" d="M77 580V634" aria-hidden="true"/>
 <path class="price" d="M81 607V634" data-price-of="n009" data-lane="b3"/>
 <path class="price-glow" d="M81 607V634" aria-hidden="true"/>
+<path class="price" d="M57 742V796" data-price-of="n001" data-lane="b4"/>
+<path class="price-glow" d="M57 742V796" aria-hidden="true"/>
+<path class="price" d="M61 742V796" data-price-of="n002" data-lane="b4"/>
+<path class="price-glow" d="M61 742V796" aria-hidden="true"/>
+<path class="price" d="M65 742V796" data-price-of="n004" data-lane="b4"/>
+<path class="price-glow" d="M65 742V796" aria-hidden="true"/>
+<path class="price" d="M69 742V796" data-price-of="n005" data-lane="b4"/>
+<path class="price-glow" d="M69 742V796" aria-hidden="true"/>
+<path class="price" d="M73 742V796" data-price-of="n007" data-lane="b4"/>
+<path class="price-glow" d="M73 742V796" aria-hidden="true"/>
+<path class="price is-own" d="M77 742V796" data-price-of="n010" data-lane="b4"/>
+<path class="price-glow" d="M77 742V796" aria-hidden="true"/>
+<path class="price" d="M81 769V796" data-price-of="n011" data-lane="b4"/>
+<path class="price-glow" d="M81 769V796" aria-hidden="true"/>
 <g class="node" role="button" tabindex="-1" aria-pressed="false" aria-label="Let it rain. Wish n001, Trunk." data-node="n001" data-branch="trunk" data-next="n002">
 <rect class="hit" x="32" y="5" width="290" height="60"/>
 <image href="/world/thumbs/n001.webp" x="38" y="8" width="96" height="54" preserveAspectRatio="xMidYMid slice"/>
@@ -151,7 +166,7 @@
 <path class="loop" d="M88.2 609.8A54 32 0 0 1 164.8 578A54 32 0 0 1 173 633.2A54 32 0 0 1 88.2 609.8A48.6 28.8 0 0 1 102.2 590.5"/>
 <rect class="ring" x="91" y="577" width="102" height="60"/>
 </g>
-<g class="node" role="button" tabindex="0" aria-pressed="true" aria-label="Let me stay here. Wish n010, Trunk." data-node="n010" data-branch="trunk" data-prev="n007">
+<g class="node" role="button" tabindex="0" aria-pressed="true" aria-label="Let me stay here. Wish n010, Trunk." data-node="n010" data-branch="trunk" data-prev="n007" data-down="n011">
 <rect class="hit" x="32" y="677" width="290" height="60"/>
 <image href="/world/thumbs/n010.webp" x="38" y="680" width="96" height="54" preserveAspectRatio="xMidYMid slice"/>
 <rect class="frame" x="38.5" y="680.5" width="95" height="53"/>
@@ -161,12 +176,25 @@
 <path class="loop" d="M32.2 709.8A54 32 0 0 1 108.8 678A54 32 0 0 1 117 733.2A54 32 0 0 1 32.2 709.8A48.6 28.8 0 0 1 46.2 690.5"/>
 <rect class="ring" x="35" y="677" width="102" height="60"/>
 </g>
-<g class="totals" data-lane="trunk"><text class="lab" x="38" y="756">Trunk: 7 wishes · 6 standing</text>
-<text class="lab" x="38" y="770">17 charge-wishes · 2,016 credits</text></g>
+<g class="node" role="button" tabindex="-1" aria-pressed="false" aria-label="I wish for a million dollars! Wish n011, Room." data-node="n011" data-branch="b4" data-prev="n010" data-up="n010">
+<rect class="hit" x="88" y="739" width="234" height="60"/>
+<image href="/world/thumbs/n011.webp" x="94" y="742" width="96" height="54" preserveAspectRatio="xMidYMid slice"/>
+<rect class="frame" x="94.5" y="742.5" width="95" height="53"/>
+<rect class="chip" x="124" y="780" width="36" height="16"/>
+<text class="num" x="142" y="792" text-anchor="middle">n011</text>
+<text class="words" x="200" y="754">I wish for a</text>
+<text class="words" x="200" y="768">million dollars!</text>
+<path class="loop" d="M88.2 771.8A54 32 0 0 1 164.8 740A54 32 0 0 1 173 795.2A54 32 0 0 1 88.2 771.8A48.6 28.8 0 0 1 102.2 752.5"/>
+<rect class="ring" x="91" y="739" width="102" height="60"/>
+</g>
+<g class="totals" data-lane="trunk"><text class="lab" x="38" y="856">Trunk: 7 wishes · 6 standing</text>
+<text class="lab" x="38" y="870">17 charge-wishes · 2,016 credits</text></g>
 <g class="totals" data-lane="b1"><text class="lab" x="94" y="394">Fork at n006: 6 wishes · 4 standing</text>
 <text class="lab" x="94" y="408">11 charge-wishes · 1,728 credits</text></g>
 <g class="totals" data-lane="b2"><text class="lab" x="94" y="556">Fork at n008: 7 wishes · 5 standing</text>
 <text class="lab" x="94" y="570">16 charge-wishes · 1,956 credits</text></g>
 <g class="totals" data-lane="b3"><text class="lab" x="94" y="656">Fork at n009: 7 wishes · 5 standing</text>
 <text class="lab" x="94" y="670">16 charge-wishes · 1,956 credits</text></g>
+<g class="totals" data-lane="b4"><text class="lab" x="94" y="818">Room: 8 wishes · 7 standing</text>
+<text class="lab" x="94" y="832">23 charge-wishes · 2,136 credits</text></g>
 </svg>

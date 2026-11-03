@@ -15,23 +15,26 @@ function matchesGolden(name: string, actual: string): void {
 
 describe('the real tab', () => {
   it('orders lanes by fork position, then id', () => {
-    expect(orderLanes(real).map((b) => b.id)).toEqual(['trunk', 'b1', 'b2', 'b3']);
+    // b4 is "Room", opened at n010 for the first promoted visitor wish (n011): the last fork position, so the last lane.
+    expect(orderLanes(real).map((b) => b.id)).toEqual(['trunk', 'b1', 'b2', 'b3', 'b4']);
   });
 
   it('puts the trunk across and each fork in a lane below its wish (row)', () => {
     const l = layoutTab(real, { orientation: 'row' });
     const at = (id: string) => l.nodes.find((n) => n.id === id)!;
-    expect(l.nodes).toHaveLength(10);
+    expect(l.nodes).toHaveLength(11);
     expect(['n001', 'n002', 'n003', 'n004', 'n005', 'n007', 'n010'].map((id) => at(id).col)).toEqual([0, 1, 2, 3, 4, 5, 6]);
     expect(['n001', 'n010'].map((id) => at(id).y)).toEqual([G.topPad, G.topPad]);
-    // b1 opens at n005, so its wish sits one column on; b2 and b3 open at n007.
-    expect([at('n006').col, at('n008').col, at('n009').col]).toEqual([5, 6, 6]);
+    // b1 opens at n005, so its wish sits one column on; b2 and b3 open at n007, b4 (Room) at n010.
+    expect([at('n006').col, at('n008').col, at('n009').col, at('n011').col]).toEqual([5, 6, 6, 7]);
     expect(at('n006').y).toBeGreaterThan(at('n005').y);
     expect(at('n008').y).toBeGreaterThan(at('n006').y);
     expect(at('n009').y).toBeGreaterThan(at('n008').y);
-    expect(l.connectors.map((c) => [c.from, c.to])).toEqual([['n005', 'n006'], ['n007', 'n008'], ['n007', 'n009']]);
-    expect(l.width).toBe(G.rowWidth);
-    expect(l.height).toBeLessThanOrEqual(380); // about 440 with the card's header and padding
+    expect(at('n011').y).toBeGreaterThan(at('n009').y);
+    expect(l.connectors.map((c) => [c.from, c.to])).toEqual([['n005', 'n006'], ['n007', 'n008'], ['n007', 'n009'], ['n010', 'n011']]);
+    // n011 sits one column past the trunk's end, so the row is drawn wider than its box and fits it scaled (never below ROW_MIN_SCALE).
+    expect(l.width).toBe(G.pitch * 7 + G.thumbW + 36 + G.totalsW);
+    expect(l.height).toBeLessThanOrEqual(470); // five lanes; about 530 with the card's header and padding
   });
 
   it('draws one line per standing price and a tick on each stopped one', () => {
@@ -48,7 +51,7 @@ describe('the real tab', () => {
 
   it('shows each branch end totals from ledgerAt', () => {
     const l = layoutTab(real, { orientation: 'row' });
-    expect(l.lanes.map((x) => [x.branch, x.totals.wishes, x.totals.standing])).toEqual([['trunk', 7, 6], ['b1', 6, 4], ['b2', 7, 5], ['b3', 7, 5]]);
+    expect(l.lanes.map((x) => [x.branch, x.totals.wishes, x.totals.standing])).toEqual([['trunk', 7, 6], ['b1', 6, 4], ['b2', 7, 5], ['b3', 7, 5], ['b4', 8, 7]]);
   });
 
   it('matches the golden SVG, row and column', () => {
