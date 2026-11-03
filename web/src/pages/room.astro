@@ -20,7 +20,7 @@ import { world } from '../lib/world';
 import { liveDeps, waitUntilOf } from '../lib/room/live';
 import { handleForm } from '../lib/room/form';
 import { roomPage } from '../lib/room/page';
-import { getTask, roomData } from '../lib/room/wish';
+import { advanceOwn, roomData } from '../lib/room/wish';
 
 export const prerender = false;
 
@@ -33,13 +33,11 @@ if (Astro.request.method === 'POST') {
   return new Response(null, { status: 303, headers: { Location: to } });
 }
 
-let data = await roomData(viewer, deps);
+// A visitor whose drafts are rendering and who reloads (or follows "Refresh to see the drafts") moves their own wish on first: the same step
+// the task api takes. Then the room is read once.
+await advanceOwn(viewer, deps);
+const data = await roomData(viewer, deps);
 if (!data) return new Response('The room is unavailable.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-// A visitor whose drafts are rendering and who reloads (or follows "Refresh to see the drafts") moves their own wish on: the same step the task api takes.
-if (data.latest && data.latest.status === 'rendering') {
-  await getTask(data.latest.id, viewer, deps);
-  data = (await roomData(viewer, deps)) ?? data;
-}
 const room = roomPage(data, viewer, world, Astro.url.search);
 
 const firstFork = [...world.nodes].sort((a, b) => a.order - b.order).find((n) => isForkFirst(world, n))?.id ?? '';

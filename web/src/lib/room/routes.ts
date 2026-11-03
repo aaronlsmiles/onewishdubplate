@@ -9,3 +9,7 @@ export function roomRouteKind(pattern: string): RouteKind | undefined {
   if (pattern === '/api' || pattern.startsWith('/api/')) return 'api';
   return undefined;
 }
+
+/** The answer for an /api path with no route (src/pages/api/[...rest].ts): JSON, as every api answer is. */
+export const notFoundApi = (): Response =>
+  new Response(JSON.stringify({ ok: false, error: 'not_found' }), { status: 404, headers: { 'Content-Type': 'application/json; charset=utf-8' } });

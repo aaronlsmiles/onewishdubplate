@@ -319,6 +319,14 @@ export const getRowFor = (db: D1Like, id: string, emailHash: string): Promise<Vi
 export const latestRowFor = (db: D1Like, emailHash: string): Promise<VisitorRow | null> =>
   db.prepare('SELECT * FROM visitor_nodes WHERE email_hash = ?1 ORDER BY seq DESC LIMIT 1').bind(emailHash).first<VisitorRow>();
 
+/** This visitor's latest unfinished row (a reading to take, a take landing, drafts rendering), or null: what the
+ *  wishbox picks up. An older unfinished row behind a newer finished one is still found. */
+export const latestOpenRowFor = (db: D1Like, emailHash: string): Promise<VisitorRow | null> =>
+  db
+    .prepare("SELECT * FROM visitor_nodes WHERE email_hash = ?1 AND status IN ('read', 'taken', 'rendering') ORDER BY seq DESC LIMIT 1")
+    .bind(emailHash)
+    .first<VisitorRow>();
+
 /** Rows in these statuses, in seq order. */
 export async function rowsWithStatus(db: D1Like, statuses: readonly Status[]): Promise<VisitorRow[]> {
   need(statuses.length > 0 && statuses.every((s) => STATUSES.includes(s)), 'statuses');

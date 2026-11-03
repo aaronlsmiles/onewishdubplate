@@ -33,8 +33,17 @@ describe('the form path (no script)', () => {
     expect((await page(h)).wishbox).toMatchObject({ kind: 'rendering', id: 'v001' });
     expect(await handleForm(form({ action: 'reading', text: 'A second wish.' }), A, h.d)).toBe('/room');
     expect(await handleForm(form({ action: 'leave', id: 'v002' }), A, h.d)).toBe('/room');
-    // The latest row is now a left reading, so the wishbox is idle (the page hides the form while drafts render, so this is only reachable by hand).
-    expect((await page(h)).wishbox).toEqual({ kind: 'idle' });
+    // The latest row is now a left reading, but v001 is still rendering behind it: the wishbox picks that up (spec 1). The page hides the
+    // form while drafts render, so this is only reachable by hand.
+    expect((await page(h)).wishbox).toMatchObject({ kind: 'rendering', id: 'v001' });
+    // Once v001 is done and nothing is unfinished, the wishbox is idle, and "just done" still names the latest row of all.
+    finish(h.runway, 'wished', 'SUCCEEDED');
+    finish(h.runway, 'billed', 'SUCCEEDED');
+    h.clock.now += 3000;
+    await getTask('v001', A, h.d);
+    const after = await page(h, A, '?w=v001');
+    expect(after.wishbox).toEqual({ kind: 'idle' });
+    expect(after.justDone).toBeNull(); // the latest row of all is v002, which was left
   });
 
   it.each([

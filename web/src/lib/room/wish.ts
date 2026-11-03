@@ -13,7 +13,7 @@ import { imageToVideoBody, RequestError, videoCredits } from '@owd/engine/runway
 import { ArbiterOut, Wish, type World } from '@owd/engine/schema';
 import type { D1Like } from './d1';
 import {
-  capsFromEnv, claimClipKey, claimPoll, dbFrom, expireRendering, getRow, getRowFor, insertReading, LANES, laneTerminal, latestRowFor, moveStatus, refundCredits, refundReading,
+  capsFromEnv, claimClipKey, claimPoll, dbFrom, expireRendering, getRow, getRowFor, insertReading, LANES, laneTerminal, latestOpenRowFor, latestRowFor, moveStatus, refundCredits, refundReading,
   refundReadingRow, reserveCredits, reserveReading, rowsWithStatus, takenRows, updateRow, usage, utcDay, utcMonth,
   type Caps, type Lane, type LaneState, type Patch, type VisitorRow,
 } from './db';
@@ -114,19 +114,39 @@ interface Open {
   caps: Caps;
 }
 
+const hasKey = (v: unknown): boolean => typeof v === 'string' && v.trim() !== '';
+
+/** What the paid path needs and this env lacks, by name (never a value); empty means the room is open. It reads the
+ *  config only and builds no client, so the page can say whether the room is open without making an SDK. */
+function missingFrom(env: RoomEnv): string[] {
+  if (env.OWD_ROOM_OPEN !== '1') return ['the switch'];
+  const parts: [boolean, string][] = [
+    [dbOf(env) !== null, 'DB'],
+    [isR2(env.MEDIA), 'MEDIA'],
+    [bannedFrom(env) !== null, 'OWD_BANNED'],
+    [hasKey(env.ANTHROPIC_API_KEY), 'ANTHROPIC_API_KEY'],
+    [hasKey(env.RUNWAYML_API_SECRET), 'RUNWAYML_API_SECRET'],
+    [roomPrefixFrom(env) !== null, 'OWD_ROOM_PREFIX'],
+  ];
+  return parts.filter(([ok]) => !ok).map(([, name]) => name);
+}
+/** Whether the wish path would run: the switch says "1" and every part it needs is there. */
+export const roomIsOpen = (env: RoomEnv): boolean => missingFrom(env).length === 0;
+
 /** The room is open only when the switch says "1" and everything the paid path needs is there: the banned list, both
- *  keys, D1, R2 and the stage's clip prefix. Anything missing closes it with the same 503, and the log names which part (never a value). */
+ *  keys, D1, R2 and the stage's clip prefix. Anything missing closes it with the same 503, and the log names which
+ *  part (never a value). */
 function openRoom(d: WishDeps): Open | null {
-  if (d.env.OWD_ROOM_OPEN !== '1') return null;
+  const missing = missingFrom(d.env);
   const db = dbOf(d.env);
   const media = isR2(d.env.MEDIA) ? d.env.MEDIA : null;
   const list = bannedFrom(d.env);
-  const arbiter = d.arbiter(d.env);
-  const runway = d.runway(d.env);
-  const prefix = roomPrefixFrom(d.env);
-  const missing = [!db && 'DB', !media && 'MEDIA', !list && 'OWD_BANNED', !arbiter && 'ANTHROPIC_API_KEY', !runway && 'RUNWAYML_API_SECRET', !prefix && 'OWD_ROOM_PREFIX'].filter(Boolean);
-  if (missing.length || !db || !media || !list || !arbiter || !runway || !prefix) {
-    for (const part of missing) warnOnce(`missing ${part}`);
+  const arbiter = missing.length ? null : d.arbiter(d.env);
+  const runway = missing.length ? null : d.runway(d.env);
+  if (!missing.length && !arbiter) missing.push('ANTHROPIC_API_KEY');
+  if (!missing.length && !runway) missing.push('RUNWAYML_API_SECRET');
+  if (missing.length || !db || !media || !list || !arbiter || !runway) {
+    for (const part of missing) if (part !== 'the switch') warnOnce(`missing ${part}`);
     return null;
   }
   return { db, media, banned: list, arbiter, runway, caps: capsFromEnv(d.env) };
@@ -623,8 +643,10 @@ export interface RoomData {
   rw: RoomWorld;
   /** The lane's rows in seq order (taken, rendering, done, promoted). */
   rows: VisitorRow[];
-  /** This visitor's latest row, whatever its status. */
+  /** This visitor's latest row, whatever its status (the page's "just done"). */
   latest: VisitorRow | null;
+  /** This visitor's latest unfinished row (read, taken or rendering): the wishbox's. */
+  mine: VisitorRow | null;
   caps: Caps;
 }
 
@@ -644,7 +666,7 @@ function payloadOf(d: WishDeps, rw: RoomWorld, rows: VisitorRow[], mine: Visitor
   };
   return {
     ok: true as const,
-    open: openRoom(d) !== null,
+    open: roomIsOpen(d.env),
     start: ROOM_START,
     lane: laneBranch(rw),
     branches: rw.world.branches.filter((b) => rw.visitors.some((v) => v.branch === b.id && b.id !== 'trunk')).map((b) => ({ id: b.id, from_node: b.from_node })),
@@ -666,10 +688,21 @@ export async function roomData(viewer: Viewer, d: WishDeps): Promise<RoomData | 
   const rows = await takenRows(db);
   const rw = replay(d.world, rows);
   const latest = await latestRowFor(db, viewer.emailHash);
+  // The wishbox's row: an unfinished one behind a newer finished one still counts.
+  const mine = latest && ['read', 'taken', 'rendering'].includes(latest.status) ? latest : await latestOpenRowFor(db, viewer.emailHash);
   // Anyone's drafts move on after this response, so the page never waits on Runway.
   d.waitUntil?.(roomPass(d).catch((err: unknown) => warn('pass', err)));
   const left = await leftToday(db, caps, viewer.emailHash, d.now());
-  return { payload: payloadOf(d, rw, rows, latest, left, caps), rw, rows, latest, caps };
+  return { payload: payloadOf(d, rw, rows, mine, left, caps), rw, rows, latest, mine, caps };
+}
+
+/** The room page's one step before it reads the room: the visitor's own unfinished row, if it is rendering, is
+ *  advanced (the same poll the task api makes), so a reload shows drafts that have finished. Nothing else is read. */
+export async function advanceOwn(viewer: Viewer, d: WishDeps): Promise<void> {
+  const db = dbOf(d.env);
+  if (!db) return;
+  const own = await latestOpenRowFor(db, viewer.emailHash);
+  if (own?.status === 'rendering') await advance(db, own, d);
 }
 
 export async function getRoom(viewer: Viewer | undefined, d: WishDeps): Promise<Response> {

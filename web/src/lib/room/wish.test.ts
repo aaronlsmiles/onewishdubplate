@@ -7,10 +7,11 @@ import { RATIO } from '@owd/engine/runway';
 import { world as canonical } from '../world';
 import { getRow, insertReading, moveStatus, reserveCredits, DEFAULT_CAPS, updateRow, usage, type VisitorRow } from './db';
 import type { D1Like, D1Stmt } from './d1';
+import type { RoomEnv } from './gate';
 import { RunwayCallError } from './runway';
 import { START_FRAME_KEY } from './store';
 import { A, B, CLIP_BYTES, finish, harness, JPEG, NOW, outFor, post, read, SECRETS, textResponse, wishText, type Harness } from './testing/fakes';
-import { getRoom, getTask, MESSAGES, PASS_ROWS, RENDER_DEADLINE_MS, postLeave, postReading, postTake, roomPass, SWEEP_AFTER_MS, TAKE_CREDITS, visitorDayLine, type WishDeps } from './wish';
+import { advanceOwn, getRoom, getTask, MESSAGES, PASS_ROWS, RENDER_DEADLINE_MS, roomData, postLeave, postReading, postTake, roomPass, SWEEP_AFTER_MS, TAKE_CREDITS, visitorDayLine, type WishDeps } from './wish';
 
 const DAY = '2026-11-03';
 const MONTH = '2026-11';
@@ -621,6 +622,46 @@ describe('GET /api/room', () => {
     const h = harness({ OWD_ROOM_OPEN: '0' });
     expect((await room(h)).body).toMatchObject({ ok: true, open: false, visitors: [], ledger: engineLedger(canonical, 'trunk'), left: 2 });
     expect(await room(h, null as never)).toEqual({ status: 401, body: refusal('unauthorised') });
+  });
+});
+
+describe('the page\'s read of the room', () => {
+  it('works out open from the config alone, building no API client', async () => {
+    const h = harness();
+    let built = 0;
+    const d = { ...h.d, arbiter: (e: RoomEnv) => (built++, h.d.arbiter(e)), runway: (e: RoomEnv) => (built++, h.d.runway(e)) };
+    expect((await read(h, getRoom(A, d))).body.open).toBe(true);
+    expect((await read(h, getRoom(A, { ...d, env: { ...h.env, OWD_ROOM_OPEN: '0' } }))).body.open).toBe(false);
+    expect((await read(h, getRoom(A, { ...d, env: { ...h.env, ANTHROPIC_API_KEY: ' ' } }))).body.open).toBe(false);
+    expect(built).toBe(0);
+  });
+
+  it("advances the visitor's own rendering row before the one read, and nothing else", async () => {
+    const h = harness();
+    await reading(h, wish('Let snow fall.'));
+    await take(h, 'v001');
+    await reading(h, wish('Let rain fall.'), B);
+    finish(h.runway, 'wished', 'SUCCEEDED');
+    finish(h.runway, 'billed', 'SUCCEEDED');
+    h.clock.now += 3000;
+    // B's own row is a reading, not rendering: nothing is polled for B.
+    await advanceOwn(B, h.d);
+    expect(h.runway.retrieves).toEqual([]);
+    await advanceOwn(A, h.d);
+    expect(h.runway.retrieves).toHaveLength(2);
+    const data = (await roomData(A, h.d))!;
+    expect(data.latest?.status).toBe('done');
+    expect(data.payload.mine).toBeNull();
+  });
+
+  it("picks up the visitor's unfinished row behind a newer finished one", async () => {
+    const h = harness();
+    await reading(h, wish('Let snow fall.'));
+    await reading(h, wish('Let rain fall.'));
+    await leave(h, 'v002');
+    const data = (await roomData(A, h.d))!;
+    expect(data.latest?.id).toBe('v002');
+    expect(data.payload.mine).toMatchObject({ id: 'v001', status: 'read' });
   });
 });
 

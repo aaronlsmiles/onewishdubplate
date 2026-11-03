@@ -3,7 +3,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { RoomEnv, Viewer } from './gate';
 import { ROOM_HEADERS } from './headers';
 import { roomMiddleware, type RoomContext, type RoomDeps } from './middleware';
-import { roomRouteKind } from './routes';
+import { notFoundApi, roomRouteKind } from './routes';
 
 const NOW = Date.UTC(2026, 10, 1, 12);
 const S = Math.floor(NOW / 1000);
@@ -95,6 +95,18 @@ describe('roomMiddleware', () => {
     expect(await res.json()).toEqual({ ok: false, error: 'unauthorised' });
     expect(hasRoomHeaders(res)).toBe(true);
     expect(next).not.toHaveBeenCalled();
+  });
+
+  it('an unknown /api path is gated: 401 without a token, a JSON 404 with one, both with the room headers', async () => {
+    expect(roomRouteKind('/api/[...rest]')).toBe('api');
+    const next = vi.fn(async () => notFoundApi());
+    const bare = await roomMiddleware(ctx('/api/[...rest]'), next, deps());
+    expect(bare.status).toBe(401);
+    expect(next).not.toHaveBeenCalled();
+    const res = await roomMiddleware(ctx('/api/[...rest]', { token: await token() }), next, deps());
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ ok: false, error: 'not_found' });
+    expect(hasRoomHeaders(res)).toBe(true);
   });
 
   it('an api POST with a good token but no Origin: 403, and next() never runs', async () => {
