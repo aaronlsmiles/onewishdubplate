@@ -863,6 +863,52 @@ describe('one bad row', () => {
   });
 });
 
+describe('a wish taken down (hidden)', () => {
+  it('leaves the lane, /api/room and the page; its owner sees no clip URL and the next take is fresh', async () => {
+    const h = harness();
+    await reading(h, wish('Let snow fall.'));
+    await take(h, 'v001');
+    finish(h.runway, 'wished', 'SUCCEEDED');
+    finish(h.runway, 'billed', 'SUCCEEDED');
+    h.clock.now += 3000;
+    expect((await task(h, 'v001')).body.status).toBe('done');
+    expect(((await room(h, B)).body.visitors as unknown[]).length).toBe(1);
+    expect((await moveStatus(h.db, 'v001', 'hidden', {}, { from: ['done', 'promoted', 'rendering'] })).moved).toBe(true);
+    const rm = await room(h, B);
+    expect(rm.body.visitors).toEqual([]);
+    expect(rm.body.ledger).toEqual(engineLedger(canonical, 'trunk'));
+    expect(await task(h, 'v001')).toEqual({ status: 200, body: { ok: true, id: 'v001', status: 'hidden', lanes: { wished: { status: 'succeeded' }, billed: { status: 'succeeded' } } } });
+    expect((await room(h)).body.mine).toBeNull();
+    // A reading made now starts from the lane without it.
+    await reading(h, wish('Let rain fall.'), B);
+    expect((await getRow(h.db, 'v002'))?.lane_head_seq).toBe(0);
+    expect((await take(h, 'v002', B)).status).toBe(200);
+  });
+
+  it('deletes a draft that lands after its wish was taken down mid-render', async () => {
+    const h = harness();
+    await reading(h, wish('Let snow fall.'));
+    await take(h, 'v001');
+    finish(h.runway, 'wished', 'SUCCEEDED');
+    // The download is in flight when Aaron hides the row.
+    const download = h.d.fetch;
+    h.d.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      await moveStatus(h.db, 'v001', 'hidden');
+      return download(input, init);
+    }) as typeof fetch;
+    h.clock.now += 3000;
+    await task(h, 'v001');
+    expect([...h.r2.objects.keys()].filter((k) => k.includes('/v001-'))).toEqual([]);
+    expect(await getRow(h.db, 'v001')).toMatchObject({ status: 'hidden', wished_status: 'pending' });
+    // Nothing polls a hidden row again.
+    h.clock.now += 3000;
+    const before = h.runway.retrieves.length;
+    await task(h, 'v001');
+    await roomPass(h.d);
+    expect(h.runway.retrieves.length).toBe(before);
+  });
+});
+
 describe('promotion', () => {
   it('keeps a promoted wish in the lane, with the canonical node it became', async () => {
     const h = harness();

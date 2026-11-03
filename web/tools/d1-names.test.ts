@@ -47,3 +47,15 @@ describe('engine witness names the same D1 databases', () => {
     expect(engine).toEqual(D1_NAMES);
   });
 });
+
+// engine room hide moves a row to hidden with its own SQL (engine/src/promote.ts HIDE_SQL), for the same reason; its
+// from-statuses must be the ones the Worker's own moves allow.
+describe('engine room hide moves from the statuses db.ts allows', () => {
+  it('promote.ts HIDE_FROM equals MOVES_INTO.hidden, and hidden stays out of the lane', async () => {
+    const { HIDE_FROM, HIDE_SQL } = await import('../../engine/src/promote.ts');
+    const { LANE_STATUSES, MOVES_INTO } = await import('../src/lib/room/db.ts');
+    expect([...HIDE_FROM].sort()).toEqual([...MOVES_INTO.hidden].sort());
+    expect(LANE_STATUSES).not.toContain('hidden');
+    expect(HIDE_SQL).toContain("SET status = 'hidden'");
+  });
+});

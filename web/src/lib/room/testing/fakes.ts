@@ -43,6 +43,9 @@ export function fakeR2(frame: Uint8Array | null = JPEG): FakeR2 {
       const bytes = value instanceof ArrayBuffer ? new Uint8Array(value) : new Uint8Array(await new Response(value).arrayBuffer());
       objects.set(key, { bytes, contentType: opts?.httpMetadata?.contentType, cacheControl: opts?.httpMetadata?.cacheControl });
     },
+    async delete(key) {
+      objects.delete(key);
+    },
   };
   return r2;
 }

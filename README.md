@@ -84,6 +84,27 @@ engine witness <visitor-node> --stage staging|production [--world PATH] [--max-c
    - rebuild the page's data: `npm run world -w web` (reads the export and MEDIA.md; writes `web/src/data/world.json`, the thumbs and the stills);
    - deploy: `web/tools/deploy-staging.sh`, check it, then `GO_LIVE=yes web/tools/deploy-production.sh` (Gate G rules apply).
 
+### Taking a wish down
+
+Aaron can take any visitor's wish out of the room: one that is `done`, `promoted` or still `rendering`. Its row goes `hidden`, which leaves the visitors' lane, `/api/room` and the page. This is moderation, and it overrides the witness rule: a witnessed wish otherwise stays in the world for good. Readings made on the lane before the takedown no longer fit it, so their takes are refused as stale and given back.
+
+1. **Hide the row** (it writes to the stage's D1, so it needs `--yes`; no paid call):
+
+   ```
+   op run --env-file="$HOME/projects/studio/tools/onewishdubplate.env.op" -- \
+     npm run engine -- room hide v003 --stage production --yes
+   ```
+
+   It prints the row's R2 keys (`onewishdubplate/room/…` in production, `onewishdubplate/room-staging/…` in staging). A draft still downloading when the row is hidden is deleted by the Worker as it lands, and a hidden row never gains a new key.
+2. **Delete the drafts** under the R2 env. The command refuses any key outside the two room prefixes, and then deletes nothing:
+
+   ```
+   op run --env-file=<the R2 env> -- uv run --with boto3 python tools/media.py room-delete <key> <key>
+   ```
+3. **Wait up to an hour.** Room clips are served with `Cache-Control: public, max-age=3600`, so a cached copy can be served until then.
+
+A promoted wish's canonical node stays in `world/world.json`; taking it out of the canonical world is a separate call.
+
 ### The room page and its tests (`/room`)
 
 `/room` is the replay with a wishbox above the tab and the visitors' lane drawn in the tab (docs/DESIGN.md, "The room page"). The page is server-rendered behind Access and works without script: its forms post to `/room` and answer 303 back to it.

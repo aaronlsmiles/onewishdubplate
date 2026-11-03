@@ -525,12 +525,13 @@ describe('insertReading and seq', () => {
 
 describe('moving a row between statuses', () => {
   const ALLOWED: Record<Status, Status[]> = {
-    read: ['taken', 'left', 'failed'], taken: ['rendering', 'failed'], rendering: ['done', 'failed'], done: ['promoted'], left: [], failed: [], promoted: [],
+    read: ['taken', 'left', 'failed'], taken: ['rendering', 'failed'], rendering: ['done', 'failed', 'hidden'], done: ['promoted', 'hidden'], left: [], failed: [],
+    promoted: ['hidden'], hidden: [],
   };
   /** Gets a fresh row into `status` by the allowed path. */
   async function rowAt(db: D1Like, status: Status) {
     const { id } = await insertReading(db, { ...reading(1), laneHeadSeq: await laneHeadSeq(db) });
-    const path: Record<Status, Status[]> = { read: [], taken: ['taken'], left: ['left'], rendering: ['taken', 'rendering'], done: ['taken', 'rendering', 'done'], failed: ['failed'], promoted: ['taken', 'rendering', 'done', 'promoted'] };
+    const path: Record<Status, Status[]> = { read: [], taken: ['taken'], left: ['left'], rendering: ['taken', 'rendering'], done: ['taken', 'rendering', 'done'], failed: ['failed'], promoted: ['taken', 'rendering', 'done', 'promoted'], hidden: ['taken', 'rendering', 'done', 'hidden'] };
     for (const s of path[status]) expect((await moveStatus(db, id, s)).moved).toBe(true);
     return id;
   }
@@ -549,6 +550,24 @@ describe('moving a row between statuses', () => {
         if (!ok) expect(r).toEqual({ moved: false, reason: 'status' });
       });
     }
+  it('takes a hidden row out of the lane, and a reading made on it then finds the lane moved', async () => {
+    const db = fakeD1();
+    const id = await rowAt(db, 'done');
+    const { id: next } = await insertReading(db, { ...reading(2), laneHeadSeq: await laneHeadSeq(db) });
+    expect((await takenRows(db)).map((r) => r.id)).toEqual([id]);
+    expect((await moveStatus(db, id, 'hidden')).moved).toBe(true);
+    expect(await takenRows(db)).toEqual([]);
+    expect(await laneHeadSeq(db)).toBe(0);
+    expect(await moveStatus(db, next, 'taken')).toEqual({ moved: false, reason: 'stale' });
+  });
+  it('the rebuilt table keeps every row, column and index (migrations/0004)', () => {
+    const raw = fakeD1().raw;
+    const cols = raw.prepare("SELECT name FROM pragma_table_info('visitor_nodes')").all().map((r) => String(r.name));
+    expect(cols.at(-1)).toBe('promoted_as');
+    expect(cols).toHaveLength(29);
+    expect(raw.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'visitor_nodes' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map((r) => r.name)).toEqual(['visitor_nodes_by_hash', 'visitor_nodes_by_status']);
+    expect(() => raw.exec("INSERT INTO visitor_nodes (id, seq, email_hash, created_ms, reading_day, status, lane_head_seq, wish_json, arbiter_json) VALUES ('v001', 1, '" + 'a'.repeat(64) + "', 1, '2026-11-03', 'gone', 0, '{}', '{}')")).toThrow(/CHECK/);
+  });
   it('refuses a double take at the database: concurrent takes of one row, one wins', async () => {
     const db = slow(fakeD1());
     const { id } = await insertReading(db, reading(1));
@@ -678,11 +697,18 @@ describe('rows', () => {
   it('gives a lane its clip key once: a later key reads back the first', async () => {
     const db = fakeD1();
     const id = await takenRow(db);
+    expect(await claimClipKey(db, id, 'wished', 'k-early')).toBeNull(); // not rendering yet
+    await moveStatus(db, id, 'rendering');
     expect(await claimClipKey(db, id, 'wished', 'k-first')).toBe('k-first');
     expect(await claimClipKey(db, id, 'wished', 'k-second')).toBe('k-first');
     expect(await claimClipKey(db, id, 'billed', 'k-billed')).toBe('k-billed');
     expect(await getRow(db, id)).toMatchObject({ wished_clip_key: 'k-first', billed_clip_key: 'k-billed' });
     await expect(claimClipKey(db, id, 'x' as never, 'k')).rejects.toThrow(RangeError);
+    // A row taken down mid-render never gains a key.
+    const other = await takenRow(db, B);
+    await moveStatus(db, other, 'rendering');
+    await moveStatus(db, other, 'hidden');
+    expect(await claimClipKey(db, other, 'wished', 'k-late')).toBeNull();
   });
   it('expires a rendering row: open lanes fail, finished ones stay, the row is done', async () => {
     const db = fakeD1();

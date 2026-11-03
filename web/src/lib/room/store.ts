@@ -7,6 +7,8 @@ import { DATA_URI_MAX } from '@owd/engine/runway';
 export interface R2Like {
   get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null>;
   put(key: string, value: ReadableStream | ArrayBuffer | Blob, options?: { httpMetadata?: { contentType?: string; cacheControl?: string } }): Promise<unknown>;
+  /** For a draft that landed after its wish was taken down. */
+  delete(key: string): Promise<unknown>;
 }
 export const isR2 = (v: unknown): v is R2Like =>
   typeof v === 'object' && v !== null && typeof (v as R2Like).get === 'function' && typeof (v as R2Like).put === 'function';

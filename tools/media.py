@@ -5,7 +5,11 @@
     uv run python tools/media.py frame-plan world/frames/n010-billed-last.jpg
     op run --env-file=<r2 env> -- uv run --with boto3 python tools/media.py frame world/frames/n010-billed-last.jpg
 
+    op run --env-file=<r2 env> -- uv run --with boto3 python tools/media.py room-delete <key>...
+
 `frame` uploads the room's start frame (sub-plan D) to onewishdubplate/v1/frames/<name>, immutable like the clips.
+`room-delete` takes a visitor's drafts down after `engine room hide` printed their keys (README, "Taking a wish down"):
+it deletes only keys under the room's two prefixes, and refuses the whole list if any key is not one of them.
 
 Ported from the StillDrawn explorer's pipeline/stilldrawn_web/media.py.
 """
@@ -86,6 +90,33 @@ def cmd_frame(it: Item):
     with open(it.path, "rb") as body:
         client.put_object(Bucket=bucket, Key=key, Body=body, ContentType="image/jpeg", CacheControl=CACHE, Metadata={"sha256": it.sha256})
     print(f"uploaded {key} ({it.size} bytes, sha256 {it.sha256})")
+
+
+ROOM_PREFIXES = ("onewishdubplate/room/", "onewishdubplate/room-staging/")
+ROOM_NAME = re.compile(r"^[A-Za-z0-9_-][A-Za-z0-9._-]*$")
+
+
+def room_keys(args: list) -> list:
+    """The room clips to delete, checked before anything is called: every key must be one name directly under a room
+    prefix (no deeper path, no dot segment). One key that is not stops the whole list, so nothing else is touched."""
+    if not args:
+        sys.exit("usage: media.py room-delete <onewishdubplate/room[-staging]/<name>>...")
+    for k in args:
+        prefix = next((p for p in ROOM_PREFIXES if k.startswith(p)), None)
+        if prefix is None or not ROOM_NAME.match(k[len(prefix):]):
+            sys.exit(f"STOP: {k!r} is not a key under {' or '.join(ROOM_PREFIXES)}; nothing deleted")
+    return list(dict.fromkeys(args))
+
+
+def cmd_room_delete(keys: list, client=None):
+    """Deletes each room clip from the bucket. Deleting a key that is already gone is not an error (R2, like S3)."""
+    client = client or r2_client()
+    bucket = os.environ.get("R2_BUCKET", "stilldrawn-media")
+    for k in keys:
+        assert k.startswith(ROOM_PREFIXES)
+        client.delete_object(Bucket=bucket, Key=k)
+        print(f"deleted {k}")
+    print(f"{len(keys)} deleted. The media host may still serve a cached copy for up to an hour (max-age=3600).")
 
 
 def parse_name(filename: str) -> dict:
@@ -214,7 +245,9 @@ def cmd_manifest(its):
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "plan"
-    if cmd in ("frame", "frame-plan"):
+    if cmd == "room-delete":
+        cmd_room_delete(room_keys(sys.argv[2:]))
+    elif cmd in ("frame", "frame-plan"):
         if len(sys.argv) != 3:
             sys.exit(f"usage: media.py {cmd} <world/frames/<node>-billed-last.jpg>")
         {"frame": cmd_frame, "frame-plan": cmd_frame_plan}[cmd](frame_item(sys.argv[2]))

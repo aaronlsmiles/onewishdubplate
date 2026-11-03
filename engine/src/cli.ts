@@ -63,7 +63,7 @@ import type { Witnessed } from "./witness.ts";
 import { addBranch, apply } from "./apply.ts";
 import { DEFAULT_GENESIS, TRUNK, newWorld, parseWorld, serializeWorld } from "./world-core.ts";
 import { loadWorld, saveWorld } from "./world-store.ts";
-import { D1_NAMES, MarkRefused, ROOM_BRANCH, ROOM_FROM, STAGES, VISITOR_ID, WITNESS_LOG, d1IdFor, fetchRow, markPromoted, pendingFor, refusalFor, wishOf } from "./promote.ts";
+import { D1_NAMES, HIDE_FROM, MarkRefused, ROOM_BRANCH, ROOM_FROM, STAGES, VISITOR_ID, WITNESS_LOG, d1IdFor, fetchRow, hideRow, markPromoted, pendingFor, refusalFor, statusOf, wishOf } from "./promote.ts";
 import type { PromotableRow } from "./promote.ts";
 import { cfFromEnv } from "../../web/tools/cf-api.ts";
 import type { Cf } from "../../web/tools/cf-api.ts";
@@ -106,6 +106,7 @@ const USAGE = `usage:
   engine export [--world PATH] [--out DIR]
   engine branch new --name <name> --from <node> [--world PATH]
   engine witness <visitor-node> --stage staging|production [--world PATH] [--max-credits N] --yes
+  engine room hide <visitor-node> --stage staging|production --yes
 
   --witness  readback is the project's mode and the default: you read the reading, then type take to stamp it
              (one wish: it can't be changed once read). silent stamps at call completion and is kept for comparison.
@@ -143,6 +144,9 @@ const USAGE = `usage:
           promoted; exports to web/.world-export. The node's source is visitor and it holds no email hash. A run
           that stops after the arbiter's answer is carried on by running the same command again: it asks and spends
           nothing twice (runs/witness.jsonl). Then Aaron mirrors the finals, rebuilds web/src/data/world.json and deploys.
+  room hide  takes a visitor's wish down, on Aaron's go: moves the row (done, promoted or rendering) to hidden in that
+          stage's D1 (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID), so it leaves the visitors' lane, /api/room and the
+          page, and prints its drafts' R2 keys for tools/media.py room-delete. No paid call; it writes to D1, so --yes.
   --max-credits  refuse any paid Runway command whose estimate is above N (default ${DEFAULT_MAX_CREDITS})
   Hard stop: no Runway call runs once the credits in ${SPEND_LOG} plus its estimate would pass ${HARD_STOP_CREDITS}.
   OWD_BANNED_FILE: a file of regexes to keep out of prompts and outputs; an empty file is fine.
@@ -1829,6 +1833,63 @@ async function cmdWitness(args: string[], deps: CliDeps, banned: RegExp[]): Prom
   return EXIT.ok;
 }
 
+async function cmdRoomHide(args: string[], deps: CliDeps): Promise<number> {
+  const { values, positionals } = parse({
+    args,
+    allowPositionals: true,
+    options: { stage: { type: "string" }, yes: { type: "boolean", default: false } },
+  });
+  const rowId = positionals[0];
+  if (rowId === undefined || positionals.length > 1 || !VISITOR_ID.test(rowId)) {
+    deps.err(USAGE);
+    return EXIT.usage;
+  }
+  const stage = STAGES.find((s) => s === values.stage);
+  if (stage === undefined) {
+    deps.err("--stage must be staging or production");
+    return EXIT.usage;
+  }
+  deps.out(`engine room hide: takes ${rowId} down in ${stage} (its row goes hidden in ${D1_NAMES[stage]}); no paid call.`);
+  if (!values.yes) {
+    deps.err("Refusing without --yes.");
+    return EXIT.refused;
+  }
+  let hidden;
+  let status: string | null = null;
+  try {
+    if (deps.cf === undefined) throw new Error("no Cloudflare client");
+    const cf = deps.cf();
+    const dbId = await d1IdFor(cf, stage);
+    hidden = await hideRow(cf, dbId, rowId);
+    if (hidden === null) status = await statusOf(cf, dbId, rowId);
+  } catch (e) {
+    deps.err(cfLine(e));
+    return EXIT.failed;
+  }
+  if (hidden === null) {
+    if (status === null) deps.err(`${rowId} is not in the ${stage} room.`);
+    else if (status === "hidden") deps.err(`${rowId} is already hidden in ${stage}.`);
+    else deps.err(`${rowId} is "${status}": only a wish that is ${HIDE_FROM.join(", ")} can be hidden. Nothing was changed.`);
+    return EXIT.failed;
+  }
+  deps.out(`${rowId} is hidden in ${stage}: it has left the visitors' lane, /api/room and the page.`);
+  if (hidden.promoted_as !== null) {
+    deps.out(`It was promoted as ${hidden.promoted_as}. That canonical node is untouched: taking it out of world/world.json is a separate call.`);
+  }
+  const keys = [hidden.wished_clip_key, hidden.billed_clip_key].filter((k): k is string => k !== null);
+  if (keys.length === 0) {
+    deps.out("It has no drafts in R2 (a draft still downloading is deleted when it lands).");
+    deps.out("Next: nothing to delete. The media host never served a clip of it.");
+    return EXIT.ok;
+  }
+  deps.out("Its drafts in R2:");
+  for (const k of keys) deps.out(`  ${k}`);
+  deps.out("Next:");
+  deps.out(`  1. Delete them: op run --env-file=<the R2 env> -- uv run --with boto3 python tools/media.py room-delete ${keys.join(" ")}`);
+  deps.out("  2. Wait up to an hour: the media host caches a room clip for 3600 s, so a copy may be served until then.");
+  return EXIT.ok;
+}
+
 export async function main(argv: string[], deps: CliDeps): Promise<number> {
   const [cmd, ...rest] = argv;
   // The paid commands, and export (the public copy of the world), need the banned list.
@@ -1861,6 +1922,7 @@ export async function main(argv: string[], deps: CliDeps): Promise<number> {
     if (cmd === "export") return await cmdExport(rest, deps, banned);
     if (cmd === "branch") return await cmdBranch(rest, deps);
     if (cmd === "witness") return await cmdWitness(rest, deps, banned);
+    if (cmd === "room" && rest[0] === "hide") return await cmdRoomHide(rest.slice(1), deps);
   } catch (e) {
     if (!(e instanceof UsageError)) throw e;
     deps.err(e.message);

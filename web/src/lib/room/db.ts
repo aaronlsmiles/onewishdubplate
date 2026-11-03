@@ -57,9 +57,10 @@ export function dbFrom(env: RoomEnv): D1Like {
 
 // ---- Shapes ---------------------------------------------------------------------------------------------------
 
-export const STATUSES = ['read', 'taken', 'left', 'rendering', 'done', 'failed', 'promoted'] as const;
+export const STATUSES = ['read', 'taken', 'left', 'rendering', 'done', 'failed', 'promoted', 'hidden'] as const;
 export type Status = (typeof STATUSES)[number];
-/** The rows that stand in the room's world: taken, and not since failed or left. D3 replays these in seq order. */
+/** The rows that stand in the room's world: taken, and not since failed, left or hidden. D3 replays these in seq order.
+ *  A hidden row (Aaron's takedown, migrations/0004) is out of the world, /api/room and the page. */
 export const LANE_STATUSES: readonly Status[] = ['taken', 'rendering', 'done', 'promoted'];
 export type Lane = 'wished' | 'billed';
 export const LANES: readonly Lane[] = ['wished', 'billed'];
@@ -367,12 +368,14 @@ export const claimPoll = (db: D1Like, id: string, now: number, gapMs: number): P
 
 const CLIP_COL: Readonly<Record<Lane, string>> = { wished: 'wished_clip_key', billed: 'billed_clip_key' };
 
-/** Gives a lane its clip key if it has none yet, and returns the key the row holds afterwards: the first poller's key
- *  wins and every later one writes to it, so a stored key never changes and the object under it is the clip. */
+/** Gives a rendering row's lane its clip key if it has none yet, and returns the key the row holds afterwards: the
+ *  first poller's key wins and every later one writes to it, so a stored key never changes and the object under it is
+ *  the clip. */
 export async function claimClipKey(db: D1Like, id: string, lane: Lane, key: string): Promise<string | null> {
   const col = CLIP_COL[lane];
   need(col !== undefined, 'lane');
-  await db.prepare(`UPDATE visitor_nodes SET ${col} = ?2 WHERE id = ?1 AND ${col} IS NULL`).bind(id, key).run();
+  // Only a rendering row takes a new key: a hidden one (taken down mid-render) never gains one after the hide.
+  await db.prepare(`UPDATE visitor_nodes SET ${col} = ?2 WHERE id = ?1 AND ${col} IS NULL AND status = 'rendering'`).bind(id, key).run();
   const r = await db.prepare(`SELECT ${col} AS key FROM visitor_nodes WHERE id = ?1`).bind(id).first<{ key: string | null }>();
   return r?.key ?? null;
 }
@@ -397,6 +400,8 @@ export const MOVES_INTO: Readonly<Record<Status, readonly Status[]>> = {
   rendering: ['taken'],
   done: ['rendering'],
   promoted: ['done'],
+  // Aaron's takedown (engine room hide). Moderation overrides the witness rule: a witnessed wish leaves the world.
+  hidden: ['done', 'promoted', 'rendering'],
 };
 
 export type MoveResult = { moved: true; row: VisitorRow } | { moved: false; reason: 'missing' | 'owner' | 'status' | 'stale' };

@@ -35,5 +35,46 @@ class T(unittest.TestCase):
                 media.frame_item(str(fake))
 
 
+class FakeR2:
+    """Records what would be deleted; never reaches R2."""
+
+    def __init__(self):
+        self.deleted = []
+
+    def delete_object(self, Bucket, Key):
+        self.deleted.append((Bucket, Key))
+
+
+class RoomDelete(unittest.TestCase):
+    ROOM = "onewishdubplate/room/v003-wished-" + "c" * 32 + ".mp4"
+    STAGING = "onewishdubplate/room-staging/v001-billed-" + "d" * 32 + ".mp4"
+
+    def test_deletes_room_keys_only(self):
+        r2 = FakeR2()
+        media.cmd_room_delete(media.room_keys([self.ROOM, self.STAGING, self.ROOM]), client=r2)
+        self.assertEqual([k for _, k in r2.deleted], [self.ROOM, self.STAGING])
+        self.assertTrue(all(b == "stilldrawn-media" for b, _ in r2.deleted))
+
+    def test_refuses_any_other_prefix_and_the_whole_list_with_it(self):
+        for bad in (
+            "onewishdubplate/v1/clips/n006-billed-final-1.mp4",
+            "onewishdubplate/v1/frames/n010-billed-last.jpg",
+            "onewishdubplate/roomy/x.mp4",
+            "onewishdubplate/room",
+            "onewishdubplate/room/",
+            "onewishdubplate/room/../v1/clips/n006-billed-final-1.mp4",
+            "onewishdubplate/room/sub/x.mp4",
+            "onewishdubplate/room/.hidden",
+            "other/onewishdubplate/room/x.mp4",
+            "/onewishdubplate/room/x.mp4",
+        ):
+            with self.assertRaises(SystemExit, msg=bad):
+                media.room_keys([self.ROOM, bad])
+
+    def test_needs_a_key(self):
+        with self.assertRaises(SystemExit):
+            media.room_keys([])
+
+
 if __name__ == "__main__":
     unittest.main()

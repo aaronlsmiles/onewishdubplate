@@ -85,6 +85,36 @@ export async function markPromoted(cf: Cf, dbId: string, id: string, node: strin
   if (rows.length !== 1) throw new MarkRefused(`${id} was not "done" and unpromoted when the mark ran; nothing was changed`);
 }
 
+// ---- Takedown (engine room hide) --------------------------------------------------------------------------------
+
+/** The statuses a takedown moves a row from: web/src/lib/room/db.ts MOVES_INTO.hidden (a web test holds them equal). */
+export const HIDE_FROM: readonly string[] = ["done", "promoted", "rendering"];
+
+/** The guarded UPDATE: only a row in HIDE_FROM moves to hidden, and it hands back what the takedown needs next. */
+export const HIDE_SQL =
+  `UPDATE visitor_nodes SET status = 'hidden' WHERE id = ?1 AND status IN (${HIDE_FROM.map((s) => `'${s}'`).join(", ")}) ` +
+  "RETURNING id, promoted_as, wished_clip_key, billed_clip_key";
+
+/** What a hidden row hands back. Never email_hash. */
+export interface HiddenRow {
+  id: string;
+  promoted_as: string | null;
+  wished_clip_key: string | null;
+  billed_clip_key: string | null;
+}
+
+/** Moves the row to hidden. Null when the guard matched nothing (missing, or not in HIDE_FROM); a CfError on failure. */
+export async function hideRow(cf: Cf, dbId: string, id: string): Promise<HiddenRow | null> {
+  const rows = await d1Query<HiddenRow>(cf, dbId, HIDE_SQL, [id]);
+  return rows[0] ?? null;
+}
+
+/** A row's status alone, for saying why a takedown did nothing; null when there is no such row. */
+export async function statusOf(cf: Cf, dbId: string, id: string): Promise<string | null> {
+  const rows = await d1Query<{ status: string }>(cf, dbId, "SELECT status FROM visitor_nodes WHERE id = ?1", [id]);
+  return rows[0]?.status ?? null;
+}
+
 // ---- The witness log (runs/witness.jsonl) ------------------------------------------------------------------------
 
 export const WITNESS_LOG = "runs/witness.jsonl";

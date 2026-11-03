@@ -267,18 +267,18 @@ const laneCols = (lane: Lane) =>
   ({ task: `${lane}_task_id`, status: `${lane}_status`, clip: `${lane}_clip_key` }) as const;
 const laneState = (row: VisitorRow, lane: Lane): LaneState | null => row[`${lane}_status`];
 
-/** The lanes' states as the page sees them, with a clip URL once it is in R2. No task id. */
+/** The lanes' states as the page sees them, with a clip URL once it is in R2 (never for a wish taken down). No task id. */
 function lanesView(row: VisitorRow): Record<Lane, { status: LaneState | null; url?: string }> {
   const one = (lane: Lane) => {
     const status = laneState(row, lane);
     const key = row[`${lane}_clip_key`];
-    return status === 'succeeded' && key ? { status, url: roomClipUrl(key) } : { status };
+    return status === 'succeeded' && key && row.status !== 'hidden' ? { status, url: roomClipUrl(key) } : { status };
   };
   return { wished: one('wished'), billed: one('billed') };
 }
 
 const notTakeable = (row: VisitorRow): Response =>
-  row.status === 'left' ? fail(409, 'left') : row.status === 'failed' ? fail(409, 'gone') : fail(409, 'taken');
+  row.status === 'left' ? fail(409, 'left') : row.status === 'failed' || row.status === 'hidden' ? fail(409, 'gone') : fail(409, 'taken');
 
 /** The answer for a row some other request moved first: what it is now, read again. */
 async function standing(db: D1Like, id: string, viewer: Viewer): Promise<Response> {
@@ -472,7 +472,14 @@ async function pollLane(row: VisitorRow, lane: Lane, runway: RoomRunway, media: 
     warn(`${lane} store`, err);
     return;
   }
-  if (stored === 'stored') await updateRow(db, row.id, { [cols.status]: 'succeeded' } as Patch);
+  if (stored === 'stored') {
+    // A wish taken down while this draft downloaded: the clip that just landed goes again, so the hide holds.
+    if ((await getRow(db, row.id))?.status === 'hidden') {
+      await media.delete(key).catch((err: unknown) => warn(`${lane} delete after hide`, err));
+      return;
+    }
+    await updateRow(db, row.id, { [cols.status]: 'succeeded' } as Patch);
+  }
   else if (stored === 'too-large') await updateRow(db, row.id, { [cols.status]: 'failed' } as Patch);
 }
 
