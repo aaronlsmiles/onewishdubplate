@@ -26,7 +26,7 @@ export const CHAPTERS: readonly Chapter[] = [
     band: [
       'I built a machine that grants wishes inside a picture.',
       'You type a wish. A helper reads it. The helper is an AI model that has to follow four rules. It writes two short films that start from the same drawing. The first film shows your wish coming true. The second shows the same wish, and then what it cost.',
-      'I made 10 wishes, one after another. Each one starts from the picture the last one left behind.',
+      'I made 10 wishes, one after another. Each one starts from the picture the last one left behind. One more sits on its own row, marked Room: a wish made in the room that I chose to keep.',
       'Tap any small picture to see its two films. The one marked "If it were free" is the wish for free. The one marked "What it cost" is the bill.',
     ],
   },
@@ -47,6 +47,7 @@ export const CHAPTERS: readonly Chapter[] = [
       "Some wishes can't be true next to one already on the pile. Ask for a river, then ask for the river to run dry. Both can't be true at once. So the machine starts a second pile where the new wish is true.",
       'You still get your wish. But the new pile opens owing everything the first pile owed up to then. The price your new wish undid stops there.',
       'Look for the wishes that branch off the main line. Each branch is a second pile. A line that ends in a small tick is a price that stopped.',
+      'One row is different. The Room row holds wishes made in the room that I chose to keep. It starts from my last wish and undoes nothing.',
     ],
   },
 ] as const;
