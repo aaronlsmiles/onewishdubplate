@@ -2,9 +2,9 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { keyAction, moveFocus } from '../src/lib/keys';
 import type { KeyAction, Orientation } from '../src/lib/keys';
-import { G, LOOP, layoutTab, loopPath, orderLanes, tabSvg, textBox, wrap } from '../src/lib/timeline';
+import { G, isKeptBranch, LOOP, layoutTab, loopPath, orderLanes, tabSvg, textBox, wrap } from '../src/lib/timeline';
 import { world as real } from '../src/lib/world';
-import { fixtureWorld } from './fixture';
+import { fixtureWorld, node } from './fixture';
 
 const golden = (name: string) => new URL(`./golden/${name}`, import.meta.url);
 function matchesGolden(name: string, actual: string): void {
@@ -99,6 +99,44 @@ describe('the fixture tab', () => {
     const l = layoutTab(w, { orientation: 'column' });
     expect(l.nodes).toHaveLength(7);
     expect(l.lines.filter((x) => x.stoppedAt !== null)).toHaveLength(2);
+  });
+});
+
+describe('a kept branch is named for what it is, not called a fork (decision 1, Phase 7)', () => {
+  const totalsHeads = (svg: string) => [...svg.matchAll(/<g class="totals" data-lane="([^"]+)">\s*<text class="(?:cap|lab)"[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]]);
+  it('the real world: Room says where its wishes came from and heads its totals "Room"; the real forks keep "This fork"', () => {
+    const room = real.branches.find((b) => b.name === 'Room')!;
+    expect(isKeptBranch(real, room.id)).toBe(true);
+    for (const b of real.branches.filter((x) => x.from_node !== null && x.id !== room.id)) expect(isKeptBranch(real, b.id)).toBe(false);
+    const row = layoutTab(real, { orientation: 'row' });
+    const notes = row.texts.filter((t) => t.lane === room.id).map((t) => t.text);
+    expect(notes).toEqual(['Room', 'Wishes kept from the room · from n010']);
+    expect(row.texts.some((t) => t.text.startsWith('Forks from'))).toBe(false);
+    for (const [layout, label] of [[row, 'row'], [layoutTab(real, { orientation: 'column', width: 730 }), 'wide column']] as const) {
+      const heads = new Map(totalsHeads(tabSvg(real, layout, { selected: 'n010' })));
+      expect(heads.get(room.id), label).toBe('Room');
+      for (const b of ['b1', 'b2', 'b3']) expect(heads.get(b), `${label} ${b}`).toBe('This fork');
+      expect(heads.get('trunk'), label).toBe('Trunk');
+    }
+  });
+  it('a fixture with a second named kept branch: each takes its own name, and the fork beside them stays a fork', () => {
+    const w = fixtureWorld();
+    w.branches.push({ id: 'b3', name: 'garden', from_node: 'a4', inherited: { wishes: 0, standing: 0, charge_wishes: 0, credits: 0 } });
+    const k1 = node('k1', 'b3', 8, 'standing');
+    k1.parent = 'a4';
+    w.nodes.push(k1);
+    expect(isKeptBranch(w, 'b3')).toBe(true);
+    expect(isKeptBranch(w, 'b1')).toBe(false);
+    expect(isKeptBranch(w, 'trunk')).toBe(false);
+    const row = layoutTab(w, { orientation: 'row' });
+    expect(row.texts.filter((t) => t.lane === 'b3').map((t) => t.text)).toEqual(['Garden', 'Wishes kept from the room · from a4']);
+    expect(row.texts.find((t) => t.lane === 'b1' && t.kind === 'note')!.text).toMatch(/^Contradicts a1/);
+    const heads = new Map(totalsHeads(tabSvg(w, row, { selected: 'a4' })));
+    expect([heads.get('b3'), heads.get('b1'), heads.get('b2')]).toEqual(['Garden', 'This fork', 'This fork']);
+    // The narrow column already names every branch: the kept one by its name, the fork by "Fork at".
+    const narrow = tabSvg(w, layoutTab(w, { orientation: 'column' }), { selected: 'a4' });
+    expect(narrow).toContain('>Garden: ');
+    expect(narrow).toContain('>Fork at f1: ');
   });
 });
 

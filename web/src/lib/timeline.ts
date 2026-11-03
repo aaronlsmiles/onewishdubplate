@@ -234,6 +234,30 @@ function contradictionNote(world: World, first: Node, max: number): string {
   return full.length <= max ? full : `${full.slice(0, Math.max(0, max - 2)).trimEnd()}…”`;
 }
 
+/**
+ * A kept branch: a canonical branch whose first wish contradicts nothing. It was opened to keep wishes from the room (`engine witness`),
+ * not by a contradiction, so it is named for what it is ("Room") rather than called a fork. The visitors' lane is never one.
+ */
+export function isKeptBranch(world: World, branchId: string): boolean {
+  if (branchId === VISITOR_LANE) return false;
+  const b = world.branches.find((x) => x.id === branchId);
+  const first = world.nodes.find((n) => n.branch === branchId);
+  return !!b && b.from_node !== null && !!first && first.arbiter.contradicts === null;
+}
+
+/** What a kept branch says in the empty left of its row. */
+function keptNote(from: string, max: number): string {
+  const full = `Wishes kept from the room · from ${vlabel(from)}`;
+  return full.length <= max ? full : `${full.slice(0, Math.max(0, max - 1)).trimEnd()}…`;
+}
+
+/** The head of a lane's totals: "Trunk", "Visitors", a kept branch's own name, or "This fork". */
+function totalsHead(world: World, branchId: string, depth: number): string {
+  if (depth === 0) return 'Trunk';
+  if (branchId === VISITOR_LANE) return 'Visitors';
+  return isKeptBranch(world, branchId) ? esc(branchLabel(world, branchId)) : 'This fork';
+}
+
 /** What the visitors' lane says in the empty left of its row: it is not a contradiction, it is the room carrying on. */
 function visitorNote(from: string, max: number): string {
   const full = `Wishes from the room, after ${vlabel(from)}`;
@@ -285,7 +309,7 @@ function layoutRow(world: World, lanes: LaneInfo[], nav: Nav, requested: number)
       // The fork says what it did in the empty left of its lane, in two lines that stop before the rail.
       const max = Math.min(54, Math.floor((railX - 12) / G.charW));
       texts.push({ kind: 'note-cap', lane: l.branch.id, x: 0, y: nodeY + 12, anchor: 'start', text: branchLabel(world, l.branch.id) });
-      if (max >= 12) texts.push({ kind: 'note', lane: l.branch.id, x: 0, y: nodeY + 28, anchor: 'start', text: l.branch.id === VISITOR_LANE ? visitorNote(l.branch.from_node!, max) : contradictionNote(world, l.own[0]!, max) });
+      if (max >= 12) texts.push({ kind: 'note', lane: l.branch.id, x: 0, y: nodeY + 28, anchor: 'start', text: l.branch.id === VISITOR_LANE ? visitorNote(l.branch.from_node!, max) : isKeptBranch(world, l.branch.id) ? keptNote(l.branch.from_node!, max) : contradictionNote(world, l.own[0]!, max) });
     }
     placed.push({
       branch: l.branch.id,
@@ -508,7 +532,7 @@ export function tabSvg(world: World, layout: TabLayout, opts: TabMarkup): string
     const items: [number, string][] = [[t.wishes, wishes(t.wishes)], [t.standing, 'standing'], [t.charge_wishes, 'charge-wishes'], [t.credits, 'credits']];
     if (row || layout.width >= G.wideFrom) {
       const fx = l.totalsAt.x + figW;
-      parts.push(`<g class="totals" data-lane="${l.branch}">`, `<text class="cap" x="${l.totalsAt.x}" y="${l.totalsAt.y + 10}">${l.depth === 0 ? 'Trunk' : l.branch === VISITOR_LANE ? 'Visitors' : 'This fork'}</text>`);
+      parts.push(`<g class="totals" data-lane="${l.branch}">`, `<text class="cap" x="${l.totalsAt.x}" y="${l.totalsAt.y + 10}">${totalsHead(world, l.branch, l.depth)}</text>`);
       items.forEach(([v, lab], i) => {
         const y = l.totalsAt.y + 26 + i * 14;
         parts.push(`<text class="fig" x="${fx}" y="${y}" text-anchor="end">${figure(v)}</text><text class="lab" x="${fx + 8}" y="${y}">${lab}</text>`);

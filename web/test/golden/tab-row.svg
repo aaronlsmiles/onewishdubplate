@@ -76,7 +76,7 @@
 <text class="cap" x="0" y="296">Fork at n009</text>
 <text class="lab" x="0" y="312">Contradicts n004: “Let the near train run, and never…”</text>
 <text class="cap" x="0" y="390">Room</text>
-<text class="lab" x="0" y="406">Forks from n010</text>
+<text class="lab" x="0" y="406">Wishes kept from the room · from n010</text>
 <g class="node" role="button" tabindex="-1" aria-pressed="false" aria-label="Let it rain. Wish n001, Trunk." data-node="n001" data-branch="trunk" data-next="n002">
 <rect class="hit" x="-6" y="0" width="108" height="66"/>
 <image href="/world/thumbs/n001.webp" x="0" y="6" width="96" height="54" preserveAspectRatio="xMidYMid slice"/>
@@ -205,7 +205,7 @@
 <text class="fig" x="1184" y="354" text-anchor="end">1,956</text><text class="lab" x="1192" y="354">credits</text>
 </g>
 <g class="totals" data-lane="b4">
-<text class="cap" x="1140" y="390">This fork</text>
+<text class="cap" x="1140" y="390">Room</text>
 <text class="fig" x="1184" y="406" text-anchor="end">8</text><text class="lab" x="1192" y="406">wishes</text>
 <text class="fig" x="1184" y="420" text-anchor="end">7</text><text class="lab" x="1192" y="420">standing</text>
 <text class="fig" x="1184" y="434" text-anchor="end">23</text><text class="lab" x="1192" y="434">charge-wishes</text>
