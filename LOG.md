@@ -473,3 +473,20 @@ This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one bli
 `verify` through `https://media.studionephele.com/`: 6 clips (n006-billed-final-1, n010-billed-final-1, the eval clip, n002-wished-probe-1, n004-billed-probe-2, n006-billed-final-0), each a 206 on `Range: bytes=0-1023` and a full-GET sha256 match, video/mp4, immutable cache header: 6 of 6 pass.
 
 `manifest` wrote an "R2 mirror" section into the existing `MEDIA.md` (which already held the genesis-panel credits, so the table is appended between markers and regenerated in place rather than overwriting the file): 81 rows, 40 current, 41 superseded. Two trivial unit tests in `tools/test_media.py` (key and status mapping).
+
+## Phase 5 · 3 Nov 2026 · the replay page built
+
+- **Direction (5.1):** `docs/DESIGN.md`, achromatic-ledger (seed 926545270), with the explorer's palette and type kept. The idea is the running bill as the timeline: a standing price is an ink line that runs on under every later wish on its branch until a fork contradicts it. It answers Gate P's "bleed" finding.
+- **Build:**
+  - 5.2: Astro 7.4 on the Cloudflare adapter, pinned to F5's versions.
+  - 5.3: sub-plan C (`docs/superpowers/plans/2026-11-03-sub-plan-c-replay-page.md`), six tasks.
+  - 5.4: the plain-words layer. Its words were written in the main session (`docs/plain-words-copy.md`) and set verbatim; the reading level is grade 2.0.
+- **Review:**
+  - Spec review: compliant with fixes. Quality review: approve with fixes. Both were fixed in one round (its "After review" section is in sub-plan C).
+  - A final re-review found six more, among them a gold underline left behind, a sticky pane that could hide n010, sideways scroll at 360/320, and plain words that pointed at the wide layout ("side by side", "right-hand"). The words now point at labels ("What it cost", "the main line").
+  - All fixed.
+- **Findings:**
+  - A fork's stored `inherited` totals are snapshotted when the fork is made, so its credits read 0. The page computes "Opens owing" live with `ledgerAt`.
+  - The stop rule is now one engine helper (`stopIndexes`), used by `ledger()` and the page.
+  - `world.json` holds the arbiter's prompts, so it is imported at build time and no longer served from `public/`.
+- **Next:** the design polish pass, clearance, then Phase 6.

@@ -69,4 +69,4 @@ These add to the criteria above; they don't change them.
 ## Links: demo · film · thesis · repo
 _None yet._
 ## Next
-Done 3 Nov: **Gate F at 9 of 10** (LOG.md "Gate F · 3 Nov"): the finals, with n006 and n010 regenerated once each; n004 the one no. **4.4 done 3 Nov**: 81 clips mirrored to R2 at `onewishdubplate/v1/clips/` (81 uploaded, 0 skipped; public host verified, 6 of 6 pass; table in MEDIA.md). Next: **Phase 5** (the replay page).
+Done 3 Nov: **Phase 5 built** (5.1 direction `da743e2`, 5.2 scaffold `0036f8c`, 5.3 sub-plan C `bd8e9ae`…`18c79fc` with a fix round, 5.4 plain-words layer `a525115`…`a93d3a3`); spec and quality reviews, then a final re-review, all fixed; inspect 0 FAIL at every width, light and dark, layer on and off; 80 web unit and 88 Playwright tests pass. Next: the design polish pass (impeccable critique and polish, motion review, break-ui), then publication clearance (favicon now the app's own; `noindex` until cleared) and Phase 6, the room.
