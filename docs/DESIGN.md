@@ -96,7 +96,7 @@ The explorer's tokens are taken, with one departure (dark `--control` is `#857e7
 ## Layout by width
 
 - **At 1100 and wider:** the tab across the column (the row tab above), then two rows of two: the player with the bill, the reading with the provenance. A row's cards end together; a shorter bill keeps its own height.
-- **960 to 1099:** list-detail. The column tab is the left pane (about 40%) and sticks while the wish scrolls (it scrolls inside itself in a short window); the wish (player with the clips stacked, bill, reading, provenance) is the right pane.
+- **960 to 1099:** list-detail. The column tab is the left pane (about 40%) and sticks while the wish scrolls when the window is at least 900 px tall (a shorter window lets it scroll away rather than hide its last wishes); the wish (player with the clips stacked, bill, reading, provenance) is the right pane.
 - **Below 960:** everything full width, in the order tab, player, bill, reading, provenance. The tab is a column: the trunk runs down the left edge, forks indent at their wish, price lines run beside it. From 641 px it is drawn wider (575, then 730) and sets each branch's totals beside its wishes. Choosing a wish scrolls to it, and a "Back to the tab" link sits above it. Arrow keys swap: Up and Down walk along a branch, Left and Right change lane.
 - **At 390:** the column tab is drawn at 324 px, its content box, so nothing is scaled down. The clips stack, promise above bill, under one scrubber. "Play the chain" stays in the title row and brings the wish into view as it starts.
 - The standing prices in the bill are one line each, cut with an ellipsis (the full text is in the element's title), and each wish number and its words select that wish.
