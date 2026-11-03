@@ -62,7 +62,11 @@ These add to the criteria above; they don't change them.
 | F | 3 Nov | Go on the finals (4.3): ten nodes in seed order, both lanes, 5 s, about 1,200 credits; one regeneration per node on a logged reason; then 4.4 |
 | F (judged) | 3 Nov | Author 7 of 10 (no on n004, n006, n010). n006 and n010 regenerated (billed lane, 120 credits: the bill dropped the grant); n004 kept as a no (a redo would re-render n005–n010). Re-mark: both yes. **Gate F: 9 of 10** |
 ## Spend: £25.62 of £40 (Claude £2.15; Runway 2,964 credits ≈ £23.47) · £ per keeper: n/a
+## Clearance
+| Date | What | Checks | Result |
+|---|---|---|---|
+| 3 Nov | The 81 clips in `world/clips` (probes, finals, eval), for the public media host (task 4.4) | `p02-scan.sh` (banned list + identifiers) on the repo, including every generation prompt in `world/world.json`: exit 0. Runner and controller looked at every final for on-screen text: none. Genesis frame from StillDrawn's published panel est-line-2 (cleared). No people, no audio. Embedded C2PA manifest: "Runway Video Generation 4.5.0", IPTC trainedAlgorithmicMedia, an ingredient thumbnail of our own start frame; no prompt, account or identifier (kept as provenance) | Pass. Open for the page's clearance: the clips' licence (StillDrawn's Runway terms §5 item applies if CC-BY) and the generated-model credit |
 ## Links: demo · film · thesis · repo
 _None yet._
 ## Next
-Done 3 Nov: **Gate F at 9 of 10** (LOG.md "Gate F · 3 Nov"): the finals, with n006 and n010 regenerated once each; n004 the one no. Next: **4.4** (R2 mirror), then Phase 5.
+Done 3 Nov: **Gate F at 9 of 10** (LOG.md "Gate F · 3 Nov"): the finals, with n006 and n010 regenerated once each; n004 the one no. **4.4 done 3 Nov**: 81 clips mirrored to R2 at `onewishdubplate/v1/clips/` (81 uploaded, 0 skipped; public host verified, 6 of 6 pass; table in MEDIA.md). Next: **Phase 5** (the replay page).

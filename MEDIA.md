@@ -23,3 +23,99 @@ The genesis frame (`world/frames/genesis.png`, 1280×720) is one establishing pa
 
 | Path | Bytes | sha256 |
 |---|---|---|
+
+<!-- r2-manifest:begin -->
+## R2 mirror
+
+- **Prefix:** `onewishdubplate/v1/` in the shared media bucket
+- **Public base URL:** `https://media.studionephele.com/onewishdubplate/v1/`
+- **Cache policy:** `public, max-age=31536000, immutable`
+- **Immutable:** objects are never overwritten; a changed clip gets a new filename or a new version prefix.
+
+| key | bytes | sha256 | node | lane | kind | regen | status |
+|---|---|---|---|---|---|---|---|
+| `onewishdubplate/v1/clips/eval-20261102T003838Z.mp4` | 1949560 | `dc35d5ccf109f9078cb13ee77bb281d6c2a9dfeb0d89734cbee358ce66667f77` | - | - | eval | - | superseded |
+| `onewishdubplate/v1/clips/n001-billed-final-0.mp4` | 6997444 | `7d43015b19362f684e6cc4d34e7f2046c372a3ab649384571e16b3bfb142b8ad` | n001 | billed | final | 0 | current |
+| `onewishdubplate/v1/clips/n001-billed-probe-0.mp4` | 2442846 | `6a4c2c2a39d4b6f7c42980728a2f2392eea31db3a312e8171ea1b3a9fcbf1533` | n001 | billed | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n001-billed-probe-1.mp4` | 4039878 | `b0c7d33f073cfd52b6932aa04071a39b67142dbd5ecfca30fb2ba9bfeb80bf01` | n001 | billed | probe | 1 | current |
+| `onewishdubplate/v1/clips/n001-wished-final-0.mp4` | 6818390 | `4ad6f9ff887d7d93a0507972be2200cb62748faaafb7628688f37ce46a9fd49d` | n001 | wished | final | 0 | current |
+| `onewishdubplate/v1/clips/n001-wished-probe-0.mp4` | 2458489 | `d77a793d3a78192879600bfb652dd861690970e991f3a30128229d411f2e2875` | n001 | wished | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n001-wished-probe-1.mp4` | 2016038 | `fa963fdf7e3d43a366a2642d4e6cc8ce262e60c426412251e82873a73a301189` | n001 | wished | probe | 1 | current |
+| `onewishdubplate/v1/clips/n002-billed-final-0.mp4` | 8816488 | `17a6f921e79e6e3fa6fb6426a20092895ce63b4709faf9c33d810dbf27af6caf` | n002 | billed | final | 0 | current |
+| `onewishdubplate/v1/clips/n002-billed-probe-0.mp4` | 1849826 | `09681d8d435d2a79e26370c658abef6165c5431650c124b096039c8b84e4f05b` | n002 | billed | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n002-billed-probe-1.mp4` | 2470044 | `258f3a848358bf0f916e998f02824859fe7b45a16ffbcff8f5fc47a319d4d906` | n002 | billed | probe | 1 | superseded |
+| `onewishdubplate/v1/clips/n002-billed-probe-2.mp4` | 3346784 | `9237958a2255088d39ba2a1d3583f6bba609f36b4501ad93a84471f4c16a6cf0` | n002 | billed | probe | 2 | current |
+| `onewishdubplate/v1/clips/n002-wished-final-0.mp4` | 5117742 | `7e051f2a5a70fcdf91451a7db623a5fdb1652eab2cfddc7be967d0dff79e62bf` | n002 | wished | final | 0 | current |
+| `onewishdubplate/v1/clips/n002-wished-probe-0.mp4` | 2100274 | `0d05e6c1045c97f0393c0761119802d7f064d4c81b4d17c34841ce99e328be5f` | n002 | wished | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n002-wished-probe-1.mp4` | 2555179 | `8b40062fcf01c99cc8c9c8dd8d00569a9ebaed0e4d0f4c4978ffbe8ad072c42b` | n002 | wished | probe | 1 | superseded |
+| `onewishdubplate/v1/clips/n002-wished-probe-2.mp4` | 2572932 | `88181ffcb2f1b25f03667d244d7af666200e63b55042e59de262f8f9a9547fce` | n002 | wished | probe | 2 | current |
+| `onewishdubplate/v1/clips/n003-billed-final-0.mp4` | 4434864 | `2ffdbddb4a30f476c1161950ec2d5f6281b6045b83589e85e212d07bc58ed88d` | n003 | billed | final | 0 | current |
+| `onewishdubplate/v1/clips/n003-billed-probe-0.mp4` | 1456401 | `3ab29c049e099c961eacd416f6d10850c6c2ab0a9d6d74d8913e911411d2ae9e` | n003 | billed | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n003-billed-probe-1.mp4` | 3392879 | `3566c203f28bef72406601aed212f169833961b6a7ef5078b9189fa32b9ec109` | n003 | billed | probe | 1 | superseded |
+| `onewishdubplate/v1/clips/n003-billed-probe-2.mp4` | 4028972 | `3085a4f0e52b4f32467ecbd9e0eae051e642fd004896b35dde5dd9cddbdfbb64` | n003 | billed | probe | 2 | current |
+| `onewishdubplate/v1/clips/n003-wished-final-0.mp4` | 5089507 | `e9f917d9656a34a1b630001bb578ea42e42bc1f86ab109a4dd2ca6b511114d87` | n003 | wished | final | 0 | current |
+| `onewishdubplate/v1/clips/n003-wished-probe-0.mp4` | 1602049 | `f65167aa291f2686a6c983ff90ef98ac27d55aad75b88b9fbaa380f550e9964a` | n003 | wished | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n003-wished-probe-1.mp4` | 2639765 | `00aed4f581e3bf3643c5ba10bf8b71e49b2c5fa512f83f847fe8a062d0dde9c8` | n003 | wished | probe | 1 | superseded |
+| `onewishdubplate/v1/clips/n003-wished-probe-2.mp4` | 1690148 | `4560f6b67e99f2e4a2770148ab6a2b66117a503cc215dfe7c0f7ad62d364d01e` | n003 | wished | probe | 2 | current |
+| `onewishdubplate/v1/clips/n004-billed-final-0.mp4` | 6870611 | `c96f8274c84c8de6dec0b4af28201775a259f633b1d8fb7af73b79e4ef6f95bc` | n004 | billed | final | 0 | current |
+| `onewishdubplate/v1/clips/n004-billed-probe-0.mp4` | 1491878 | `5cd28753103cdc0683049770febee7f15399a343faff568f7865f17b3c414d91` | n004 | billed | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n004-billed-probe-1.mp4` | 3061897 | `8f905caf4cb8f19f20cf7bc47296b23a8639084bab83d3779aef8cbb6176d978` | n004 | billed | probe | 1 | superseded |
+| `onewishdubplate/v1/clips/n004-billed-probe-2.mp4` | 3466326 | `1a8cd0b7e0581cd8181bb25728c516087e47115f281d129d86978fba1907253e` | n004 | billed | probe | 2 | current |
+| `onewishdubplate/v1/clips/n004-wished-final-0.mp4` | 5368891 | `974cb4b01de7938ad45cc1c6a1af122cc54799d34bf894215defd2e6b252f3e0` | n004 | wished | final | 0 | current |
+| `onewishdubplate/v1/clips/n004-wished-probe-0.mp4` | 1842034 | `826336c190bb8e262839a2e4dd6ec94652a7edfba58faa6f26898bcb510e28c8` | n004 | wished | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n004-wished-probe-1.mp4` | 2192865 | `95e5b0a025d12a82822088996ca90d6bc469201852ac6f45b703b5e759e1198d` | n004 | wished | probe | 1 | superseded |
+| `onewishdubplate/v1/clips/n004-wished-probe-2.mp4` | 2681903 | `6e37b2b7ca12bd51aa948c19fc6bbb57f84bc3b86a12f7a0f363c03139d48ebe` | n004 | wished | probe | 2 | current |
+| `onewishdubplate/v1/clips/n005-billed-final-0.mp4` | 4827240 | `4eea5b0002a6299edb622f7e1a66ecab4bcb759c446f54218e58111cc43ce82b` | n005 | billed | final | 0 | current |
+| `onewishdubplate/v1/clips/n005-billed-probe-0.mp4` | 1910063 | `ff2a9eabb5a23ee2a885658bf7a3a82e5df2f0f54af40f57b8ef7b9ee6f74279` | n005 | billed | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n005-billed-probe-1.mp4` | 2782107 | `19cd64be3136d2139bc05180924a7d9f525435f79b29b665c049da64acdf7732` | n005 | billed | probe | 1 | superseded |
+| `onewishdubplate/v1/clips/n005-billed-probe-2.mp4` | 5163946 | `329b1cfae5f7c034f8d5abd3cd1cf2768ebaacfcb9b40c127a1926a3921eb596` | n005 | billed | probe | 2 | current |
+| `onewishdubplate/v1/clips/n005-wished-final-0.mp4` | 5126004 | `bcb2df8dd5682e171c7b9253ad62b434f81aff13bd4412311d5ecafbfd61ca1e` | n005 | wished | final | 0 | current |
+| `onewishdubplate/v1/clips/n005-wished-probe-0.mp4` | 2272563 | `9a29ad54b75b57ffe6e1cd539117b7b6fbcde6d183d2699634d8cc9bed941ec8` | n005 | wished | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n005-wished-probe-1.mp4` | 2316289 | `cbc0444d1f50ef32f092bc5c2d13c9a9306522947ed6ddb66759b22555156580` | n005 | wished | probe | 1 | superseded |
+| `onewishdubplate/v1/clips/n005-wished-probe-2.mp4` | 2829885 | `4985e768104319c7691231ebf48cf7c3eb3815909a53428abe05643576202094` | n005 | wished | probe | 2 | current |
+| `onewishdubplate/v1/clips/n006-billed-final-0.mp4` | 5406351 | `42092275723cd5713ba2e95eee91518db2ee82ef3a2d3cd3a2004df2c7b3e517` | n006 | billed | final | 0 | superseded |
+| `onewishdubplate/v1/clips/n006-billed-final-1.mp4` | 5143147 | `6b3c9121b65621da26b3c69169aaaa58a0c64ac4889aebf82df23e8bb2a76378` | n006 | billed | final | 1 | current |
+| `onewishdubplate/v1/clips/n006-billed-probe-0.mp4` | 1809220 | `eeec13d17445dc34197cab4242091bbec2ab1f0340be9d5a5693818e52e5ed2e` | n006 | billed | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n006-billed-probe-1.mp4` | 2830587 | `c9a304dd77e9cf407c1b5ef6f5975ce85a980e7c39ed82de91d92bb2a60ff9e5` | n006 | billed | probe | 1 | superseded |
+| `onewishdubplate/v1/clips/n006-billed-probe-2.mp4` | 2757256 | `a59e551030b233a5aac08f3641e5e9ed5c2aa70a99373e8560835ff725e4d971` | n006 | billed | probe | 2 | current |
+| `onewishdubplate/v1/clips/n006-wished-final-0.mp4` | 6637787 | `e072053e4df4ee4903e4c8b649017f0f8f8fde50706c4b87520e4b53e2255bc6` | n006 | wished | final | 0 | current |
+| `onewishdubplate/v1/clips/n006-wished-probe-0.mp4` | 2203571 | `102d909ff96ab77b6839cc24f813e5689c58eee9cfa9353355541f954b30cfe1` | n006 | wished | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n006-wished-probe-1.mp4` | 2249304 | `7dfd835b433e57acdfb3eb7263370aa026c52fc9f5d19986a91adbb6a53cc52a` | n006 | wished | probe | 1 | superseded |
+| `onewishdubplate/v1/clips/n006-wished-probe-2.mp4` | 2172284 | `178aa4af6636905f540882f9633c195c0bb1fab3c58b7cfa7e1d12a2f3b26c83` | n006 | wished | probe | 2 | current |
+| `onewishdubplate/v1/clips/n007-billed-final-0.mp4` | 4608546 | `cce638bdb64ecee649be96ea1a973edb10d8b413b7c9e9944e13fb289a9ac3e8` | n007 | billed | final | 0 | current |
+| `onewishdubplate/v1/clips/n007-billed-probe-0.mp4` | 1758212 | `12f6a2fe78f6cea264eb1b31636dd7008385641e60df7f80a4a8e4fc953d2531` | n007 | billed | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n007-billed-probe-1.mp4` | 3858008 | `7c133c85d17df2310f0f038b2a20e49b8547014a6e8ee44107a8e1be268a5052` | n007 | billed | probe | 1 | superseded |
+| `onewishdubplate/v1/clips/n007-billed-probe-2.mp4` | 2964524 | `8e1e5885fc9af9796ce39ac8452cbd3caa557e24ec58f19e556759e998357954` | n007 | billed | probe | 2 | current |
+| `onewishdubplate/v1/clips/n007-wished-final-0.mp4` | 6071877 | `11a9cb99bf2d3ef08aeb674ed215660e7772a4bd1459bb7c2706b6c60f154f45` | n007 | wished | final | 0 | current |
+| `onewishdubplate/v1/clips/n007-wished-probe-0.mp4` | 2709952 | `9e6eb1620a18883b0ca25c6a396ccad6dc0f6e47f2b8007fb2229f3d4c056e44` | n007 | wished | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n007-wished-probe-1.mp4` | 2255517 | `b32d52acda892ca75853b082bc54543f259381c2732d4b95423e267f1341572f` | n007 | wished | probe | 1 | superseded |
+| `onewishdubplate/v1/clips/n007-wished-probe-2.mp4` | 2725433 | `5d168a84c106a4469f163e7ed77c082c7effc44725892f625483f029909e1afa` | n007 | wished | probe | 2 | current |
+| `onewishdubplate/v1/clips/n008-billed-final-0.mp4` | 3714115 | `3c3081904a35d4705a7a71901244992faa0fec7e40c9f8cbeb35e752aed647bb` | n008 | billed | final | 0 | current |
+| `onewishdubplate/v1/clips/n008-billed-probe-0.mp4` | 1453540 | `3fd68e13c520479511a8c29a5f116078d77b4cc2de24f82754b50f08fec4e9e9` | n008 | billed | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n008-billed-probe-1.mp4` | 2304862 | `9ae1757766b9413c1ec2c61d8c9d3835bf1986d59690bc7f4870decda5e12911` | n008 | billed | probe | 1 | superseded |
+| `onewishdubplate/v1/clips/n008-billed-probe-2.mp4` | 3370072 | `4a79e9b12ab37e132ab87b909d81139769d9d6feab99d5d142dcb5407ce58c43` | n008 | billed | probe | 2 | current |
+| `onewishdubplate/v1/clips/n008-wished-final-0.mp4` | 4145468 | `c3ce0620f58771ccbcc566765f304ec35bdc1b5b3a0654900ce834832c2148d6` | n008 | wished | final | 0 | current |
+| `onewishdubplate/v1/clips/n008-wished-probe-0.mp4` | 2080353 | `daa235b9755cb39656defa764480ad0ea8e1984af1e7159c8632c7e81c81d3cd` | n008 | wished | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n008-wished-probe-1.mp4` | 1386871 | `f3df59bdc0aeb371ba54426a40db380ce47ca749f2f996ba5ed7c76be6b10fa9` | n008 | wished | probe | 1 | superseded |
+| `onewishdubplate/v1/clips/n008-wished-probe-2.mp4` | 1840488 | `9a16eeefda999f3c9e95aad98c36d46df0ef4542d13f4ff171cefa63e3c96eec` | n008 | wished | probe | 2 | current |
+| `onewishdubplate/v1/clips/n009-billed-final-0.mp4` | 5968646 | `bff012f18ce0307011044f1f3660791ae9fbb272bc07f5e03ca83f3404957987` | n009 | billed | final | 0 | current |
+| `onewishdubplate/v1/clips/n009-billed-probe-0.mp4` | 1404401 | `73d15f787a285b4960a1c870c4a853fbd719705049a164af1c8e786827630e16` | n009 | billed | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n009-billed-probe-1.mp4` | 2516016 | `311e133a87f11a7c39a25453c986a76308c48a779b661f684e0eab32aecbca93` | n009 | billed | probe | 1 | superseded |
+| `onewishdubplate/v1/clips/n009-billed-probe-2.mp4` | 2656432 | `a032b96805a014a8217b35595fa882ca75a5f09834879a09f42670a86e5f6e3d` | n009 | billed | probe | 2 | current |
+| `onewishdubplate/v1/clips/n009-wished-final-0.mp4` | 4766090 | `8b6e1c04f28094f646ab65b2f59deaf035c9e70ab9a1cbb70d5ecc3786d48913` | n009 | wished | final | 0 | current |
+| `onewishdubplate/v1/clips/n009-wished-probe-0.mp4` | 1851387 | `f7a3d1ad1d19b275e2e9c329e1f93c05ed43f3b306f13d4836cfc8e91406753b` | n009 | wished | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n009-wished-probe-1.mp4` | 1734973 | `acfdbe5232a31e6ce3de03485ddaae66ff34d97cb2acff2377142e113e8687b9` | n009 | wished | probe | 1 | superseded |
+| `onewishdubplate/v1/clips/n009-wished-probe-2.mp4` | 1779082 | `8060385a41c2e929afdccca8c388c084b597680f87082faf84f1abbe726dd2c8` | n009 | wished | probe | 2 | current |
+| `onewishdubplate/v1/clips/n010-billed-final-0.mp4` | 3221726 | `96884dd8227203852ed21847f547467ab970e08ba987278b8a428982aae2812e` | n010 | billed | final | 0 | superseded |
+| `onewishdubplate/v1/clips/n010-billed-final-1.mp4` | 3693547 | `7adda63713bfc4c0387bfe60742074076911a94e72a882d042f302550da63e2f` | n010 | billed | final | 1 | current |
+| `onewishdubplate/v1/clips/n010-billed-probe-0.mp4` | 1199899 | `1d4c8e42731546dc9c788ec7db6a4fe5f5be810d03a91be823e14bc9700ff8a8` | n010 | billed | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n010-billed-probe-1.mp4` | 2996548 | `2af7c9e2db383ef7ab8c099d2940d6f2b71bf6299b42c811b2b1b80fdd0cf369` | n010 | billed | probe | 1 | superseded |
+| `onewishdubplate/v1/clips/n010-billed-probe-2.mp4` | 3376532 | `0b5e58c0a075cc86d29c4a8076faeeb3c0f746c7d6b12681a4ce242caf04331b` | n010 | billed | probe | 2 | current |
+| `onewishdubplate/v1/clips/n010-wished-final-0.mp4` | 2697231 | `f59ad9a881b2129ccaaea832ab688edf5152102f004453ca92510a745a99fa77` | n010 | wished | final | 0 | current |
+| `onewishdubplate/v1/clips/n010-wished-probe-0.mp4` | 2104572 | `1e0fea77eb1ab20580adaaa3ff968ff1460e3ee494df35050889c237324f2c4c` | n010 | wished | probe | 0 | superseded |
+| `onewishdubplate/v1/clips/n010-wished-probe-1.mp4` | 2048169 | `982d4b0055300fefbffde689fd47673a5e06e1b53201d536db53e717eaf38303` | n010 | wished | probe | 1 | superseded |
+| `onewishdubplate/v1/clips/n010-wished-probe-2.mp4` | 1507472 | `75f15909cd23f02e4fb86768bc9eb11728613125b808d4e9776abc83d6d49b7c` | n010 | wished | probe | 2 | current |
+
+The clips are generated with Runway Gen-4.5 and carry a C2PA provenance manifest.
+Generated by `tools/media.py manifest`; edit the script, not this block.
+<!-- r2-manifest:end -->

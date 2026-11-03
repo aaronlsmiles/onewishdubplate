@@ -1,0 +1,168 @@
+"""Mirror world/clips/*.mp4 to Cloudflare R2 (immutable, versioned prefix).
+
+    uv run --with boto3 python tools/media.py plan|verify|manifest
+    op run --env-file=<r2 env> -- uv run --with boto3 python tools/media.py upload
+
+Ported from the StillDrawn explorer's pipeline/stilldrawn_web/media.py.
+"""
+import hashlib
+import json
+import os
+import re
+import sys
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CLIPS = ROOT / "world" / "clips"
+PREFIX = "onewishdubplate/v1/"
+PUBLIC = "https://media.studionephele.com/"
+CACHE = "public, max-age=31536000, immutable"
+VERIFY_ALWAYS = ("n006-billed-final-1.mp4", "n010-billed-final-1.mp4")
+NAME = re.compile(r"^(n\d+)-(wished|billed)-(probe|final)-(\d+)\.mp4$")
+BEGIN, END = "<!-- r2-manifest:begin -->", "<!-- r2-manifest:end -->"
+
+
+@dataclass
+class Item:
+    path: Path
+    size: int
+    sha256: str
+
+    @property
+    def key(self) -> str:
+        return key_for(self.path.name)
+
+
+def key_for(filename: str) -> str:
+    return f"{PREFIX}clips/{filename}"
+
+
+def parse_name(filename: str) -> dict:
+    m = NAME.match(filename)
+    if not m:
+        return {"node": "-", "lane": "-", "kind": "eval", "regen": "-"}
+    return {"node": m[1], "lane": m[2], "kind": m[3], "regen": m[4]}
+
+
+def current_paths(world: dict) -> set:
+    out = set()
+    for n in world["nodes"]:
+        for lane in n.get("lanes", {}).values():
+            for kind in ("probe", "final"):
+                if lane.get(kind, {}).get("path"):
+                    out.add(Path(lane[kind]["path"]).name)
+    return out
+
+
+def status_for(filename: str, current: set) -> str:
+    return "current" if filename in current else "superseded"
+
+
+def sha(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def items() -> list:
+    return [Item(p, p.stat().st_size, sha(p)) for p in sorted(CLIPS.glob("*.mp4"))]
+
+
+def cmd_plan(its):
+    for i in its:
+        print(f"{i.size:>10}  {i.sha256}  {i.key}")
+    print(f"{len(its)} clips, {sum(i.size for i in its)} bytes ({sum(i.size for i in its)/1e6:.1f} MB)")
+
+
+def r2_client():
+    import boto3
+    from botocore.config import Config
+    return boto3.client(
+        "s3", endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
+        aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"], aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
+        region_name="auto", config=Config(retries={"max_attempts": 5, "mode": "standard"}))
+
+
+def cmd_upload(its):
+    client, bucket = r2_client(), os.environ.get("R2_BUCKET", "stilldrawn-media")
+    stats = {"uploaded": 0, "skipped": 0}
+    for n, i in enumerate(its, 1):
+        assert i.key.startswith(PREFIX)
+        try:
+            head = client.head_object(Bucket=bucket, Key=i.key)
+        except Exception as e:
+            if getattr(e, "response", {}).get("Error", {}).get("Code") not in ("404", "NoSuchKey", "NotFound"):
+                raise
+            head = None
+        if head is not None:
+            if head["ContentLength"] == i.size and head.get("Metadata", {}).get("sha256") == i.sha256:
+                stats["skipped"] += 1
+                continue
+            sys.exit(f"STOP: {i.key} exists and differs; objects are immutable, nothing overwritten")
+        with open(i.path, "rb") as body:
+            client.put_object(Bucket=bucket, Key=i.key, Body=body, ContentType="video/mp4",
+                              CacheControl=CACHE, Metadata={"sha256": i.sha256})
+        stats["uploaded"] += 1
+        if n % 10 == 0 or n == len(its):
+            print(f"{n}/{len(its)} {stats}", flush=True)
+    print(stats)
+
+
+def cmd_verify(its):
+    by = {i.path.name: i for i in its}
+    names = sorted(by)
+    pick = [n for n in VERIFY_ALWAYS if n in by]
+    for n in names[:: max(1, len(names) // 6)]:
+        if len(pick) >= 6:
+            break
+        if n not in pick:
+            pick.append(n)
+    bad = 0
+    for n in pick:
+        url = PUBLIC + key_for(n)
+        req = urllib.request.Request(url, headers={"Range": "bytes=0-1023", "User-Agent": "owd-verify"})
+        with urllib.request.urlopen(req) as r:
+            ranged, cache = r.status, r.headers.get("Cache-Control")
+        req = urllib.request.Request(url, headers={"User-Agent": "owd-verify"})
+        with urllib.request.urlopen(req) as r:
+            ok = hashlib.sha256(r.read()).hexdigest() == by[n].sha256
+            ctype = r.headers.get("Content-Type")
+        good = ranged == 206 and ok
+        bad += not good
+        print(f"{'PASS' if good else 'FAIL'} {n} range={ranged} sha256={'match' if ok else 'DIFFERS'} {ctype} | {cache}")
+    sys.exit(1 if bad else 0)
+
+
+def cmd_manifest(its):
+    current = current_paths(json.load(open(ROOT / "world" / "world.json")))
+    rows = ["| key | bytes | sha256 | node | lane | kind | regen | status |", "|---|---|---|---|---|---|---|---|"]
+    for i in its:
+        p = parse_name(i.path.name)
+        rows.append(f"| `{i.key}` | {i.size} | `{i.sha256}` | {p['node']} | {p['lane']} | {p['kind']} | {p['regen']} | "
+                    f"{status_for(i.path.name, current)} |")
+    block = "\n".join([
+        BEGIN, "## R2 mirror", "",
+        f"- **Prefix:** `{PREFIX}` in the shared media bucket",
+        f"- **Public base URL:** `{PUBLIC}{PREFIX}`",
+        f"- **Cache policy:** `{CACHE}`",
+        "- **Immutable:** objects are never overwritten; a changed clip gets a new filename or a new version prefix.", "",
+        *rows, "",
+        "The clips are generated with Runway Gen-4.5 and carry a C2PA provenance manifest.",
+        "Generated by `tools/media.py manifest`; edit the script, not this block.", END, ""])
+    md = ROOT / "MEDIA.md"
+    text = md.read_text() if md.exists() else "# Media and credits\n"
+    if BEGIN in text:
+        text = re.sub(re.escape(BEGIN) + ".*?" + re.escape(END) + "\n?", lambda _: block, text, flags=re.S)
+    else:
+        text = text.rstrip("\n") + "\n\n" + block
+    md.write_text(text)
+    print(f"wrote MEDIA.md ({len(its)} rows)")
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "plan"
+    {"plan": cmd_plan, "upload": cmd_upload, "verify": cmd_verify, "manifest": cmd_manifest}[cmd](items())

@@ -465,3 +465,11 @@ This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one bli
 **Next:** the author re-marks n006 and n010 (page session `gatef-regen-author`), then 4.4.
 
 **Re-mark (3 Nov):** the author marked both regenerated bills yes (n006, n010). **Gate F stands at 9 of 10**, with n004 the one recorded no. Every node is within D12's one regeneration: eight with none, n006 and n010 with one each.
+
+## 4.4 · R2 mirror · 3 Nov 2026
+
+`tools/media.py` (stdlib + boto3, run with `uv run --with boto3`) ported from the explorer's media pipeline. `plan` listed 81 .mp4 files, 258,071,069 bytes (258.1 MB; the brief's 254 MB was MiB-ish, 246 MiB). `upload` under `op run` with the StillDrawn R2 env: **81 uploaded, 0 skipped**, no existing object at the prefix. Keys `onewishdubplate/v1/clips/<file>`, `video/mp4`, `public, max-age=31536000, immutable`, sha256 in object metadata. Nothing written at the bucket root or outside the prefix; bucket settings untouched.
+
+`verify` through `https://media.studionephele.com/`: 6 clips (n006-billed-final-1, n010-billed-final-1, the eval clip, n002-wished-probe-1, n004-billed-probe-2, n006-billed-final-0), each a 206 on `Range: bytes=0-1023` and a full-GET sha256 match, video/mp4, immutable cache header: 6 of 6 pass.
+
+`manifest` wrote an "R2 mirror" section into the existing `MEDIA.md` (which already held the genesis-panel credits, so the table is appended between markers and regenerated in place rather than overwriting the file): 81 rows, 40 current, 41 superseded. Two trivial unit tests in `tools/test_media.py` (key and status mapping).
