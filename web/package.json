@@ -8,11 +8,13 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "dev:worst": "OWD_WORST=1 astro dev",
     "build": "astro build",
     "preview": "wrangler dev -c dist/client/wrangler.json",
     "test": "vitest run",
     "check": "astro check",
     "e2e": "playwright test",
+    "e2e:worst": "playwright test -c playwright.worst.config.ts",
     "world": "node scripts/build-world.mjs"
   },
   "dependencies": {
