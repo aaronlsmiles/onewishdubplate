@@ -41,3 +41,6 @@ film/score/*.m4a
 film/capture/
 film/build/
 film/vo/
+
+# Design-critique working files: local only (they carry absolute paths)
+.impeccable/
