@@ -647,3 +647,17 @@ This is **the controller's pre-read**, not Gate P. Gate P is Aaron's and one bli
 - On his words, in his signed-in Chrome: "Let the gulls sleep on the roof." Reading in about 30 s (accretes; nearest, forever; "the roof the gulls sleep on pays"); the read state showed his words, "It fits the world: it joins the visitors' lane after n010." and the effect line. He said take.
 - **The form's own polling, live** (Worker tail, method, path and status only): `POST /api/take` 200, then `GET /api/task/v001` at +4 s and backing off to 10 s; the wished draft was ready first, the billed one about a minute later; the page reloaded onto `?w=v001#drafts` the next second. `/api/room` re-reads on focus (decision 4) also appeared before the take.
 - The arrival at about 1,040 px (the list-detail layout): v1 solid and ringed on the visitors' lane in the tab pane, the line in the player's head, both drafts and the price in words. About £0.53 (one Opus call; 60 credits).
+
+## Phase 8 · 3–4 Nov 2026 · the film (8.1 script, 8.2 cut), signed off
+
+- **8.1 script** with Aaron (`film/script.md`, approved): nine beats, about 106 s, split screen throughout. His calls: the Hume studio voice; a score made with Suno, counted as his own music when labelled and credited (audio rule A); the turn kept (round 1b's river painted from words, then the arbiter shown the frame); the room beat uses his own gull wish, called "a wish made in the room", never a stranger's.
+- **Score:** Suno by hand (the MCP is blocked on Suno's side), one take (`film/score/README.md`, link logged), 3:39; the film uses it from 0:58 so its first thinning lands on the fork.
+- **8.2 first cut** (Sonnet subagent): `film/facts.py` (+ tests), `capture_pages.py`, `overlays.py`, `edl.json`, `edit.py`; captions from the data; beat 3 shows n001 on the replay page (the canonical wishes were never typed into the wishbox).
+- **Aaron's notes, applied:**
+  - beat 4 re-picked for the clearest bills: n002, n003, n007 (n004 had been his Gate F no; n001 kept);
+  - beat 7 hand-captured in his signed-in Chrome on the production room (v1 as it stands; the take itself not re-staged, which would be a second paid wish);
+  - a closing line at the laws (93 s): "Every wish was granted. And still, a world is mostly what you didn't ask for.", read slow in two even parts; the voice levelled; the score falls a steady 8.7 dB/s from his first word to silence before "didn't ask for"; an end-of-take sound trimmed in the silence.
+- **Voice:** seven lines in the studio narrator (`film/voice.py`, `film/vo-lines.json`), about 450 characters plus re-reads of the closing line; one slip: a key change re-read lines 2–7 once (~370 characters, unused; the key is fixed).
+- **Film:** `film/out/film-16x9.mp4` and `film-9x16.mp4`, 108 s, −14.1 LUFS, true peak −1.3 dBTP; `film.srt`; contact sheet. **Signed off by Aaron, 4 Nov.** Rebuild: `python3 film/edit.py`.
+- **Left in Phase 8:** poster frame and the 6–10 s silent loop; `publish-clearance` on the film's frames, captions and description; then the films to R2 under `onewishdubplate/films/v1/` (public once uploaded, so after clearance).
+
