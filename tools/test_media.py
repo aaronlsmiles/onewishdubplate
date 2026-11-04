@@ -1,6 +1,12 @@
+import contextlib
+import hashlib
+import io
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 import media
@@ -125,6 +131,210 @@ class RoomDelete(unittest.TestCase):
         with self.assertRaises(SystemExit):
             media.cmd_room_delete_row(media.row_prefix(["--row", "v001", "--stage", "staging"]), client=r2)
         self.assertEqual(r2.deleted, [])
+
+
+class FakeBucket:
+    """Objects in a dict; never reaches R2. A missing key raises as botocore's ClientError does (an .response with the code)."""
+
+    def __init__(self, objects=None):
+        self.objects = dict(objects or {})
+        self.puts = []
+
+    def head_object(self, Bucket, Key):
+        if Key not in self.objects:
+            e = Exception("404")
+            e.response = {"Error": {"Code": "404"}}
+            raise e
+        return self.objects[Key]
+
+    def put_object(self, Bucket, Key, Body, ContentType, CacheControl, Metadata):
+        data = Body.read()
+        self.puts.append(Key)
+        self.objects[Key] = {"ContentLength": len(data), "Metadata": Metadata, "ContentType": ContentType, "CacheControl": CacheControl, "Body": data}
+
+    def fetch(self, url):
+        """What the public host would serve for `url`: the stored bytes' hash and type, or a 404."""
+        o = self.objects.get(url[len(media.PUBLIC):])
+        if o is None:
+            return 404, None, None, None
+        return 200, o["ContentType"], hashlib.sha256(o["Body"]).hexdigest(), o["CacheControl"]
+
+
+class Films(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir, ignore_errors=True)
+        for n, _ in media.FILMS:
+            (self.dir / n).write_bytes(n.encode() * 40)
+
+    def stored(self, item, **over):
+        return {"ContentLength": item.size, "Metadata": {"sha256": item.sha256}, "ContentType": item.ctype, "CacheControl": media.CACHE,
+                "Body": item.path.read_bytes(), **over}
+
+    def run_films(self, bucket, its=None):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            bad = media.cmd_films(its or media.film_items(self.dir), client=bucket, fetch=bucket.fetch)
+        return bad, out.getvalue().splitlines()
+
+    def test_keys_are_under_the_films_prefix_not_the_clips(self):
+        its = media.film_items(self.dir)
+        self.assertEqual(media.FILMS_PREFIX, "onewishdubplate/films/v1/")
+        self.assertNotEqual(media.FILMS_PREFIX, media.PREFIX)
+        self.assertEqual([i.key for i in its], ["onewishdubplate/films/v1/" + n for n in (
+            "film-16x9.mp4", "film-9x16.mp4", "poster.jpg", "loop.mp4", "loop-poster.jpg", "film.srt")])
+        self.assertEqual(media.film_key("poster.jpg"), "onewishdubplate/films/v1/poster.jpg")
+        self.assertTrue(all(i.size == len(i.path.read_bytes()) and i.sha256 == hashlib.sha256(i.path.read_bytes()).hexdigest() for i in its))
+
+    def test_content_types(self):
+        types = {i.path.name: i.ctype for i in media.film_items(self.dir)}
+        self.assertEqual(types, {"film-16x9.mp4": "video/mp4", "film-9x16.mp4": "video/mp4", "loop.mp4": "video/mp4",
+                                 "poster.jpg": "image/jpeg", "loop-poster.jpg": "image/jpeg",
+                                 "film.srt": "application/x-subrip; charset=utf-8"})
+
+    def test_a_missing_or_empty_file_stops_the_plan_and_names_it(self):
+        (self.dir / "loop.mp4").unlink()
+        (self.dir / "film.srt").write_bytes(b"")
+        with self.assertRaises(SystemExit) as cm:
+            media.film_items(self.dir)
+        self.assertIn("loop.mp4", str(cm.exception))
+        self.assertIn("film.srt", str(cm.exception))
+        self.assertNotIn("poster.jpg", str(cm.exception))
+        with self.assertRaises(SystemExit):
+            media.film_items(self.dir / "nowhere")
+
+    def test_plan_lists_every_file_with_key_hash_and_type(self):
+        its = media.film_items(self.dir)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            media.cmd_films_plan(its)
+        lines = out.getvalue().splitlines()
+        self.assertEqual(len(lines), 7)
+        for i, line in zip(its, lines):
+            for part in (str(i.size), i.sha256, i.key, i.ctype):
+                self.assertIn(part, line)
+
+    def test_uploads_what_is_missing_with_type_cache_and_hash_then_checks_the_public_copy(self):
+        b = FakeBucket()
+        bad, lines = self.run_films(b)
+        self.assertEqual(bad, 0)
+        self.assertEqual(len(lines), 6)
+        self.assertTrue(all(l.startswith("PASS uploaded ") for l in lines))
+        self.assertEqual(sorted(b.puts), sorted(i.key for i in media.film_items(self.dir)))
+        for i in media.film_items(self.dir):
+            o = b.objects[i.key]
+            self.assertEqual((o["ContentType"], o["CacheControl"], o["Metadata"]), (i.ctype, media.CACHE, {"sha256": i.sha256}))
+
+    def test_same_bytes_already_there_are_skipped_and_still_checked(self):
+        its = media.film_items(self.dir)
+        b = FakeBucket({its[0].key: self.stored(its[0]), its[5].key: self.stored(its[5])})
+        bad, lines = self.run_films(b)
+        self.assertEqual(bad, 0)
+        self.assertEqual(sorted(b.puts), sorted(i.key for i in its[1:5]))
+        self.assertEqual([l.split()[1] for l in lines], ["skipped", "uploaded", "uploaded", "uploaded", "uploaded", "skipped"])
+        self.assertEqual(self.run_films(b)[1][0].split()[:2], ["PASS", "skipped"])  # a second run sends nothing
+        self.assertEqual(len(b.puts), 4)
+
+    def test_a_key_that_exists_with_other_bytes_stops_the_run_before_anything_is_sent(self):
+        its = media.film_items(self.dir)
+        for bad_object in (self.stored(its[5], ContentLength=its[5].size + 1),
+                           self.stored(its[5], Metadata={"sha256": "0" * 64}),
+                           self.stored(its[5], Metadata={})):
+            b = FakeBucket({its[5].key: bad_object})  # the last key differs; the five before it are missing
+            with self.assertRaises(SystemExit) as cm:
+                self.run_films(b)
+            self.assertIn(its[5].key, str(cm.exception))
+            self.assertEqual(b.puts, [])
+
+    def test_a_failed_public_check_is_reported_per_file_and_counted(self):
+        its = media.film_items(self.dir)
+        b = FakeBucket()
+        served = b.fetch
+
+        def fetch(url):
+            status, ctype, digest, cache = served(url)
+            if url.endswith("/poster.jpg"):
+                return 404, None, None, None
+            if url.endswith("/film.srt"):
+                return status, "text/plain", digest, cache
+            if url.endswith("/loop.mp4"):
+                return status, ctype, "f" * 64, cache
+            return status, ctype, digest, cache
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            bad = media.cmd_films(its, client=b, fetch=fetch)
+        lines = out.getvalue().splitlines()
+        self.assertEqual(bad, 3)
+        self.assertEqual([l.split()[0] for l in lines], ["PASS", "PASS", "FAIL", "FAIL", "PASS", "FAIL"])
+        self.assertIn("status=404", lines[2])
+        self.assertIn("sha256=DIFFERS", lines[3])
+        self.assertIn("text/plain", lines[5])
+
+    def test_content_type_check_ignores_case_and_spacing_but_not_the_type(self):
+        its = media.film_items(self.dir)
+        b = FakeBucket()
+
+        def fetch(url):
+            status, ctype, digest, cache = b.fetch(url)
+            return status, "Application/X-Subrip;Charset=UTF-8" if url.endswith(".srt") else ctype, digest, cache
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(media.cmd_films(its, client=b, fetch=fetch), 0)
+
+    def md(self):
+        return ("# Media and credits\n\n## Objects on the media host\n\n| Path | Bytes | sha256 |\n|---|---|---|\n| `a` | 1 | `b` |\n\n"
+                "The room's start frame.\n\n" + media.BEGIN + "\n## R2 mirror\n\n| key |\n|---|\n| `k` |\n" + media.END + "\n")
+
+    def test_manifest_block_is_a_table_of_path_bytes_sha256_type(self):
+        its = media.film_items(self.dir)
+        block = media.films_block(its)
+        self.assertTrue(block.startswith(media.FILMS_BEGIN + "\n## Films on the media host\n\n| Path | Bytes | sha256 | type |\n|---|---|---|---|\n"))
+        self.assertTrue(block.endswith(media.FILMS_END + "\n"))
+        self.assertEqual(block.count("\n| `onewishdubplate/films/v1/"), 6)
+        for i in its:
+            self.assertIn(f"| `{i.key}` | {i.size} | `{i.sha256}` | `{i.ctype}` |", block)
+
+    def test_manifest_goes_after_objects_section_and_is_idempotent(self):
+        block = media.films_block(media.film_items(self.dir))
+        once = media.with_films(self.md(), block)
+        self.assertEqual(media.with_films(once, block), once)
+        self.assertEqual(once.count(media.FILMS_BEGIN), 1)
+        self.assertLess(once.index("## Objects on the media host"), once.index(media.FILMS_BEGIN))
+        self.assertLess(once.index(media.FILMS_END), once.index(media.BEGIN))
+        self.assertEqual(once.replace(block + "\n", "", 1), self.md())  # nothing else moved or changed
+
+    def test_manifest_rewrites_its_own_block_in_place_when_a_file_changes(self):
+        once = media.with_films(self.md(), media.films_block(media.film_items(self.dir)))
+        (self.dir / "poster.jpg").write_bytes(b"a new poster")
+        new_block = media.films_block(media.film_items(self.dir))
+        twice = media.with_films(once, new_block)
+        self.assertNotEqual(twice, once)
+        self.assertEqual(twice.count(media.FILMS_BEGIN), 1)
+        self.assertEqual(twice.count("## Films on the media host"), 1)
+        self.assertIn(f"| {len(b'a new poster')} |", twice)
+        self.assertEqual(twice.split(media.FILMS_BEGIN)[0], once.split(media.FILMS_BEGIN)[0])
+        self.assertEqual(twice.split(media.FILMS_END)[1], once.split(media.FILMS_END)[1])
+
+    def test_manifest_without_an_r2_block_appends_and_without_a_file_starts_one(self):
+        block = media.films_block(media.film_items(self.dir))
+        self.assertTrue(media.with_films("# Media\n\ntext\n", block).endswith("text\n\n" + block))
+        its = media.film_items(self.dir)
+        with mock.patch.object(media, "ROOT", self.dir):
+            with contextlib.redirect_stdout(io.StringIO()):
+                media.cmd_films_manifest(its)
+                first = (self.dir / "MEDIA.md").read_text()
+                media.cmd_films_manifest(its)
+            self.assertEqual((self.dir / "MEDIA.md").read_text(), first)
+        self.assertTrue(first.startswith("# Media and credits\n"))
+
+    def test_dry_manifest_prints_the_block_and_writes_nothing(self):
+        its = media.film_items(self.dir)
+        (self.dir / "MEDIA.md").write_text(self.md())
+        out = io.StringIO()
+        with mock.patch.object(media, "ROOT", self.dir), contextlib.redirect_stdout(out):
+            media.cmd_films_manifest(its, dry=True)
+        self.assertIn("## Films on the media host", out.getvalue())
+        self.assertEqual((self.dir / "MEDIA.md").read_text(), self.md())
 
 
 if __name__ == "__main__":

@@ -5,10 +5,19 @@
     uv run python tools/media.py frame-plan world/frames/n010-billed-last.jpg
     op run --env-file=<r2 env> -- uv run --with boto3 python tools/media.py frame world/frames/n010-billed-last.jpg
 
+    uv run python tools/media.py films-plan
+    op run --env-file=<r2 env> -- uv run --with boto3 python tools/media.py films
+    uv run python tools/media.py films-manifest [--dry]
+
     op run --env-file=<r2 env> -- uv run --with boto3 python tools/media.py room-delete <key>...
     op run --env-file=<r2 env> -- uv run --with boto3 python tools/media.py room-delete --row v003 --stage staging
 
 `frame` uploads the room's start frame (sub-plan D) to onewishdubplate/v1/frames/<name>, immutable like the clips.
+`films-plan` lists the six files in film/out/ (film-16x9.mp4, film-9x16.mp4, poster.jpg, loop.mp4, loop-poster.jpg, film.srt) with
+their keys under onewishdubplate/films/v1/ and stops if any is missing. `films` uploads them, immutable like the clips (a key that
+exists with other bytes stops the run before anything is sent; the same bytes are skipped), then fetches each from the public host
+and checks 200, the content type and the sha256 of the served bytes. `films-manifest` writes the "Films on the media host" table
+into MEDIA.md between its own markers (`--dry` prints it and writes nothing).
 `room-delete` takes a visitor's drafts down after `engine room hide` printed their keys (README, "Taking a wish down"):
 it deletes only keys under the room's two prefixes, and refuses the whole list if any key is not one of them.
 `room-delete --row <vid> --stage <staging|production>` deletes every object under `<that stage's prefix><vid>-` instead: run
@@ -21,6 +30,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -93,6 +103,113 @@ def cmd_frame(it: Item):
     with open(it.path, "rb") as body:
         client.put_object(Bucket=bucket, Key=key, Body=body, ContentType="image/jpeg", CacheControl=CACHE, Metadata={"sha256": it.sha256})
     print(f"uploaded {key} ({it.size} bytes, sha256 {it.sha256})")
+
+
+FILMS_PREFIX = "onewishdubplate/films/v1/"
+FILMS_OUT = ROOT / "film" / "out"
+SRT = "application/x-subrip; charset=utf-8"  # the media host's own type for SRT (the explorer's films); charset because the cues hold arrows
+FILMS = (("film-16x9.mp4", "video/mp4"), ("film-9x16.mp4", "video/mp4"), ("poster.jpg", "image/jpeg"),
+         ("loop.mp4", "video/mp4"), ("loop-poster.jpg", "image/jpeg"), ("film.srt", SRT))
+FILMS_BEGIN, FILMS_END = "<!-- films-manifest:begin -->", "<!-- films-manifest:end -->"
+
+
+@dataclass
+class FilmItem(Item):
+    ctype: str = ""
+
+    @property
+    def key(self) -> str:
+        return film_key(self.path.name)
+
+
+def film_key(filename: str) -> str:
+    return f"{FILMS_PREFIX}{filename}"
+
+
+def film_items(src: Path = FILMS_OUT) -> list:
+    """The six film files, hashed, or a stop naming every one that is missing or empty."""
+    gone = [n for n, _ in FILMS if not (src / n).is_file() or (src / n).stat().st_size == 0]
+    if gone:
+        sys.exit(f"STOP: missing or empty in {src}: {', '.join(gone)}")
+    return [FilmItem(src / n, (src / n).stat().st_size, sha(src / n), t) for n, t in FILMS]
+
+
+def cmd_films_plan(its):
+    for i in its:
+        print(f"{i.size:>10}  {i.sha256}  {i.key}  {i.ctype}")
+    print(f"{len(its)} files, {sum(i.size for i in its)} bytes ({sum(i.size for i in its)/1e6:.1f} MB)")
+
+
+def head_or_none(client, bucket, key):
+    try:
+        return client.head_object(Bucket=bucket, Key=key)
+    except Exception as e:
+        if getattr(e, "response", {}).get("Error", {}).get("Code") not in ("404", "NoSuchKey", "NotFound"):
+            raise
+        return None
+
+
+def fetch_public(url: str):
+    """(status, content type, sha256 of the served bytes, cache control) of a plain GET; an HTTP error is a status, not a raise."""
+    h = hashlib.sha256()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "owd-verify"})) as r:
+            for chunk in iter(lambda: r.read(1 << 20), b""):
+                h.update(chunk)
+            return r.status, r.headers.get("Content-Type"), h.hexdigest(), r.headers.get("Cache-Control")
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers.get("Content-Type"), None, None
+
+
+def cmd_films(its, client=None, fetch=fetch_public) -> int:
+    """Uploads the film files, then checks each on the public host. Every key is looked at before anything is sent, so one that
+    exists with other bytes stops the run with nothing written. Returns how many files failed the check."""
+    client, bucket = client or r2_client(), os.environ.get("R2_BUCKET", "stilldrawn-media")
+    heads = {}
+    for i in its:
+        assert i.key.startswith(FILMS_PREFIX)
+        heads[i.key] = head_or_none(client, bucket, i.key)
+        h = heads[i.key]
+        if h is not None and not (h["ContentLength"] == i.size and h.get("Metadata", {}).get("sha256") == i.sha256):
+            sys.exit(f"STOP: {i.key} exists and differs; objects are immutable, nothing uploaded")
+    bad = 0
+    for i in its:
+        if heads[i.key] is None:
+            with open(i.path, "rb") as body:
+                client.put_object(Bucket=bucket, Key=i.key, Body=body, ContentType=i.ctype, CacheControl=CACHE, Metadata={"sha256": i.sha256})
+        status, ctype, digest, cache = fetch(PUBLIC + i.key)
+        same_type = (ctype or "").replace(" ", "").lower() == i.ctype.replace(" ", "").lower()
+        good = status == 200 and same_type and digest == i.sha256
+        bad += not good
+        print(f"{'PASS' if good else 'FAIL'} {'skipped ' if heads[i.key] else 'uploaded'} {i.key} {i.size} bytes "
+              f"status={status} sha256={'match' if digest == i.sha256 else 'DIFFERS'} {ctype} | {cache}")
+    return bad
+
+
+def films_block(its) -> str:
+    rows = [f"| `{i.key}` | {i.size} | `{i.sha256}` | `{i.ctype}` |" for i in its]
+    return "\n".join([
+        FILMS_BEGIN, "## Films on the media host", "", "| Path | Bytes | sha256 | type |", "|---|---|---|---|", *rows, "",
+        f"Public base URL `{PUBLIC}{FILMS_PREFIX}`, cache policy `{CACHE}`. Objects are never overwritten; a re-cut gets `films/v2/`.",
+        "Generated by `tools/media.py films-manifest`; edit the script, not this block.", FILMS_END, ""])
+
+
+def with_films(text: str, block: str) -> str:
+    """The block replaced in place if MEDIA.md has it; else put ahead of the R2 mirror (the end of "Objects on the media host"); else last."""
+    if FILMS_BEGIN in text:
+        return re.sub(re.escape(FILMS_BEGIN) + ".*?" + re.escape(FILMS_END) + "\n?", lambda _: block, text, flags=re.S)
+    if BEGIN in text:
+        return text.replace(BEGIN, block + "\n" + BEGIN, 1)
+    return text.rstrip("\n") + "\n\n" + block
+
+
+def cmd_films_manifest(its, dry=False):
+    block, md = films_block(its), ROOT / "MEDIA.md"
+    if dry:
+        print(block + "dry run: MEDIA.md not written")
+        return
+    md.write_text(with_films(md.read_text() if md.exists() else "# Media and credits\n", block))
+    print(f"wrote MEDIA.md ({len(its)} film rows)")
 
 
 ROOM_PREFIXES = ("onewishdubplate/room/", "onewishdubplate/room-staging/")
@@ -296,5 +413,16 @@ if __name__ == "__main__":
         if len(sys.argv) != 3:
             sys.exit(f"usage: media.py {cmd} <world/frames/<node>-billed-last.jpg>")
         {"frame": cmd_frame, "frame-plan": cmd_frame_plan}[cmd](frame_item(sys.argv[2]))
+    elif cmd in ("films-plan", "films", "films-manifest"):
+        flags = sys.argv[2:]
+        if flags not in ([], ["--dry"] if cmd == "films-manifest" else []):
+            sys.exit(f"usage: media.py {cmd}" + (" [--dry]" if cmd == "films-manifest" else ""))
+        its = film_items()
+        if cmd == "films-plan":
+            cmd_films_plan(its)
+        elif cmd == "films":
+            sys.exit(1 if cmd_films(its) else 0)
+        else:
+            cmd_films_manifest(its, dry=bool(flags))
     else:
         {"plan": cmd_plan, "upload": cmd_upload, "verify": cmd_verify, "manifest": cmd_manifest}[cmd](items())
