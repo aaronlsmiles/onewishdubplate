@@ -10,7 +10,8 @@ if [ "$stage" = production ] && [ "${GO_LIVE:-}" != yes ]; then
   echo "refusing: production is public; set GO_LIVE=yes only with Aaron's word (Gate G)" >&2; exit 2
 fi
 hub="${OWD_HUB:-$here/../../..}"
-env_op="${ENV_OP:-$hub/tools/onewishdubplate.env.op}"
+# The deploy env (split at D5): Cloudflare and Access values, caps and the kill switch only; the model keys never reach the build.
+env_op="${ENV_OP:-$hub/tools/onewishdubplate-deploy.env.op}"
 [ -f "$env_op" ] || { echo "missing $env_op (the deploy token's op references)" >&2; exit 2; }
 cd "$here"
 scan_paths=(dist src public tools e2e wrangler.example.jsonc)
