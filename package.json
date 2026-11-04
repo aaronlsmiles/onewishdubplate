@@ -1,6 +1,7 @@
 {
   "name": "onewishdubplate",
   "private": true,
+  "license": "MIT",
   "workspaces": [
     "engine",
     "web"
