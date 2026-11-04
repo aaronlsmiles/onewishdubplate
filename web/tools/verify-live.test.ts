@@ -27,6 +27,10 @@ if [ -n "\${STUB_TARGET_URL:-}" ] && [ "$url" = "$STUB_TARGET_URL" ]; then print
 case " $* " in *'%{http_code}'*) mode=code ;; *' -I '*) mode=head ;; *) mode=other ;; esac
 if [ "$mode" = head ]; then printf '%s\\n' "\${STUB_HEAD:-HTTP/2 200}"; exit 0; fi
 if [[ "$url" == *.workers.dev/* ]]; then printf '%s ' "\${STUB_WD_CODE:-404}"; exit 0; fi
+if [ "$mode" = other ] && [ "$url" = "https://onewishdubplate.studionephele.com/" ]; then
+  [ -n "\${STUB_BODY_RC:-}" ] && exit "$STUB_BODY_RC"
+  printf '%s' "\${STUB_BODY-<!doctype html><html><head><title>x</title></head><body><p>noindex</p></body></html>}"; exit 0
+fi
 if [ "$url" = "https://onewishdubplate.studionephele.com/" ]; then printf '%s ' "\${STUB_HOME_CODE:-200}"; exit 0; fi
 printf '%s %s' "\${STUB_CODE:-302}" "\${STUB_LOC-}"
 `;
@@ -285,5 +289,61 @@ describe('verify-live.sh (stub curl)', () => {
     expect(noindex.status).toBe(1);
     expect(noindex.out).toContain('BAD  onewishdubplate.studionephele.com/ 200 x-robots-tag: noindex');
     expect(run('production', { STUB_HOME_CODE: '500' }).status).toBe(1);
+  });
+  describe('production: the home page\'s HTML must not say noindex (the clearance check, 4 Nov)', () => {
+    const host = 'onewishdubplate.studionephele.com';
+    const BAD = `BAD  ${host}/ has a robots meta tag saying noindex`;
+    const page = (meta: string) => `<!doctype html><html><head><title>x</title>${meta}</head><body><p>noindex</p></body></html>`;
+    it('passes a page with no robots meta, and says so; the word noindex elsewhere in the page is not a tag', () => {
+      const r = run('production');
+      expect(r.status).toBe(0);
+      expect(r.out).toContain(`OK   ${host}/ has no noindex robots meta tag`);
+      // the body is fetched as a plain GET of the home page, after the header check, with the same timeouts
+      const gets = r.log.split('\n').filter((l) => l === `curl -s --connect-timeout 5 --max-time 20 https://${host}/`);
+      expect(gets).toHaveLength(1);
+    });
+    it.each([
+      ['the page\'s own tag', '<meta name="robots" content="noindex">'],
+      ['with other directives', '<meta name="robots" content="noindex, nofollow">'],
+      ['in capitals and single quotes', "<META NAME='Robots' CONTENT='NOINDEX'>"],
+      ['unquoted', '<meta name=robots content=noindex>'],
+      ['content first, self-closed', '<meta content="noindex" name="robots" />'],
+      ['over several lines', '<meta\n  name="robots"\n  content="noindex"\n/>'],
+      ['after a harmless meta', '<meta name="description" content="x"><meta name="robots" content="noindex">'],
+    ])('fails %s', (_name, meta) => {
+      const r = run('production', { STUB_BODY: page(meta) });
+      expect(r.status).toBe(1);
+      expect(r.out).toContain(BAD);
+      expect(r.out).not.toContain(`OK   ${host}/ has no noindex`);
+    });
+    it.each([
+      ['an indexable robots tag', '<meta name="robots" content="index, follow">'],
+      ['another meta that mentions noindex', '<meta name="description" content="never noindex">'],
+      ['a robots tag in a different meta from a noindex one', '<meta name="robots" content="all"><meta name="x" content="noindex">'],
+    ])('passes %s', (_name, meta) => {
+      const r = run('production', { STUB_BODY: page(meta) });
+      expect(r.status, r.out).toBe(0);
+      expect(r.out).not.toContain(BAD);
+    });
+    it('still fails the X-Robots-Tag header on its own', () => {
+      const r = run('production', { STUB_HEAD: 'x-robots-tag: noindex', STUB_BODY: page('') });
+      expect(r.status).toBe(1);
+      expect(r.out).toContain(`BAD  ${host}/ 200 x-robots-tag: noindex`);
+      expect(r.out).toContain(`OK   ${host}/ has no noindex robots meta tag`);
+    });
+    it('fails closed when the body is empty or cannot be read', () => {
+      const empty = run('production', { STUB_BODY: '' });
+      expect(empty.status).toBe(1);
+      expect(empty.out).toContain(`BAD  ${host}/ could not read the page body`);
+      const down = run('production', { STUB_BODY_RC: '7' });
+      expect(down.status).toBe(1);
+      expect(down.out).toContain(`BAD  ${host}/ could not read the page body`);
+    });
+    it('does not look at the body when the home page is not a 200, or when the host is still gated', () => {
+      expect(run('production', { STUB_HOME_CODE: '500' }).out).not.toMatch(/robots meta|page body/);
+      const gated = run('production', { STUB_HOME_CODE: `302 ${access(host)}` }, { OWD_WHOLE_HOST: '1' });
+      expect(gated.out).not.toMatch(/robots meta|page body/);
+      expect(run('staging').out).not.toMatch(/robots meta|page body/);
+    });
   });
 });

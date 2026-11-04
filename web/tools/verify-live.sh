@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Usage (under op run with the deploy token): tools/verify-live.sh <staging|production>
 # Staging: signed out, every path goes to Cloudflare Access. Production (run it only once Gate G has opened the host:
-# until then the whole production host sits behind Access, as staging does): the home page is 200 and indexable,
+# until then the whole production host sits behind Access, as staging does): the home page is 200 and indexable (no
+# X-Robots-Tag header, and no robots meta tag saying noindex in its HTML),
 # and the room paths (odd spellings included) go to Access; //api/whoami, //room and /%72oom/ may instead be
 # canonicalised (307/308) to exactly their one target on the same host, which is then probed and must reach Access.
 # Both stages also send /room a forged
@@ -98,6 +99,19 @@ else
     if [ "$code" = 200 ] && [ -z "$robots" ]; then echo "OK   $host/ 200, indexable"; else echo "BAD  $host/ $code ${robots}"; fail=1; fi
   else
     echo "BAD  $host/ could not read the response headers"; fail=1
+  fi
+  # The page's own robots meta: a noindex in the HTML keeps it out of search as surely as the header would, and the
+  # build adds one to every build but the production stage's (clearance check, 4 Nov). Fails closed: an empty body is no proof.
+  # (No grep -q in a pipe: with pipefail an early exit would turn a match into a pass.)
+  if [ "$code" = 200 ]; then
+    if body="$(cu "https://$host/")" && [ -n "$body" ]; then
+      metas="$(printf '%s' "$body" | tr '\n\r' '  ' | grep -Eio '<meta[^>]*>' || true)"
+      noindex="$(printf '%s\n' "$metas" | grep -Ei 'name=["'"'"']?robots' | grep -i noindex || true)"
+      if [ -n "$noindex" ]; then echo "BAD  $host/ has a robots meta tag saying noindex"; fail=1
+      else echo "OK   $host/ has no noindex robots meta tag"; fi
+    else
+      echo "BAD  $host/ could not read the page body"; fail=1
+    fi
   fi
   for p in /room /room/ /api/whoami //api/whoami //room /ROOM /%72oom/; do to_access "$p"; done
   to_access /room 'Cf-Access-Jwt-Assertion: forged.token.value'
