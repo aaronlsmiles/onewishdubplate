@@ -39,19 +39,13 @@
     {
      "text": "Every wish was granted.",
      "speed": 0.9,
-     "trailing_silence": 0.9,
-     "acting": "Slow and hushed, close to the microphone."
+     "trailing_silence": 1.1,
+     "acting": "Slow and quiet, close to the microphone; a steady level."
     },
     {
-     "text": "And still,",
-     "speed": 0.85,
-     "trailing_silence": 0.7,
-     "acting": "Hushed, a breath held."
-    },
-    {
-     "text": "a world is mostly what you didn't ask for.",
-     "speed": 0.72,
-     "acting": "Very slow and quiet, each word given its own weight; no rush on the last words, let them fall and settle."
+     "text": "And still, a world is mostly what you didn't ask for.",
+     "speed": 0.76,
+     "acting": "Slow, quiet and even, the same level throughout with no drop on 'and still'; give the last words weight and room, and let them settle."
     }
    ]
   }

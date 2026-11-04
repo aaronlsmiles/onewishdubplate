@@ -266,13 +266,18 @@ def mix(cut, aspect, edl):
         ins += ["-i", HERE / "vo" / line["file"]]
         vo.append((len(vo) + 2, int(at * 1000)))
     out_s = a["score_out"]
+    # The fade out falls a steady number of dB each second (to -48 dB, then silence), so it is heard from its first moment; a linear gain fade
+    # hardly moves at first and then drops away at the end.
+    f0, fd = out_s - a.get("fade_out", 2.0), a.get("fade_out", 2.0)
     fc = [f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,afade=t=in:st=0:d={a.get('fade_in', 1.5)},"
-          f"afade=t=out:st={out_s - a.get('fade_out', 2.0)}:d={a.get('fade_out', 2.0)},volume={a.get('score_gain', 0.6)}[sc]"]
+          f"volume='if(lt(t,{f0}),1,if(lt(t,{out_s}),pow(10,-(t-{f0})*{48 / fd:.4f}/20),0))':eval=frame,volume={a.get('score_gain', 0.6)}[sc]"]
     if vo:
         fc += [f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay={ms}|{ms}[v{k}]" for k, ms in vo]
-        fc += ["".join(f"[v{k}]" for k, _ in vo) + f"amix=inputs={len(vo)}:normalize=0,apad=whole_dur={total:.3f}[vo]",
+        # The voice is levelled (a soft phrase keeps its words up) before it keys the duck, and the duck lets go slowly, so the music
+        # doesn't swell back into the pauses between phrases.
+        fc += ["".join(f"[v{k}]" for k, _ in vo) + f"amix=inputs={len(vo)}:normalize=0,apad=whole_dur={total:.3f},dynaudnorm=f=200:g=11:p=0.9:m=8[vo]",
                "[vo]asplit=2[vo1][key]",
-               "[sc][key]sidechaincompress=threshold=0.03:ratio=6:attack=40:release=400[duck]",
+               "[sc][key]sidechaincompress=threshold=0.03:ratio=6:attack=40:release=1200[duck]",
                "[duck][vo1]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,atrim=0:" + f"{total:.3f}" + "[a]"]
     else:
         fc += [f"[sc]apad=whole_dur={total:.3f},loudnorm=I=-14:TP=-1.5:LRA=11,atrim=0:{total:.3f}[a]"]
