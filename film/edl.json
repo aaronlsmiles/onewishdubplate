@@ -275,5 +275,15 @@
   "vo_trim": {
    "8": 7.0
   }
+ },
+ "deliverables": {
+  "poster_at": 23.0,
+  "poster_candidates": [22.5, 23.0, 23.5, 24.0, 24.5],
+  "loop": {
+   "from": 21.0,
+   "dur": 7.0,
+   "blend": 0.6
+  },
+  "why": "For the portfolio card (poster.jpg + loop.mp4, 1280x720, from the caption-free 16:9 picture). poster_at, film seconds, is the one knob: beat 3's split of n001 starts at 21 s and the gold tick lands at 22.0 s; 23.0 s is 1 s on, with the rain heavy on the billed lane and the water lying over the sleepers (24.0 s shows the flood plainly but the rain has gone). The sheet of poster_candidates is out/poster-candidates.png. The loop is that split: it starts at from+blend (the clean yard, rain just beginning), plays the 5 s clips, holds the flooded last frame, and its last `blend` seconds dissolve that hold into the first `blend` seconds after `from`, so the end meets the start with no jump. Length is `dur`."
  }
 }

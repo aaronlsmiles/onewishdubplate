@@ -3,6 +3,7 @@ import pathlib
 import re
 import unittest
 
+import edit
 import facts
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -58,6 +59,24 @@ class FactsTest(unittest.TestCase):
                 if s.get("source") == "final":
                     for lane in ("wished", "billed"):
                         self.assertTrue(facts.final_path(W, s["node"], lane).exists(), s["node"])
+
+    def test_description_figures_are_the_facts_and_it_stays_short(self):
+        edl = json.loads((HERE / "edl.json").read_text())
+        text = edit.describe(edl, W, F, 108)
+        bill = F["n007"]  # the last billed split in the cut
+        prose = text.split("\n\nRunning time")[0]
+        self.assertEqual(re.findall(r"\d+", prose), [str(bill["wishes"]), str(bill["standing"])])
+        for law in F["laws"]:
+            self.assertIn(law, prose)
+        card = next(s for b in edl["beats"] for s in b["segments"] if s["kind"] == "card")
+        for line in (card["credit"], card["address"], "est-line-2", "CC BY 4.0"):
+            self.assertIn(line, text)
+        self.assertNotIn("http", text)
+        self.assertLess(len(text.split()), 150)
+
+    def test_description_md_is_what_edit_py_writes(self):
+        edl = json.loads((HERE / "edl.json").read_text())
+        self.assertEqual((HERE / "description.md").read_text(), edit.describe(edl, W, F, edl["beats"][-1]["end"]))
 
 
 if __name__ == "__main__":

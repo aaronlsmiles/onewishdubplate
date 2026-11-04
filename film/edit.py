@@ -4,10 +4,12 @@
     python3 film/capture_pages.py --serve      # once: the page inserts -> film/capture/ (needs the web build)
     python3 film/edit.py                       # both aspects, into film/out/
     python3 film/edit.py --aspect 16x9         # or 9x16
+    python3 film/edit.py --deliverables-only   # just the poster, loop and description, from the built 16:9 film
     python3 -m unittest discover -s film       # the facts the captions quote
 
 Outputs (gitignored, film/out/): cut-v0-16x9.mp4, cut-v0-9x16.mp4 (silent, 30 fps, H.264), film-16x9.mp4, film-9x16.mp4 (with the\nscore and the voice, -14 LUFS; see mix()), film.srt, contact-v0.png
-(one frame per beat) and contact-dense-v0.png (a frame every 3 s). Intermediates are in film/build/.
+(one frame per beat) and contact-dense-v0.png (a frame every 3 s); with 16x9, the portfolio card's poster.jpg, loop.mp4 (silent), loop-poster.jpg and
+poster-candidates.png (see deliverables()), plus the tracked film/description.md. Intermediates are in film/build/.
 
 Every caption figure and quoted wish/price comes from facts.py (world/world.json). The split screen composes the two
 lanes of the replay page's own clips (finals), synced from 0, with the one gold mark, the price tick, at price.at_seconds.
@@ -15,6 +17,7 @@ lanes of the replay page's own clips (finals), synced from 0, with the one gold 
 import argparse
 import json
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -302,13 +305,101 @@ def mix(cut, aspect, edl):
     return final
 
 
+NUMBER_WORDS = "zero one two three four five six seven eight nine ten".split()
+
+
+def media_field(name):
+    """A line of the genesis panel's credit in MEDIA.md ('Credit', 'Licence'), verbatim."""
+    m = re.search(rf"^- \*\*{name}:\*\* (.+)$", (ROOT / "MEDIA.md").read_text(), re.M)
+    if not m:
+        sys.exit(f"MEDIA.md has no '{name}' line for the genesis panel")
+    return m.group(1).strip()
+
+
+def describe(edl, world, F, secs):
+    """The text of film/description.md: title, what the film shows, running time, the end card's address and credit as they are on the card, and the
+    drawing's CC BY credit (MEDIA.md's own words). Every figure is read from facts (the bill is the ledger at the last billed split) or counted."""
+    card = next(s for b in edl["beats"] for s in b["segments"] if s["kind"] == "card")
+    bill = F[[s for b in edl["beats"] for s in b["segments"] if s.get("bill")][-1]["node"]]
+    about = ("A machine grants wishes inside a single ink drawing of a railway yard, and each wish is shown twice, side by side: "
+             "\"If it were free\" and \"What it cost\". "
+             f"The bill builds as the wishes stack up ({bill['wishes']} wishes in, {bill['standing']} prices still standing), "
+             "and a wish that contradicts an earlier one forks a new world, which opens owing the old one's debts. "
+             "The first test failed until the witness, which judges each wish, was made to look at the picture; then a wish is made in the room. "
+             f"The film closes on the {NUMBER_WORDS[len(F['laws'])]} laws: {'; '.join(F['laws'])}.")
+    secs = round(secs)
+    drawing = f"Start frame: panel {world['genesis']['panel']}, {media_field('Credit')}, {media_field('Licence')}."
+    return (f"# {card['title']}\n\n{about}\n\nRunning time: {secs // 60} min {secs % 60} s.\n\nAddress: {card['address']}\n\n"
+            f"{card['credit']}\n\n{drawing}\n")
+
+
+def poster_sheet(cells, chosen):
+    """out/poster-candidates.png: the candidate frames labelled with their film time, the chosen one outlined in gold."""
+    html = ("<style>body{margin:0;background:#1c1915;color:#e2e2de;font:14px system-ui}.g{display:grid;grid-template-columns:repeat(3,640px);gap:10px;padding:10px;width:1970px}"
+            "figure{margin:0}img{display:block;width:640px;box-sizing:border-box;border:3px solid transparent}.on img{border-color:#d6a43c}figcaption{padding:4px 0}</style><div class=g>"
+            + "".join(f"<figure class='{'on' if t == chosen else ''}'><img src='{p.as_uri()}'><figcaption>{t:.1f} s{' · poster_at' if t == chosen else ''}</figcaption></figure>"
+                      for t, p in cells) + "</div>")
+    page = BUILD / "_poster-sheet.html"
+    page.write_text(html)
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_page(viewport={"width": 1990, "height": 800})
+        pg.goto(page.as_uri())
+        pg.wait_for_timeout(200)
+        pg.screenshot(path=str(OUT / "poster-candidates.png"), full_page=True)
+        b.close()
+
+
+def deliverables(edl, world, F):
+    """The portfolio card's poster, silent loop and the film description, from the built 16:9 picture without captions (build/16x9/cut-nocap.mp4);
+    the film itself is only read (its length). edl["deliverables"]: poster_at (film seconds, the one knob), poster_candidates (the sheet to re-pick
+    from) and loop {from, dur, blend}: the loop starts `blend` s after `from`, plays on, holds the last frame, and its final `blend` s dissolve that
+    hold into the first `blend` s from `from`, so the end meets the start. Writes out/poster.jpg (1280x720), out/loop.mp4 (H.264, no audio, 30 fps,
+    small), out/loop-poster.jpg (the loop's first frame), out/poster-candidates.png and film/description.md."""
+    nocap, film = BUILD / "16x9" / "cut-nocap.mp4", OUT / "film-16x9.mp4"
+    for p in (nocap, film):
+        if not p.exists():
+            sys.exit(f"{p.relative_to(ROOT)} is missing: build the 16:9 film first (python3 film/edit.py --aspect 16x9)")
+    dl = edl["deliverables"]
+    scale = "scale=1280:720:flags=lanczos"
+    still = ["-frames:v", 1, "-q:v", 2]
+    cdir = BUILD / "poster-candidates"
+    cdir.mkdir(exist_ok=True)
+    cells = []
+    for t in sorted({*dl["poster_candidates"], dl["poster_at"]}):
+        png = cdir / f"t{t:.2f}.png"
+        run(["ffmpeg", "-v", "error", "-y", "-ss", t, "-i", nocap, "-frames:v", 1, "-vf", scale, png])
+        cells.append((t, png))
+    OUT.mkdir(exist_ok=True)
+    poster_sheet(cells, dl["poster_at"])
+    run(["ffmpeg", "-v", "error", "-y", "-ss", dl["poster_at"], "-i", nocap, "-vf", scale, *still, OUT / "poster.jpg"])
+    lp = dl["loop"]
+    d, x = lp["dur"], lp["blend"]
+    fc = (f"[0:v]{scale},fps={FPS},format=yuv420p,split=3[a][b][c];"
+          f"[a]trim=start={x}:end={d},setpts=PTS-STARTPTS[m];"
+          f"[b]trim=start={d}:end={round(d + x, 3)},setpts=PTS-STARTPTS[t];"
+          f"[c]trim=start=0:end={x},setpts=PTS-STARTPTS[h];"
+          f"[t][h]blend=all_expr='A*(1-T/{x})+B*T/{x}'[f];[m][f]concat=n=2:v=1:a=0[o]")
+    loop = OUT / "loop.mp4"
+    run(["ffmpeg", "-v", "error", "-y", "-ss", lp["from"], "-t", round(d + x, 3), "-i", nocap, "-filter_complex", fc, "-map", "[o]",
+         "-c:v", "libx264", "-crf", "23", "-preset", "slow", "-pix_fmt", "yuv420p", "-r", FPS, "-an", "-movflags", "+faststart", loop])
+    run(["ffmpeg", "-v", "error", "-y", "-i", loop, *still, OUT / "loop-poster.jpg"])
+    (HERE / "description.md").write_text(describe(edl, world, F, probe_s(film)))
+    print(f"poster {dl['poster_at']} s, loop {probe_s(loop):.2f} s ({loop.stat().st_size / 1e6:.2f} MB), description.md written")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--aspect", choices=["16x9", "9x16", "both"], default="both")
+    ap.add_argument("--deliverables-only", action="store_true", help="only the poster, loop and description, from the built 16:9 film")
     a = ap.parse_args()
     edl = json.loads((HERE / "edl.json").read_text())
     world = facts.load_world()
     F = facts.facts(world)
+    if a.deliverables_only:
+        deliverables(edl, world, F)
+        return
     meta = HERE / "capture" / "captures.json"
     if not meta.exists():
         sys.exit("no page captures: run python3 film/capture_pages.py --serve first")
@@ -323,6 +414,7 @@ def main():
     write_srt(captions, edl)
     if "16x9" in finals:
         contact(finals["16x9"], edl)
+        deliverables(edl, world, F)
     for b in edl["beats"]:
         print(f"beat {b['n']}: {b['start']:5.1f} - {b['end']:5.1f} s  {b['name']}")
 
