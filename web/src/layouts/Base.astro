@@ -1,6 +1,7 @@
 ---
 import '../styles/tokens.css';
 import '../styles/base.css';
+import { indexable } from '../lib/robots';
 
 const title = 'One Wish Dubplate';
 const description = 'A world meant to bill you: every wish granted, and the world renders what it costs.';
@@ -14,8 +15,8 @@ const description = 'A world meant to bill you: every wish granted, and the worl
     <meta name="theme-color" content="#1c1915" media="(prefers-color-scheme: dark)" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <!-- Removed at publication clearance. -->
-    <meta name="robots" content="noindex" />
+    {/* Indexable only in the production stage build (lib/robots.ts); every other build says noindex. */}
+    {!indexable(import.meta.env.PUBLIC_OWD_STAGE) && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>
