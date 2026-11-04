@@ -262,7 +262,7 @@ def mix(cut, aspect, edl):
     ins = ["-i", cut, "-ss", str(a["score_in"]), "-t", f"{total:.3f}", "-i", score]
     vo = []
     for n, line in sorted(lines.items(), key=lambda kv: int(kv[0])):
-        at = beats[int(n)]["start"] + a.get("vo_lead", 0.8)
+        at = a.get("vo_at", {}).get(str(n), beats[int(n)]["start"] + a.get("vo_lead", 0.8))
         ins += ["-i", HERE / "vo" / line["file"]]
         vo.append((len(vo) + 2, int(at * 1000)))
     out_s = a["score_out"]
