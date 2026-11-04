@@ -72,6 +72,12 @@ Everything else stays ink and grey. Clicking a wish selects it; the arrow keys w
    - **For the page:** a link to MEDIA.md's sha256 for each clip.
 
    Ids and hashes are set in Geist Mono; nothing else is. A task id the world does not have reads "Not recorded".
+7. **Footer** (publication clearance, 4 Nov): the credits and licences, last on the page, under a hairline on the same column. Geist at 12 px in `--muted`, like the panels' notes (nothing here is an id, so no mono).
+   - the start frame's credit: "Start frame: StillDrawn est-line-2 (Aaron Smiles), CC BY 4.0, cropped and animated.", with CC BY 4.0 linked to the licence;
+   - the tools: "Clips made with Runway Gen-4.5; readings by Claude." The clips are given no licence;
+   - "Code: MIT", linked to the repo, and "Watch the film", linked to the film on the media host.
+
+   One row at 1440; stacked on the phone, where the two links are 44 px targets. It starts exactly where the page used to end, so nothing above it moves. `test/footer.test.ts` and `e2e/page.spec.ts` hold the wording and the links.
 
 The film and the essay are linked from the title row once they are live. Gate marks and rater results stay in the process log, not on this page.
 

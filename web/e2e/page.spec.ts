@@ -116,6 +116,27 @@ test('the page never scrolls sideways, whichever wish is open', async ({ page })
   }
 });
 
+test('the footer ends the page: the start frame\'s CC BY 4.0 credit (linked), the Runway and Claude credit, the code and the film', async ({ page }) => {
+  await page.goto('/');
+  const foot = page.locator('footer.foot');
+  await foot.scrollIntoViewIfNeeded();
+  await expect(foot).toBeVisible();
+  await expect(foot).toContainText('Start frame: StillDrawn est-line-2 (Aaron Smiles), CC BY 4.0, cropped and animated.');
+  await expect(foot.getByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/4.0/');
+  await expect(foot).toContainText('Clips made with Runway Gen-4.5; readings by Claude.');
+  await expect(foot.getByRole('link', { name: 'Code: MIT' })).toHaveAttribute('href', 'https://github.com/aaronlsmiles/onewishdubplate');
+  await expect(foot.getByRole('link', { name: 'Watch the film' })).toHaveAttribute('href', 'https://media.studionephele.com/onewishdubplate/films/v1/film-16x9.mp4');
+  // Below everything the page shows, inside the column, and no sideways scroll for it.
+  const box = await page.evaluate(() => {
+    const f = document.querySelector('footer.foot')!.getBoundingClientRect();
+    const m = document.querySelector('main')!.getBoundingClientRect();
+    return { footTop: f.top + scrollY, mainBottom: m.bottom + scrollY, footRight: f.right, inner: innerWidth, side: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+  });
+  expect(box.footTop).toBeGreaterThanOrEqual(box.mainBottom);
+  expect(box.footRight).toBeLessThanOrEqual(box.inner);
+  expect(box.side).toBeLessThanOrEqual(0);
+});
+
 test('Play the chain plays the trunk in order, and pressing it again stops it', async ({ page }) => {
   test.setTimeout(60_000);
   const errors = watch(page);

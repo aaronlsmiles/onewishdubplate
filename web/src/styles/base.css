@@ -64,3 +64,12 @@ button.primary { background: var(--text); color: var(--ground); border-color: va
   .bar .theme-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 359px) { .bar-in { flex-wrap: wrap; row-gap: 4px; padding-block: 2px; } }
+
+/* Footer: the credits and licences, quiet. Small and muted like the panels' notes; same column as the page; one row where it fits, stacked on a phone. */
+.foot { padding: 0 var(--margin); }
+@media (min-width: 1280px) { .foot { padding-left: 0; padding-right: 0; } }
+.foot-in { max-width: var(--column); margin: 0 auto; padding: var(--gap) 0 32px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; color: var(--muted); font-size: 12px; }
+.foot-in p { max-width: 64ch; }
+/* A link on its own line is a target of its own: 24 px tall at least, and the page's 44 px on a phone. */
+.foot-link { display: inline-flex; align-items: center; min-height: 24px; }
+@media (max-width: 640px) { .foot-in { gap: 8px 24px; } .foot-link { min-height: var(--control-h); } }
