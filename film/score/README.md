@@ -45,6 +45,6 @@ drums, percussion, beat, vocals, choir, synth lead, EDM, trailer, epic, risers, 
 
 ## Take log
 
-| Take | Date | Suno link | File | Kept? | Notes |
+| Take | Date | Made in | File | Kept? | Notes |
 |---|---|---|---|---|---|
 | 1 | 3 Nov 2026 | Suno web app, Custom create, 3 Nov 2026 | `score-take-1.wav` (48 kHz stereo, 3:39, −16.3 LUFS integrated, true peak −3.9 dBTP) | yes (the one take) | It thins at 108–120 s and 168–192 s (about −24 dB mean against about −17 elsewhere). Suggested in-point **58 s**: the film's 0 s is the track's 58 s, so the first thinning lands on the fork (film 50–62 s), and the music cuts under the laws at film 92 s (track 150 s). |
