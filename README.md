@@ -27,6 +27,14 @@ One Wish Dubplate: the laws
 
 Laws lifted from a fiction I am writing.
 
+## Credits and licences
+
+- **Code:** MIT (`LICENSE`).
+- **Start frame:** `world/frames/genesis.png` is StillDrawn panel est-line-2 by Aaron Smiles ([doi:10.5281/zenodo.23072784](https://doi.org/10.5281/zenodo.23072784)), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped.
+- **Stills, thumbnails and clips:** the stills and thumbnails in `web/public/world/` and the clips on the media host are Runway Gen-4.5 outputs. They are not covered by the MIT licence or by CC BY, and are not licensed for reuse here.
+- **Readings:** the grants and prices are read by Claude, the arbiter.
+- **Fonts:** Geist and Geist Mono, under the SIL Open Font Licence 1.1 (`web/public/fonts/OFL.txt`).
+
 ## What it explores
 
 Whether the laws of a generated world can include a ledger. Every wish carries a price, and the world must render that price as well as the wish itself.
