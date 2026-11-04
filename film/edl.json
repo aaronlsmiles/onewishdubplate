@@ -268,9 +268,12 @@
   "fade_out": 5.5,
   "score_gain": 0.6,
   "vo_lead": 0.8,
-  "why": "Aaron's Suno take 1 from 0:58, so its first thinning (1:48-2:00) lands on the fork; out before the laws (93 s); the six Hume lines 0.8 s into their beats, the score ducked under them; 4 Nov (Aaron): a closing line at the laws (93 s, \"Every wish was granted. And still, a world is mostly what you didn't ask for.\"), its caption timed to the words, and the score carried to the end, fading over the end card; then (Aaron, 4 Nov) the score fades out under \"a world is mostly…\" and is silent by 97.9 s, so the last words land in quiet; then (Aaron, 4 Nov) the closing line re-read in three slower parts, and the score eased out over 5.5 s from the line's start, silent just before \"didn't ask for\"; then (Aaron, 4 Nov) the closing line re-read in two even parts, the voice levelled, the duck released slowly, and the fade falling a steady 8.7 dB/s from the line's first word",
+  "why": "Aaron's Suno take 1 from 0:58, so its first thinning (1:48-2:00) lands on the fork; out before the laws (93 s); the six Hume lines 0.8 s into their beats, the score ducked under them; 4 Nov (Aaron): a closing line at the laws (93 s, \"Every wish was granted. And still, a world is mostly what you didn't ask for.\"), its caption timed to the words, and the score carried to the end, fading over the end card; then (Aaron, 4 Nov) the score fades out under \"a world is mostly…\" and is silent by 97.9 s, so the last words land in quiet; then (Aaron, 4 Nov) the closing line re-read in three slower parts, and the score eased out over 5.5 s from the line's start, silent just before \"didn't ask for\"; then (Aaron, 4 Nov) the closing line re-read in two even parts, the voice levelled, the duck released slowly, and the fade falling a steady 8.7 dB/s from the line's first word; the closing read cut at 7.0 s, in the silence after its last word (6.5 s), to drop an end-of-take sound at 7.4 s (Aaron, 4 Nov)",
   "vo_at": {
    "8": 93.0
+  },
+  "vo_trim": {
+   "8": 7.0
   }
  }
 }

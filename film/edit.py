@@ -272,7 +272,12 @@ def mix(cut, aspect, edl):
     fc = [f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,afade=t=in:st=0:d={a.get('fade_in', 1.5)},"
           f"volume='if(lt(t,{f0}),1,if(lt(t,{out_s}),pow(10,-(t-{f0})*{48 / fd:.4f}/20),0))':eval=frame,volume={a.get('score_gain', 0.6)}[sc]"]
     if vo:
-        fc += [f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay={ms}|{ms}[v{k}]" for k, ms in vo]
+        # A read can be cut short (vo_trim, seconds into the read: an end-of-take sound after the last word), with a 0.15 s fade.
+        trims = {str(n): t for n, t in a.get("vo_trim", {}).items()}
+        cut_of = {k: trims.get(n) for (k, _), (n, _) in zip(vo, sorted(lines.items(), key=lambda kv: int(kv[0])))}
+        fc += [f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo"
+               + (f",atrim=0:{cut_of[k]},afade=t=out:st={cut_of[k] - 0.15}:d=0.15" if cut_of[k] else "")
+               + f",adelay={ms}|{ms}[v{k}]" for k, ms in vo]
         # The voice is levelled (a soft phrase keeps its words up) before it keys the duck, and the duck lets go slowly, so the music
         # doesn't swell back into the pauses between phrases.
         fc += ["".join(f"[v{k}]" for k, _ in vo) + f"amix=inputs={len(vo)}:normalize=0,apad=whole_dur={total:.3f},dynaudnorm=f=200:g=11:p=0.9:m=8[vo]",
@@ -282,8 +287,18 @@ def mix(cut, aspect, edl):
     else:
         fc += [f"[sc]apad=whole_dur={total:.3f},loudnorm=I=-14:TP=-1.5:LRA=11,atrim=0:{total:.3f}[a]"]
     final = OUT / f"film-{aspect}.mp4"
+    first = OUT / f".mix1-{aspect}.mp4"
     run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", ";".join(fc), "-map", "0:v", "-map", "[a]",
-         "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", final])
+         "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", first])
+    # One loudnorm pass lands about 1 LU off on a mix with long quiet stretches: measure it, then normalise again with the measurements
+    # (linear), so the film is -14 LUFS with the true peak under -1.5 dBTP.
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(first), "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json",
+                        "-f", "null", "-"], capture_output=True, text=True)
+    m = json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
+    ln = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:"
+          f"measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+    run(["ffmpeg", "-v", "error", "-y", "-i", first, "-af", ln, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", final])
+    first.unlink()
     return final
 
 
