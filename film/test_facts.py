@@ -27,11 +27,11 @@ class FactsTest(unittest.TestCase):
                 self.assertEqual((got["wishes"], got["standing"], got["charge_wishes"]), (inh["wishes"], inh["standing"], inh["charge_wishes"]), b["id"])
 
     def test_the_bill_ticks_two_to_five_and_two_to_four(self):
-        self.assertEqual((F["n002"]["wishes"], F["n005"]["wishes"]), (2, 5))
-        self.assertEqual((F["n002"]["standing"], F["n005"]["standing"]), (2, 4))
+        self.assertEqual((F["n002"]["wishes"], F["n007"]["wishes"]), (2, 6))
+        self.assertEqual((F["n002"]["standing"], F["n007"]["standing"]), (2, 5))
 
     def test_price_moments(self):
-        self.assertEqual([F[n]["price_at"] for n in ("n001", "n002", "n004", "n005", "n008")], [1, 2, 2, 2, 1])
+        self.assertEqual([F[n]["price_at"] for n in ("n001", "n002", "n003", "n007", "n008")], [1, 2, 1, 1, 1])
         self.assertEqual(F["n008"]["contradicts"], "n001")
 
     def test_laws_are_the_four_titles(self):

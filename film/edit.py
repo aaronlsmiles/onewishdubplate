@@ -6,7 +6,7 @@
     python3 film/edit.py --aspect 16x9         # or 9x16
     python3 -m unittest discover -s film       # the facts the captions quote
 
-Outputs (gitignored, film/out/): cut-v0-16x9.mp4, cut-v0-9x16.mp4 (silent, 30 fps, H.264), film.srt, contact-v0.png
+Outputs (gitignored, film/out/): cut-v0-16x9.mp4, cut-v0-9x16.mp4 (silent, 30 fps, H.264), film-16x9.mp4, film-9x16.mp4 (with the\nscore and the voice, -14 LUFS; see mix()), film.srt, contact-v0.png
 (one frame per beat) and contact-dense-v0.png (a frame every 3 s). Intermediates are in film/build/.
 
 Every caption figure and quoted wish/price comes from facts.py (world/world.json). The split screen composes the two
@@ -249,6 +249,39 @@ def contact(final, edl):
     run(["ffmpeg", "-v", "error", "-y", "-i", final, "-vf", "fps=1/3,scale=480:-1,tile=6x6:padding=6:color=0x1c1915", "-frames:v", 1, OUT / "contact-dense-v0.png"])
 
 
+def mix(cut, aspect, edl):
+    """The sound: the score from its in-point (faded in, out before the laws), the voice lines at their beats with the score ducked under them,
+    the whole normalised to -14 LUFS (web). Writes film-<aspect>.mp4. Lines come from vo/lines.json (voice.py); the score from score/."""
+    a = edl.get("audio")
+    if not a:
+        return None
+    total = probe_s(cut)
+    score = HERE / a["score"]
+    lines = json.loads((HERE / "vo" / "lines.json").read_text()) if (HERE / "vo" / "lines.json").exists() else {}
+    beats = {b["n"]: b for b in edl["beats"]}
+    ins = ["-i", cut, "-ss", str(a["score_in"]), "-t", f"{total:.3f}", "-i", score]
+    vo = []
+    for n, line in sorted(lines.items(), key=lambda kv: int(kv[0])):
+        at = beats[int(n)]["start"] + a.get("vo_lead", 0.8)
+        ins += ["-i", HERE / "vo" / line["file"]]
+        vo.append((len(vo) + 2, int(at * 1000)))
+    out_s = a["score_out"]
+    fc = [f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,afade=t=in:st=0:d={a.get('fade_in', 1.5)},"
+          f"afade=t=out:st={out_s - a.get('fade_out', 2.0)}:d={a.get('fade_out', 2.0)},volume={a.get('score_gain', 0.6)}[sc]"]
+    if vo:
+        fc += [f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay={ms}|{ms}[v{k}]" for k, ms in vo]
+        fc += ["".join(f"[v{k}]" for k, _ in vo) + f"amix=inputs={len(vo)}:normalize=0,apad=whole_dur={total:.3f}[vo]",
+               "[vo]asplit=2[vo1][key]",
+               "[sc][key]sidechaincompress=threshold=0.03:ratio=6:attack=40:release=400[duck]",
+               "[duck][vo1]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,atrim=0:" + f"{total:.3f}" + "[a]"]
+    else:
+        fc += [f"[sc]apad=whole_dur={total:.3f},loudnorm=I=-14:TP=-1.5:LRA=11,atrim=0:{total:.3f}[a]"]
+    final = OUT / f"film-{aspect}.mp4"
+    run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", ";".join(fc), "-map", "0:v", "-map", "[a]",
+         "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", final])
+    return final
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--aspect", choices=["16x9", "9x16", "both"], default="both")
@@ -264,6 +297,9 @@ def main():
     for asp in (["16x9", "9x16"] if a.aspect == "both" else [a.aspect]):
         finals[asp], segs, captions = build(asp, edl, world, F, caps)
         print(f"{finals[asp]}: {probe_s(finals[asp]):.2f} s")
+        mixed = mix(finals[asp], asp, edl)
+        if mixed:
+            print(f"{mixed}: with the score and the voice")
     write_srt(captions, edl)
     if "16x9" in finals:
         contact(finals["16x9"], edl)

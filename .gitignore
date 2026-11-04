@@ -40,3 +40,4 @@ film/score/*.m4a
 # Film: captures and overlay PNGs are generated
 film/capture/
 film/build/
+film/vo/

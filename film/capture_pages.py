@@ -128,7 +128,7 @@ def beat3(d):
 
 def beat4(d):
     d.scroll_to("document.querySelector('[data-tab]')", 30, 0.3)
-    for nid in ("n002", "n004", "n005"):
+    for nid in ("n002", "n003", "n007"):
         d.pick(nid, 0.8)
         d.hold(1.15)
 

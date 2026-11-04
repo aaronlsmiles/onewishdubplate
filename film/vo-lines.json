@@ -1,0 +1,16 @@
+{
+ "voice": {
+  "name": "Studio Nephele narrator",
+  "id": "318c59ab-d934-4bd4-86c5-272965b8d2f0",
+  "acting": "Unhurried and low, a little grave; telling a fable plainly, leaving room after each sentence.",
+  "speed": 1.0
+ },
+ "lines": [
+  {"beat": 2, "say": "Every wish is granted. Every wish is paid for."},
+  {"beat": 3, "say": "It rains. And it never stops."},
+  {"beat": 4, "say": "Name who pays, and they pay. Leave it blank, and the nearest thing pays, forever."},
+  {"beat": 5, "say": "Undo a wish, and you start a new world. It owes everything the old one did."},
+  {"beat": 6, "say": "The first time, it failed its own test. So now the witness looks at the picture before it reads.", "acting": "Unhurried and low; a plain admission, no drama."},
+  {"beat": 7, "say": "Wishes made in the room are bound the same way."}
+ ]
+}
