@@ -34,7 +34,26 @@
   {
    "beat": 8,
    "say": "Every wish was granted. And still, a world is mostly what you didn't ask for.",
-   "acting": "Slow and hushed, close to the microphone; a long pause after the first sentence, and let the last words fall quietly."
+   "acting": "Slow and hushed, close to the microphone; a long pause after the first sentence, and let the last words fall quietly.",
+   "parts": [
+    {
+     "text": "Every wish was granted.",
+     "speed": 0.9,
+     "trailing_silence": 0.9,
+     "acting": "Slow and hushed, close to the microphone."
+    },
+    {
+     "text": "And still,",
+     "speed": 0.85,
+     "trailing_silence": 0.7,
+     "acting": "Hushed, a breath held."
+    },
+    {
+     "text": "a world is mostly what you didn't ask for.",
+     "speed": 0.72,
+     "acting": "Very slow and quiet, each word given its own weight; no rush on the last words, let them fall and settle."
+    }
+   ]
   }
  ]
 }
