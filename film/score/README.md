@@ -2,6 +2,20 @@
 
 Made by Aaron in the Suno web app (manual route, 3 Nov 2026; the MCP is blocked on Suno's side). It counts as Aaron's own music when labelled and credited (audio rule A, as P63's call 12): the end card says "Score made with Suno". The audio files in this folder are gitignored; this README, the prompt and the take log are tracked.
 
+## Rights
+
+Aaron's Suno account is on the **Pro** plan (confirmed by Aaron, 4 Nov 2026; the take was made on it on 3 Nov 2026), so the take is covered by the commercial-rights terms Suno attaches to paid plans. The take is an original Custom create (not a Remix), downloaded as a WAV from the web app (an approved channel).
+
+From Suno's Terms of Service (https://suno.com/terms, "Date of Last Revision: August 10, 2026", "Effective Date: September 3, 2026", fetched 4 Nov 2026), verbatim:
+
+> **Pro and Premier Accounts**: Subject to your compliance with these Terms of Service, if you are a user who has subscribed to the Pro or Premier paid tier of the Service, Suno hereby assigns to you all of its right, title and interest in and to any Output owned by Suno and generated from Submissions made by you through the Service, provided such Output will remain subject to these Terms of Service including any applicable commercial use restrictions. Due to the nature of machine learning, Suno makes no representation or warranty to you that any copyright will vest in any Output.
+
+> **Permitted Commercial Use**: You may commercially exploit Output solely to the extent it adheres to Suno's Conditions of Access and Use as outlined above provided you have obtained a permitted download of that Output in accordance with the download allocations for your applicable service tier (each, a "Download"). You may not commercially exploit Output that has not been downloaded by you through an approved channel under these Terms of Service.
+
+> Any assignment made to you under the paragraphs above, and the commercial use rights described in this paragraph with respect to a Download you have obtained, are perpetual and are not affected by your exhaustion of your Download allotment, by any later change to allotments or pricing, or by the expiry, cancellation, downgrade or suspension of your subscription. Nothing in this paragraph permits commercial use of any Remix.
+
+So the rights survive a later cancellation. Suno gives no warranty that copyright vests in the output.
+
 ## How to make it
 
 1. In Suno, **Create → Custom**. Turn **Instrumental** on (no lyrics).

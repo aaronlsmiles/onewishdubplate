@@ -182,7 +182,7 @@ class Films(unittest.TestCase):
         self.assertEqual(media.FILMS_PREFIX, "onewishdubplate/films/v1/")
         self.assertNotEqual(media.FILMS_PREFIX, media.PREFIX)
         self.assertEqual([i.key for i in its], ["onewishdubplate/films/v1/" + n for n in (
-            "film-16x9.mp4", "film-9x16.mp4", "poster.jpg", "loop.mp4", "loop-poster.jpg", "film.srt")])
+            "film-16x9.mp4", "film-9x16.mp4", "poster.jpg", "loop.mp4", "loop-poster.jpg", "film.srt", "film.vtt")])
         self.assertEqual(media.film_key("poster.jpg"), "onewishdubplate/films/v1/poster.jpg")
         self.assertTrue(all(i.size == len(i.path.read_bytes()) and i.sha256 == hashlib.sha256(i.path.read_bytes()).hexdigest() for i in its))
 
@@ -190,7 +190,7 @@ class Films(unittest.TestCase):
         types = {i.path.name: i.ctype for i in media.film_items(self.dir)}
         self.assertEqual(types, {"film-16x9.mp4": "video/mp4", "film-9x16.mp4": "video/mp4", "loop.mp4": "video/mp4",
                                  "poster.jpg": "image/jpeg", "loop-poster.jpg": "image/jpeg",
-                                 "film.srt": "application/x-subrip; charset=utf-8"})
+                                 "film.srt": "application/x-subrip; charset=utf-8", "film.vtt": "text/vtt; charset=utf-8"})
 
     def test_a_missing_or_empty_file_stops_the_plan_and_names_it(self):
         (self.dir / "loop.mp4").unlink()
@@ -209,7 +209,7 @@ class Films(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             media.cmd_films_plan(its)
         lines = out.getvalue().splitlines()
-        self.assertEqual(len(lines), 7)
+        self.assertEqual(len(lines), 8)
         for i, line in zip(its, lines):
             for part in (str(i.size), i.sha256, i.key, i.ctype):
                 self.assertIn(part, line)
@@ -218,7 +218,7 @@ class Films(unittest.TestCase):
         b = FakeBucket()
         bad, lines = self.run_films(b)
         self.assertEqual(bad, 0)
-        self.assertEqual(len(lines), 6)
+        self.assertEqual(len(lines), 7)
         self.assertTrue(all(l.startswith("PASS uploaded ") for l in lines))
         self.assertEqual(sorted(b.puts), sorted(i.key for i in media.film_items(self.dir)))
         for i in media.film_items(self.dir):
@@ -230,10 +230,10 @@ class Films(unittest.TestCase):
         b = FakeBucket({its[0].key: self.stored(its[0]), its[5].key: self.stored(its[5])})
         bad, lines = self.run_films(b)
         self.assertEqual(bad, 0)
-        self.assertEqual(sorted(b.puts), sorted(i.key for i in its[1:5]))
-        self.assertEqual([l.split()[1] for l in lines], ["skipped", "uploaded", "uploaded", "uploaded", "uploaded", "skipped"])
+        self.assertEqual(sorted(b.puts), sorted(i.key for i in its[1:5] + its[6:]))
+        self.assertEqual([l.split()[1] for l in lines], ["skipped", "uploaded", "uploaded", "uploaded", "uploaded", "skipped", "uploaded"])
         self.assertEqual(self.run_films(b)[1][0].split()[:2], ["PASS", "skipped"])  # a second run sends nothing
-        self.assertEqual(len(b.puts), 4)
+        self.assertEqual(len(b.puts), 5)
 
     def test_a_key_that_exists_with_other_bytes_stops_the_run_before_anything_is_sent(self):
         its = media.film_items(self.dir)
@@ -266,7 +266,7 @@ class Films(unittest.TestCase):
             bad = media.cmd_films(its, client=b, fetch=fetch)
         lines = out.getvalue().splitlines()
         self.assertEqual(bad, 3)
-        self.assertEqual([l.split()[0] for l in lines], ["PASS", "PASS", "FAIL", "FAIL", "PASS", "FAIL"])
+        self.assertEqual([l.split()[0] for l in lines], ["PASS", "PASS", "FAIL", "FAIL", "PASS", "FAIL", "PASS"])
         self.assertIn("status=404", lines[2])
         self.assertIn("sha256=DIFFERS", lines[3])
         self.assertIn("text/plain", lines[5])
@@ -290,7 +290,7 @@ class Films(unittest.TestCase):
         block = media.films_block(its)
         self.assertTrue(block.startswith(media.FILMS_BEGIN + "\n## Films on the media host\n\n| Path | Bytes | sha256 | type |\n|---|---|---|---|\n"))
         self.assertTrue(block.endswith(media.FILMS_END + "\n"))
-        self.assertEqual(block.count("\n| `onewishdubplate/films/v1/"), 6)
+        self.assertEqual(block.count("\n| `onewishdubplate/films/v1/"), 7)
         for i in its:
             self.assertIn(f"| `{i.key}` | {i.size} | `{i.sha256}` | `{i.ctype}` |", block)
 

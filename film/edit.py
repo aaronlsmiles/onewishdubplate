@@ -7,7 +7,7 @@
     python3 film/edit.py --deliverables-only   # just the poster, loop and description, from the built 16:9 film
     python3 -m unittest discover -s film       # the facts the captions quote
 
-Outputs (gitignored, film/out/): cut-v0-16x9.mp4, cut-v0-9x16.mp4 (silent, 30 fps, H.264), film-16x9.mp4, film-9x16.mp4 (with the\nscore and the voice, -14 LUFS; see mix()), film.srt, contact-v0.png
+Outputs (gitignored, film/out/): cut-v0-16x9.mp4, cut-v0-9x16.mp4 (silent, 30 fps, H.264), film-16x9.mp4, film-9x16.mp4 (with the\nscore and the voice, -14 LUFS; see mix()), film.srt, film.vtt, contact-v0.png
 (one frame per beat) and contact-dense-v0.png (a frame every 3 s); with 16x9, the portfolio card's poster.jpg, loop.mp4 (silent), loop-poster.jpg and
 poster-candidates.png (see deliverables()), plus the tracked film/description.md. Intermediates are in film/build/.
 
@@ -217,6 +217,12 @@ def build(aspect, edl, world, F, caps):
     return final, segs, captions
 
 
+def write_vtt():
+    """out/film.vtt from out/film.srt, for the site's <track> (WebVTT: a header, and a dot before the milliseconds)."""
+    srt = (OUT / "film.srt").read_text()
+    (OUT / "film.vtt").write_text("WEBVTT\n\n" + re.sub(r"(\d\d:\d\d:\d\d),(\d{3})", r"\1.\2", srt))
+
+
 def write_srt(captions, edl):
     cues = list(captions)
     card = next(s for b in edl["beats"] for s in b["segments"] if s["kind"] == "card")
@@ -224,6 +230,7 @@ def write_srt(captions, edl):
     cues.append({"text": f"{card['title']}\n{card['address']}\n{card['credit']}", "start": start + 0.2, "end": start + card["dur"] - 0.05})
     cues.sort(key=lambda c: c["start"])
     (OUT / "film.srt").write_text("".join(f"{i}\n{ts(c['start'])} --> {ts(c['end'])}\n{c['text']}\n\n" for i, c in enumerate(cues, 1)))
+    write_vtt()
 
 
 def contact(final, edl):
@@ -316,6 +323,9 @@ def media_field(name):
     return m.group(1).strip()
 
 
+CC_BY = "https://creativecommons.org/licenses/by/4.0/"
+
+
 def describe(edl, world, F, secs):
     """The text of film/description.md: title, what the film shows, running time, the end card's address and credit as they are on the card, and the
     drawing's CC BY credit (MEDIA.md's own words). Every figure is read from facts (the bill is the ledger at the last billed split) or counted."""
@@ -328,7 +338,9 @@ def describe(edl, world, F, secs):
              "The first test failed until the witness, which judges each wish, was made to look at the picture; then a wish is made in the room. "
              f"The film closes on the {NUMBER_WORDS[len(F['laws'])]} laws: {'; '.join(F['laws'])}.")
     secs = round(secs)
-    drawing = f"Start frame: panel {world['genesis']['panel']}, {media_field('Credit')}, {media_field('Licence')}."
+    # CC BY 4.0 §3(a)(1): a link to the licence and a note that the work was changed (cropped, then animated by the video model).
+    drawing = (f"Start frame: panel {world['genesis']['panel']}, {media_field('Credit')}, {media_field('Licence')} ({CC_BY}); "
+               "cropped and animated.")
     return (f"# {card['title']}\n\n{about}\n\nRunning time: {secs // 60} min {secs % 60} s.\n\nAddress: {card['address']}\n\n"
             f"{card['credit']}\n\n{drawing}\n")
 
@@ -356,7 +368,7 @@ def deliverables(edl, world, F):
     the film itself is only read (its length). edl["deliverables"]: poster_at (film seconds, the one knob), poster_candidates (the sheet to re-pick
     from) and loop {from, dur, blend}: the loop starts `blend` s after `from`, plays on, holds the last frame, and its final `blend` s dissolve that
     hold into the first `blend` s from `from`, so the end meets the start. Writes out/poster.jpg (1280x720), out/loop.mp4 (H.264, no audio, 30 fps,
-    small), out/loop-poster.jpg (the loop's first frame), out/poster-candidates.png and film/description.md."""
+    small), out/loop-poster.jpg (the loop's first frame), out/poster-candidates.png, out/film.vtt (from film.srt) and film/description.md."""
     nocap, film = BUILD / "16x9" / "cut-nocap.mp4", OUT / "film-16x9.mp4"
     for p in (nocap, film):
         if not p.exists():
@@ -386,6 +398,7 @@ def deliverables(edl, world, F):
          "-c:v", "libx264", "-crf", "23", "-preset", "slow", "-pix_fmt", "yuv420p", "-r", FPS, "-an", "-movflags", "+faststart", loop])
     run(["ffmpeg", "-v", "error", "-y", "-i", loop, *still, OUT / "loop-poster.jpg"])
     (HERE / "description.md").write_text(describe(edl, world, F, probe_s(film)))
+    write_vtt()
     print(f"poster {dl['poster_at']} s, loop {probe_s(loop):.2f} s ({loop.stat().st_size / 1e6:.2f} MB), description.md written")
 
 

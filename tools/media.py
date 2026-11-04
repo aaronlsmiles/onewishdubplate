@@ -13,7 +13,7 @@
     op run --env-file=<r2 env> -- uv run --with boto3 python tools/media.py room-delete --row v003 --stage staging
 
 `frame` uploads the room's start frame (sub-plan D) to onewishdubplate/v1/frames/<name>, immutable like the clips.
-`films-plan` lists the six files in film/out/ (film-16x9.mp4, film-9x16.mp4, poster.jpg, loop.mp4, loop-poster.jpg, film.srt) with
+`films-plan` lists the seven files in film/out/ (film-16x9.mp4, film-9x16.mp4, poster.jpg, loop.mp4, loop-poster.jpg, film.srt, film.vtt) with
 their keys under onewishdubplate/films/v1/ and stops if any is missing. `films` uploads them, immutable like the clips (a key that
 exists with other bytes stops the run before anything is sent; the same bytes are skipped), then fetches each from the public host
 and checks 200, the content type and the sha256 of the served bytes. `films-manifest` writes the "Films on the media host" table
@@ -109,7 +109,8 @@ FILMS_PREFIX = "onewishdubplate/films/v1/"
 FILMS_OUT = ROOT / "film" / "out"
 SRT = "application/x-subrip; charset=utf-8"  # the media host's own type for SRT (the explorer's films); charset because the cues hold arrows
 FILMS = (("film-16x9.mp4", "video/mp4"), ("film-9x16.mp4", "video/mp4"), ("poster.jpg", "image/jpeg"),
-         ("loop.mp4", "video/mp4"), ("loop-poster.jpg", "image/jpeg"), ("film.srt", SRT))
+         ("loop.mp4", "video/mp4"), ("loop-poster.jpg", "image/jpeg"), ("film.srt", SRT),
+         ("film.vtt", "text/vtt; charset=utf-8"))
 FILMS_BEGIN, FILMS_END = "<!-- films-manifest:begin -->", "<!-- films-manifest:end -->"
 
 

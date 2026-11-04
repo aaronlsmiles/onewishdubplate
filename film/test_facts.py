@@ -71,7 +71,9 @@ class FactsTest(unittest.TestCase):
         card = next(s for b in edl["beats"] for s in b["segments"] if s["kind"] == "card")
         for line in (card["credit"], card["address"], "est-line-2", "CC BY 4.0"):
             self.assertIn(line, text)
-        self.assertNotIn("http", text)
+        # the only link is the licence: nothing to the prototype's own host, which is public only at Gate G
+        self.assertEqual(re.findall(r"https?://\S+?(?=\)|\s|$)", text), [edit.CC_BY])
+        self.assertIn("cropped and animated", text)
         self.assertLess(len(text.split()), 150)
 
     def test_description_md_is_what_edit_py_writes(self):

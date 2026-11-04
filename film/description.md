@@ -8,4 +8,4 @@ Address: onewishdubplate.studionephele.com
 
 Made with Runway Gen-4.5 and Claude; voice by Hume; score made with Suno; drawing from StillDrawn (CC BY).
 
-Start frame: panel est-line-2, StillDrawn (Aaron Smiles), doi:10.5281/zenodo.23072784, CC BY 4.0.
+Start frame: panel est-line-2, StillDrawn (Aaron Smiles), doi:10.5281/zenodo.23072784, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cropped and animated.
