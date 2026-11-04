@@ -263,12 +263,12 @@
  "audio": {
   "score": "score/score-take-1.wav",
   "score_in": 58,
-  "score_out": 108,
+  "score_out": 97.9,
   "fade_in": 1.5,
-  "fade_out": 6.0,
+  "fade_out": 1.5,
   "score_gain": 0.6,
   "vo_lead": 0.8,
-  "why": "Aaron's Suno take 1 from 0:58, so its first thinning (1:48-2:00) lands on the fork; out before the laws (93 s); the six Hume lines 0.8 s into their beats, the score ducked under them; 4 Nov (Aaron): a closing line at the laws (93 s, \"Every wish was granted. And still, a world is mostly what you didn't ask for.\"), its caption timed to the words, and the score carried to the end, fading over the end card",
+  "why": "Aaron's Suno take 1 from 0:58, so its first thinning (1:48-2:00) lands on the fork; out before the laws (93 s); the six Hume lines 0.8 s into their beats, the score ducked under them; 4 Nov (Aaron): a closing line at the laws (93 s, \"Every wish was granted. And still, a world is mostly what you didn't ask for.\"), its caption timed to the words, and the score carried to the end, fading over the end card; then (Aaron, 4 Nov) the score fades out under \"a world is mostly…\" and is silent by 97.9 s, so the last words land in quiet",
   "vo_at": {
    "8": 93.0
   }
