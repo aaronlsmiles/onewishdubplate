@@ -1,0 +1,232 @@
+{
+  "defs": {
+    "version": "p62 edge_recall 1.2 (2026-12-05)",
+    "grid": "candidate resized (Lanczos) to 1344x768, est-line-2's native size, before extraction",
+    "line_extractor": "AnimeLineArt netG.pth via custom_controlnet_aux LineartAnimeDetector, detect_resolution=1024, per-map Otsu (as StillDrawn inkstab 1.0)",
+    "recall": "share of reference line pixels more than 11 px from the border with a candidate line pixel within 3 px (EDT)",
+    "shifted_recall": "mean recall with the candidate line map rolled (wrapping) 8 px left, right, up and down: the recall its density earns by chance",
+    "alignment": "(recall - shifted_recall) / (1 - shifted_recall): chance-corrected recall, the share of the reference edges found beyond what the candidate's density finds by luck",
+    "shift_drop": "recall - shifted_recall (kept for the record; not a pass mark)",
+    "verdict": "pass if recall >= 0.8 and alignment >= 0.5 and shifted_recall < 0.99; 'too dense to tell' (a fail) if shifted_recall >= 0.99; else fail"
+  },
+  "ref": "/Users/aaron/projects/stilldrawn/dataset/panels/est-line-2.png",
+  "ref_line_density": 0.1523,
+  "rows": {
+    "self_rescaled_0.75": {
+      "recall": 0.9752,
+      "shifted_recall": 0.789,
+      "alignment": 0.8824,
+      "shift_drop": 0.1862,
+      "line_density": 0.1507,
+      "verdict": "pass"
+    },
+    "self_blurred_1.5px": {
+      "recall": 0.2863,
+      "shifted_recall": 0.2118,
+      "alignment": 0.0946,
+      "shift_drop": 0.0745,
+      "line_density": 0.0251,
+      "verdict": "fail"
+    },
+    "self_shifted_2px": {
+      "recall": 1.0,
+      "shifted_recall": 0.8128,
+      "alignment": 1.0,
+      "shift_drop": 0.1872,
+      "line_density": 0.1519,
+      "verdict": "pass"
+    },
+    "self_shifted_3px": {
+      "recall": 0.941,
+      "shifted_recall": 0.8067,
+      "alignment": 0.6949,
+      "shift_drop": 0.1343,
+      "line_density": 0.1516,
+      "verdict": "pass"
+    },
+    "self_shifted_4px": {
+      "recall": 0.8368,
+      "shifted_recall": 0.7815,
+      "alignment": 0.2531,
+      "shift_drop": 0.0553,
+      "line_density": 0.1513,
+      "verdict": "fail"
+    },
+    "self_left_half_only": {
+      "recall": 0.4622,
+      "shifted_recall": 0.3706,
+      "alignment": 0.1455,
+      "shift_drop": 0.0915,
+      "line_density": 0.0709,
+      "verdict": "fail"
+    },
+    "self+texture_0.15": {
+      "recall": 1.0,
+      "shifted_recall": 0.9815,
+      "alignment": 1.0,
+      "shift_drop": 0.0185,
+      "line_density": 0.3054,
+      "verdict": "pass"
+    },
+    "self_left_half+texture_0.15": {
+      "recall": 0.948,
+      "shifted_recall": 0.9385,
+      "alignment": 0.1539,
+      "shift_drop": 0.0095,
+      "line_density": 0.239,
+      "verdict": "fail"
+    },
+    "texture_only_0.15": {
+      "recall": 0.9046,
+      "shifted_recall": 0.9031,
+      "alignment": 0.0154,
+      "shift_drop": 0.0015,
+      "line_density": 0.1811,
+      "verdict": "fail"
+    },
+    "self+texture_0.30": {
+      "recall": 1.0,
+      "shifted_recall": 0.9973,
+      "alignment": 1.0,
+      "shift_drop": 0.0027,
+      "line_density": 0.4095,
+      "verdict": "too dense to tell"
+    },
+    "self_left_half+texture_0.30": {
+      "recall": 0.9914,
+      "shifted_recall": 0.9904,
+      "alignment": 0.104,
+      "shift_drop": 0.001,
+      "line_density": 0.353,
+      "verdict": "too dense to tell"
+    },
+    "texture_only_0.30": {
+      "recall": 0.9842,
+      "shifted_recall": 0.9847,
+      "alignment": -0.0284,
+      "shift_drop": -0.0004,
+      "line_density": 0.3037,
+      "verdict": "fail"
+    },
+    "self+texture_0.45": {
+      "recall": 1.0,
+      "shifted_recall": 0.9998,
+      "alignment": 1.0,
+      "shift_drop": 0.0002,
+      "line_density": 0.5364,
+      "verdict": "too dense to tell"
+    },
+    "self_left_half+texture_0.45": {
+      "recall": 0.9995,
+      "shifted_recall": 0.9994,
+      "alignment": 0.0899,
+      "shift_drop": 0.0001,
+      "line_density": 0.492,
+      "verdict": "too dense to tell"
+    },
+    "texture_only_0.45": {
+      "recall": 0.9988,
+      "shifted_recall": 0.999,
+      "alignment": -0.2007,
+      "shift_drop": -0.0002,
+      "line_density": 0.4535,
+      "verdict": "too dense to tell"
+    },
+    "other:est-line-1": {
+      "recall": 0.3935,
+      "shifted_recall": 0.3906,
+      "alignment": 0.0047,
+      "shift_drop": 0.0028,
+      "line_density": 0.0796,
+      "verdict": "fail"
+    },
+    "other:est-line-1+texture_0.30": {
+      "recall": 0.9911,
+      "shifted_recall": 0.9914,
+      "alignment": -0.0373,
+      "shift_drop": -0.0003,
+      "line_density": 0.3594,
+      "verdict": "too dense to tell"
+    },
+    "other:est-line-3": {
+      "recall": 0.6686,
+      "shifted_recall": 0.6678,
+      "alignment": 0.0024,
+      "shift_drop": 0.0008,
+      "line_density": 0.1599,
+      "verdict": "fail"
+    },
+    "other:est-line-3+texture_0.30": {
+      "recall": 0.9953,
+      "shifted_recall": 0.9954,
+      "alignment": -0.0224,
+      "shift_drop": -0.0001,
+      "line_density": 0.4152,
+      "verdict": "too dense to tell"
+    },
+    "other:est-tone-1": {
+      "recall": 0.5463,
+      "shifted_recall": 0.5439,
+      "alignment": 0.0054,
+      "shift_drop": 0.0025,
+      "line_density": 0.1067,
+      "verdict": "fail"
+    },
+    "other:est-tone-1+texture_0.30": {
+      "recall": 0.9926,
+      "shifted_recall": 0.993,
+      "alignment": -0.0489,
+      "shift_drop": -0.0003,
+      "line_density": 0.3781,
+      "verdict": "too dense to tell"
+    },
+    "other:est-tone-2": {
+      "recall": 0.6037,
+      "shifted_recall": 0.6008,
+      "alignment": 0.0073,
+      "shift_drop": 0.0029,
+      "line_density": 0.1307,
+      "verdict": "fail"
+    },
+    "other:est-tone-2+texture_0.30": {
+      "recall": 0.9929,
+      "shifted_recall": 0.9933,
+      "alignment": -0.0615,
+      "shift_drop": -0.0004,
+      "line_density": 0.3949,
+      "verdict": "too dense to tell"
+    },
+    "other:est-black-1": {
+      "recall": 0.655,
+      "shifted_recall": 0.6581,
+      "alignment": -0.009,
+      "shift_drop": -0.0031,
+      "line_density": 0.1752,
+      "verdict": "fail"
+    },
+    "other:est-black-1+texture_0.30": {
+      "recall": 0.9943,
+      "shifted_recall": 0.9946,
+      "alignment": -0.0465,
+      "shift_drop": -0.0003,
+      "line_density": 0.4253,
+      "verdict": "too dense to tell"
+    },
+    "other:cu-tone-1": {
+      "recall": 0.3401,
+      "shifted_recall": 0.3456,
+      "alignment": -0.0083,
+      "shift_drop": -0.0055,
+      "line_density": 0.0846,
+      "verdict": "fail"
+    },
+    "other:cu-tone-1+texture_0.30": {
+      "recall": 0.989,
+      "shifted_recall": 0.9896,
+      "alignment": -0.0532,
+      "shift_drop": -0.0006,
+      "line_density": 0.3626,
+      "verdict": "fail"
+    }
+  }
+}
