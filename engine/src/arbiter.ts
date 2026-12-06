@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { ClientOptions } from "@anthropic-ai/sdk";
 import { bannedHits, mixesScripts } from "./banned.ts";
 import { systemBlock } from "./laws.ts";
+import type { HouseRuleOverrides } from "./laws.ts";
 import { ArbiterOut, Wish } from "./schema.ts";
 import type { Totals, WitnessMode } from "./schema.ts";
 import { ARBITER_JSON_SCHEMA } from "./strict-schema.ts";
@@ -165,7 +166,7 @@ export function buildUserTurn(req: ArbiterRequest): string {
 }
 
 /** With a frame, the user turn is the image block (base64), then the text; without one, the text alone. */
-export function buildParams(laws: string, userTurn: string, frame?: ArbiterFrame): ArbiterParams {
+export function buildParams(laws: string, userTurn: string, frame?: ArbiterFrame, houseRules: HouseRuleOverrides = {}): ArbiterParams {
   const content =
     frame === undefined
       ? userTurn
@@ -180,7 +181,7 @@ export function buildParams(laws: string, userTurn: string, frame?: ArbiterFrame
     fallbacks: "default",
     thinking: { type: "adaptive" },
     output_config: { effort: "high", format: { type: "json_schema", schema: ARBITER_JSON_SCHEMA } },
-    system: systemBlock(laws),
+    system: systemBlock(laws, houseRules),
     messages: [{ role: "user", content }],
   };
 }
@@ -356,6 +357,8 @@ export interface CallOptions {
   onCall?: (row: CallRow) => void;
   /** Every answer that parses, as soon as it parses (before validation decides on a re-call). */
   onAnswer?: (answer: ArbiterOut, attempt: number, violations: Violation[]) => void;
+  /** Replacements for house rules 1, 4 and 6; none for P02 and the room. */
+  houseRules?: HouseRuleOverrides;
 }
 
 /**
@@ -372,7 +375,7 @@ export async function callArbiter(client: ArbiterClient, raw: ArbiterRequest, op
   let last: Violation[] = [];
   for (let attempt = 1; attempt <= 2; attempt++) {
     // The re-call shows the same frame: only the text gains the violations.
-    const params = buildParams(opts.laws, turn, req.frame);
+    const params = buildParams(opts.laws, turn, req.frame, opts.houseRules);
     const res = await client.create(params);
     opts.onCall?.({
       model: res.model,

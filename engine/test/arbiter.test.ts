@@ -13,7 +13,7 @@ import {
   validate,
 } from "../src/arbiter.ts";
 import type { CallRow } from "../src/arbiter.ts";
-import { GENESIS_FRAME_LINE, systemText } from "../src/laws.ts";
+import { GENESIS_FRAME_LINE, HOUSE_RULES, systemText } from "../src/laws.ts";
 import { loadLaws } from "../src/laws-node.ts";
 import { ARBITER_JSON_SCHEMA } from "../src/strict-schema.ts";
 import type { StandingGrant } from "../src/apply.ts";
@@ -502,4 +502,31 @@ describe.skipIf(!live)("live smoke (OWD_LIVE=1, paid: one call)", () => {
     expect(out.verdict).toBe("accrete");
     expect(out.price.at_seconds).toBeGreaterThanOrEqual(1);
   }, 180_000);
+});
+
+describe("house rule overrides in the request", () => {
+  const systemOf = (p: { system?: unknown }) => (p.system as { text: string }[])[0]!.text;
+  it("buildParams with no overrides is unchanged", () => {
+    expect(buildParams("Laws.", "turn")).toEqual(buildParams("Laws.", "turn", undefined, {}));
+  });
+  it("buildParams puts the overridden rules in the system block", () => {
+    const p = buildParams("Laws.", "turn", undefined, { 6: "SIX" });
+    expect(systemOf(p)).toContain("\n- SIX\n");
+  });
+  it("callArbiter sends the overrides on every attempt", async () => {
+    const good = fixture("accrete-rain");
+    const missing = { ...good, price: { ...good.price, prompt: "The sky thins to bare paper." } };
+    const client = fakeClient([textResponse(missing), textResponse(good)]);
+    await callArbiter(client, request(), { laws, banned: BANNED, houseRules: { 6: "SIX" } });
+    expect(client.calls).toHaveLength(2);
+    for (const call of client.calls) {
+      expect(systemOf(call)).toContain("\n- SIX\n");
+      expect(systemOf(call)).not.toContain(HOUSE_RULES[5]!);
+    }
+  });
+  it("callArbiter without overrides sends the stock rules", async () => {
+    const client = fakeClient([textResponse(fixture("accrete-rain"))]);
+    await callArbiter(client, request(), { laws, banned: BANNED });
+    expect(systemOf(client.calls[0]!)).toBe(systemText(laws));
+  });
 });
