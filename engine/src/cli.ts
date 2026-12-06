@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { basename, resolve, sep } from "node:path";
 import { createInterface } from "node:readline/promises";
@@ -25,6 +26,7 @@ import { FrameError, arbiterFrame, firstFrame, lastFrame } from "./frames.ts";
 import type { LoadedFrame } from "./frames.ts";
 import { nodeOf, ownNodes } from "./graph.ts";
 import { loadLaws } from "./laws-node.ts";
+import type { HouseRuleOverrides } from "./laws.ts";
 import { ledger } from "./ledger.ts";
 import { appendJsonl } from "./log.ts";
 import {
@@ -55,6 +57,7 @@ import { WISH_MAX_CHARS, Wish as WishSchema, World as WorldSchema, WitnessMode, 
 import type { ArbiterOut, Clip, Node, Wish, World } from "./schema.ts";
 import { loadSeeds, seedWish } from "./seeds.ts";
 import type { Seed } from "./seeds.ts";
+import { P62_HARD_STOP_CREDITS, P62_SPEND_LOG, SwapStrings, checkStrings, overridesOf, registerHits } from "./swap.ts";
 import { renderTranscript } from "./transcript.ts";
 import type { Entry } from "./transcript.ts";
 import { readbackText, witness } from "./witness.ts";
@@ -103,6 +106,8 @@ const USAGE = `usage:
   engine render <node> --probe|--final [--lane wished|billed|both] [--regen] [--reason "..."] [--world PATH] [--max-credits N] --yes
   engine render <node> --probe|--final [--lane wished|billed|both] --adopt [--task-id ID] [--world PATH]
   engine eval [--world PATH] [--max-credits N] --yes
+  engine swap ask <seeds.yaml> --strings <strings.json> [--only s01,s06] [--out DIR] --yes
+  engine swap render --answers <swap-answers.json> --wish <id> --arm <id> --frame <png> --seed <n> [--max-credits N] --yes
   engine export [--world PATH] [--out DIR]
   engine branch new --name <name> --from <node> [--world PATH]
   engine witness <visitor-node> --stage staging|production [--world PATH] [--max-credits N] --yes
@@ -134,6 +139,10 @@ const USAGE = `usage:
            frame, a clip fetched with the studio's fetch). Only a clip whose own final or fetch row is the
            newest write to its path, from the slot's current input, is adopted. --task-id ID picks one task.
   eval    one 2 s Gen-4.5 probe on the genesis frame (24 credits); world.json is not touched
+  swap ask  asks each seed wish once, text only, on its own empty world, with the genesis caption and house rules 1, 4
+          and 6 taken from --strings; writes swap-answers.json (default p62/runs/swap) and never overwrites one.
+  swap render  one clip: the answer's price prompt (3 s, seed given) from a 1280x720 frame, logged to ${P62_SPEND_LOG}
+          with its own ${P62_HARD_STOP_CREDITS}-credit stop. world.json and runs/ are not touched.
   branch new  opens a named branch at <node> with no wish and no contradiction: the next b id, owing what a fork
           at that node would owe. A name that exists is refused.
   witness  promotes a visitor's wish from the room into the canonical world, on Aaron's go: reads the row from that
@@ -378,6 +387,8 @@ interface AskLog {
   tag: Record<string, string>;
   /** The frame the request shows (rewish): its path and sha256 go into both logs. Seeds run has none. */
   frame?: LoadedFrame;
+  /** Replacements for house rules 1, 4 and 6 (swap ask); seeds run and rewish leave it out. */
+  houseRules?: HouseRuleOverrides;
   onCall: () => void;
   now: () => Date;
 }
@@ -395,6 +406,7 @@ function askLogged(client: ArbiterClient, req: ArbiterRequest, log: AskLog): Pro
       callArbiter(client, req, {
         laws: log.laws,
         banned: log.banned,
+        ...(log.houseRules === undefined ? {} : { houseRules: log.houseRules }),
         onCall: (row) => {
           log.onCall();
           appendJsonl(log.callsPath, maskDeep({ label: log.label, ...frame, ...row }, log.banned));
@@ -1532,6 +1544,157 @@ async function cmdEval(args: string[], deps: CliDeps, banned: RegExp[]): Promise
   return EXIT.ok;
 }
 
+/** The hex SHA-256 of a file's bytes. */
+function sha256Of(path: string): string {
+  return createHash("sha256").update(readFileSync(path)).digest("hex");
+}
+
+/** The swap's answers file, as written by `swap ask` and read by `swap render`. */
+interface SwapAnswer {
+  seed: string;
+  wish: Wish;
+  verdict: string;
+  grant_prompt: string;
+  price_prompt: string;
+  price_at_seconds: number;
+  register_hits: { grant_prompt: string[]; price_prompt: string[] };
+  answer: ArbiterOut;
+}
+
+async function cmdSwapAsk(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {
+  const { values, positionals } = parse({
+    args,
+    allowPositionals: true,
+    options: {
+      strings: { type: "string" },
+      only: { type: "string" },
+      out: { type: "string", default: "p62/runs/swap" },
+      yes: { type: "boolean", default: false },
+    },
+  });
+  const file = positionals[0];
+  if (!file || values.strings === undefined) {
+    deps.err(USAGE);
+    return EXIT.usage;
+  }
+  const stringsPath = resolve(deps.cwd, values.strings);
+  let strings: SwapStrings;
+  try {
+    strings = SwapStrings.parse(JSON.parse(readFileSync(stringsPath, "utf8")));
+  } catch (e) {
+    deps.err(`${values.strings} is not a usable strings file: ${errorLine(e).slice(0, 400)}`);
+    return EXIT.usage;
+  }
+  const hits = checkStrings(strings, banned);
+  if (hits.length > 0) {
+    deps.err(`${values.strings} refused; no call was made:`);
+    for (const h of hits) deps.err(`  ${h.field}: ${h.kind} ${h.words.join(", ")}`);
+    return EXIT.refused;
+  }
+  const all = loadSeeds(resolve(deps.cwd, file));
+  const only = values.only === undefined ? null : values.only.split(",").map((x) => x.trim());
+  if (only !== null) {
+    const unknown = only.filter((id) => !all.some((x) => x.id === id));
+    if (unknown.length > 0) {
+      deps.err(`--only names no such seed: ${unknown.join(", ")}`);
+      return EXIT.usage;
+    }
+  }
+  const seeds = only === null ? all : all.filter((x) => only.includes(x.id));
+  const outDir = resolve(deps.cwd, values.out);
+  const answersFile = resolve(outDir, "swap-answers.json");
+  if (existsSync(answersFile)) {
+    deps.err(`${values.out}/swap-answers.json already exists: its answers were paid for, so a rerun writes to a new --out.`);
+    return EXIT.refused;
+  }
+  const calls = seeds.length;
+  const worst = calls * CALLS_PER_ANSWER_WORST;
+  deps.out(
+    `swap ask: ${calls} arbiter calls (${ARBITER_MODEL}), about ${usd(calls)}; worst case ${worst} calls (one re-call each), about ${usd(worst)}. Text only: no Runway call; each wish is asked on its own empty world, with the four strings from ${values.strings}.`,
+  );
+  if (!values.yes) {
+    deps.err("Refusing without --yes.");
+    return EXIT.refused;
+  }
+  const laws = loadLaws();
+  const callsPath = resolve(outDir, "arbiter-calls.jsonl");
+  const answersPath = resolve(outDir, "swap-answers.jsonl");
+  try {
+    openForAppend(outDir, [callsPath, answersPath]);
+  } catch (e) {
+    deps.err(`cannot write the run logs in ${values.out} (${errnoCode(e)})`);
+    return EXIT.failed;
+  }
+  const houseRules = overridesOf(strings);
+  const client = deps.client();
+  const answered: SwapAnswer[] = [];
+  const failed: { seed: string; error: string }[] = [];
+  let stop: { seed: string; error: unknown } | null = null;
+  for (const seed of seeds) {
+    const wish = seedWish(seed);
+    // A fresh world for every wish: the swap asks about a first wish each time, never one that follows another.
+    const world = newWorld({ ...DEFAULT_GENESIS, mode: "readback" });
+    try {
+      const w = await askLogged(client, arbiterRequest(world, TRUNK, wish, "readback", undefined, { genesisLine: strings.genesis_caption }), {
+        laws,
+        banned,
+        mode: "readback",
+        callsPath,
+        answersPath,
+        label: `swap:${seed.id}`,
+        tag: { seed: seed.id },
+        houseRules,
+        onCall: () => {},
+        now: deps.now,
+      });
+      const hitsOf = { grant_prompt: registerHits(w.out.grant.prompt), price_prompt: registerHits(w.out.price.prompt) };
+      answered.push({
+        seed: seed.id,
+        wish,
+        verdict: w.out.verdict,
+        grant_prompt: w.out.grant.prompt,
+        price_prompt: w.out.price.prompt,
+        price_at_seconds: w.out.price.at_seconds,
+        register_hits: hitsOf,
+        answer: w.out,
+      });
+      const words = [...new Set(hitsOf.price_prompt)];
+      deps.out(`${seed.id} ${w.out.verdict}; price prompt register words: ${words.length > 0 ? words.join(", ") : "none"}`);
+    } catch (e) {
+      failed.push({ seed: seed.id, error: errorLine(e) });
+      deps.out(maskBanned(`${seed.id} failed: ${errorLine(e)}`, banned));
+      if (!seedCanFail(e)) {
+        stop = { seed: seed.id, error: e };
+        break;
+      }
+    }
+  }
+  const doc = {
+    version: 1,
+    made_at: deps.now().toISOString(),
+    strings_sha256: sha256Of(stringsPath),
+    seeds_sha256: sha256Of(resolve(deps.cwd, file)),
+    arbiter_model: ARBITER_MODEL,
+    answers: answered,
+    failed,
+  };
+  // Written even after a stop, and masked: what was paid for is kept, and no banned word reaches the file.
+  let written = true;
+  try {
+    writeFileSync(answersFile, `${JSON.stringify(maskDeep(doc, banned), null, 2)}\n`, "utf8");
+    deps.out(`wrote ${values.out}/swap-answers.json (${answered.length} answers, ${failed.length} failed)`);
+  } catch (e) {
+    written = false;
+    deps.err(`swap-answers.json not written (${errnoCode(e)}): ${answersFile}`);
+  }
+  const flagged = answered.filter((a) => a.register_hits.price_prompt.length > 0).length;
+  deps.out(
+    `${flagged} of ${answered.length} price prompts carry register words: reported, not refused; they are settled before the answers are frozen.`,
+  );
+  if (stop) deps.err(maskBanned(`swap ask stopped at ${stop.seed}: ${errorLine(stop.error)}`, banned));
+  return stop || !written ? EXIT.failed : EXIT.ok;
+}
+
 async function cmdExport(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {
   const { values } = parse({
     args,
@@ -1910,6 +2073,7 @@ export async function main(argv: string[], deps: CliDeps): Promise<number> {
     cmd === "rewish" ||
     cmd === "render" ||
     cmd === "eval" ||
+    cmd === "swap" ||
     cmd === "export" ||
     cmd === "witness";
   let banned: RegExp[] = [];
@@ -1930,6 +2094,7 @@ export async function main(argv: string[], deps: CliDeps): Promise<number> {
     if (cmd === "ledger") return await cmdLedger(rest, deps);
     if (cmd === "render") return await cmdRender(rest, deps, banned);
     if (cmd === "eval") return await cmdEval(rest, deps, banned);
+    if (cmd === "swap" && rest[0] === "ask") return await cmdSwapAsk(rest.slice(1), deps, banned);
     if (cmd === "export") return await cmdExport(rest, deps, banned);
     if (cmd === "branch") return await cmdBranch(rest, deps);
     if (cmd === "witness") return await cmdWitness(rest, deps, banned);
