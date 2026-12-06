@@ -451,3 +451,59 @@ describe("swap render", () => {
     expect(t.err.join("\n")).toContain("p62/runs/runway-calls.jsonl");
   });
 });
+
+describe("swap, end to end on fakes", () => {
+  // The echo client's price prompts say "lines", a register word, so the render would refuse them: this
+  // client answers like echo with a clean price prompt that differs per wish.
+  function cleanClient(): FakeClient {
+    const echo = echoClient();
+    let n = 0;
+    return {
+      calls: echo.calls,
+      create: async (p) => {
+        const res = await echo.create(p);
+        n += 1;
+        const body = JSON.parse(res.content.find((b) => b.type === "text")!.text!);
+        body.price.prompt = `The sky loosens and runs down the yard, and the camera holds still, change number ${n}. No text on screen.`;
+        return { ...res, content: [{ type: "text", text: JSON.stringify(body) }] };
+      },
+    };
+  }
+
+  it("asks ten wishes, then renders two wishes from two arms at one seed", async () => {
+    const t = setup(cleanClient(), [OK(), OK(), OK(), OK()]);
+    mkdirSync(join(t.cwd, "frames"));
+    copyFileSync(GENESIS, join(t.cwd, "frames/L.png"));
+    otherFrame(join(t.cwd, "frames/Hd.png"));
+    expect(await main([...ASK, "--yes"], t.deps)).toBe(0);
+    const answersPath = "p62/runs/swap/swap-answers.json";
+    const file = t.answers();
+    const priceOf = (id: string) => file.answers.find((a) => a.seed === id)!.price_prompt;
+    const wishes = ["s01", "s06"];
+    for (const wish of wishes) {
+      for (const arm of ["L", "Hd"]) {
+        const code = await main(["swap", "render", "--answers", answersPath, "--wish", wish, "--arm", arm, "--frame", `frames/${arm}.png`, "--seed", "7", "--yes"], t.deps);
+        expect(code).toBe(0);
+      }
+    }
+    for (const wish of wishes) {
+      for (const arm of ["L", "Hd"]) {
+        expect(existsSync(join(t.cwd, `p62/runs/clips/${arm}/${wish}-seed7.mp4`))).toBe(true);
+        expect(existsSync(join(t.cwd, `p62/runs/clips/${arm}/${wish}-seed7-last.png`))).toBe(true);
+      }
+    }
+    const log = readFileSync(join(t.cwd, "p62/runs/runway-calls.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as { event: string });
+    expect(log.filter((r) => r.event === "final")).toHaveLength(4);
+    const creates = t.rw.creates.map((c) => c.body);
+    expect(creates).toHaveLength(4);
+    expect(creates.map((b) => b.promptText)).toEqual([priceOf("s01"), priceOf("s01"), priceOf("s06"), priceOf("s06")]);
+    for (const [a, b] of [[creates[0]!, creates[1]!], [creates[2]!, creates[3]!]] as const) {
+      expect({ ...a, promptImage: "" }).toEqual({ ...b, promptImage: "" });
+      expect(a.promptImage).not.toBe(b.promptImage);
+    }
+    expect(priceOf("s01")).not.toBe(priceOf("s06"));
+    // P02's own files are untouched: nothing was written to runs/ or world/.
+    expect(existsSync(join(t.cwd, "runs"))).toBe(false);
+    expect(existsSync(join(t.cwd, "world"))).toBe(false);
+  });
+});

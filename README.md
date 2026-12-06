@@ -60,6 +60,13 @@ npm run engine -- ledger
 
 Every paid command prints what it will spend (typical and worst case) and refuses without `--yes`. The paid commands also need `OWD_BANNED_FILE`: a file of regexes to keep out of prompts and outputs; an empty file is fine. One regex per line, kept outside the repo; without the variable they exit 3, and so does a pattern that matches the empty string. Readback is the project's mode and the default: the CLI shows you the reading and the two fields (who pays, for how long), and only typing `take` stamps the wish. One wish is one wish, so a wish cannot be reworded once it has been read back; closing the input stamps nothing. Readback needs a terminal. `--witness silent` (stamp at call completion, reading to the log only) is still built, for comparison.
 
+### swap (P62)
+
+`swap` asks the same ten wishes about a different first frame, and renders what comes back. It is a separate pair of commands: `wish`, `seeds run`, `render` and the room behave exactly as before.
+
+- `engine swap ask seeds.yaml --strings strings.json --yes` asks each wish once, text only, on its own empty world. The strings file replaces four strings: the caption that describes the first frame, and house rules 1, 4 and 6 (`{ "version": 1, "genesis_caption": "...", "house_rules": { "1": "...", "4": "...", "6": "..." } }`). Words that name the picture's medium are refused in all four, before any call. The answers go to `p62/runs/swap/swap-answers.json` with the hashes of the strings and the seeds file, and a second run needs a new `--out`.
+- `engine swap render --answers p62/runs/swap/swap-answers.json --wish s01 --arm L --frame frames/L.png --seed 7 --yes` renders one answer's price prompt (3 s) from one 1280x720 frame at a fixed seed, so two arms differ only in the frame. It spends against `p62/runs/runway-calls.jsonl` with its own stop of 4,300 credits and never touches `runs/`.
+
 ## The room: promoting a visitor's wish
 
 Visitors' wishes live in the room's D1 (and their drafts in R2) until Aaron promotes one into the canonical world. `engine witness` does it on his go. It spends about 1 arbiter call (about 5 cents) and 120 Runway credits, and writes to the room's D1 (marks the row), so it never runs unattended.
