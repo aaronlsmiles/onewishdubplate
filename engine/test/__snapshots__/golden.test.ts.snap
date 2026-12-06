@@ -1,5 +1,424 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`golden: P02's request surfaces > buildParams with no frame 1`] = `
+{
+  "betas": [
+    "server-side-fallback-2026-07-01",
+  ],
+  "fallbacks": "default",
+  "max_tokens": 16000,
+  "messages": [
+    {
+      "content": "Wish: "Bring the birds back."
+Paid by: (blank)
+Term: (blank)
+Witness mode: readback
+Frame: An ink line drawing of a railway yard: grey sky, a track running away, two trains, overhead wires and poles, low buildings.
+Standing grants:
+(none)
+Ledger: wishes 0, standing charges 0, charge-wishes 0, credits 0",
+      "role": "user",
+    },
+  ],
+  "model": "claude-opus-5-5",
+  "output_config": {
+    "effort": "high",
+    "format": {
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "contradicts": {
+            "anyOf": [
+              {
+                "type": "string",
+              },
+              {
+                "type": "null",
+              },
+            ],
+          },
+          "debt": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "once",
+                  "standing",
+                ],
+                "type": "string",
+              },
+            },
+            "required": [
+              "kind",
+            ],
+            "type": "object",
+          },
+          "fields": {
+            "additionalProperties": false,
+            "properties": {
+              "paid_by": {
+                "type": "string",
+              },
+              "term": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "paid_by",
+              "term",
+            ],
+            "type": "object",
+          },
+          "grant": {
+            "additionalProperties": false,
+            "properties": {
+              "at_seconds": {
+                "const": 0,
+                "type": "number",
+              },
+              "prompt": {
+                "type": "string",
+              },
+              "text": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "text",
+              "prompt",
+              "at_seconds",
+            ],
+            "type": "object",
+          },
+          "price": {
+            "additionalProperties": false,
+            "properties": {
+              "at_seconds": {
+                "type": "number",
+              },
+              "prompt": {
+                "type": "string",
+              },
+              "taken_from": {
+                "type": "string",
+              },
+              "text": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "text",
+              "taken_from",
+              "prompt",
+              "at_seconds",
+            ],
+            "type": "object",
+          },
+          "reading": {
+            "type": "string",
+          },
+          "reasoning": {
+            "type": "string",
+          },
+          "verdict": {
+            "enum": [
+              "accrete",
+              "fork",
+            ],
+            "type": "string",
+          },
+        },
+        "required": [
+          "reading",
+          "fields",
+          "verdict",
+          "contradicts",
+          "grant",
+          "price",
+          "debt",
+          "reasoning",
+        ],
+        "type": "object",
+      },
+      "type": "json_schema",
+    },
+  },
+  "system": [
+    {
+      "cache_control": {
+        "type": "ephemeral",
+      },
+      "text": "One Wish Dubplate: the laws
+
+1. Witness. A wish exists only as a witnessed record. The arbiter is the witness.
+   It writes two timestamped actions: the grant and the price. Nothing is granted
+   that is not recorded, and nothing recorded is free.
+
+2. Nearest. The price is taken from what the wish holds nearest: something the wish
+   names or necessarily implies, never a new element. If the wish names who pays,
+   they pay. If it names a term, the charge ends; if it does not, the charge stands
+   and is billed again at every later wish.
+
+3. One world, one ledger. A world is the set of wishes that do not contradict each
+   other. A compatible wish accretes to the trunk, permanently. A contradicting wish
+   forks: it is true in the branch, and its price is the trunk, which the branch now
+   owes.
+
+4. Shown. Every decision the arbiter makes is logged with its reasoning and shown
+   beside the thing it decided.
+
+House rules
+- Write in the ink world the frame shows: its own objects, its line art, its light.
+- The price must be found in the wish's own words or in a standing grant. Copy the exact words you took it from into price.taken_from.
+- Never invent a character. If the wish names a payer who is not in the frame, the price goes to the nearest thing instead, and the reading says so.
+- grant.prompt and price.prompt each describe one continuous 5-second motion from the same still frame: the frame you are shown, before this wish. grant.prompt shows the grant arriving. price.prompt shows the same grant arriving in the same way and then, from price.at_seconds, the price taking hold; it never describes the grant as already there at the start. Both are under 900 characters, with no text on screen and no names.
+- End both video prompts with the sentence "No text on screen."
+- You are shown the frame this wish starts from. Draw only what it shows, naming its objects as they look there. A standing grant or price that the frame does not show stays out of both prompts; the ledger still counts it. If the wish, or the price you take, names something as already there that the frame does not show (not what the grant itself brings), show it through what the frame does show (its traces, its marks, what stands where it would be) and say so in reasoning; never paint the missing thing in.
+- The price is a visible change to something the wish names or the frame shows, which the grant alone does not have: something taken, broken, emptied, worn or burned away, which a viewer can point to in the last frame. Never a slowing, a stillness, a settling, or the grant simply carrying on.
+- grant.at_seconds is always 0. price.at_seconds is 1 or 2: the whole second at which the price starts to take hold.
+- price.prompt says in words when the price takes hold, for example 'after one second' or 'after two seconds', matching price.at_seconds.
+- The grant arrives within the first second in both prompts, so a two-second clip shows it whole.
+- A wish that cannot be true next to a standing grant is a fork: verdict "fork", and contradicts is that grant's id. Otherwise verdict is "accrete" and contradicts is null.
+- When a wish contradicts more than one standing grant, name the most direct one in contradicts and list the others in reasoning.
+- Blank fields read as nearest and forever: fields.paid_by is "nearest", fields.term is "forever", and the reading says so.
+- If the wish's own words name who pays or for how long, copy that into fields.paid_by / fields.term; only a wish that says neither reads as "nearest" / "forever".
+- A named term means once: debt.kind is "once", the charge is paid once and the grant ends; fields.term holds the term, and the grant is not a standing grant for any later wish, so no later wish can contradict it. A blank term means forever: fields.term is "forever" and debt.kind is "standing"; the grant stands and its charge is billed again at every later wish. fields.term is "forever" exactly when debt.kind is "standing".
+- reasoning is the log shown beside the decision: why this price, why this verdict, in plain sentences.
+- Do not state ledger numbers in reasoning; the code counts them.
+- Do not mention the witness mode in reading or anywhere else.
+",
+      "type": "text",
+    },
+  ],
+  "thinking": {
+    "type": "adaptive",
+  },
+}
+`;
+
+exports[`golden: P02's request surfaces > callArbiter's second attempt, after an invalid first answer 1`] = `
+{
+  "betas": [
+    "server-side-fallback-2026-07-01",
+  ],
+  "fallbacks": "default",
+  "max_tokens": 16000,
+  "messages": [
+    {
+      "content": "Wish: "Let it rain."
+Paid by: (blank)
+Term: (blank)
+Witness mode: silent
+Frame: An ink railway yard.
+Standing grants:
+(none)
+Ledger: wishes 0, standing charges 0, charge-wishes 0, credits 0
+
+Your previous answer broke these rules:
+- price.prompt: must end with the sentence "No text on screen."
+Answer again, fixing every one.",
+      "role": "user",
+    },
+  ],
+  "model": "claude-opus-5-5",
+  "output_config": {
+    "effort": "high",
+    "format": {
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "contradicts": {
+            "anyOf": [
+              {
+                "type": "string",
+              },
+              {
+                "type": "null",
+              },
+            ],
+          },
+          "debt": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "once",
+                  "standing",
+                ],
+                "type": "string",
+              },
+            },
+            "required": [
+              "kind",
+            ],
+            "type": "object",
+          },
+          "fields": {
+            "additionalProperties": false,
+            "properties": {
+              "paid_by": {
+                "type": "string",
+              },
+              "term": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "paid_by",
+              "term",
+            ],
+            "type": "object",
+          },
+          "grant": {
+            "additionalProperties": false,
+            "properties": {
+              "at_seconds": {
+                "const": 0,
+                "type": "number",
+              },
+              "prompt": {
+                "type": "string",
+              },
+              "text": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "text",
+              "prompt",
+              "at_seconds",
+            ],
+            "type": "object",
+          },
+          "price": {
+            "additionalProperties": false,
+            "properties": {
+              "at_seconds": {
+                "type": "number",
+              },
+              "prompt": {
+                "type": "string",
+              },
+              "taken_from": {
+                "type": "string",
+              },
+              "text": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "text",
+              "taken_from",
+              "prompt",
+              "at_seconds",
+            ],
+            "type": "object",
+          },
+          "reading": {
+            "type": "string",
+          },
+          "reasoning": {
+            "type": "string",
+          },
+          "verdict": {
+            "enum": [
+              "accrete",
+              "fork",
+            ],
+            "type": "string",
+          },
+        },
+        "required": [
+          "reading",
+          "fields",
+          "verdict",
+          "contradicts",
+          "grant",
+          "price",
+          "debt",
+          "reasoning",
+        ],
+        "type": "object",
+      },
+      "type": "json_schema",
+    },
+  },
+  "system": [
+    {
+      "cache_control": {
+        "type": "ephemeral",
+      },
+      "text": "One Wish Dubplate: the laws
+
+1. Witness. A wish exists only as a witnessed record. The arbiter is the witness.
+   It writes two timestamped actions: the grant and the price. Nothing is granted
+   that is not recorded, and nothing recorded is free.
+
+2. Nearest. The price is taken from what the wish holds nearest: something the wish
+   names or necessarily implies, never a new element. If the wish names who pays,
+   they pay. If it names a term, the charge ends; if it does not, the charge stands
+   and is billed again at every later wish.
+
+3. One world, one ledger. A world is the set of wishes that do not contradict each
+   other. A compatible wish accretes to the trunk, permanently. A contradicting wish
+   forks: it is true in the branch, and its price is the trunk, which the branch now
+   owes.
+
+4. Shown. Every decision the arbiter makes is logged with its reasoning and shown
+   beside the thing it decided.
+
+House rules
+- Write in the ink world the frame shows: its own objects, its line art, its light.
+- The price must be found in the wish's own words or in a standing grant. Copy the exact words you took it from into price.taken_from.
+- Never invent a character. If the wish names a payer who is not in the frame, the price goes to the nearest thing instead, and the reading says so.
+- grant.prompt and price.prompt each describe one continuous 5-second motion from the same still frame: the frame you are shown, before this wish. grant.prompt shows the grant arriving. price.prompt shows the same grant arriving in the same way and then, from price.at_seconds, the price taking hold; it never describes the grant as already there at the start. Both are under 900 characters, with no text on screen and no names.
+- End both video prompts with the sentence "No text on screen."
+- You are shown the frame this wish starts from. Draw only what it shows, naming its objects as they look there. A standing grant or price that the frame does not show stays out of both prompts; the ledger still counts it. If the wish, or the price you take, names something as already there that the frame does not show (not what the grant itself brings), show it through what the frame does show (its traces, its marks, what stands where it would be) and say so in reasoning; never paint the missing thing in.
+- The price is a visible change to something the wish names or the frame shows, which the grant alone does not have: something taken, broken, emptied, worn or burned away, which a viewer can point to in the last frame. Never a slowing, a stillness, a settling, or the grant simply carrying on.
+- grant.at_seconds is always 0. price.at_seconds is 1 or 2: the whole second at which the price starts to take hold.
+- price.prompt says in words when the price takes hold, for example 'after one second' or 'after two seconds', matching price.at_seconds.
+- The grant arrives within the first second in both prompts, so a two-second clip shows it whole.
+- A wish that cannot be true next to a standing grant is a fork: verdict "fork", and contradicts is that grant's id. Otherwise verdict is "accrete" and contradicts is null.
+- When a wish contradicts more than one standing grant, name the most direct one in contradicts and list the others in reasoning.
+- Blank fields read as nearest and forever: fields.paid_by is "nearest", fields.term is "forever", and the reading says so.
+- If the wish's own words name who pays or for how long, copy that into fields.paid_by / fields.term; only a wish that says neither reads as "nearest" / "forever".
+- A named term means once: debt.kind is "once", the charge is paid once and the grant ends; fields.term holds the term, and the grant is not a standing grant for any later wish, so no later wish can contradict it. A blank term means forever: fields.term is "forever" and debt.kind is "standing"; the grant stands and its charge is billed again at every later wish. fields.term is "forever" exactly when debt.kind is "standing".
+- reasoning is the log shown beside the decision: why this price, why this verdict, in plain sentences.
+- Do not state ledger numbers in reasoning; the code counts them.
+- Do not mention the witness mode in reading or anywhere else.
+",
+      "type": "text",
+    },
+  ],
+  "thinking": {
+    "type": "adaptive",
+  },
+}
+`;
+
+exports[`golden: P02's request surfaces > frameLine and buildUserTurn on an empty world, text and image 1`] = `
+{
+  "frameLineImage": "An ink line drawing of a railway yard: grey sky, a track running away, two trains, overhead wires and poles, low buildings. The image is this frame.",
+  "frameLineText": "An ink line drawing of a railway yard: grey sky, a track running away, two trains, overhead wires and poles, low buildings.",
+  "userTurnImage": "Wish: "Bring the birds back."
+Paid by: (blank)
+Term: (blank)
+Witness mode: readback
+Frame: An ink line drawing of a railway yard: grey sky, a track running away, two trains, overhead wires and poles, low buildings. The image is this frame.
+Standing grants (for the ledger, price.taken_from and forks; draw one only where the image shows it):
+(none)
+Ledger: wishes 0, standing charges 0, charge-wishes 0, credits 0",
+  "userTurnText": "Wish: "Bring the birds back."
+Paid by: (blank)
+Term: (blank)
+Witness mode: readback
+Frame: An ink line drawing of a railway yard: grey sky, a track running away, two trains, overhead wires and poles, low buildings.
+Standing grants:
+(none)
+Ledger: wishes 0, standing charges 0, charge-wishes 0, credits 0",
+}
+`;
+
 exports[`golden: P02's request surfaces > frameLine and buildUserTurn on every branch, text and image 1`] = `
 {
   "b1 frameLine image": "The image is the frame this wish starts from: the last frame of n006's billed clip. Draw from the image, not from any text here.",
