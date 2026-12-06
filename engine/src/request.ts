@@ -16,6 +16,8 @@ export interface FrameLineOptions {
    * the node the picture really comes from.
    */
   imageFrom?: string;
+  /** The genesis frame in words, in place of GENESIS_FRAME_LINE, for a caller asking about a different first frame. */
+  genesisLine?: string;
 }
 
 /**
@@ -27,12 +29,13 @@ export interface FrameLineOptions {
  */
 export function frameLine(world: World, branch: string, image: boolean, opts: FrameLineOptions = {}): string {
   const h = head(world, branch);
+  const genesis = opts.genesisLine ?? GENESIS_FRAME_LINE;
   if (image) {
-    if (h === null && opts.imageFrom === undefined) return `${GENESIS_FRAME_LINE} The image is this frame.`;
+    if (h === null && opts.imageFrom === undefined) return `${genesis} The image is this frame.`;
     return `The image is the frame this wish starts from: the last frame of ${opts.imageFrom ?? h?.id}'s billed clip. Draw from the image, not from any text here.`;
   }
-  if (h === null) return GENESIS_FRAME_LINE;
-  return `${GENESIS_FRAME_LINE} The frame starts where ${h.id}'s billed clip ended: ${h.arbiter.grant.text} Then: ${h.arbiter.price.text}`;
+  if (h === null) return genesis;
+  return `${genesis} The frame starts where ${h.id}'s billed clip ended: ${h.arbiter.grant.text} Then: ${h.arbiter.price.text}`;
 }
 
 /** The request for a wish on `branch`: its standing grants and ledger, the Frame line, and the image if there is one. */

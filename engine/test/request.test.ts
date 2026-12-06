@@ -29,6 +29,26 @@ describe("frameLine", () => {
   });
 });
 
+describe("genesisLine", () => {
+  const CAPTION = "A yard: a track, two trains, poles and wires, low sheds.";
+  const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  it("replaces the genesis words in a text-only root request", () => {
+    expect(frameLine(newWorld(DEFAULT_GENESIS), "trunk", false, { genesisLine: CAPTION })).toBe(CAPTION);
+    const req = arbiterRequest(newWorld(DEFAULT_GENESIS), "trunk", wish("Let it rain."), "readback", undefined, { genesisLine: CAPTION });
+    expect(req.frameLine).toBe(CAPTION);
+  });
+  it("replaces them in the image caption and after a first wish", () => {
+    expect(frameLine(newWorld(DEFAULT_GENESIS), "trunk", true, { genesisLine: CAPTION })).toBe(`${CAPTION} The image is this frame.`);
+    expect(frameLine(threeWishes(), "trunk", false, { genesisLine: CAPTION })).toMatch(new RegExp(`^${esc(CAPTION)} The frame starts where n002's billed clip ended: `));
+  });
+  it("leaves the image-from-a-node caption alone: it carries no genesis words", () => {
+    expect(frameLine(threeWishes(), "trunk", true, { genesisLine: CAPTION })).toBe(frameLine(threeWishes(), "trunk", true));
+  });
+  it("without it, nothing changes", () => {
+    expect(frameLine(newWorld(DEFAULT_GENESIS), "trunk", false, {})).toBe(GENESIS_FRAME_LINE);
+  });
+});
+
 describe("arbiterRequest", () => {
   it("carries the branch's standing grants and ledger, and the frame only when given", () => {
     const w = threeWishes();
