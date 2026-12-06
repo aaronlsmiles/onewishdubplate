@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,13 +11,16 @@ import { GENESIS_FRAME_LINE, HOUSE_RULES } from "../src/laws.ts";
 import { downloadTo } from "../src/runway-node.ts";
 import { echoClient, responseFixture, userText } from "./fake-client.ts";
 import type { FakeClient } from "./fake-client.ts";
-import { fakeRunway } from "./fake-runway.ts";
+import { dataUrl, fakeRunway } from "./fake-runway.ts";
 import type { FakeRunway, Outcome } from "./fake-runway.ts";
 import { BANNED, clock } from "./fixtures.ts";
 
 const SEEDS = fileURLToPath(new URL("../../seeds.yaml", import.meta.url));
 const STRINGS = fileURLToPath(new URL("./fixtures/swap-strings.json", import.meta.url));
 const ASK = ["swap", "ask", "seeds.yaml", "--strings", "strings.json"];
+const GENESIS = fileURLToPath(new URL("../../world/frames/genesis.png", import.meta.url));
+const CLIP = readFileSync(fileURLToPath(new URL("./fixtures/clip-2s.mp4", import.meta.url)));
+const OK = (cost = 36): Outcome => ({ kind: "ok", output: [dataUrl(CLIP)], cost, estimated: cost });
 const IDS = ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10"];
 
 function setup(client: FakeClient = echoClient(), outcomes: Outcome[] = []) {
@@ -224,5 +228,226 @@ describe("swap ask", () => {
   it("leaves a usage error for an unknown subcommand", async () => {
     const { deps } = setup();
     expect(await main(["swap", "nope"], deps)).toBe(2);
+  });
+});
+
+const PRICE = {
+  s01: "The grey wash of the sky loosens and runs down in streaks with the rain; the camera holds still. No text on screen.",
+  s02: "The river darkens and the buildings lean toward the water; the camera holds still. No text on screen.",
+};
+
+/** What swap ask wrote, reduced to what swap render reads: two answers, by hand. */
+function writeAnswers(cwd: string, over: Partial<Record<keyof typeof PRICE, string>> = {}): string {
+  mkdirSync(join(cwd, "p62/runs/swap"), { recursive: true });
+  const path = "p62/runs/swap/swap-answers.json";
+  const answers = (Object.keys(PRICE) as (keyof typeof PRICE)[]).map((id) => ({ seed: id, price_prompt: over[id] ?? PRICE[id], grant_prompt: "x" }));
+  writeFileSync(join(cwd, path), `${JSON.stringify({ version: 1, answers, failed: [] }, null, 2)}\n`);
+  return path;
+}
+
+/** A real 1280 x 720 PNG that is not the genesis one. */
+function otherFrame(path: string): void {
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x445566:s=1280x720", "-frames:v", "1", path]);
+}
+
+/** A PNG header that says 1344 x 768: pngSize reads only IHDR. */
+function wrongSizePng(path: string): void {
+  const ihdr = Buffer.alloc(25);
+  ihdr.writeUInt32BE(13, 0);
+  ihdr.write("IHDR", 4, "latin1");
+  ihdr.writeUInt32BE(1344, 8);
+  ihdr.writeUInt32BE(768, 12);
+  ihdr.writeUInt8(8, 16);
+  ihdr.writeUInt8(2, 17);
+  const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), ihdr, Buffer.alloc(12)]);
+  writeFileSync(path, png);
+}
+
+function renderSetup(outcomes: Outcome[] = [OK()]) {
+  const t = setup(echoClient(), outcomes);
+  mkdirSync(join(t.cwd, "frames"));
+  copyFileSync(GENESIS, join(t.cwd, "frames/L.png"));
+  otherFrame(join(t.cwd, "frames/Hd.png"));
+  const answers = writeAnswers(t.cwd);
+  const args = (arm = "L", wish = "s01", seed = 7, frame = `frames/${arm}.png`) => [
+    "swap", "render", "--answers", answers, "--wish", wish, "--arm", arm, "--frame", frame, "--seed", String(seed),
+  ];
+  const log = (path = "p62/runs/runway-calls.jsonl") =>
+    existsSync(join(t.cwd, path)) ? readFileSync(join(t.cwd, path), "utf8").trim().split("\n").map((l) => JSON.parse(l) as Record<string, unknown>) : [];
+  return { ...t, answers, args, log };
+}
+
+/** A spend log whose billed credits are `credits`: one finished call. */
+function spendLog(cwd: string, path: string, credits: number): void {
+  mkdirSync(join(cwd, path, ".."), { recursive: true });
+  const pre = { event: "pre", call_id: "old", our_estimate: credits, out: "elsewhere.mp4" };
+  const final = { event: "final", call_id: "old", status: "SUCCEEDED", cost_credits: credits };
+  writeFileSync(join(cwd, path), `${JSON.stringify(pre)}\n${JSON.stringify(final)}\n`);
+}
+
+describe("swap render", () => {
+  it("renders the price prompt from the given frame at the given seed, on P62's log", async () => {
+    const t = renderSetup();
+    expect(await main([...t.args(), "--yes"], t.deps)).toBe(0);
+    expect(t.rw.creates).toHaveLength(1);
+    const body = t.rw.creates[0]!.body;
+    expect(body.model).toBe("gen4.5");
+    expect(body.duration).toBe(3);
+    expect(body.seed).toBe(7);
+    expect(body.promptText).toBe(PRICE.s01);
+    expect(body.promptImage.startsWith("data:image/png;base64,")).toBe(true);
+    expect(body.promptImage).toContain(readFileSync(join(t.cwd, "frames/L.png")).toString("base64"));
+    expect(t.rw.creates[0]!.options).toEqual({ maxRetries: 0 });
+    expect(existsSync(join(t.cwd, "p62/runs/clips/L/s01-seed7.mp4"))).toBe(true);
+    expect(existsSync(join(t.cwd, "p62/runs/clips/L/s01-seed7-last.png"))).toBe(true);
+    const rows = t.log();
+    expect(rows.map((r) => r.event)).toEqual(["pre", "created", "final"]);
+    const pre = rows[0] as { label: string; out: string; meta: Record<string, unknown>; input_sha256: string };
+    expect(pre.label).toBe("swap:L:s01:7");
+    expect(pre.out).toBe("p62/runs/clips/L/s01-seed7.mp4");
+    expect(pre.meta).toMatchObject({ kind: "swap", arm: "L", wish: "s01", seed: 7, frame_in: "frames/L.png" });
+    expect(pre.meta.frame_sha256).toBe(pre.input_sha256);
+    for (const k of ["frame_sha256", "answers_sha256", "prompt_sha256"]) expect(pre.meta[k]).toMatch(/^[0-9a-f]{64}$/);
+    expect(existsSync(join(t.cwd, "runs/runway-calls.jsonl"))).toBe(false); // P02's log is never touched
+    expect(existsSync(join(t.cwd, "world/world.json"))).toBe(false);
+    expect(t.out.join("\n")).toContain("P62 spent 36 of 4300");
+    expect(t.out.join("\n")).toContain("p62/runs/clips/L/s01-seed7.mp4");
+  });
+
+  it("the same answer from two arms differs only in the image", async () => {
+    const t = renderSetup([OK(), OK()]);
+    expect(await main([...t.args("L"), "--yes"], t.deps)).toBe(0);
+    expect(await main([...t.args("Hd"), "--yes"], t.deps)).toBe(0);
+    const [a, b] = [t.rw.creates[0]!.body, t.rw.creates[1]!.body];
+    expect({ ...a, promptImage: "" }).toEqual({ ...b, promptImage: "" });
+    expect(a.promptImage).not.toBe(b.promptImage);
+    expect(existsSync(join(t.cwd, "p62/runs/clips/Hd/s01-seed7.mp4"))).toBe(true);
+    expect(t.log().filter((r) => r.event === "final")).toHaveLength(2);
+  });
+
+  it("a different seed or wish is a different clip", async () => {
+    const t = renderSetup([OK(), OK()]);
+    expect(await main([...t.args("L", "s01", 7), "--yes"], t.deps)).toBe(0);
+    expect(await main([...t.args("L", "s02", 8), "--yes"], t.deps)).toBe(0);
+    expect(t.rw.creates[1]!.body.promptText).toBe(PRICE.s02);
+    expect(t.rw.creates[1]!.body.seed).toBe(8);
+  });
+
+  it("refuses a frame that is not 1280 x 720 (exit 3), no call", async () => {
+    const t = renderSetup();
+    wrongSizePng(join(t.cwd, "frames/Big.png"));
+    expect(await main([...t.args("L", "s01", 7, "frames/Big.png"), "--yes"], t.deps)).toBe(3);
+    expect(t.err.join("\n")).toContain("1344x768");
+    expect(t.err.join("\n")).toContain("pinned genesis crop");
+    expect(t.rw.creates).toHaveLength(0);
+    expect(t.log()).toEqual([]);
+  });
+
+  it("refuses a frame that is not a PNG (exit 3), and a missing frame (exit 1), no call", async () => {
+    const t = renderSetup();
+    writeFileSync(join(t.cwd, "frames/x.png"), "not a png at all, not at all, no");
+    expect(await main([...t.args("L", "s01", 7, "frames/x.png"), "--yes"], t.deps)).toBe(3);
+    expect(await main([...t.args("L", "s01", 7, "frames/none.png"), "--yes"], t.deps)).toBe(1);
+    expect(t.rw.creates).toHaveLength(0);
+  });
+
+  it("refuses a prompt with a register word (exit 3), naming it, no call", async () => {
+    const t = renderSetup();
+    writeAnswers(t.cwd, { s01: "The ink lines of the yard hold still; the camera holds still. No text on screen." });
+    expect(await main([...t.args(), "--yes"], t.deps)).toBe(3);
+    expect(t.err.join("\n")).toContain("ink, lines");
+    expect(t.rw.creates).toHaveLength(0);
+    expect(t.log()).toEqual([]);
+  });
+
+  it("refuses a prompt with a banned word without printing it (exit 3), no call", async () => {
+    const t = renderSetup();
+    const banned = "zebrafoo"; // the dummy list in fixtures/banned.txt
+    writeAnswers(t.cwd, { s01: `The yard holds still near the ${banned}; the camera holds still. No text on screen.` });
+    expect(await main([...t.args(), "--yes"], t.deps)).toBe(3);
+    expect(t.err.join("\n")).not.toContain(banned);
+    expect(t.rw.creates).toHaveLength(0);
+  });
+
+  it("refuses when the clip is already on disk (exit 3), no call", async () => {
+    const t = renderSetup();
+    mkdirSync(join(t.cwd, "p62/runs/clips/L"), { recursive: true });
+    writeFileSync(join(t.cwd, "p62/runs/clips/L/s01-seed7.mp4"), "paid");
+    expect(await main([...t.args(), "--yes"], t.deps)).toBe(3);
+    expect(t.err.join("\n")).toContain("already exists");
+    expect(t.rw.creates).toHaveLength(0);
+    expect(readFileSync(join(t.cwd, "p62/runs/clips/L/s01-seed7.mp4"), "utf8")).toBe("paid");
+  });
+
+  it("refuses when P62's log already has a call for that clip, naming the call and how to fetch it (exit 3), no call", async () => {
+    const t = renderSetup();
+    const log = join(t.cwd, "p62/runs/runway-calls.jsonl");
+    mkdirSync(join(log, ".."), { recursive: true });
+    const rows = [
+      { event: "pre", call_id: "c1", our_estimate: 36, out: "p62/runs/clips/L/s01-seed7.mp4", label: "swap:L:s01:7" },
+      { event: "created", call_id: "c1", task_id: "task-9", estimated_cost_credits: 36 },
+      { event: "timeout", call_id: "c1", task_id: "task-9", waited_seconds: 1800 },
+    ];
+    writeFileSync(log, rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
+    expect(await main([...t.args(), "--yes"], t.deps)).toBe(3);
+    expect(t.err.join("\n")).toContain("c1");
+    expect(t.err.join("\n")).toContain("fetch --task task-9");
+    expect(t.rw.creates).toHaveLength(0);
+  });
+
+  it("stops at P62's 4,300 credits, whatever P02's log holds", async () => {
+    const t = renderSetup();
+    spendLog(t.cwd, "p62/runs/runway-calls.jsonl", 4290);
+    expect(await main([...t.args(), "--yes"], t.deps)).toBe(3);
+    expect(t.err.join("\n")).toContain("hard stop of 4300");
+    expect(t.rw.creates).toHaveLength(0);
+    // Just inside the stop it runs: 4,264 + 36 = 4,300.
+    const u = renderSetup();
+    spendLog(u.cwd, "p62/runs/runway-calls.jsonl", 4264);
+    expect(await main([...u.args(), "--yes"], u.deps)).toBe(0);
+    expect(u.out.join("\n")).toContain("P62 spent 4300 of 4300");
+  });
+
+  it("P02's log at 6,990 does not stop a P62 render, and is left as it was", async () => {
+    const t = renderSetup();
+    spendLog(t.cwd, "runs/runway-calls.jsonl", 6990);
+    const before = readFileSync(join(t.cwd, "runs/runway-calls.jsonl"), "utf8");
+    expect(await main([...t.args(), "--yes"], t.deps)).toBe(0);
+    expect(readFileSync(join(t.cwd, "runs/runway-calls.jsonl"), "utf8")).toBe(before);
+  });
+
+  it("refuses without --yes and past --max-credits (exit 3), no call", async () => {
+    const t = renderSetup();
+    expect(await main(t.args(), t.deps)).toBe(3);
+    expect(t.err.join("\n")).toContain("estimate ~36 credits");
+    expect(await main([...t.args(), "--yes", "--max-credits", "30"], t.deps)).toBe(3);
+    expect(t.rw.creates).toHaveLength(0);
+    expect(t.log()).toEqual([]);
+  });
+
+  it("is a usage error (exit 2) without a flag, with a bad seed or max-credits, an unknown wish, or an id with a slash", async () => {
+    const t = renderSetup();
+    const a = t.args();
+    expect(await main(a.slice(0, -2), t.deps)).toBe(2); // no --seed
+    expect(await main([...t.args(), "--max-credits", "zero", "--yes"], t.deps)).toBe(2);
+    for (const bad of ["1.5", "-1", "x", "4294967296"]) expect(await main([...a.slice(0, -1), bad, "--yes"], t.deps)).toBe(2);
+    expect(await main([...t.args("L", "s99"), "--yes"], t.deps)).toBe(2);
+    expect(await main([...t.args("../x"), "--yes"], t.deps)).toBe(2);
+    expect(await main([...t.args("L", "a/b"), "--yes"], t.deps)).toBe(2);
+    expect(t.rw.creates).toHaveLength(0);
+  });
+
+  it("a failed task logs its row and exits 1, naming nothing as saved", async () => {
+    const t = renderSetup([{ kind: "failed", failure: "moderation", failureCode: "SAFETY.INPUT.TEXT", cost: 36 }]);
+    expect(await main([...t.args(), "--yes"], t.deps)).toBe(1);
+    expect(t.log().map((r) => r.event)).toEqual(["pre", "created", "final"]);
+    expect(existsSync(join(t.cwd, "p62/runs/clips/L/s01-seed7.mp4"))).toBe(false);
+    expect(existsSync(join(t.cwd, "runs/runway-calls.jsonl"))).toBe(false);
+  });
+
+  it("a task still running exits 4 and prints the fetch command for P62's log", async () => {
+    const t = renderSetup([{ kind: "timeout" }]);
+    expect(await main([...t.args(), "--yes"], t.deps)).toBe(4);
+    expect(t.err.join("\n")).toContain("p62/runs/runway-calls.jsonl");
   });
 });

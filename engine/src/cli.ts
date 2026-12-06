@@ -57,7 +57,20 @@ import { WISH_MAX_CHARS, Wish as WishSchema, World as WorldSchema, WitnessMode, 
 import type { ArbiterOut, Clip, Node, Wish, World } from "./schema.ts";
 import { loadSeeds, seedWish } from "./seeds.ts";
 import type { Seed } from "./seeds.ts";
-import { P62_HARD_STOP_CREDITS, P62_SPEND_LOG, SwapStrings, checkStrings, overridesOf, registerHits } from "./swap.ts";
+import {
+  P62_HARD_STOP_CREDITS,
+  P62_SPEND_LOG,
+  SWAP_FRAME,
+  SWAP_KIND,
+  SWAP_LANE,
+  SwapStrings,
+  checkStrings,
+  overridesOf,
+  pngSize,
+  registerHits,
+  swapClipPath,
+  swapLastFramePath,
+} from "./swap.ts";
 import { renderTranscript } from "./transcript.ts";
 import type { Entry } from "./transcript.ts";
 import { readbackText, witness } from "./witness.ts";
@@ -1695,6 +1708,174 @@ async function cmdSwapAsk(args: string[], deps: CliDeps, banned: RegExp[]): Prom
   return stop || !written ? EXIT.failed : EXIT.ok;
 }
 
+/** True when a spend-log row names `abs` as a path it wrote or was fetched to (relative or absolute). */
+function rowWrites(r: SpendRow, abs: string, cwd: string): boolean {
+  const paths = [r.out, r.output_path, ...(Array.isArray(r.output_paths) ? r.output_paths : [])];
+  return paths.some((p) => typeof p === "string" && resolve(cwd, p) === abs);
+}
+
+async function cmdSwapRender(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {
+  const { values } = parse({
+    args,
+    options: {
+      answers: { type: "string" },
+      wish: { type: "string" },
+      arm: { type: "string" },
+      frame: { type: "string" },
+      seed: { type: "string" },
+      "max-credits": { type: "string" },
+      yes: { type: "boolean", default: false },
+    },
+  });
+  const { answers: answersArg, wish: wishId, arm, frame: frameArg, seed: seedArg } = values;
+  if (answersArg === undefined || wishId === undefined || arm === undefined || frameArg === undefined || seedArg === undefined) {
+    deps.err("swap render needs --answers, --wish, --arm, --frame and --seed");
+    return EXIT.usage;
+  }
+  if (!/^\d+$/.test(seedArg)) {
+    deps.err(`--seed must be a whole number, not ${JSON.stringify(seedArg)}`);
+    return EXIT.usage;
+  }
+  const seed = Number(seedArg);
+  const maxCredits = maxCreditsArg(values["max-credits"]);
+  if (maxCredits === null) {
+    deps.err("--max-credits must be a positive number");
+    return EXIT.usage;
+  }
+  let clip: string;
+  let last: string;
+  try {
+    clip = swapClipPath(arm, wishId, seed);
+    last = swapLastFramePath(arm, wishId, seed);
+  } catch (e) {
+    deps.err((e as Error).message);
+    return EXIT.usage;
+  }
+  const answersPath = resolve(deps.cwd, answersArg);
+  let prompt: string;
+  try {
+    const doc = JSON.parse(readFileSync(answersPath, "utf8")) as { answers?: { seed?: unknown; price_prompt?: unknown }[] };
+    const found = (doc.answers ?? []).find((a) => a.seed === wishId);
+    if (found === undefined || typeof found.price_prompt !== "string") {
+      deps.err(`${answersArg} has no answer for ${wishId}`);
+      return EXIT.usage;
+    }
+    prompt = found.price_prompt;
+  } catch (e) {
+    deps.err(`${answersArg} cannot be read as an answers file (${errnoCode(e)})`);
+    return EXIT.usage;
+  }
+  // The billed lane's clip shows the price taking hold, so its prompt is the price prompt.
+  if (bannedHits(prompt, banned).length > 0) {
+    deps.err(`the ${wishId} price prompt uses a word the project keeps out; no call was made`);
+    return EXIT.refused;
+  }
+  const register = registerHits(prompt);
+  if (register.length > 0) {
+    deps.err(`the ${wishId} price prompt uses register words (${[...new Set(register)].join(", ")}); no call was made`);
+    return EXIT.refused;
+  }
+  const framePath = resolve(deps.cwd, frameArg);
+  if (!existsSync(framePath)) {
+    deps.err(`the frame is missing: ${frameArg}`);
+    return EXIT.failed;
+  }
+  try {
+    const { width, height } = pngSize(readFileSync(framePath));
+    if (width !== SWAP_FRAME.width || height !== SWAP_FRAME.height) {
+      deps.err(`${frameArg} is ${width}x${height}; the swap renders ${SWAP_FRAME.width}x${SWAP_FRAME.height} frames only (crop it with the pinned genesis crop first)`);
+      return EXIT.refused;
+    }
+  } catch (e) {
+    deps.err(`${frameArg}: ${(e as Error).message}`);
+    return EXIT.refused;
+  }
+  const seconds = secondsFor(SWAP_KIND, SWAP_LANE);
+  let body: ImageToVideoBody;
+  try {
+    body = imageToVideoBody({ model: RENDER_MODEL, promptImage: pngDataUri(framePath), promptText: prompt, duration: seconds, seed });
+  } catch (e) {
+    if (!(e instanceof RequestError)) throw e;
+    deps.err(e.message);
+    return EXIT.usage;
+  }
+  const logPath = resolve(deps.cwd, P62_SPEND_LOG);
+  let prior: { rows: SpendRow[]; credits: number };
+  try {
+    const { rows, spent } = readSpend(logPath);
+    prior = { rows, credits: spent.credits };
+  } catch (e) {
+    if (!(e instanceof SpendLogError)) throw e;
+    deps.err(`${e.message} The hard stop cannot be checked, so nothing runs.`);
+    return EXIT.refused;
+  }
+  const clipAbs = resolve(deps.cwd, clip);
+  if (existsSync(clipAbs)) {
+    deps.err(`${clip} already exists; a paid clip is never replaced. Render another seed, or look at that clip.`);
+    return EXIT.refused;
+  }
+  const earlier = prior.rows.filter((r) => rowWrites(r, clipAbs, deps.cwd));
+  if (earlier.length > 0) {
+    deps.err(`${P62_SPEND_LOG} already has a call for ${clip}, so it may be running or already billed:`);
+    for (const r of earlier) {
+      if (r.event !== "pre") continue;
+      const tid = callTask(prior.rows, r.call_id);
+      deps.err(`  call ${str(r.call_id) ?? "?"}${tid === undefined ? " (no task id logged: check the dashboard)" : `: fetch it with ${fetchCommand(tid, clipAbs, logPath)}`}`);
+    }
+    return EXIT.refused;
+  }
+  const est = videoCredits(RENDER_MODEL, seconds);
+  try {
+    requireYes(
+      { yes: values.yes, maxCredits, spent: prior.credits, hardStop: P62_HARD_STOP_CREDITS },
+      est,
+      `swap render (${arm} ${wishId} seed ${seed}, ${seconds} s ${RENDER_MODEL})`,
+      deps.err,
+    );
+  } catch (e) {
+    if (!(e instanceof SpendRefused)) throw e;
+    // requireYes words its hard-stop line for P02's log; the count here is P62's own.
+    deps.err(`swap render counts only ${P62_SPEND_LOG}: ${prior.credits} credits logged, stop ${P62_HARD_STOP_CREDITS}.`);
+    return EXIT.refused;
+  }
+  let result;
+  try {
+    result = await paidImageToVideo(
+      { runway: deps.runway(), log: logPath, cwd: deps.cwd, err: deps.err, download: deps.download },
+      {
+        label: `swap:${arm}:${wishId}:${seed}`,
+        body,
+        est,
+        inputSha: fileSha256(framePath),
+        out: clip,
+        meta: {
+          kind: "swap",
+          arm,
+          wish: wishId,
+          seed,
+          frame_in: frameArg,
+          frame_sha256: fileSha256(framePath),
+          answers_sha256: sha256Of(answersPath),
+          prompt_sha256: createHash("sha256").update(prompt, "utf8").digest("hex"),
+        },
+      },
+    );
+  } catch (e) {
+    if (e instanceof CallStopped) return e.code;
+    throw e;
+  }
+  try {
+    await lastFrame(clipAbs, resolve(deps.cwd, last));
+  } catch (e) {
+    if (!(e instanceof FrameError)) throw e;
+    deps.err(`${e.message}. The clip is saved at ${clip}.`);
+    return EXIT.failed;
+  }
+  const spentNow = prior.credits + (result.cost_credits ?? est);
+  deps.out(`swap: task ${result.task_id}, ${result.cost_credits ?? `~${est}`} credits; clip ${clip}, last frame ${last}. P62 spent ${spentNow} of ${P62_HARD_STOP_CREDITS}.`);
+  return EXIT.ok;
+}
+
 async function cmdExport(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {
   const { values } = parse({
     args,
@@ -2095,6 +2276,7 @@ export async function main(argv: string[], deps: CliDeps): Promise<number> {
     if (cmd === "render") return await cmdRender(rest, deps, banned);
     if (cmd === "eval") return await cmdEval(rest, deps, banned);
     if (cmd === "swap" && rest[0] === "ask") return await cmdSwapAsk(rest.slice(1), deps, banned);
+    if (cmd === "swap" && rest[0] === "render") return await cmdSwapRender(rest.slice(1), deps, banned);
     if (cmd === "export") return await cmdExport(rest, deps, banned);
     if (cmd === "branch") return await cmdBranch(rest, deps);
     if (cmd === "witness") return await cmdWitness(rest, deps, banned);
