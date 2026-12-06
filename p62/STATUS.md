@@ -24,6 +24,7 @@ P02's ten wishes are rerun from different first frames of the same railway yard.
 | # | Date | What was tried | Result | Kept? | £ |
 |---|---|---|---|---|---|
 | 0 | 5 Dec | Edge rule calibrated on est-line-2 against itself, six other StillDrawn panels and synthetic texture | v1.0 (raw shift drop) and v1.1 (zero-filled shift) let dense texture pass. v1.2 (wrapping shift, 11 px margin, chance-corrected recall) separates every row. | v1.2 frozen | 0 |
+| 0b | 6 Dec | Density probe before any candidate: 32 unrelated stills (real photographs, Nano Banana 2.1 photographic stills, other generated stills), black and white, through the frozen tool | Line density 0.04–0.23; a faithful yard frame with each one's texture passed all 32 (shifted recall at most 0.927, under the 0.99 too-dense line) | Rule unchanged (hub call 18) | 0 |
 
 ## Run log
 
