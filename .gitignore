@@ -44,3 +44,6 @@ film/vo/
 
 # Design-critique working files: local only (they carry absolute paths)
 .impeccable/
+
+# P62 first-frame candidates: hashed in p62/frames/candidates-*.sha256; picked frames are committed at the pick
+p62/frames/candidates/**/*.png

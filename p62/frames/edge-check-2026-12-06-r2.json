@@ -1,0 +1,96 @@
+{
+  "defs": {
+    "version": "p62 edge_recall 1.2 (2026-12-05)",
+    "grid": "candidate resized (Lanczos) to 1344x768, est-line-2's native size, before extraction",
+    "line_extractor": "AnimeLineArt netG.pth via custom_controlnet_aux LineartAnimeDetector, detect_resolution=1024, per-map Otsu (as StillDrawn inkstab 1.0)",
+    "recall": "share of reference line pixels more than 11 px from the border with a candidate line pixel within 3 px (EDT)",
+    "shifted_recall": "mean recall with the candidate line map rolled (wrapping) 8 px left, right, up and down: the recall its density earns by chance",
+    "alignment": "(recall - shifted_recall) / (1 - shifted_recall): chance-corrected recall, the share of the reference edges found beyond what the candidate's density finds by luck",
+    "shift_drop": "recall - shifted_recall (kept for the record; not a pass mark)",
+    "verdict": "pass if recall >= 0.8 and alignment >= 0.5 and shifted_recall < 0.99; 'too dense to tell' (a fail) if shifted_recall >= 0.99; else fail"
+  },
+  "ref": "~/projects/stilldrawn/dataset/panels/est-line-2.png",
+  "ref_line_density": 0.1523,
+  "rows": {
+    "p62/frames/candidates/hd/hd-2124-s1.0-neg-dawn.png": {
+      "recall": 0.7689,
+      "shifted_recall": 0.6398,
+      "alignment": 0.3585,
+      "shift_drop": 0.1292,
+      "line_density": 0.18,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hd/hd-2125-s1.0-neg-dawn.png": {
+      "recall": 0.7637,
+      "shifted_recall": 0.6194,
+      "alignment": 0.379,
+      "shift_drop": 0.1442,
+      "line_density": 0.1172,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hd/hd-2126-s1.0-neg-dawn.png": {
+      "recall": 0.621,
+      "shifted_recall": 0.4793,
+      "alignment": 0.2721,
+      "shift_drop": 0.1417,
+      "line_density": 0.0971,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hd/hd-2127-s1.0-neg-dawn.png": {
+      "recall": 0.6075,
+      "shifted_recall": 0.4722,
+      "alignment": 0.2564,
+      "shift_drop": 0.1353,
+      "line_density": 0.1052,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hp/hpl-2120-s1.0.png": {
+      "recall": 0.7357,
+      "shifted_recall": 0.5979,
+      "alignment": 0.3428,
+      "shift_drop": 0.1379,
+      "line_density": 0.1512,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hp/hpl-2120-s1.2.png": {
+      "recall": 0.8633,
+      "shifted_recall": 0.7104,
+      "alignment": 0.528,
+      "shift_drop": 0.1529,
+      "line_density": 0.1752,
+      "verdict": "pass"
+    },
+    "p62/frames/candidates/hp/hpl-2121-s1.0.png": {
+      "recall": 0.8374,
+      "shifted_recall": 0.6844,
+      "alignment": 0.4849,
+      "shift_drop": 0.153,
+      "line_density": 0.1453,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hp/hpl-2121-s1.2.png": {
+      "recall": 0.877,
+      "shifted_recall": 0.7154,
+      "alignment": 0.5677,
+      "shift_drop": 0.1615,
+      "line_density": 0.1536,
+      "verdict": "pass"
+    },
+    "p62/frames/candidates/hp/hpl-2122-s1.0.png": {
+      "recall": 0.8893,
+      "shifted_recall": 0.7427,
+      "alignment": 0.5699,
+      "shift_drop": 0.1466,
+      "line_density": 0.1956,
+      "verdict": "pass"
+    },
+    "p62/frames/candidates/hp/hpl-2122-s1.2.png": {
+      "recall": 0.8751,
+      "shifted_recall": 0.7222,
+      "alignment": 0.5506,
+      "shift_drop": 0.153,
+      "line_density": 0.1829,
+      "verdict": "pass"
+    }
+  }
+}

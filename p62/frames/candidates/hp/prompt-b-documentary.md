@@ -1,0 +1,2 @@
+**hpB — documentary photograph**
+> The image @yard is the exact composition. A documentary black-and-white photograph of this railway yard at dawn, taken from exactly the viewpoint of @yard: keep every track, railcar, pole, wire, building and the horizon exactly where they are, same camera, framing and perspective. Monochrome silver-gelatin print, natural film grain, soft natural dawn light, real materials: rail steel, ballast, timber sleepers, corrugated metal, weathered railcar paint. No people, no text, no added objects, no colour.

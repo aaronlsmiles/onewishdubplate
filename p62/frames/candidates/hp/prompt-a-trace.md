@@ -1,0 +1,2 @@
+**hpA — trace over the drawing**
+> The image @yard is the exact composition. Trace over the drawing exactly: keep every track, railcar, pole, wire, building and the horizon exactly where they are in @yard, same camera, framing and perspective, every line on its line. Render it as a real black-and-white photograph of this railway yard: monochrome, fine film grain, natural dawn light, real materials (rail steel, ballast, timber sleepers, corrugated metal, painted railcar bodies). No people, no text, no added objects, no colour.

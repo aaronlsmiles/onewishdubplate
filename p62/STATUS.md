@@ -25,17 +25,25 @@ P02's ten wishes are rerun from different first frames of the same railway yard.
 |---|---|---|---|---|---|
 | 0 | 5 Dec | Edge rule calibrated on est-line-2 against itself, six other StillDrawn panels and synthetic texture | v1.0 (raw shift drop) and v1.1 (zero-filled shift) let dense texture pass. v1.2 (wrapping shift, 11 px margin, chance-corrected recall) separates every row. | v1.2 frozen | 0 |
 | 0b | 6 Dec | Density probe before any candidate: 32 unrelated stills (real photographs, Nano Banana 2.1 photographic stills, other generated stills), black and white, through the frozen tool | Line density 0.04–0.23; a faithful yard frame with each one's texture passed all 32 (shifted recall at most 0.927, under the 0.99 too-dense line) | Rule unchanged (hub call 18) | 0 |
+| 1 | 6 Dec | Phase 1 engine: `swap ask` (each wish text only, on its own empty world, with the caption and house rules 1, 4 and 6 from a strings file) and `swap render` (one frozen answer from one first frame at one seed, on `p62/runs/runway-calls.jsonl` with a 4,300 stop). TDD sub-plan in the hub plan folder; golden snapshots taken first | Engine 519 passed + 1 skipped, web 948; golden entries unchanged; `swap` end to end on fakes; code review (Opus 5.5 · high) found nothing critical; its fixes are in `72e9cad` | Yes (hub calls 19–20) | 0 |
+| 2a | 6 Dec | Hd locally: Illustrious-XL v0.1 + MistoLine, denoise 1.0, 1344×768 control. Round 1: seed 2120 at strength 0.8 both polarities and 1.0, seeds 2121–2123 at 1.0. Round 2: seeds 2124–2127, dawn prompt. Round 3: seeds 2124, 2120, 2126 at 1.2, dawn prompt | MistoLine follows only the inverted control (white lines on black), which turns the yard to night. 2 of 13 pass: `hd-2120-s1.0-neg` (0.953 / 0.772, night) and `hd-2120-s1.2-neg-dawn` (0.987 / 0.926, grey daylight). The painterly seeds drift off the edges | 2 passing (hub call 22) | 0 |
+| 2b | 6 Dec | Hp via Nano Banana 2.1: 12 stills at 2752:1536 from est-line-2 as reference, three prompt variants, registered to 1344×768 by scale and translation | 0 of 12 pass (alignment −0.06 to 0.18). The best translation within ±24 px still reaches only 0.17: the model redraws the perspective and moves the poles, so it is structural, not registration | Route dropped (hub call 21) | 0.55 |
+| 2b′ | 6 Dec | Hp fallback per call 1: RealVisXL V5.0 (fp16, commit ac93e0d) + MistoLine locally, inverted control, seeds 2120–2122 at strengths 1.0 and 1.2 | 4 of 6 pass, alignment 0.53–0.57 | 4 passing (hub call 21) | 0 |
 
 ## Run log
 
 | Date | Task | From | To | Why |
 |---|---|---|---|---|
+| 6 Dec | Phase 1 engine build | — | Sonnet 5.5 · high, one subagent for all eight tasks | The tasks are sequential and share one file (`cli.ts`) |
+| 6 Dec | Phase 2d edge check | Haiku 5.5 · low · subagent | Controller, inline | One command per round; not worth a dispatch |
+| 6 Dec | Hp route | Nano Banana 2.1 | RealVisXL V5.0 locally (the plan's named fallback) | No Nano Banana candidate passed |
 
-## Spend: £0 of £45 · Runway credits 0 of the 4,300 stop
+## Spend: about £0.55 of £45 · Runway credits 72 (Hp stills, `p62/runs/image-calls.jsonl`); video credits 0 of the 4,300 stop on `p62/runs/runway-calls.jsonl`
 
 ## Links: demo (none yet) · film (none yet) · thesis (none yet) · repo https://github.com/aaronlsmiles/onewishdubplate (p62/)
 
 ## Next
 
-1. Aaron's Midjourney sitting before the 7 Dec renewal (hub `plans/2026-12-05-niji-panel-test/`). Its two Retexture jobs are Hd candidates, judged by the frozen edge rule.
-2. Phase 1: engine changes (`swap`, parameterised caption and house rules, P62's own spend log), written first as a TDD sub-plan.
+1. **Aaron's picks (Phase 2e).** Hd: `hd-2120-s1.2-neg-dawn` recommended; `hd-2120-s1.0-neg` is the same yard at night. Hp: `hpl-2122-s1.0` recommended. Contact sheets: hub `prototypes/plans/p62-line-art-hides-less/picks-2026-12-06/`; readings in hub call 23.
+2. **The Midjourney Retexture jobs** from Aaron's Niji sitting (before the 7 Dec renewal) join the Hd pool if they exist; same frozen rule.
+3. **Phase 2c, the construction layer**, after the Hd pick (it takes depth from that frame). Then the pinned 1280×720 crop and hashes for every picked frame, and the C and N sheet for Aaron.

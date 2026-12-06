@@ -1,0 +1,160 @@
+{
+  "defs": {
+    "version": "p62 edge_recall 1.2 (2026-12-05)",
+    "grid": "candidate resized (Lanczos) to 1344x768, est-line-2's native size, before extraction",
+    "line_extractor": "AnimeLineArt netG.pth via custom_controlnet_aux LineartAnimeDetector, detect_resolution=1024, per-map Otsu (as StillDrawn inkstab 1.0)",
+    "recall": "share of reference line pixels more than 11 px from the border with a candidate line pixel within 3 px (EDT)",
+    "shifted_recall": "mean recall with the candidate line map rolled (wrapping) 8 px left, right, up and down: the recall its density earns by chance",
+    "alignment": "(recall - shifted_recall) / (1 - shifted_recall): chance-corrected recall, the share of the reference edges found beyond what the candidate's density finds by luck",
+    "shift_drop": "recall - shifted_recall (kept for the record; not a pass mark)",
+    "verdict": "pass if recall >= 0.8 and alignment >= 0.5 and shifted_recall < 0.99; 'too dense to tell' (a fail) if shifted_recall >= 0.99; else fail"
+  },
+  "ref": "~/projects/stilldrawn/dataset/panels/est-line-2.png",
+  "ref_line_density": 0.1523,
+  "rows": {
+    "p62/frames/candidates/hd/hd-2120-s0.8-neg.png": {
+      "recall": 0.7862,
+      "shifted_recall": 0.6433,
+      "alignment": 0.4006,
+      "shift_drop": 0.1429,
+      "line_density": 0.151,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hd/hd-2120-s0.8-pos.png": {
+      "recall": 0.7796,
+      "shifted_recall": 0.7043,
+      "alignment": 0.2545,
+      "shift_drop": 0.0752,
+      "line_density": 0.1351,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hd/hd-2120-s1.0-neg.png": {
+      "recall": 0.9529,
+      "shifted_recall": 0.7936,
+      "alignment": 0.7719,
+      "shift_drop": 0.1593,
+      "line_density": 0.2081,
+      "verdict": "pass"
+    },
+    "p62/frames/candidates/hd/hd-2121-s1.0-neg.png": {
+      "recall": 0.4791,
+      "shifted_recall": 0.364,
+      "alignment": 0.1811,
+      "shift_drop": 0.1152,
+      "line_density": 0.0922,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hd/hd-2122-s1.0-neg.png": {
+      "recall": 0.7231,
+      "shifted_recall": 0.5883,
+      "alignment": 0.3273,
+      "shift_drop": 0.1347,
+      "line_density": 0.1524,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hd/hd-2123-s1.0-neg.png": {
+      "recall": 0.444,
+      "shifted_recall": 0.3494,
+      "alignment": 0.1454,
+      "shift_drop": 0.0946,
+      "line_density": 0.1189,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hp/hp-a-1.png": {
+      "recall": 0.7348,
+      "shifted_recall": 0.692,
+      "alignment": 0.1391,
+      "shift_drop": 0.0428,
+      "line_density": 0.1478,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hp/hp-a-2.png": {
+      "recall": 0.6953,
+      "shifted_recall": 0.6657,
+      "alignment": 0.0885,
+      "shift_drop": 0.0296,
+      "line_density": 0.1581,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hp/hp-a-3.png": {
+      "recall": 0.7074,
+      "shifted_recall": 0.6715,
+      "alignment": 0.1092,
+      "shift_drop": 0.0359,
+      "line_density": 0.1724,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hp/hp-a-4.png": {
+      "recall": 0.7298,
+      "shifted_recall": 0.6875,
+      "alignment": 0.1355,
+      "shift_drop": 0.0423,
+      "line_density": 0.1561,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hp/hp-b-1.png": {
+      "recall": 0.6465,
+      "shifted_recall": 0.665,
+      "alignment": -0.0552,
+      "shift_drop": -0.0185,
+      "line_density": 0.1535,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hp/hp-b-2.png": {
+      "recall": 0.7163,
+      "shifted_recall": 0.6558,
+      "alignment": 0.1759,
+      "shift_drop": 0.0605,
+      "line_density": 0.1336,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hp/hp-b-3.png": {
+      "recall": 0.7176,
+      "shifted_recall": 0.6682,
+      "alignment": 0.1488,
+      "shift_drop": 0.0494,
+      "line_density": 0.1513,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hp/hp-b-4.png": {
+      "recall": 0.7064,
+      "shifted_recall": 0.6724,
+      "alignment": 0.1038,
+      "shift_drop": 0.034,
+      "line_density": 0.1592,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hp/hp-c-1.png": {
+      "recall": 0.7166,
+      "shifted_recall": 0.6901,
+      "alignment": 0.0855,
+      "shift_drop": 0.0265,
+      "line_density": 0.1711,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hp/hp-c-2.png": {
+      "recall": 0.7057,
+      "shifted_recall": 0.6848,
+      "alignment": 0.0661,
+      "shift_drop": 0.0208,
+      "line_density": 0.1358,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hp/hp-c-3.png": {
+      "recall": 0.681,
+      "shifted_recall": 0.6852,
+      "alignment": -0.0132,
+      "shift_drop": -0.0042,
+      "line_density": 0.1486,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hp/hp-c-4.png": {
+      "recall": 0.7349,
+      "shifted_recall": 0.6907,
+      "alignment": 0.143,
+      "shift_drop": 0.0442,
+      "line_density": 0.1617,
+      "verdict": "fail"
+    }
+  }
+}

@@ -1,0 +1,2 @@
+**hpC — crisp hard edges, deep focus**
+> The image @yard is the exact composition. Keep every track, railcar, pole, wire, building and the horizon exactly where they are in @yard, same camera, framing and perspective. Render it as a real black-and-white photograph with crisp hard edges and deep focus, everything sharp from the foreground sleepers to the horizon, every overhead wire distinct. Monochrome, light film grain, natural dawn light, real materials: rail steel, ballast, timber sleepers, corrugated metal. No people, no text, no added objects, no colour.
