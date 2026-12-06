@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "genesis_caption": "A railway yard under a grey sky: a track running away from the viewer, two trains, poles carrying overhead wires, low buildings on the right.",
+  "house_rules": {
+    "1": "Write in the world the frame description gives: its own objects and its light.",
+    "4": "grant.prompt and price.prompt each describe one continuous 5-second motion from the same still frame: the frame described, before this wish. grant.prompt shows the grant arriving. price.prompt shows the same grant arriving in the same way and then, from price.at_seconds, the price taking hold; it never describes the grant as already there at the start. Both are under 900 characters, with no text on screen and no names.",
+    "6": "You are given a description of the frame this wish starts from. Show only what it describes, naming its objects as it names them. If the wish, or the price you take, names something as already there that the description does not give (not what the grant itself brings), show it through what is described (its traces, its marks, what stands where it would be) and say so in reasoning; never paint the missing thing in."
+  }
+}
