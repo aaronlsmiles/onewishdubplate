@@ -17,7 +17,7 @@ const WORLD = parseWorld(readFileSync(fileURLToPath(new URL("../../world/world.j
 const KINDS: Kind[] = ["probe", "final"];
 const WISH: Wish = { text: "Bring the birds back.", paid_by: null, term: null };
 // A stand-in image: the request carries it as base64; its bytes don't matter to the snapshot.
-const FRAME: ArbiterFrame = { media_type: "image/png", data: Buffer.from("golden-frame").toString("base64") };
+const FRAME: ArbiterFrame = { path: "world/frames/golden.png", media_type: "image/png", data: Buffer.from("golden-frame").toString("base64") };
 
 function outcome(f: () => unknown): unknown {
   try {
