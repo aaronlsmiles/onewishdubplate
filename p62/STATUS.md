@@ -1,6 +1,6 @@
 # Does Line Art Hide Less? (P62), status
 
-Card: P62 · Started: 5 Dec 2026 · Working title cleared 5 Dec 2026 (name sweep in the hub plan folder); public slug not yet chosen.
+Card: P62 · Started: 5 Dec 2026 · Public slug: `does-line-art-hide-less` (title and slug cleared 5 Dec 2026, name sweep in the hub plan folder; picked 6 Dec 2026, hub call 17).
 Plan: hub `prototypes/plans/p62-line-art-hides-less/plan-2026-12-05.md`. Calls: hub `docs/p62-calls.md`. Beads: epic `studio-4dj`.
 
 P02's ten wishes are rerun from different first frames of the same railway yard. Every frame has the same wish text and the same seed. The test asks whether line art leaves a video model nowhere to hide its mistakes, and whether drawing guides under the ink help it hold form.
