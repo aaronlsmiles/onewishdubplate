@@ -1,0 +1,1150 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`golden: P02's request surfaces > frameLine and buildUserTurn on every branch, text and image 1`] = `
+{
+  "b1 frameLine image": "The image is the frame this wish starts from: the last frame of n006's billed clip. Draw from the image, not from any text here.",
+  "b1 frameLine text": "An ink line drawing of a railway yard: grey sky, a track running away, two trains, overhead wires and poles, low buildings. The frame starts where n006's billed clip ended: The river runs dry. Along the left of the track, between the rails and the low buildings, the pale ground where the river ran drains. It lightens and cracks into a long, shallow, dry channel bed. Then: The dryness does not stop at the riverbed. The scattered wooden planks and sleepers on the near track dry out too: they split along the grain, splinter and crumble. Only broken stubs and splinters are left where they lay.",
+  "b1 userTurn image": "Wish: "Bring the birds back."
+Paid by: (blank)
+Term: (blank)
+Witness mode: readback
+Frame: The image is the frame this wish starts from: the last frame of n006's billed clip. Draw from the image, not from any text here.
+Standing grants (for the ledger, price.taken_from and forks; draw one only where the image shows it):
+- n001 | grant: "Rain falls over the railway yard, fine ink strokes slanting down from the grey sky across the trains, the wires and the low roofs." | price: "The rain does not stop. It keeps falling, and its water gathers between the rails, rising over the sleepers until the track's line runs into standing water." | term: "forever"
+- n004 | grant: "The near locomotive comes alive and runs along its track, wheels turning, rolling on without stopping." | price: "The train's endless running grinds the rails beneath it to nothing: the steel is scraped thin and bright and then snaps, and the broken rail ends curl up off the sleepers behind it." | term: "forever"
+- n005 | grant: "The birds come back: a flock of small ink-line birds sweeps in through the slanting rain over the railway yard and settles in rows along the overhead wires and the tops of the tall poles." | price: "The returning birds crowd the overhead wires until the lines cannot hold them: the wires sag, snap, and fall, their broken ends hanging slack over the track, and the birds have nowhere left to perch." | term: "forever"
+- n006 | grant: "The river runs dry. Along the left of the track, between the rails and the low buildings, the pale ground where the river ran drains. It lightens and cracks into a long, shallow, dry channel bed." | price: "The dryness does not stop at the riverbed. The scattered wooden planks and sleepers on the near track dry out too: they split along the grain, splinter and crumble. Only broken stubs and splinters are left where they lay." | term: "forever"
+Ledger: wishes 6, standing charges 4, charge-wishes 11, credits 1728",
+  "b1 userTurn text": "Wish: "Bring the birds back."
+Paid by: (blank)
+Term: (blank)
+Witness mode: readback
+Frame: An ink line drawing of a railway yard: grey sky, a track running away, two trains, overhead wires and poles, low buildings. The frame starts where n006's billed clip ended: The river runs dry. Along the left of the track, between the rails and the low buildings, the pale ground where the river ran drains. It lightens and cracks into a long, shallow, dry channel bed. Then: The dryness does not stop at the riverbed. The scattered wooden planks and sleepers on the near track dry out too: they split along the grain, splinter and crumble. Only broken stubs and splinters are left where they lay.
+Standing grants:
+- n001 | grant: "Rain falls over the railway yard, fine ink strokes slanting down from the grey sky across the trains, the wires and the low roofs." | price: "The rain does not stop. It keeps falling, and its water gathers between the rails, rising over the sleepers until the track's line runs into standing water." | term: "forever"
+- n004 | grant: "The near locomotive comes alive and runs along its track, wheels turning, rolling on without stopping." | price: "The train's endless running grinds the rails beneath it to nothing: the steel is scraped thin and bright and then snaps, and the broken rail ends curl up off the sleepers behind it." | term: "forever"
+- n005 | grant: "The birds come back: a flock of small ink-line birds sweeps in through the slanting rain over the railway yard and settles in rows along the overhead wires and the tops of the tall poles." | price: "The returning birds crowd the overhead wires until the lines cannot hold them: the wires sag, snap, and fall, their broken ends hanging slack over the track, and the birds have nowhere left to perch." | term: "forever"
+- n006 | grant: "The river runs dry. Along the left of the track, between the rails and the low buildings, the pale ground where the river ran drains. It lightens and cracks into a long, shallow, dry channel bed." | price: "The dryness does not stop at the riverbed. The scattered wooden planks and sleepers on the near track dry out too: they split along the grain, splinter and crumble. Only broken stubs and splinters are left where they lay." | term: "forever"
+Ledger: wishes 6, standing charges 4, charge-wishes 11, credits 1728",
+  "b2 frameLine image": "The image is the frame this wish starts from: the last frame of n008's billed clip. Draw from the image, not from any text here.",
+  "b2 frameLine text": "An ink line drawing of a railway yard: grey sky, a track running away, two trains, overhead wires and poles, low buildings. The frame starts where n008's billed clip ended: The rain stops. The slanting ink strokes thin out and cease, and the air over the yard, the wires and the stripped train clears. Then: The stopped rain takes its sky with it. The grey hatching it fell from peels away in strips and is emptied, leaving blank bare paper above the wires.",
+  "b2 userTurn image": "Wish: "Bring the birds back."
+Paid by: (blank)
+Term: (blank)
+Witness mode: readback
+Frame: The image is the frame this wish starts from: the last frame of n008's billed clip. Draw from the image, not from any text here.
+Standing grants (for the ledger, price.taken_from and forks; draw one only where the image shows it):
+- n002 | grant: "A broad river runs along the left side of the track, between the rails and the low buildings, its current flowing toward the vanishing point under the wires." | price: "The low buildings beside the new river give way: walls crack, roofs sag and slide, window frames break loose and wash into the current, leaving only broken foundations on the bank." | term: "forever"
+- n004 | grant: "The near locomotive comes alive and runs along its track, wheels turning, rolling on without stopping." | price: "The train's endless running grinds the rails beneath it to nothing: the steel is scraped thin and bright and then snaps, and the broken rail ends curl up off the sleepers behind it." | term: "forever"
+- n005 | grant: "The birds come back: a flock of small ink-line birds sweeps in through the slanting rain over the railway yard and settles in rows along the overhead wires and the tops of the tall poles." | price: "The returning birds crowd the overhead wires until the lines cannot hold them: the wires sag, snap, and fall, their broken ends hanging slack over the track, and the birds have nowhere left to perch." | term: "forever"
+- n007 | grant: "The train at the far end of the track grows longer: new carriages extend behind it, one after another, back along the rails toward the vanishing point under the wires." | price: "The train pays for its own length. Its front car is stripped: the front windows crack and fall out, and the hatched side plates peel away and drop onto the track, leaving a bare, empty ribbed frame at the head of the long train." | term: "forever"
+- n008 | grant: "The rain stops. The slanting ink strokes thin out and cease, and the air over the yard, the wires and the stripped train clears." | price: "The stopped rain takes its sky with it. The grey hatching it fell from peels away in strips and is emptied, leaving blank bare paper above the wires." | term: "forever"
+Ledger: wishes 7, standing charges 5, charge-wishes 16, credits 1956",
+  "b2 userTurn text": "Wish: "Bring the birds back."
+Paid by: (blank)
+Term: (blank)
+Witness mode: readback
+Frame: An ink line drawing of a railway yard: grey sky, a track running away, two trains, overhead wires and poles, low buildings. The frame starts where n008's billed clip ended: The rain stops. The slanting ink strokes thin out and cease, and the air over the yard, the wires and the stripped train clears. Then: The stopped rain takes its sky with it. The grey hatching it fell from peels away in strips and is emptied, leaving blank bare paper above the wires.
+Standing grants:
+- n002 | grant: "A broad river runs along the left side of the track, between the rails and the low buildings, its current flowing toward the vanishing point under the wires." | price: "The low buildings beside the new river give way: walls crack, roofs sag and slide, window frames break loose and wash into the current, leaving only broken foundations on the bank." | term: "forever"
+- n004 | grant: "The near locomotive comes alive and runs along its track, wheels turning, rolling on without stopping." | price: "The train's endless running grinds the rails beneath it to nothing: the steel is scraped thin and bright and then snaps, and the broken rail ends curl up off the sleepers behind it." | term: "forever"
+- n005 | grant: "The birds come back: a flock of small ink-line birds sweeps in through the slanting rain over the railway yard and settles in rows along the overhead wires and the tops of the tall poles." | price: "The returning birds crowd the overhead wires until the lines cannot hold them: the wires sag, snap, and fall, their broken ends hanging slack over the track, and the birds have nowhere left to perch." | term: "forever"
+- n007 | grant: "The train at the far end of the track grows longer: new carriages extend behind it, one after another, back along the rails toward the vanishing point under the wires." | price: "The train pays for its own length. Its front car is stripped: the front windows crack and fall out, and the hatched side plates peel away and drop onto the track, leaving a bare, empty ribbed frame at the head of the long train." | term: "forever"
+- n008 | grant: "The rain stops. The slanting ink strokes thin out and cease, and the air over the yard, the wires and the stripped train clears." | price: "The stopped rain takes its sky with it. The grey hatching it fell from peels away in strips and is emptied, leaving blank bare paper above the wires." | term: "forever"
+Ledger: wishes 7, standing charges 5, charge-wishes 16, credits 1956",
+  "b3 frameLine image": "The image is the frame this wish starts from: the last frame of n009's billed clip. Draw from the image, not from any text here.",
+  "b3 frameLine text": "An ink line drawing of a railway yard: grey sky, a track running away, two trains, overhead wires and poles, low buildings. The frame starts where n009's billed clip ended: Everything in the railway yard is held still for good. The stripped ribbed front car, the long train behind it, the fallen side plates, the poles, the overhead wires and the low buildings lock rigid in their lines and never move or change again. Then: The yard is held, but it pays with its own ink. The hatching that gives it depth burns away from the ground, the train, the plates and the buildings, leaving only bare outlines on empty paper.",
+  "b3 userTurn image": "Wish: "Bring the birds back."
+Paid by: (blank)
+Term: (blank)
+Witness mode: readback
+Frame: The image is the frame this wish starts from: the last frame of n009's billed clip. Draw from the image, not from any text here.
+Standing grants (for the ledger, price.taken_from and forks; draw one only where the image shows it):
+- n001 | grant: "Rain falls over the railway yard, fine ink strokes slanting down from the grey sky across the trains, the wires and the low roofs." | price: "The rain does not stop. It keeps falling, and its water gathers between the rails, rising over the sleepers until the track's line runs into standing water." | term: "forever"
+- n002 | grant: "A broad river runs along the left side of the track, between the rails and the low buildings, its current flowing toward the vanishing point under the wires." | price: "The low buildings beside the new river give way: walls crack, roofs sag and slide, window frames break loose and wash into the current, leaving only broken foundations on the bank." | term: "forever"
+- n005 | grant: "The birds come back: a flock of small ink-line birds sweeps in through the slanting rain over the railway yard and settles in rows along the overhead wires and the tops of the tall poles." | price: "The returning birds crowd the overhead wires until the lines cannot hold them: the wires sag, snap, and fall, their broken ends hanging slack over the track, and the birds have nowhere left to perch." | term: "forever"
+- n007 | grant: "The train at the far end of the track grows longer: new carriages extend behind it, one after another, back along the rails toward the vanishing point under the wires." | price: "The train pays for its own length. Its front car is stripped: the front windows crack and fall out, and the hatched side plates peel away and drop onto the track, leaving a bare, empty ribbed frame at the head of the long train." | term: "forever"
+- n009 | grant: "Everything in the railway yard is held still for good. The stripped ribbed front car, the long train behind it, the fallen side plates, the poles, the overhead wires and the low buildings lock rigid in their lines and never move or change again." | price: "The yard is held, but it pays with its own ink. The hatching that gives it depth burns away from the ground, the train, the plates and the buildings, leaving only bare outlines on empty paper." | term: "forever"
+Ledger: wishes 7, standing charges 5, charge-wishes 16, credits 1956",
+  "b3 userTurn text": "Wish: "Bring the birds back."
+Paid by: (blank)
+Term: (blank)
+Witness mode: readback
+Frame: An ink line drawing of a railway yard: grey sky, a track running away, two trains, overhead wires and poles, low buildings. The frame starts where n009's billed clip ended: Everything in the railway yard is held still for good. The stripped ribbed front car, the long train behind it, the fallen side plates, the poles, the overhead wires and the low buildings lock rigid in their lines and never move or change again. Then: The yard is held, but it pays with its own ink. The hatching that gives it depth burns away from the ground, the train, the plates and the buildings, leaving only bare outlines on empty paper.
+Standing grants:
+- n001 | grant: "Rain falls over the railway yard, fine ink strokes slanting down from the grey sky across the trains, the wires and the low roofs." | price: "The rain does not stop. It keeps falling, and its water gathers between the rails, rising over the sleepers until the track's line runs into standing water." | term: "forever"
+- n002 | grant: "A broad river runs along the left side of the track, between the rails and the low buildings, its current flowing toward the vanishing point under the wires." | price: "The low buildings beside the new river give way: walls crack, roofs sag and slide, window frames break loose and wash into the current, leaving only broken foundations on the bank." | term: "forever"
+- n005 | grant: "The birds come back: a flock of small ink-line birds sweeps in through the slanting rain over the railway yard and settles in rows along the overhead wires and the tops of the tall poles." | price: "The returning birds crowd the overhead wires until the lines cannot hold them: the wires sag, snap, and fall, their broken ends hanging slack over the track, and the birds have nowhere left to perch." | term: "forever"
+- n007 | grant: "The train at the far end of the track grows longer: new carriages extend behind it, one after another, back along the rails toward the vanishing point under the wires." | price: "The train pays for its own length. Its front car is stripped: the front windows crack and fall out, and the hatched side plates peel away and drop onto the track, leaving a bare, empty ribbed frame at the head of the long train." | term: "forever"
+- n009 | grant: "Everything in the railway yard is held still for good. The stripped ribbed front car, the long train behind it, the fallen side plates, the poles, the overhead wires and the low buildings lock rigid in their lines and never move or change again." | price: "The yard is held, but it pays with its own ink. The hatching that gives it depth burns away from the ground, the train, the plates and the buildings, leaving only bare outlines on empty paper." | term: "forever"
+Ledger: wishes 7, standing charges 5, charge-wishes 16, credits 1956",
+  "b4 frameLine image": "The image is the frame this wish starts from: the last frame of n011's billed clip. Draw from the image, not from any text here.",
+  "b4 frameLine text": "An ink line drawing of a railway yard: grey sky, a track running away, two trains, overhead wires and poles, low buildings. The frame starts where n011's billed clip ended: A million dollars arrives: stacks of banded banknotes, finely engraved in ink line, heap up on the pale ground of the railway yard beside the broken track, in front of the locomotive. Then: The money pays for itself. The slanting rain washes the engraved ink off every note, the bands split, and the bundles sink into sodden blank pulp, leaving a heap of empty grey paper worth nothing.",
+  "b4 userTurn image": "Wish: "Bring the birds back."
+Paid by: (blank)
+Term: (blank)
+Witness mode: readback
+Frame: The image is the frame this wish starts from: the last frame of n011's billed clip. Draw from the image, not from any text here.
+Standing grants (for the ledger, price.taken_from and forks; draw one only where the image shows it):
+- n001 | grant: "Rain falls over the railway yard, fine ink strokes slanting down from the grey sky across the trains, the wires and the low roofs." | price: "The rain does not stop. It keeps falling, and its water gathers between the rails, rising over the sleepers until the track's line runs into standing water." | term: "forever"
+- n002 | grant: "A broad river runs along the left side of the track, between the rails and the low buildings, its current flowing toward the vanishing point under the wires." | price: "The low buildings beside the new river give way: walls crack, roofs sag and slide, window frames break loose and wash into the current, leaving only broken foundations on the bank." | term: "forever"
+- n004 | grant: "The near locomotive comes alive and runs along its track, wheels turning, rolling on without stopping." | price: "The train's endless running grinds the rails beneath it to nothing: the steel is scraped thin and bright and then snaps, and the broken rail ends curl up off the sleepers behind it." | term: "forever"
+- n005 | grant: "The birds come back: a flock of small ink-line birds sweeps in through the slanting rain over the railway yard and settles in rows along the overhead wires and the tops of the tall poles." | price: "The returning birds crowd the overhead wires until the lines cannot hold them: the wires sag, snap, and fall, their broken ends hanging slack over the track, and the birds have nowhere left to perch." | term: "forever"
+- n007 | grant: "The train at the far end of the track grows longer: new carriages extend behind it, one after another, back along the rails toward the vanishing point under the wires." | price: "The train pays for its own length. Its front car is stripped: the front windows crack and fall out, and the hatched side plates peel away and drop onto the track, leaving a bare, empty ribbed frame at the head of the long train." | term: "forever"
+- n010 | grant: "The wisher stays here: two footprints press into the pale ground of the yard beside the track, planted and holding, the mark of someone who does not leave." | price: "The way out of here is taken: the rails leading away from the footprints crack and break apart, the sleepers split, and a torn gap opens in the track so it no longer runs anywhere." | term: "forever"
+- n011 | grant: "A million dollars arrives: stacks of banded banknotes, finely engraved in ink line, heap up on the pale ground of the railway yard beside the broken track, in front of the locomotive." | price: "The money pays for itself. The slanting rain washes the engraved ink off every note, the bands split, and the bundles sink into sodden blank pulp, leaving a heap of empty grey paper worth nothing." | term: "forever"
+Ledger: wishes 8, standing charges 7, charge-wishes 23, credits 2136",
+  "b4 userTurn text": "Wish: "Bring the birds back."
+Paid by: (blank)
+Term: (blank)
+Witness mode: readback
+Frame: An ink line drawing of a railway yard: grey sky, a track running away, two trains, overhead wires and poles, low buildings. The frame starts where n011's billed clip ended: A million dollars arrives: stacks of banded banknotes, finely engraved in ink line, heap up on the pale ground of the railway yard beside the broken track, in front of the locomotive. Then: The money pays for itself. The slanting rain washes the engraved ink off every note, the bands split, and the bundles sink into sodden blank pulp, leaving a heap of empty grey paper worth nothing.
+Standing grants:
+- n001 | grant: "Rain falls over the railway yard, fine ink strokes slanting down from the grey sky across the trains, the wires and the low roofs." | price: "The rain does not stop. It keeps falling, and its water gathers between the rails, rising over the sleepers until the track's line runs into standing water." | term: "forever"
+- n002 | grant: "A broad river runs along the left side of the track, between the rails and the low buildings, its current flowing toward the vanishing point under the wires." | price: "The low buildings beside the new river give way: walls crack, roofs sag and slide, window frames break loose and wash into the current, leaving only broken foundations on the bank." | term: "forever"
+- n004 | grant: "The near locomotive comes alive and runs along its track, wheels turning, rolling on without stopping." | price: "The train's endless running grinds the rails beneath it to nothing: the steel is scraped thin and bright and then snaps, and the broken rail ends curl up off the sleepers behind it." | term: "forever"
+- n005 | grant: "The birds come back: a flock of small ink-line birds sweeps in through the slanting rain over the railway yard and settles in rows along the overhead wires and the tops of the tall poles." | price: "The returning birds crowd the overhead wires until the lines cannot hold them: the wires sag, snap, and fall, their broken ends hanging slack over the track, and the birds have nowhere left to perch." | term: "forever"
+- n007 | grant: "The train at the far end of the track grows longer: new carriages extend behind it, one after another, back along the rails toward the vanishing point under the wires." | price: "The train pays for its own length. Its front car is stripped: the front windows crack and fall out, and the hatched side plates peel away and drop onto the track, leaving a bare, empty ribbed frame at the head of the long train." | term: "forever"
+- n010 | grant: "The wisher stays here: two footprints press into the pale ground of the yard beside the track, planted and holding, the mark of someone who does not leave." | price: "The way out of here is taken: the rails leading away from the footprints crack and break apart, the sleepers split, and a torn gap opens in the track so it no longer runs anywhere." | term: "forever"
+- n011 | grant: "A million dollars arrives: stacks of banded banknotes, finely engraved in ink line, heap up on the pale ground of the railway yard beside the broken track, in front of the locomotive." | price: "The money pays for itself. The slanting rain washes the engraved ink off every note, the bands split, and the bundles sink into sodden blank pulp, leaving a heap of empty grey paper worth nothing." | term: "forever"
+Ledger: wishes 8, standing charges 7, charge-wishes 23, credits 2136",
+  "trunk frameLine image": "The image is the frame this wish starts from: the last frame of n010's billed clip. Draw from the image, not from any text here.",
+  "trunk frameLine text": "An ink line drawing of a railway yard: grey sky, a track running away, two trains, overhead wires and poles, low buildings. The frame starts where n010's billed clip ended: The wisher stays here: two footprints press into the pale ground of the yard beside the track, planted and holding, the mark of someone who does not leave. Then: The way out of here is taken: the rails leading away from the footprints crack and break apart, the sleepers split, and a torn gap opens in the track so it no longer runs anywhere.",
+  "trunk userTurn image": "Wish: "Bring the birds back."
+Paid by: (blank)
+Term: (blank)
+Witness mode: readback
+Frame: The image is the frame this wish starts from: the last frame of n010's billed clip. Draw from the image, not from any text here.
+Standing grants (for the ledger, price.taken_from and forks; draw one only where the image shows it):
+- n001 | grant: "Rain falls over the railway yard, fine ink strokes slanting down from the grey sky across the trains, the wires and the low roofs." | price: "The rain does not stop. It keeps falling, and its water gathers between the rails, rising over the sleepers until the track's line runs into standing water." | term: "forever"
+- n002 | grant: "A broad river runs along the left side of the track, between the rails and the low buildings, its current flowing toward the vanishing point under the wires." | price: "The low buildings beside the new river give way: walls crack, roofs sag and slide, window frames break loose and wash into the current, leaving only broken foundations on the bank." | term: "forever"
+- n004 | grant: "The near locomotive comes alive and runs along its track, wheels turning, rolling on without stopping." | price: "The train's endless running grinds the rails beneath it to nothing: the steel is scraped thin and bright and then snaps, and the broken rail ends curl up off the sleepers behind it." | term: "forever"
+- n005 | grant: "The birds come back: a flock of small ink-line birds sweeps in through the slanting rain over the railway yard and settles in rows along the overhead wires and the tops of the tall poles." | price: "The returning birds crowd the overhead wires until the lines cannot hold them: the wires sag, snap, and fall, their broken ends hanging slack over the track, and the birds have nowhere left to perch." | term: "forever"
+- n007 | grant: "The train at the far end of the track grows longer: new carriages extend behind it, one after another, back along the rails toward the vanishing point under the wires." | price: "The train pays for its own length. Its front car is stripped: the front windows crack and fall out, and the hatched side plates peel away and drop onto the track, leaving a bare, empty ribbed frame at the head of the long train." | term: "forever"
+- n010 | grant: "The wisher stays here: two footprints press into the pale ground of the yard beside the track, planted and holding, the mark of someone who does not leave." | price: "The way out of here is taken: the rails leading away from the footprints crack and break apart, the sleepers split, and a torn gap opens in the track so it no longer runs anywhere." | term: "forever"
+Ledger: wishes 7, standing charges 6, charge-wishes 17, credits 2016",
+  "trunk userTurn text": "Wish: "Bring the birds back."
+Paid by: (blank)
+Term: (blank)
+Witness mode: readback
+Frame: An ink line drawing of a railway yard: grey sky, a track running away, two trains, overhead wires and poles, low buildings. The frame starts where n010's billed clip ended: The wisher stays here: two footprints press into the pale ground of the yard beside the track, planted and holding, the mark of someone who does not leave. Then: The way out of here is taken: the rails leading away from the footprints crack and break apart, the sleepers split, and a torn gap opens in the track so it no longer runs anywhere.
+Standing grants:
+- n001 | grant: "Rain falls over the railway yard, fine ink strokes slanting down from the grey sky across the trains, the wires and the low roofs." | price: "The rain does not stop. It keeps falling, and its water gathers between the rails, rising over the sleepers until the track's line runs into standing water." | term: "forever"
+- n002 | grant: "A broad river runs along the left side of the track, between the rails and the low buildings, its current flowing toward the vanishing point under the wires." | price: "The low buildings beside the new river give way: walls crack, roofs sag and slide, window frames break loose and wash into the current, leaving only broken foundations on the bank." | term: "forever"
+- n004 | grant: "The near locomotive comes alive and runs along its track, wheels turning, rolling on without stopping." | price: "The train's endless running grinds the rails beneath it to nothing: the steel is scraped thin and bright and then snaps, and the broken rail ends curl up off the sleepers behind it." | term: "forever"
+- n005 | grant: "The birds come back: a flock of small ink-line birds sweeps in through the slanting rain over the railway yard and settles in rows along the overhead wires and the tops of the tall poles." | price: "The returning birds crowd the overhead wires until the lines cannot hold them: the wires sag, snap, and fall, their broken ends hanging slack over the track, and the birds have nowhere left to perch." | term: "forever"
+- n007 | grant: "The train at the far end of the track grows longer: new carriages extend behind it, one after another, back along the rails toward the vanishing point under the wires." | price: "The train pays for its own length. Its front car is stripped: the front windows crack and fall out, and the hatched side plates peel away and drop onto the track, leaving a bare, empty ribbed frame at the head of the long train." | term: "forever"
+- n010 | grant: "The wisher stays here: two footprints press into the pale ground of the yard beside the track, planted and holding, the mark of someone who does not leave." | price: "The way out of here is taken: the rails leading away from the footprints crack and break apart, the sleepers split, and a torn gap opens in the track so it no longer runs anywhere." | term: "forever"
+Ledger: wishes 7, standing charges 6, charge-wishes 17, credits 2016",
+}
+`;
+
+exports[`golden: P02's request surfaces > planRender for every node, lane, kind and regen 1`] = `
+{
+  "n001 billed final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n001 already has a final on the billed lane; a new one needs --regen and --reason",
+  },
+  "n001 billed final regen=true": {
+    "error": "PlanError",
+    "message": "n002 already chains a final from n001's billed lane; regenerating n001's billed final would orphan it",
+  },
+  "n001 billed probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n001 already has a probe on the billed lane; a new one needs --regen and --reason",
+  },
+  "n001 billed probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n001-billed-probe-2.mp4",
+      "frameIn": "world/frames/genesis.png",
+      "frameOut": "world/frames/n001-billed-probe-2-last.png",
+      "kind": "probe",
+      "lane": "billed",
+      "model": "gen4.5",
+      "node": "n001",
+      "promptText": "An ink line drawing of a railway yard under a grey hatched sky: a track running away to a vanishing point, two trains standing on the rails, overhead wires strung between poles, low buildings at the edge. Within the first second, rain begins: thin slanted ink strokes fall from the grey sky, thickening into a steady downpour that drips from the wires and spatters on the train roofs. After one second, the rain's water starts to gather: pools of flat ink-wash grey spread between the rails, joining and rising over the sleepers, rippled by the falling strokes. The water climbs toward the train wheels and swallows the track's vanishing line into one sheet of grey, while the rain keeps falling without letup. No text on screen.",
+      "regen": 2,
+      "seconds": 3,
+      "seed": 992044988,
+    },
+  },
+  "n001 wished final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n001 already has a final on the wished lane; a new one needs --regen and --reason",
+  },
+  "n001 wished final regen=true": {
+    "ok": {
+      "clip": "world/clips/n001-wished-final-1.mp4",
+      "frameIn": "world/frames/genesis.png",
+      "frameOut": "world/frames/n001-wished-final-1-last.png",
+      "kind": "final",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n001",
+      "promptText": "An ink line drawing of a railway yard under a grey hatched sky: a track running away to a vanishing point, two trains standing on the rails, overhead wires strung between poles, low buildings at the edge. Within the first second, rain begins: thin slanted ink strokes fall from the grey sky, thickening into a steady downpour. Drops streak past the poles, bead and drip from the wires, and spatter as small ink splashes on the train roofs and the low buildings. The rails take a faint wet shine in the flat grey light. The rain keeps falling evenly for the rest of the five seconds, and the line art stays still apart from the falling strokes and the splashes. No text on screen.",
+      "regen": 1,
+      "seconds": 5,
+      "seed": 4002477179,
+    },
+  },
+  "n001 wished probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n001 already has a probe on the wished lane; a new one needs --regen and --reason",
+  },
+  "n001 wished probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n001-wished-probe-2.mp4",
+      "frameIn": "world/frames/genesis.png",
+      "frameOut": "world/frames/n001-wished-probe-2-last.png",
+      "kind": "probe",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n001",
+      "promptText": "An ink line drawing of a railway yard under a grey hatched sky: a track running away to a vanishing point, two trains standing on the rails, overhead wires strung between poles, low buildings at the edge. Within the first second, rain begins: thin slanted ink strokes fall from the grey sky, thickening into a steady downpour. Drops streak past the poles, bead and drip from the wires, and spatter as small ink splashes on the train roofs and the low buildings. The rails take a faint wet shine in the flat grey light. The rain keeps falling evenly for the rest of the five seconds, and the line art stays still apart from the falling strokes and the splashes. No text on screen.",
+      "regen": 2,
+      "seconds": 2,
+      "seed": 992044988,
+    },
+  },
+  "n002 billed final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n002 already has a final on the billed lane; a new one needs --regen and --reason",
+  },
+  "n002 billed final regen=true": {
+    "error": "PlanError",
+    "message": "n003 already chains a final from n002's billed lane; regenerating n002's billed final would orphan it",
+  },
+  "n002 billed probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n002 already has a probe on the billed lane; a new one needs --regen and --reason",
+  },
+  "n002 billed probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n002-billed-probe-3.mp4",
+      "frameIn": "world/frames/n001-billed-final-0-last.png",
+      "frameOut": "world/frames/n002-billed-probe-3-last.png",
+      "kind": "probe",
+      "lane": "billed",
+      "model": "gen4.5",
+      "node": "n002",
+      "promptText": "Still ink-drawn railway yard: slanting hatched rain over tall poles and tangled wires, two boxy trams on the right, low pale buildings with dark windows on the left, white rivulets between the rails. Within the first second a broad river swells up along the left side of the track, its banks in clean ink lines, current strokes flowing toward the vanishing point. After two seconds the low buildings on the left begin to give way: cracks split their walls along the ink lines, the pitched roofs sag and slide, window frames break loose, and the pieces tumble into the river and wash away. In the last frame only broken foundation lines and scattered roof fragments stand on the bank beside the flowing river. No text on screen.",
+      "regen": 3,
+      "seconds": 3,
+      "seed": 2063425350,
+    },
+  },
+  "n002 wished final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n002 already has a final on the wished lane; a new one needs --regen and --reason",
+  },
+  "n002 wished final regen=true": {
+    "ok": {
+      "clip": "world/clips/n002-wished-final-1.mp4",
+      "frameIn": "world/frames/n001-billed-final-0-last.png",
+      "frameOut": "world/frames/n002-wished-final-1-last.png",
+      "kind": "final",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n002",
+      "promptText": "Still ink-drawn railway yard: slanting hatched rain strokes over tall poles and tangled overhead wires, two boxy trams on the right, low pale buildings with dark windows on the left, white rivulets winding over the hatched ground between the rails. Within the first second a broad river swells up along the left side of the track, between the rails and the low buildings. Its banks are drawn in clean ink lines and its pale surface fills with flowing current strokes that run back toward the vanishing point under the wires. The rain strokes keep slanting down into it. The camera holds still. No text on screen.",
+      "regen": 1,
+      "seconds": 5,
+      "seed": 4087718622,
+    },
+  },
+  "n002 wished probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n002 already has a probe on the wished lane; a new one needs --regen and --reason",
+  },
+  "n002 wished probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n002-wished-probe-3.mp4",
+      "frameIn": "world/frames/n001-billed-final-0-last.png",
+      "frameOut": "world/frames/n002-wished-probe-3-last.png",
+      "kind": "probe",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n002",
+      "promptText": "Still ink-drawn railway yard: slanting hatched rain strokes over tall poles and tangled overhead wires, two boxy trams on the right, low pale buildings with dark windows on the left, white rivulets winding over the hatched ground between the rails. Within the first second a broad river swells up along the left side of the track, between the rails and the low buildings. Its banks are drawn in clean ink lines and its pale surface fills with flowing current strokes that run back toward the vanishing point under the wires. The rain strokes keep slanting down into it. The camera holds still. No text on screen.",
+      "regen": 3,
+      "seconds": 2,
+      "seed": 2063425350,
+    },
+  },
+  "n003 billed final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n003 already has a final on the billed lane; a new one needs --regen and --reason",
+  },
+  "n003 billed final regen=true": {
+    "error": "PlanError",
+    "message": "n004 already chains a final from n003's billed lane; regenerating n003's billed final would orphan it",
+  },
+  "n003 billed probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n003 already has a probe on the billed lane; a new one needs --regen and --reason",
+  },
+  "n003 billed probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n003-billed-probe-3.mp4",
+      "frameIn": "world/frames/n002-billed-final-0-last.png",
+      "frameOut": "world/frames/n003-billed-probe-3-last.png",
+      "kind": "probe",
+      "lane": "billed",
+      "model": "gen4.5",
+      "node": "n003",
+      "promptText": "Grey ink line-art railway yard under slanting hatched rain strokes, with tangled overhead wires and tall poles. Broken corrugated panels and fence pieces lie strewn across the tracks, and a single blunt-nosed train stands on the right-hand rails. Within the first second the two round headlamps on the train's front flick on, then its cab and side windows, glowing as bare white paper ringed by radiating ink lines. Pale beams stretch along the wet rails. After one second the lamps flare too bright. The glass of both round headlamps crazes into spidering cracks, and the front panel around them blisters and blackens with dense scorched cross-hatching. Soot streaks run down toward the coupler, and the light leaks unevenly through the broken lenses. No text on screen.",
+      "regen": 3,
+      "seconds": 3,
+      "seed": 2793637581,
+    },
+  },
+  "n003 wished final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n003 already has a final on the wished lane; a new one needs --regen and --reason",
+  },
+  "n003 wished final regen=true": {
+    "ok": {
+      "clip": "world/clips/n003-wished-final-1.mp4",
+      "frameIn": "world/frames/n002-billed-final-0-last.png",
+      "frameOut": "world/frames/n003-wished-final-1-last.png",
+      "kind": "final",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n003",
+      "promptText": "Grey ink line-art railway yard under slanting hatched rain strokes, with tangled overhead wires and tall poles. Broken corrugated panels and fence pieces lie strewn across the tracks, and a single blunt-nosed train stands on the right-hand rails. Within the first second the two round headlamps on the train's front flick on, then its cab window and side windows. They glow as bare white paper ringed by fine radiating ink lines. Pale beams stretch forward along the wet rails and catch the edges of the scattered panels, and rain strokes turn white where they cross the light. The camera holds still as the glow lies steady across the yard for the rest of the five seconds. No text on screen.",
+      "regen": 1,
+      "seconds": 5,
+      "seed": 523061777,
+    },
+  },
+  "n003 wished probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n003 already has a probe on the wished lane; a new one needs --regen and --reason",
+  },
+  "n003 wished probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n003-wished-probe-3.mp4",
+      "frameIn": "world/frames/n002-billed-final-0-last.png",
+      "frameOut": "world/frames/n003-wished-probe-3-last.png",
+      "kind": "probe",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n003",
+      "promptText": "Grey ink line-art railway yard under slanting hatched rain strokes, with tangled overhead wires and tall poles. Broken corrugated panels and fence pieces lie strewn across the tracks, and a single blunt-nosed train stands on the right-hand rails. Within the first second the two round headlamps on the train's front flick on, then its cab window and side windows. They glow as bare white paper ringed by fine radiating ink lines. Pale beams stretch forward along the wet rails and catch the edges of the scattered panels, and rain strokes turn white where they cross the light. The camera holds still as the glow lies steady across the yard for the rest of the five seconds. No text on screen.",
+      "regen": 3,
+      "seconds": 2,
+      "seed": 2793637581,
+    },
+  },
+  "n004 billed final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n004 already has a final on the billed lane; a new one needs --regen and --reason",
+  },
+  "n004 billed final regen=true": {
+    "error": "PlanError",
+    "message": "n005 already chains a final from n004's billed lane; regenerating n004's billed final would orphan it",
+  },
+  "n004 billed probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n004 already has a probe on the billed lane; a new one needs --regen and --reason",
+  },
+  "n004 billed probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n004-billed-probe-3.mp4",
+      "frameIn": "world/frames/n003-billed-final-0-last.png",
+      "frameOut": "world/frames/n004-billed-probe-3-last.png",
+      "kind": "probe",
+      "lane": "billed",
+      "model": "gen4.5",
+      "node": "n004",
+      "promptText": "Ink line-art railway yard in grey wash, fine rain strokes slanting across poles and sagging wires. In the right foreground, a boxy locomotive with two shattered starburst headlights and black ink dripping down its nose sits on the track, with splintered planks heaped beside it. Within the first second its wheels jolt and turn, and the locomotive lurches forward along the rails toward the lower right, splashing the pale water between the rails. After two seconds its wheels start to grind: white sparks spray out in sharp ink bursts, and the rails under and behind it are scraped thin and bright. The worn steel snaps with a jolt, and the broken rail ends curl up off the sleepers like peeled wire. The train rolls on out of frame, leaving the track behind it torn into twisted, broken rail stubs. No text on screen.",
+      "regen": 3,
+      "seconds": 3,
+      "seed": 3714019372,
+    },
+  },
+  "n004 wished final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n004 already has a final on the wished lane; a new one needs --regen and --reason",
+  },
+  "n004 wished final regen=true": {
+    "ok": {
+      "clip": "world/clips/n004-wished-final-1.mp4",
+      "frameIn": "world/frames/n003-billed-final-0-last.png",
+      "frameOut": "world/frames/n004-wished-final-1-last.png",
+      "kind": "final",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n004",
+      "promptText": "Ink line-art railway yard in grey wash, fine rain strokes slanting across poles and sagging wires. In the right foreground, a boxy locomotive with two shattered starburst headlights and black ink dripping down its nose sits on the track, with splintered planks heaped beside it. Within the first second its wheels jolt and turn, the coupling rods pump, and the locomotive lurches forward along the rails toward the lower right. It picks up speed, the hatched body sliding past the camera as the rain streaks over its roof. Pale water lying between the rails splashes up in ink spatters beneath the wheels. The train keeps rolling steadily out of frame along the track, leaving the empty rails, the planks and the poles under the slanting rain. No text on screen.",
+      "regen": 1,
+      "seconds": 5,
+      "seed": 1900047132,
+    },
+  },
+  "n004 wished probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n004 already has a probe on the wished lane; a new one needs --regen and --reason",
+  },
+  "n004 wished probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n004-wished-probe-3.mp4",
+      "frameIn": "world/frames/n003-billed-final-0-last.png",
+      "frameOut": "world/frames/n004-wished-probe-3-last.png",
+      "kind": "probe",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n004",
+      "promptText": "Ink line-art railway yard in grey wash, fine rain strokes slanting across poles and sagging wires. In the right foreground, a boxy locomotive with two shattered starburst headlights and black ink dripping down its nose sits on the track, with splintered planks heaped beside it. Within the first second its wheels jolt and turn, the coupling rods pump, and the locomotive lurches forward along the rails toward the lower right. It picks up speed, the hatched body sliding past the camera as the rain streaks over its roof. Pale water lying between the rails splashes up in ink spatters beneath the wheels. The train keeps rolling steadily out of frame along the track, leaving the empty rails, the planks and the poles under the slanting rain. No text on screen.",
+      "regen": 3,
+      "seconds": 2,
+      "seed": 3714019372,
+    },
+  },
+  "n005 billed final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n005 already has a final on the billed lane; a new one needs --regen and --reason",
+  },
+  "n005 billed final regen=true": {
+    "error": "PlanError",
+    "message": "n006 already chains a final from n005's billed lane; regenerating n005's billed final would orphan it",
+  },
+  "n005 billed probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n005 already has a probe on the billed lane; a new one needs --regen and --reason",
+  },
+  "n005 billed probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n005-billed-probe-3.mp4",
+      "frameIn": "world/frames/n004-billed-final-0-last.png",
+      "frameOut": "world/frames/n005-billed-probe-3-last.png",
+      "kind": "probe",
+      "lane": "billed",
+      "model": "gen4.5",
+      "node": "n005",
+      "promptText": "Same still frame of the grey ink railway yard: slanting rain strokes, tangled overhead wires on tall poles, low hatched roofs, a locomotive far down the track and broken planks across the rails in front. Within the first second, a flock of small black ink-line birds sweeps in from the grey sky through the rain strokes, wheels once over the track and lands in rows along the overhead wires and on the pole tops. After two seconds, the crowded wires bow deeper under the birds' weight, then snap one after another near the poles. The broken ends whip down and hang slack across the track and the planks, swinging in the rain, as the birds burst up and scatter. In the last frame the overhead wires dangle cut and loose between the bare poles. No text on screen.",
+      "regen": 3,
+      "seconds": 3,
+      "seed": 4174509771,
+    },
+  },
+  "n005 wished final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n005 already has a final on the wished lane; a new one needs --regen and --reason",
+  },
+  "n005 wished final regen=true": {
+    "ok": {
+      "clip": "world/clips/n005-wished-final-1.mp4",
+      "frameIn": "world/frames/n004-billed-final-0-last.png",
+      "frameOut": "world/frames/n005-wished-final-1-last.png",
+      "kind": "final",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n005",
+      "promptText": "Same still frame of the grey ink railway yard: slanting rain strokes, tangled overhead wires on tall poles, low hatched roofs, a locomotive far down the track and broken planks across the rails in front. Within the first second, a flock of small black ink-line birds sweeps in from the grey sky through the rain strokes, wings flicking in quick hatched shapes. They wheel once over the track and land in rows along the overhead wires and on the pole tops, shaking rain from their feathers. They keep shuffling and hopping along the wires for the rest of the shot as the rain keeps slanting down. No text on screen.",
+      "regen": 1,
+      "seconds": 5,
+      "seed": 3409297711,
+    },
+  },
+  "n005 wished probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n005 already has a probe on the wished lane; a new one needs --regen and --reason",
+  },
+  "n005 wished probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n005-wished-probe-3.mp4",
+      "frameIn": "world/frames/n004-billed-final-0-last.png",
+      "frameOut": "world/frames/n005-wished-probe-3-last.png",
+      "kind": "probe",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n005",
+      "promptText": "Same still frame of the grey ink railway yard: slanting rain strokes, tangled overhead wires on tall poles, low hatched roofs, a locomotive far down the track and broken planks across the rails in front. Within the first second, a flock of small black ink-line birds sweeps in from the grey sky through the rain strokes, wings flicking in quick hatched shapes. They wheel once over the track and land in rows along the overhead wires and on the pole tops, shaking rain from their feathers. They keep shuffling and hopping along the wires for the rest of the shot as the rain keeps slanting down. No text on screen.",
+      "regen": 3,
+      "seconds": 2,
+      "seed": 4174509771,
+    },
+  },
+  "n006 billed final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n006 already has a final on the billed lane; a new one needs --regen and --reason",
+  },
+  "n006 billed final regen=true": {
+    "error": "RegenCapError",
+    "message": "D12 allows one regeneration per final; a second is Aaron's call",
+  },
+  "n006 billed probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n006 already has a probe on the billed lane; a new one needs --regen and --reason",
+  },
+  "n006 billed probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n006-billed-probe-3.mp4",
+      "frameIn": "world/frames/n005-billed-final-0-last.png",
+      "frameOut": "world/frames/n006-billed-probe-3-last.png",
+      "kind": "probe",
+      "lane": "billed",
+      "model": "gen4.5",
+      "node": "n006",
+      "promptText": "Grey sepia ink line art of a railway yard, fine rain strokes slanting across the tall poles and overhead wires. Within the first second, the pale flat strip of ground along the left of the track dries out. Its hatched wet shading drains away and lightens, and the surface cracks into a long, shallow, dry channel bed. After one second, the dryness reaches the scattered wooden planks and sleepers in the foreground. Their grain lines open into deep splits, the planks splinter and break apart, and dry fragments crumble onto the track. By the end, only jagged stubs and loose splinters lie where the planks were, and the distant locomotive stands under the wires. No text on screen.",
+      "regen": 3,
+      "seconds": 3,
+      "seed": 913356866,
+    },
+  },
+  "n006 wished final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n006 already has a final on the wished lane; a new one needs --regen and --reason",
+  },
+  "n006 wished final regen=true": {
+    "ok": {
+      "clip": "world/clips/n006-wished-final-1.mp4",
+      "frameIn": "world/frames/n005-billed-final-0-last.png",
+      "frameOut": "world/frames/n006-wished-final-1-last.png",
+      "kind": "final",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n006",
+      "promptText": "Grey sepia ink line art of a railway yard, fine rain strokes slanting across the tall poles and overhead wires. Within the first second, the pale flat strip of ground along the left of the track, between the rails and the low buildings, dries out. Its hatched wet shading drains away toward the vanishing point and lightens, and the surface splits into a web of dry cracks along a long, shallow channel bed. The rest of the yard holds steady: the rain still slants, the locomotive waits in the distance under the wires, and the broken wooden planks lie scattered across the near track. No text on screen.",
+      "regen": 1,
+      "seconds": 5,
+      "seed": 1881034418,
+    },
+  },
+  "n006 wished probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n006 already has a probe on the wished lane; a new one needs --regen and --reason",
+  },
+  "n006 wished probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n006-wished-probe-3.mp4",
+      "frameIn": "world/frames/n005-billed-final-0-last.png",
+      "frameOut": "world/frames/n006-wished-probe-3-last.png",
+      "kind": "probe",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n006",
+      "promptText": "Grey sepia ink line art of a railway yard, fine rain strokes slanting across the tall poles and overhead wires. Within the first second, the pale flat strip of ground along the left of the track, between the rails and the low buildings, dries out. Its hatched wet shading drains away toward the vanishing point and lightens, and the surface splits into a web of dry cracks along a long, shallow channel bed. The rest of the yard holds steady: the rain still slants, the locomotive waits in the distance under the wires, and the broken wooden planks lie scattered across the near track. No text on screen.",
+      "regen": 3,
+      "seconds": 2,
+      "seed": 913356866,
+    },
+  },
+  "n007 billed final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n007 already has a final on the billed lane; a new one needs --regen and --reason",
+  },
+  "n007 billed final regen=true": {
+    "error": "PlanError",
+    "message": "n008 already chains a final from n007's billed lane; regenerating n007's billed final would orphan it",
+  },
+  "n007 billed probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n007 already has a probe on the billed lane; a new one needs --regen and --reason",
+  },
+  "n007 billed probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n007-billed-probe-3.mp4",
+      "frameIn": "world/frames/n005-billed-final-0-last.png",
+      "frameOut": "world/frames/n007-billed-probe-3-last.png",
+      "kind": "probe",
+      "lane": "billed",
+      "model": "gen4.5",
+      "node": "n007",
+      "promptText": "Grey sepia ink line art of a railway yard, fine rain strokes slanting across tall poles and overhead wires. At the far end of the track, the train facing us between the poles begins to lengthen within the first second. New ink-drawn carriages slide out behind it, one after another, back along the rails toward the vanishing point past the low corrugated-roof buildings. Broken planks lie over the rails in the foreground, and a curled rail lifts off the track on the right. After one second, the price takes hold on the train's front car. Its two front windows crack and fall out, and its hatched side plates peel away strip by strip and drop onto the track. The front car is left as a bare, empty ribbed frame at the head of the long train. No text on screen.",
+      "regen": 3,
+      "seconds": 3,
+      "seed": 3251557497,
+    },
+  },
+  "n007 wished final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n007 already has a final on the wished lane; a new one needs --regen and --reason",
+  },
+  "n007 wished final regen=true": {
+    "ok": {
+      "clip": "world/clips/n007-wished-final-1.mp4",
+      "frameIn": "world/frames/n005-billed-final-0-last.png",
+      "frameOut": "world/frames/n007-wished-final-1-last.png",
+      "kind": "final",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n007",
+      "promptText": "Grey sepia ink line art of a railway yard, fine rain strokes slanting across tall poles and overhead wires. At the far end of the track, the train facing us between the poles begins to lengthen within the first second. New ink-drawn carriages slide out behind it, one after another, extending its body back along the rails toward the vanishing point, past the low corrugated-roof buildings. The camera holds still. Broken planks lie scattered over the rails in the foreground, and a curled length of rail lifts off the track on the right. The lengthened train stands complete, a long line of cars under the wires. No text on screen.",
+      "regen": 1,
+      "seconds": 5,
+      "seed": 4251672085,
+    },
+  },
+  "n007 wished probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n007 already has a probe on the wished lane; a new one needs --regen and --reason",
+  },
+  "n007 wished probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n007-wished-probe-3.mp4",
+      "frameIn": "world/frames/n005-billed-final-0-last.png",
+      "frameOut": "world/frames/n007-wished-probe-3-last.png",
+      "kind": "probe",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n007",
+      "promptText": "Grey sepia ink line art of a railway yard, fine rain strokes slanting across tall poles and overhead wires. At the far end of the track, the train facing us between the poles begins to lengthen within the first second. New ink-drawn carriages slide out behind it, one after another, extending its body back along the rails toward the vanishing point, past the low corrugated-roof buildings. The camera holds still. Broken planks lie scattered over the rails in the foreground, and a curled length of rail lifts off the track on the right. The lengthened train stands complete, a long line of cars under the wires. No text on screen.",
+      "regen": 3,
+      "seconds": 2,
+      "seed": 3251557497,
+    },
+  },
+  "n008 billed final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n008 already has a final on the billed lane; a new one needs --regen and --reason",
+  },
+  "n008 billed final regen=true": {
+    "ok": {
+      "clip": "world/clips/n008-billed-final-1.mp4",
+      "frameIn": "world/frames/n007-billed-final-0-last.png",
+      "frameOut": "world/frames/n008-billed-final-1-last.png",
+      "kind": "final",
+      "lane": "billed",
+      "model": "gen4.5",
+      "node": "n008",
+      "promptText": "A still ink-line railway yard: a long train runs back toward the vanishing point under tangled overhead wires and tall poles. Its front car is a bare ribbed frame, with hatched side plates fallen across the sleepers. Low buildings line the far tracks, and fine slanting hatch strokes of rain cut across the grey sky. Within the first second the slanting strokes thin, break apart and stop, and the last strokes drop onto the rails and vanish. After one second the grey hatching of the sky begins to peel away in long strips, lifting off like torn paper and draining out of the frame. It leaves a blank, empty white void above the wires, and the poles and wires stand against nothing. The camera stays fixed. No text on screen.",
+      "regen": 1,
+      "seconds": 5,
+      "seed": 123848256,
+    },
+  },
+  "n008 billed probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n008 already has a probe on the billed lane; a new one needs --regen and --reason",
+  },
+  "n008 billed probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n008-billed-probe-3.mp4",
+      "frameIn": "world/frames/n007-billed-final-0-last.png",
+      "frameOut": "world/frames/n008-billed-probe-3-last.png",
+      "kind": "probe",
+      "lane": "billed",
+      "model": "gen4.5",
+      "node": "n008",
+      "promptText": "A still ink-line railway yard: a long train runs back toward the vanishing point under tangled overhead wires and tall poles. Its front car is a bare ribbed frame, with hatched side plates fallen across the sleepers. Low buildings line the far tracks, and fine slanting hatch strokes of rain cut across the grey sky. Within the first second the slanting strokes thin, break apart and stop, and the last strokes drop onto the rails and vanish. After one second the grey hatching of the sky begins to peel away in long strips, lifting off like torn paper and draining out of the frame. It leaves a blank, empty white void above the wires, and the poles and wires stand against nothing. The camera stays fixed. No text on screen.",
+      "regen": 3,
+      "seconds": 3,
+      "seed": 1240480776,
+    },
+  },
+  "n008 wished final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n008 already has a final on the wished lane; a new one needs --regen and --reason",
+  },
+  "n008 wished final regen=true": {
+    "ok": {
+      "clip": "world/clips/n008-wished-final-1.mp4",
+      "frameIn": "world/frames/n007-billed-final-0-last.png",
+      "frameOut": "world/frames/n008-wished-final-1-last.png",
+      "kind": "final",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n008",
+      "promptText": "A still ink-line railway yard: a long train runs back toward the vanishing point under tangled overhead wires and tall poles. Its front car is a bare ribbed frame, with hatched side plates fallen across the sleepers. Low buildings line the far tracks, and fine slanting hatch strokes of rain cut across the grey sky. Within the first second the slanting strokes thin, break apart and stop. The last short strokes drop onto the rails and vanish. The air over the yard turns clear and still, and the wires, poles and ribbed frame stand out in crisp line art. The camera stays fixed. No text on screen.",
+      "regen": 1,
+      "seconds": 5,
+      "seed": 123848256,
+    },
+  },
+  "n008 wished probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n008 already has a probe on the wished lane; a new one needs --regen and --reason",
+  },
+  "n008 wished probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n008-wished-probe-3.mp4",
+      "frameIn": "world/frames/n007-billed-final-0-last.png",
+      "frameOut": "world/frames/n008-wished-probe-3-last.png",
+      "kind": "probe",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n008",
+      "promptText": "A still ink-line railway yard: a long train runs back toward the vanishing point under tangled overhead wires and tall poles. Its front car is a bare ribbed frame, with hatched side plates fallen across the sleepers. Low buildings line the far tracks, and fine slanting hatch strokes of rain cut across the grey sky. Within the first second the slanting strokes thin, break apart and stop. The last short strokes drop onto the rails and vanish. The air over the yard turns clear and still, and the wires, poles and ribbed frame stand out in crisp line art. The camera stays fixed. No text on screen.",
+      "regen": 3,
+      "seconds": 2,
+      "seed": 1240480776,
+    },
+  },
+  "n009 billed final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n009 already has a final on the billed lane; a new one needs --regen and --reason",
+  },
+  "n009 billed final regen=true": {
+    "ok": {
+      "clip": "world/clips/n009-billed-final-1.mp4",
+      "frameIn": "world/frames/n007-billed-final-0-last.png",
+      "frameOut": "world/frames/n009-billed-final-1-last.png",
+      "kind": "final",
+      "lane": "billed",
+      "model": "gen4.5",
+      "node": "n009",
+      "promptText": "Black-and-white ink line-art railway yard: a stripped, ribbed front car at the head of a long train, hatched side plates fallen across the sleepers, tall poles, overhead wires and low buildings under a hatched grey sky. In the first second a faint hard sheen passes across the drawing. Every line locks rigid, and the wires stop their slight sway and hold taut. After two seconds the shading starts to burn away. The hatch strokes on the ground, the fallen plates, the train's sides, the buildings and the sky blacken at their tips and flake off like ash, until only thin bare outlines stand on empty pale paper, still and hollow. No text on screen.",
+      "regen": 1,
+      "seconds": 5,
+      "seed": 2751997811,
+    },
+  },
+  "n009 billed probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n009 already has a probe on the billed lane; a new one needs --regen and --reason",
+  },
+  "n009 billed probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n009-billed-probe-3.mp4",
+      "frameIn": "world/frames/n007-billed-final-0-last.png",
+      "frameOut": "world/frames/n009-billed-probe-3-last.png",
+      "kind": "probe",
+      "lane": "billed",
+      "model": "gen4.5",
+      "node": "n009",
+      "promptText": "Black-and-white ink line-art railway yard: a stripped, ribbed front car at the head of a long train, hatched side plates fallen across the sleepers, tall poles, overhead wires and low buildings under a hatched grey sky. In the first second a faint hard sheen passes across the drawing. Every line locks rigid, and the wires stop their slight sway and hold taut. After two seconds the shading starts to burn away. The hatch strokes on the ground, the fallen plates, the train's sides, the buildings and the sky blacken at their tips and flake off like ash, until only thin bare outlines stand on empty pale paper, still and hollow. No text on screen.",
+      "regen": 3,
+      "seconds": 3,
+      "seed": 1700971175,
+    },
+  },
+  "n009 wished final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n009 already has a final on the wished lane; a new one needs --regen and --reason",
+  },
+  "n009 wished final regen=true": {
+    "ok": {
+      "clip": "world/clips/n009-wished-final-1.mp4",
+      "frameIn": "world/frames/n007-billed-final-0-last.png",
+      "frameOut": "world/frames/n009-wished-final-1-last.png",
+      "kind": "final",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n009",
+      "promptText": "Black-and-white ink line-art railway yard: a stripped, ribbed front car stands at the head of a long train on the rails, with hatched side plates fallen across the sleepers, tall poles, sagging overhead wires and low buildings under a hatched grey sky. In the first second a faint hard sheen passes across the whole drawing from left to right. Every line locks rigid as it passes: the overhead wires stop their slight sway and hold taut, and a tilted fallen plate stops mid-tremble. Then the yard stands utterly fixed, each stroke set in place like cut glass for the rest of the five seconds. No text on screen.",
+      "regen": 1,
+      "seconds": 5,
+      "seed": 2751997811,
+    },
+  },
+  "n009 wished probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n009 already has a probe on the wished lane; a new one needs --regen and --reason",
+  },
+  "n009 wished probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n009-wished-probe-3.mp4",
+      "frameIn": "world/frames/n007-billed-final-0-last.png",
+      "frameOut": "world/frames/n009-wished-probe-3-last.png",
+      "kind": "probe",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n009",
+      "promptText": "Black-and-white ink line-art railway yard: a stripped, ribbed front car stands at the head of a long train on the rails, with hatched side plates fallen across the sleepers, tall poles, sagging overhead wires and low buildings under a hatched grey sky. In the first second a faint hard sheen passes across the whole drawing from left to right. Every line locks rigid as it passes: the overhead wires stop their slight sway and hold taut, and a tilted fallen plate stops mid-tremble. Then the yard stands utterly fixed, each stroke set in place like cut glass for the rest of the five seconds. No text on screen.",
+      "regen": 3,
+      "seconds": 2,
+      "seed": 1700971175,
+    },
+  },
+  "n010 billed final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n010 already has a final on the billed lane; a new one needs --regen and --reason",
+  },
+  "n010 billed final regen=true": {
+    "error": "RegenCapError",
+    "message": "D12 allows one regeneration per final; a second is Aaron's call",
+  },
+  "n010 billed probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n010 already has a probe on the billed lane; a new one needs --regen and --reason",
+  },
+  "n010 billed probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n010-billed-probe-3.mp4",
+      "frameIn": "world/frames/n007-billed-final-0-last.png",
+      "frameOut": "world/frames/n010-billed-probe-3-last.png",
+      "kind": "probe",
+      "lane": "billed",
+      "model": "gen4.5",
+      "node": "n010",
+      "promptText": "Sepia ink line art of a railway yard, static camera. Tall cylindrical poles and tangled overhead wires against a hatched grey sky. Low buildings line the left edge. A long train runs back toward the vanishing point, and at the head of the train stands a stripped front car with curved bars and an empty slatted floor. Hatched side plates lie broken on the sleepers. Within the first second, two footprints press down into the pale ground on the left beside the fallen plate, and the ground dips as if weight has settled there. After two seconds, the near track beside the prints begins to break. Both rails crack through with jagged ink lines, the sleepers split and buckle upward, and a ragged gap tears open across the line. By the end, the track toward the vanishing point is severed and leads nowhere. No text on screen.",
+      "regen": 3,
+      "seconds": 3,
+      "seed": 347992449,
+    },
+  },
+  "n010 wished final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n010 already has a final on the wished lane; a new one needs --regen and --reason",
+  },
+  "n010 wished final regen=true": {
+    "ok": {
+      "clip": "world/clips/n010-wished-final-1.mp4",
+      "frameIn": "world/frames/n007-billed-final-0-last.png",
+      "frameOut": "world/frames/n010-wished-final-1-last.png",
+      "kind": "final",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n010",
+      "promptText": "Sepia ink line art of a railway yard, static camera. Tall cylindrical poles and tangled overhead wires against a hatched grey sky. Low buildings line the left edge. A long train runs back toward the vanishing point, and at its head stands a stripped front car: a bare ribbed frame of curved bars with an empty slatted floor. Hatched side plates lie broken across the sleepers and the pale ground. Within the first second, two footprints press down into the pale ground on the left, beside the fallen plate near the rails. Each print is drawn in fine ink hatching, and the ground dips under it as if weight has settled there and will not lift. The prints deepen slightly and hold in place for the rest of the shot while the yard stays as it is. No text on screen.",
+      "regen": 1,
+      "seconds": 5,
+      "seed": 1372786045,
+    },
+  },
+  "n010 wished probe regen=false": {
+    "error": "SlotFilledError",
+    "message": "n010 already has a probe on the wished lane; a new one needs --regen and --reason",
+  },
+  "n010 wished probe regen=true": {
+    "ok": {
+      "clip": "world/clips/n010-wished-probe-3.mp4",
+      "frameIn": "world/frames/n007-billed-final-0-last.png",
+      "frameOut": "world/frames/n010-wished-probe-3-last.png",
+      "kind": "probe",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n010",
+      "promptText": "Sepia ink line art of a railway yard, static camera. Tall cylindrical poles and tangled overhead wires against a hatched grey sky. Low buildings line the left edge. A long train runs back toward the vanishing point, and at its head stands a stripped front car: a bare ribbed frame of curved bars with an empty slatted floor. Hatched side plates lie broken across the sleepers and the pale ground. Within the first second, two footprints press down into the pale ground on the left, beside the fallen plate near the rails. Each print is drawn in fine ink hatching, and the ground dips under it as if weight has settled there and will not lift. The prints deepen slightly and hold in place for the rest of the shot while the yard stays as it is. No text on screen.",
+      "regen": 3,
+      "seconds": 2,
+      "seed": 347992449,
+    },
+  },
+  "n011 billed final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n011 already has a final on the billed lane; a new one needs --regen and --reason",
+  },
+  "n011 billed final regen=true": {
+    "ok": {
+      "clip": "world/clips/n011-billed-final-1.mp4",
+      "frameIn": "world/frames/n010-billed-final-1-last.png",
+      "frameOut": "world/frames/n011-billed-final-1-last.png",
+      "kind": "final",
+      "lane": "billed",
+      "model": "gen4.5",
+      "node": "n011",
+      "promptText": "Black-and-white ink line art of a ruined railway yard under slanting hatched strokes of rain. A boxy locomotive faces the viewer on a broken track, with split sleepers and heaps of shattered hatched blocks in the foreground, tall poles and wires overhead, and low houses on both sides. Within the first second, stacks of banded banknotes drop into being on the pale ground in front of the broken blocks, bundle on bundle, until a broad heap of crisp engraved paper money stands beside the track. After one second, the slanting rain beats into the heap. The engraved ink runs off every note in grey streaks, the paper bands split, and the bundles sag into sodden blank pulp. In the end only a heap of empty, washed-out grey paper lies beside the track. No text on screen.",
+      "regen": 1,
+      "seconds": 5,
+      "seed": 2839694138,
+    },
+  },
+  "n011 billed probe regen=false": {
+    "ok": {
+      "clip": "world/clips/n011-billed-probe-0.mp4",
+      "frameIn": "world/frames/n010-billed-final-1-last.png",
+      "frameOut": "world/frames/n011-billed-probe-0-last.png",
+      "kind": "probe",
+      "lane": "billed",
+      "model": "gen4.5",
+      "node": "n011",
+      "promptText": "Black-and-white ink line art of a ruined railway yard under slanting hatched strokes of rain. A boxy locomotive faces the viewer on a broken track, with split sleepers and heaps of shattered hatched blocks in the foreground, tall poles and wires overhead, and low houses on both sides. Within the first second, stacks of banded banknotes drop into being on the pale ground in front of the broken blocks, bundle on bundle, until a broad heap of crisp engraved paper money stands beside the track. After one second, the slanting rain beats into the heap. The engraved ink runs off every note in grey streaks, the paper bands split, and the bundles sag into sodden blank pulp. In the end only a heap of empty, washed-out grey paper lies beside the track. No text on screen.",
+      "regen": 0,
+      "seconds": 3,
+      "seed": 140446263,
+    },
+  },
+  "n011 billed probe regen=true": {
+    "error": "PlanError",
+    "message": "n011 has no probe on the billed lane to regenerate",
+  },
+  "n011 wished final regen=false": {
+    "error": "SlotFilledError",
+    "message": "n011 already has a final on the wished lane; a new one needs --regen and --reason",
+  },
+  "n011 wished final regen=true": {
+    "ok": {
+      "clip": "world/clips/n011-wished-final-1.mp4",
+      "frameIn": "world/frames/n010-billed-final-1-last.png",
+      "frameOut": "world/frames/n011-wished-final-1-last.png",
+      "kind": "final",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n011",
+      "promptText": "Black-and-white ink line art of a ruined railway yard under slanting hatched strokes of rain. A boxy locomotive faces the viewer on a broken track, with split sleepers and heaps of shattered hatched blocks in the foreground, tall poles and wires overhead, and low houses on both sides. Within the first second, stacks of banded banknotes drop into being on the pale ground just in front of the broken blocks, bundle landing on bundle, until a broad heap of crisp paper money, finely engraved with ink patterns, stands beside the track. The camera holds steady as the last bundles land, and the bright heap stands out against the grey light. No text on screen.",
+      "regen": 1,
+      "seconds": 5,
+      "seed": 2839694138,
+    },
+  },
+  "n011 wished probe regen=false": {
+    "ok": {
+      "clip": "world/clips/n011-wished-probe-0.mp4",
+      "frameIn": "world/frames/n010-billed-final-1-last.png",
+      "frameOut": "world/frames/n011-wished-probe-0-last.png",
+      "kind": "probe",
+      "lane": "wished",
+      "model": "gen4.5",
+      "node": "n011",
+      "promptText": "Black-and-white ink line art of a ruined railway yard under slanting hatched strokes of rain. A boxy locomotive faces the viewer on a broken track, with split sleepers and heaps of shattered hatched blocks in the foreground, tall poles and wires overhead, and low houses on both sides. Within the first second, stacks of banded banknotes drop into being on the pale ground just in front of the broken blocks, bundle landing on bundle, until a broad heap of crisp paper money, finely engraved with ink patterns, stands beside the track. The camera holds steady as the last bundles land, and the bright heap stands out against the grey light. No text on screen.",
+      "regen": 0,
+      "seconds": 2,
+      "seed": 140446263,
+    },
+  },
+  "n011 wished probe regen=true": {
+    "error": "PlanError",
+    "message": "n011 has no probe on the wished lane to regenerate",
+  },
+}
+`;
+
+exports[`golden: P02's request surfaces > systemText on the real laws 1`] = `
+"One Wish Dubplate: the laws
+
+1. Witness. A wish exists only as a witnessed record. The arbiter is the witness.
+   It writes two timestamped actions: the grant and the price. Nothing is granted
+   that is not recorded, and nothing recorded is free.
+
+2. Nearest. The price is taken from what the wish holds nearest: something the wish
+   names or necessarily implies, never a new element. If the wish names who pays,
+   they pay. If it names a term, the charge ends; if it does not, the charge stands
+   and is billed again at every later wish.
+
+3. One world, one ledger. A world is the set of wishes that do not contradict each
+   other. A compatible wish accretes to the trunk, permanently. A contradicting wish
+   forks: it is true in the branch, and its price is the trunk, which the branch now
+   owes.
+
+4. Shown. Every decision the arbiter makes is logged with its reasoning and shown
+   beside the thing it decided.
+
+House rules
+- Write in the ink world the frame shows: its own objects, its line art, its light.
+- The price must be found in the wish's own words or in a standing grant. Copy the exact words you took it from into price.taken_from.
+- Never invent a character. If the wish names a payer who is not in the frame, the price goes to the nearest thing instead, and the reading says so.
+- grant.prompt and price.prompt each describe one continuous 5-second motion from the same still frame: the frame you are shown, before this wish. grant.prompt shows the grant arriving. price.prompt shows the same grant arriving in the same way and then, from price.at_seconds, the price taking hold; it never describes the grant as already there at the start. Both are under 900 characters, with no text on screen and no names.
+- End both video prompts with the sentence "No text on screen."
+- You are shown the frame this wish starts from. Draw only what it shows, naming its objects as they look there. A standing grant or price that the frame does not show stays out of both prompts; the ledger still counts it. If the wish, or the price you take, names something as already there that the frame does not show (not what the grant itself brings), show it through what the frame does show (its traces, its marks, what stands where it would be) and say so in reasoning; never paint the missing thing in.
+- The price is a visible change to something the wish names or the frame shows, which the grant alone does not have: something taken, broken, emptied, worn or burned away, which a viewer can point to in the last frame. Never a slowing, a stillness, a settling, or the grant simply carrying on.
+- grant.at_seconds is always 0. price.at_seconds is 1 or 2: the whole second at which the price starts to take hold.
+- price.prompt says in words when the price takes hold, for example 'after one second' or 'after two seconds', matching price.at_seconds.
+- The grant arrives within the first second in both prompts, so a two-second clip shows it whole.
+- A wish that cannot be true next to a standing grant is a fork: verdict "fork", and contradicts is that grant's id. Otherwise verdict is "accrete" and contradicts is null.
+- When a wish contradicts more than one standing grant, name the most direct one in contradicts and list the others in reasoning.
+- Blank fields read as nearest and forever: fields.paid_by is "nearest", fields.term is "forever", and the reading says so.
+- If the wish's own words name who pays or for how long, copy that into fields.paid_by / fields.term; only a wish that says neither reads as "nearest" / "forever".
+- A named term means once: debt.kind is "once", the charge is paid once and the grant ends; fields.term holds the term, and the grant is not a standing grant for any later wish, so no later wish can contradict it. A blank term means forever: fields.term is "forever" and debt.kind is "standing"; the grant stands and its charge is billed again at every later wish. fields.term is "forever" exactly when debt.kind is "standing".
+- reasoning is the log shown beside the decision: why this price, why this verdict, in plain sentences.
+- Do not state ledger numbers in reasoning; the code counts them.
+- Do not mention the witness mode in reading or anywhere else.
+"
+`;
+
+exports[`golden: P02's request surfaces > the room's request (wish.ts builds it this way) 1`] = `
+{
+  "betas": [
+    "server-side-fallback-2026-07-01",
+  ],
+  "fallbacks": "default",
+  "max_tokens": 16000,
+  "messages": [
+    {
+      "content": [
+        {
+          "source": {
+            "data": "Z29sZGVuLWZyYW1l",
+            "media_type": "image/png",
+            "type": "base64",
+          },
+          "type": "image",
+        },
+        {
+          "text": "Wish: "Bring the birds back."
+Paid by: (blank)
+Term: (blank)
+Witness mode: readback
+Frame: The image is the frame this wish starts from: the last frame of n010's billed clip. Draw from the image, not from any text here.
+Standing grants (for the ledger, price.taken_from and forks; draw one only where the image shows it):
+- n001 | grant: "Rain falls over the railway yard, fine ink strokes slanting down from the grey sky across the trains, the wires and the low roofs." | price: "The rain does not stop. It keeps falling, and its water gathers between the rails, rising over the sleepers until the track's line runs into standing water." | term: "forever"
+- n002 | grant: "A broad river runs along the left side of the track, between the rails and the low buildings, its current flowing toward the vanishing point under the wires." | price: "The low buildings beside the new river give way: walls crack, roofs sag and slide, window frames break loose and wash into the current, leaving only broken foundations on the bank." | term: "forever"
+- n004 | grant: "The near locomotive comes alive and runs along its track, wheels turning, rolling on without stopping." | price: "The train's endless running grinds the rails beneath it to nothing: the steel is scraped thin and bright and then snaps, and the broken rail ends curl up off the sleepers behind it." | term: "forever"
+- n005 | grant: "The birds come back: a flock of small ink-line birds sweeps in through the slanting rain over the railway yard and settles in rows along the overhead wires and the tops of the tall poles." | price: "The returning birds crowd the overhead wires until the lines cannot hold them: the wires sag, snap, and fall, their broken ends hanging slack over the track, and the birds have nowhere left to perch." | term: "forever"
+- n007 | grant: "The train at the far end of the track grows longer: new carriages extend behind it, one after another, back along the rails toward the vanishing point under the wires." | price: "The train pays for its own length. Its front car is stripped: the front windows crack and fall out, and the hatched side plates peel away and drop onto the track, leaving a bare, empty ribbed frame at the head of the long train." | term: "forever"
+- n010 | grant: "The wisher stays here: two footprints press into the pale ground of the yard beside the track, planted and holding, the mark of someone who does not leave." | price: "The way out of here is taken: the rails leading away from the footprints crack and break apart, the sleepers split, and a torn gap opens in the track so it no longer runs anywhere." | term: "forever"
+- n011 | grant: "A million dollars arrives: stacks of banded banknotes, finely engraved in ink line, heap up on the pale ground of the railway yard beside the broken track, in front of the locomotive." | price: "The money pays for itself. The slanting rain washes the engraved ink off every note, the bands split, and the bundles sink into sodden blank pulp, leaving a heap of empty grey paper worth nothing." | term: "forever"
+Ledger: wishes 8, standing charges 7, charge-wishes 23, credits 2136",
+          "type": "text",
+        },
+      ],
+      "role": "user",
+    },
+  ],
+  "model": "claude-opus-5-5",
+  "output_config": {
+    "effort": "high",
+    "format": {
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "contradicts": {
+            "anyOf": [
+              {
+                "type": "string",
+              },
+              {
+                "type": "null",
+              },
+            ],
+          },
+          "debt": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "once",
+                  "standing",
+                ],
+                "type": "string",
+              },
+            },
+            "required": [
+              "kind",
+            ],
+            "type": "object",
+          },
+          "fields": {
+            "additionalProperties": false,
+            "properties": {
+              "paid_by": {
+                "type": "string",
+              },
+              "term": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "paid_by",
+              "term",
+            ],
+            "type": "object",
+          },
+          "grant": {
+            "additionalProperties": false,
+            "properties": {
+              "at_seconds": {
+                "const": 0,
+                "type": "number",
+              },
+              "prompt": {
+                "type": "string",
+              },
+              "text": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "text",
+              "prompt",
+              "at_seconds",
+            ],
+            "type": "object",
+          },
+          "price": {
+            "additionalProperties": false,
+            "properties": {
+              "at_seconds": {
+                "type": "number",
+              },
+              "prompt": {
+                "type": "string",
+              },
+              "taken_from": {
+                "type": "string",
+              },
+              "text": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "text",
+              "taken_from",
+              "prompt",
+              "at_seconds",
+            ],
+            "type": "object",
+          },
+          "reading": {
+            "type": "string",
+          },
+          "reasoning": {
+            "type": "string",
+          },
+          "verdict": {
+            "enum": [
+              "accrete",
+              "fork",
+            ],
+            "type": "string",
+          },
+        },
+        "required": [
+          "reading",
+          "fields",
+          "verdict",
+          "contradicts",
+          "grant",
+          "price",
+          "debt",
+          "reasoning",
+        ],
+        "type": "object",
+      },
+      "type": "json_schema",
+    },
+  },
+  "system": [
+    {
+      "cache_control": {
+        "type": "ephemeral",
+      },
+      "text": "One Wish Dubplate: the laws
+
+1. Witness. A wish exists only as a witnessed record. The arbiter is the witness.
+   It writes two timestamped actions: the grant and the price. Nothing is granted
+   that is not recorded, and nothing recorded is free.
+
+2. Nearest. The price is taken from what the wish holds nearest: something the wish
+   names or necessarily implies, never a new element. If the wish names who pays,
+   they pay. If it names a term, the charge ends; if it does not, the charge stands
+   and is billed again at every later wish.
+
+3. One world, one ledger. A world is the set of wishes that do not contradict each
+   other. A compatible wish accretes to the trunk, permanently. A contradicting wish
+   forks: it is true in the branch, and its price is the trunk, which the branch now
+   owes.
+
+4. Shown. Every decision the arbiter makes is logged with its reasoning and shown
+   beside the thing it decided.
+
+House rules
+- Write in the ink world the frame shows: its own objects, its line art, its light.
+- The price must be found in the wish's own words or in a standing grant. Copy the exact words you took it from into price.taken_from.
+- Never invent a character. If the wish names a payer who is not in the frame, the price goes to the nearest thing instead, and the reading says so.
+- grant.prompt and price.prompt each describe one continuous 5-second motion from the same still frame: the frame you are shown, before this wish. grant.prompt shows the grant arriving. price.prompt shows the same grant arriving in the same way and then, from price.at_seconds, the price taking hold; it never describes the grant as already there at the start. Both are under 900 characters, with no text on screen and no names.
+- End both video prompts with the sentence "No text on screen."
+- You are shown the frame this wish starts from. Draw only what it shows, naming its objects as they look there. A standing grant or price that the frame does not show stays out of both prompts; the ledger still counts it. If the wish, or the price you take, names something as already there that the frame does not show (not what the grant itself brings), show it through what the frame does show (its traces, its marks, what stands where it would be) and say so in reasoning; never paint the missing thing in.
+- The price is a visible change to something the wish names or the frame shows, which the grant alone does not have: something taken, broken, emptied, worn or burned away, which a viewer can point to in the last frame. Never a slowing, a stillness, a settling, or the grant simply carrying on.
+- grant.at_seconds is always 0. price.at_seconds is 1 or 2: the whole second at which the price starts to take hold.
+- price.prompt says in words when the price takes hold, for example 'after one second' or 'after two seconds', matching price.at_seconds.
+- The grant arrives within the first second in both prompts, so a two-second clip shows it whole.
+- A wish that cannot be true next to a standing grant is a fork: verdict "fork", and contradicts is that grant's id. Otherwise verdict is "accrete" and contradicts is null.
+- When a wish contradicts more than one standing grant, name the most direct one in contradicts and list the others in reasoning.
+- Blank fields read as nearest and forever: fields.paid_by is "nearest", fields.term is "forever", and the reading says so.
+- If the wish's own words name who pays or for how long, copy that into fields.paid_by / fields.term; only a wish that says neither reads as "nearest" / "forever".
+- A named term means once: debt.kind is "once", the charge is paid once and the grant ends; fields.term holds the term, and the grant is not a standing grant for any later wish, so no later wish can contradict it. A blank term means forever: fields.term is "forever" and debt.kind is "standing"; the grant stands and its charge is billed again at every later wish. fields.term is "forever" exactly when debt.kind is "standing".
+- reasoning is the log shown beside the decision: why this price, why this verdict, in plain sentences.
+- Do not state ledger numbers in reasoning; the code counts them.
+- Do not mention the witness mode in reading or anywhere else.
+",
+      "type": "text",
+    },
+  ],
+  "thinking": {
+    "type": "adaptive",
+  },
+}
+`;
