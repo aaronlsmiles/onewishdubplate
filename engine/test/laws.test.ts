@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { HOUSE_RULES, systemBlock, systemText } from "../src/laws.ts";
+import { HOUSE_RULES, houseRules, systemBlock, systemText } from "../src/laws.ts";
+import type { HouseRuleOverrides } from "../src/laws.ts";
 import { loadLaws } from "../src/laws-node.ts";
 
 describe("laws", () => {
@@ -85,5 +86,35 @@ describe("laws", () => {
   it("marks the system block as a cache breakpoint", () => {
     const laws = loadLaws();
     expect(systemBlock(laws)).toEqual([{ type: "text", text: systemText(laws), cache_control: { type: "ephemeral" } }]);
+  });
+});
+
+describe("house rule overrides", () => {
+  const laws = "Laws.\n";
+  it("no overrides is byte-identical to today", () => {
+    expect(systemText(laws, {})).toBe(systemText(laws));
+    expect(houseRules()).toEqual(HOUSE_RULES);
+    expect(systemBlock(laws, {})).toEqual(systemBlock(laws));
+  });
+  it("replaces rules 1, 4 and 6 in place, counting from 1", () => {
+    const r = houseRules({ 1: "ONE", 4: "FOUR", 6: "SIX" });
+    expect(r).toHaveLength(HOUSE_RULES.length);
+    expect(r[0]).toBe("ONE");
+    expect(r[3]).toBe("FOUR");
+    expect(r[5]).toBe("SIX");
+    r.forEach((rule, i) => {
+      if (![0, 3, 5].includes(i)) expect(rule).toBe(HOUSE_RULES[i]);
+    });
+    expect(systemText(laws, { 4: "FOUR" })).toContain("\n- FOUR\n");
+    expect(systemText(laws, { 4: "FOUR" })).not.toContain(HOUSE_RULES[3]!);
+  });
+  it("refuses any other rule number, and an empty rule", () => {
+    expect(() => houseRules({ 2: "X" } as unknown as HouseRuleOverrides)).toThrow(/only house rules 1, 4 and 6/);
+    expect(() => houseRules({ 1: "  " })).toThrow(/empty/);
+  });
+  it("leaves the constant itself untouched", () => {
+    const before = [...HOUSE_RULES];
+    houseRules({ 1: "ONE" });
+    expect(HOUSE_RULES).toEqual(before);
   });
 });

@@ -29,11 +29,26 @@ export const HOUSE_RULES = [
   "Do not mention the witness mode in reading or anywhere else.",
 ];
 
-export function systemText(laws: string): string {
-  return `${laws.trimEnd()}\n\nHouse rules\n${HOUSE_RULES.map((r) => `- ${r}`).join("\n")}\n`;
+/** The house rules a caller may replace, numbered from 1 as laws.md and the plan count them. */
+export type HouseRuleOverrides = Partial<Record<1 | 4 | 6, string>>;
+const REPLACEABLE = new Set(["1", "4", "6"]);
+
+/** HOUSE_RULES with rules 1, 4 and 6 replaced where given; a fresh array, so the constant never changes. */
+export function houseRules(overrides: HouseRuleOverrides = {}): string[] {
+  const rules = [...HOUSE_RULES];
+  for (const [k, v] of Object.entries(overrides)) {
+    if (!REPLACEABLE.has(k)) throw new Error(`only house rules 1, 4 and 6 can be replaced, not ${k}`);
+    if (typeof v !== "string" || v.trim() === "") throw new Error(`house rule ${k} is empty`);
+    rules[Number(k) - 1] = v;
+  }
+  return rules;
+}
+
+export function systemText(laws: string, overrides: HouseRuleOverrides = {}): string {
+  return `${laws.trimEnd()}\n\nHouse rules\n${houseRules(overrides).map((r) => `- ${r}`).join("\n")}\n`;
 }
 
 /** The cached system block: byte-stable, nothing per-request in it. */
-export function systemBlock(laws: string) {
-  return [{ type: "text" as const, text: systemText(laws), cache_control: { type: "ephemeral" as const } }];
+export function systemBlock(laws: string, overrides: HouseRuleOverrides = {}) {
+  return [{ type: "text" as const, text: systemText(laws, overrides), cache_control: { type: "ephemeral" as const } }];
 }
