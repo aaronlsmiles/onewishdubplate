@@ -29,7 +29,7 @@ export const HOUSE_RULES = [
   "Do not mention the witness mode in reading or anywhere else.",
 ];
 
-/** The house rules a caller may replace, numbered from 1 as laws.md and the plan count them. */
+/** The house rules a caller may replace, numbered from 1 as laws.md counts them. */
 export type HouseRuleOverrides = Partial<Record<1 | 4 | 6, string>>;
 const REPLACEABLE = new Set(["1", "4", "6"]);
 

@@ -29,6 +29,9 @@ export const EXIT_FAILED = 1;
 export const EXIT_REFUSED = 3;
 export const EXIT_PENDING = 4;
 
+/** The spend log P02 counts, and the name its messages use. */
+const P02_LOG = "runs/runway-calls.jsonl";
+
 /** The engine's backstop over everything logged in runs/runway-calls.jsonl (criteria: £55). */
 export const HARD_STOP_CREDITS = 7000;
 /** --max-credits when none is given, on every paid command. */
@@ -48,6 +51,8 @@ export interface SpendGate {
   /** Credits already logged (spentCredits). With hardStop, refuses past the backstop. */
   spent?: number;
   hardStop?: number;
+  /** The log the spent figure comes from, as the refusal names it; P02's by default. */
+  log?: string;
 }
 
 /** Python's "{:g}" for the numbers we print: 400 -> "400", 12.5 -> "12.5". */
@@ -78,7 +83,7 @@ export function requireYes(gate: SpendGate, est: number | null, what: string, er
     const spent = gate.spent ?? 0;
     if (est === null || spent + est > gate.hardStop) {
       refuse(
-        `Refusing: ${g(spent)} credits are already logged in runs/runway-calls.jsonl; this estimate would take the total to ${est === null ? "an unknown figure" : g(spent + est)}, past the hard stop of ${g(gate.hardStop)}.`,
+        `Refusing: ${g(spent)} credits are already logged in ${gate.log ?? P02_LOG}; this estimate would take the total to ${est === null ? "an unknown figure" : g(spent + est)}, past the hard stop of ${g(gate.hardStop)}.`,
       );
     }
   }
@@ -98,7 +103,7 @@ export class SpendLogError extends Error {
 export type SpendRow = Record<string, unknown>;
 
 /** One row per non-blank line. A line that is not a JSON object throws SpendLogError naming the line. */
-export function parseSpendLog(text: string): SpendRow[] {
+export function parseSpendLog(text: string, log: string = P02_LOG): SpendRow[] {
   const rows: SpendRow[] = [];
   text.split("\n").forEach((line, i) => {
     if (line.trim() === "") return;
@@ -106,10 +111,10 @@ export function parseSpendLog(text: string): SpendRow[] {
     try {
       v = JSON.parse(line);
     } catch {
-      throw new SpendLogError(`runs/runway-calls.jsonl line ${i + 1} is not valid JSON.`);
+      throw new SpendLogError(`${log} line ${i + 1} is not valid JSON.`);
     }
     if (v === null || typeof v !== "object" || Array.isArray(v)) {
-      throw new SpendLogError(`runs/runway-calls.jsonl line ${i + 1} is not a JSON object.`);
+      throw new SpendLogError(`${log} line ${i + 1} is not a JSON object.`);
     }
     rows.push(v as SpendRow);
   });
@@ -151,14 +156,14 @@ const MONEY_FIELDS = ["our_estimate", "estimated_cost_credits", "cost_credits"] 
  * our_estimate, estimated_cost_credits or cost_credits on any row; a call with both a created row
  * and a submit_error (the engine never writes both, so the log cannot be trusted to count it).
  */
-export function spentCredits(rows: readonly SpendRow[]): Spent {
+export function spentCredits(rows: readonly SpendRow[], log: string = P02_LOG): Spent {
   const est = new Map<string, number>();
   const cap = new Map<string, number>();
   const cost = new Map<string, number>();
   const created = new Set<string>();
   const submitErrors = new Map<string, unknown>();
   rows.forEach((r, i) => {
-    const where = `runs/runway-calls.jsonl row ${i + 1}`;
+    const where = `${log} row ${i + 1}`;
     for (const f of MONEY_FIELDS) {
       const v = r[f];
       if (typeof v === "number" && !(v >= 0)) throw new SpendLogError(`${where}: ${f} is negative (${v}).`);
@@ -184,7 +189,7 @@ export function spentCredits(rows: readonly SpendRow[]): Spent {
   });
   for (const id of submitErrors.keys()) {
     if (created.has(id)) {
-      throw new SpendLogError(`runs/runway-calls.jsonl: call ${id} has both a created row and a submit_error; it cannot be counted.`);
+      throw new SpendLogError(`${log}: call ${id} has both a created row and a submit_error; it cannot be counted.`);
     }
   }
   let credits = 0;

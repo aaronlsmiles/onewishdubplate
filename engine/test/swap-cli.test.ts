@@ -72,7 +72,7 @@ describe("swap ask", () => {
       expect(text).toContain("Ledger: wishes 0, standing charges 0, charge-wishes 0, credits 0");
       const sys = systemOf(call);
       expect(sys).toContain("- Write in the world the frame description gives");
-      expect(sys).not.toContain(GENESIS_FRAME_LINE);
+      expect(text).not.toContain(GENESIS_FRAME_LINE);
       expect(sys).not.toContain(HOUSE_RULES[0]!);
       expect(sys).not.toContain(HOUSE_RULES[3]!);
       expect(sys).not.toContain(HOUSE_RULES[5]!);
@@ -223,6 +223,106 @@ describe("swap ask", () => {
     const { deps, out } = setup(client);
     expect(await main([...ASK, "--only", "s01", "--yes"], deps)).toBe(0);
     expect(out.join("\n")).toContain("s01 accrete; price prompt register words: none");
+  });
+
+  it("refuses a caption that holds a banned word without printing it (exit 3), no call", async () => {
+    const { deps, client, cwd, err } = setup();
+    const s = JSON.parse(readFileSync(join(cwd, "strings.json"), "utf8"));
+    s.genesis_caption = "A yard with a zebrafoo on the track.";
+    writeFileSync(join(cwd, "strings.json"), JSON.stringify(s));
+    expect(await main([...ASK, "--yes"], deps)).toBe(3);
+    expect(client.calls).toHaveLength(0);
+    expect(err.join("\n")).toContain("genesis_caption");
+    expect(err.join("\n").toLowerCase()).not.toContain("zebrafoo");
+    expect(existsSync(join(cwd, "p62"))).toBe(false);
+  });
+
+  it("a banned word in an answer reaches none of the files or lines swap ask writes", async () => {
+    const echo = echoClient();
+    const client: FakeClient = {
+      calls: echo.calls,
+      create: async (p) => {
+        const res = await echo.create(p);
+        const body = JSON.parse(res.content.find((b) => b.type === "text")!.text!);
+        body.grant.prompt = `${body.grant.prompt} A zebrafoo stands by the track.`;
+        body.reasoning = "The zebrafoo is in the yard.";
+        return { ...res, content: [{ type: "text", text: JSON.stringify(body) }] };
+      },
+    };
+    const { deps, cwd, out, err, answers } = setup(client);
+    expect(await main([...ASK, "--only", "s01", "--yes"], deps)).toBe(0);
+    expect(answers().answers).toHaveLength(0);
+    expect(answers().failed).toHaveLength(1);
+    for (const f of ["swap-answers.json", "swap-answers.jsonl", "arbiter-calls.jsonl"]) {
+      expect(readFileSync(join(cwd, "p62/runs/swap", f), "utf8").toLowerCase()).not.toContain("zebrafoo");
+    }
+    expect(answers().failed[0]?.error.toLowerCase()).not.toContain("zebrafoo");
+    expect([...out, ...err].join("\n").toLowerCase()).not.toContain("zebrafoo");
+    expect(readFileSync(join(cwd, "p62/runs/swap/swap-answers.jsonl"), "utf8")).toContain("withheld");
+  });
+
+  it("a malformed strings file's own text is not echoed when it holds a banned word", async () => {
+    const { deps, cwd, err } = setup();
+    writeFileSync(join(cwd, "strings.json"), '{"version": 1, zebrafoo');
+    expect(await main([...ASK, "--yes"], deps)).toBe(2);
+    expect(err.join("\n").toLowerCase()).not.toContain("zebrafoo");
+  });
+
+  it("refuses an --out outside p62/ (exit 2), no call, nothing written", async () => {
+    const { deps, client, cwd } = setup();
+    for (const out of ["runs", "../elsewhere", "/tmp/swap-out", "p62/../runs"]) {
+      expect(await main([...ASK, "--out", out, "--yes"], deps)).toBe(2);
+    }
+    expect(client.calls).toHaveLength(0);
+    expect(existsSync(join(cwd, "runs"))).toBe(false);
+    expect(await main([...ASK, "--only", "s01", "--out", "p62/runs/swap3", "--yes"], deps)).toBe(0);
+  });
+
+  it("does not overwrite swap-answers.json that appears during the run (exit 3), naming the file", async () => {
+    const echo = echoClient();
+    let dir = "";
+    const client: FakeClient = {
+      calls: echo.calls,
+      create: async (p) => {
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, "swap-answers.json"), "{}\n");
+        return echo.create(p);
+      },
+    };
+    const { deps, cwd, err } = setup(client);
+    dir = join(cwd, "p62/runs/swap");
+    expect(await main([...ASK, "--only", "s01", "--yes"], deps)).toBe(3);
+    expect(readFileSync(join(dir, "swap-answers.json"), "utf8")).toBe("{}\n");
+    expect(err.join("\n")).toContain("swap-answers.json");
+    expect(err.join("\n")).toContain("swap-answers.jsonl"); // where the answers already paid for are
+  });
+
+  it("an invalid first answer is re-called with the caption and the replaced rules in both calls", async () => {
+    const echo = echoClient();
+    let n = 0;
+    const client: FakeClient = {
+      calls: echo.calls,
+      create: async (p) => {
+        const res = await echo.create(p);
+        if (++n > 1) return res;
+        const body = JSON.parse(res.content.find((b) => b.type === "text")!.text!);
+        body.price.prompt = "The sky thins to bare paper.";
+        return { ...res, content: [{ type: "text", text: JSON.stringify(body) }] };
+      },
+    };
+    const { deps, cwd, answers } = setup(client);
+    expect(await main([...ASK, "--only", "s01", "--yes"], deps)).toBe(0);
+    expect(client.calls).toHaveLength(2);
+    const caption = JSON.parse(readFileSync(join(cwd, "strings.json"), "utf8")).genesis_caption;
+    for (const call of client.calls) {
+      expect(userText(call)).toContain(`\nFrame: ${caption}\n`);
+      expect(userText(call)).not.toContain(GENESIS_FRAME_LINE);
+      const sys = systemOf(call);
+      expect(sys).toContain("- Write in the world the frame description gives");
+      for (const i of [0, 3, 5]) expect(sys).not.toContain(HOUSE_RULES[i]!);
+    }
+    expect(userText(client.calls[1]!)).toContain("Your previous answer broke these rules");
+    expect(answers().answers).toHaveLength(1);
   });
 
   it("leaves a usage error for an unknown subcommand", async () => {
@@ -399,13 +499,46 @@ describe("swap render", () => {
     const t = renderSetup();
     spendLog(t.cwd, "p62/runs/runway-calls.jsonl", 4290);
     expect(await main([...t.args(), "--yes"], t.deps)).toBe(3);
-    expect(t.err.join("\n")).toContain("hard stop of 4300");
+    expect(t.err).toContain(
+      "Refusing: 4290 credits are already logged in p62/runs/runway-calls.jsonl; this estimate would take the total to 4326, past the hard stop of 4300.",
+    );
+    expect(t.err.join("\n")).not.toContain(" runs/runway-calls.jsonl");
     expect(t.rw.creates).toHaveLength(0);
     // Just inside the stop it runs: 4,264 + 36 = 4,300.
     const u = renderSetup();
     spendLog(u.cwd, "p62/runs/runway-calls.jsonl", 4264);
     expect(await main([...u.args(), "--yes"], u.deps)).toBe(0);
     expect(u.out.join("\n")).toContain("P62 spent 4300 of 4300");
+  });
+
+  it("names P62's log, not P02's, when its log cannot be read", async () => {
+    const t = renderSetup();
+    mkdirSync(join(t.cwd, "p62/runs"), { recursive: true });
+    writeFileSync(join(t.cwd, "p62/runs/runway-calls.jsonl"), "not json\n");
+    expect(await main([...t.args(), "--yes"], t.deps)).toBe(3);
+    expect(t.err.join("\n")).toContain("p62/runs/runway-calls.jsonl line 1 is not valid JSON");
+    expect(t.rw.creates).toHaveLength(0);
+  });
+
+  it("a bare pre row blocks a render of the same clip (exit 3), no call", async () => {
+    const t = renderSetup();
+    mkdirSync(join(t.cwd, "p62/runs"), { recursive: true });
+    const pre = { event: "pre", call_id: "c1", our_estimate: 36, out: "p62/runs/clips/L/s01-seed7.mp4" };
+    writeFileSync(join(t.cwd, "p62/runs/runway-calls.jsonl"), `${JSON.stringify(pre)}\n`);
+    expect(await main([...t.args(), "--yes"], t.deps)).toBe(3);
+    expect(t.err.join("\n")).toContain("c1");
+    expect(t.rw.creates).toHaveLength(0);
+  });
+
+  it("an arm id that differs only in case is the same clip on a case-insensitive disk (exit 3), no call", async () => {
+    const t = renderSetup();
+    mkdirSync(join(t.cwd, "p62/runs"), { recursive: true });
+    const pre = { event: "pre", call_id: "c1", our_estimate: 36, out: "p62/runs/clips/L/s01-seed7.mp4" };
+    writeFileSync(join(t.cwd, "p62/runs/runway-calls.jsonl"), `${JSON.stringify(pre)}\n`);
+    copyFileSync(GENESIS, join(t.cwd, "frames/l.png"));
+    expect(await main([...t.args("l", "s01", 7, "frames/l.png"), "--yes"], t.deps)).toBe(3);
+    expect(t.err.join("\n")).toContain("c1");
+    expect(t.rw.creates).toHaveLength(0);
   });
 
   it("P02's log at 6,990 does not stop a P62 render, and is left as it was", async () => {

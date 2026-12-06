@@ -71,11 +71,11 @@ export function logRow(path: string, row: Record<string, unknown>): void {
 
 /**
  * The spend log read once: its rows (none if it does not exist yet) and what they spent. Throws
- * SpendLogError when a line cannot be read or counted.
+ * SpendLogError when a line cannot be read or counted. `log` is the name its errors use (P02's by default).
  */
-export function readSpend(path: string): { rows: SpendRow[]; spent: Spent } {
-  const rows = existsSync(path) ? parseSpendLog(readFileSync(path, "utf8")) : [];
-  return { rows, spent: spentCredits(rows) };
+export function readSpend(path: string, log?: string): { rows: SpendRow[]; spent: Spent } {
+  const rows = existsSync(path) ? parseSpendLog(readFileSync(path, "utf8"), log) : [];
+  return { rows, spent: spentCredits(rows, log) };
 }
 
 /**

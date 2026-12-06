@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { basename, resolve, sep } from "node:path";
+import { basename, isAbsolute, relative, resolve, sep } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -1590,12 +1590,18 @@ async function cmdSwapAsk(args: string[], deps: CliDeps, banned: RegExp[]): Prom
     deps.err(USAGE);
     return EXIT.usage;
   }
+  const outDir = resolve(deps.cwd, values.out);
+  const fromP62 = relative(resolve(deps.cwd, "p62"), outDir);
+  if (fromP62 === ".." || fromP62.startsWith(`..${sep}`) || isAbsolute(fromP62)) {
+    deps.err(`--out must be inside p62/, not ${values.out}`);
+    return EXIT.usage;
+  }
   const stringsPath = resolve(deps.cwd, values.strings);
   let strings: SwapStrings;
   try {
     strings = SwapStrings.parse(JSON.parse(readFileSync(stringsPath, "utf8")));
   } catch (e) {
-    deps.err(`${values.strings} is not a usable strings file: ${errorLine(e).slice(0, 400)}`);
+    deps.err(maskBanned(`${values.strings} is not a usable strings file: ${errorLine(e).slice(0, 400)}`, banned));
     return EXIT.usage;
   }
   const hits = checkStrings(strings, banned);
@@ -1614,7 +1620,6 @@ async function cmdSwapAsk(args: string[], deps: CliDeps, banned: RegExp[]): Prom
     }
   }
   const seeds = only === null ? all : all.filter((x) => only.includes(x.id));
-  const outDir = resolve(deps.cwd, values.out);
   const answersFile = resolve(outDir, "swap-answers.json");
   if (existsSync(answersFile)) {
     deps.err(`${values.out}/swap-answers.json already exists: its answers were paid for, so a rerun writes to a new --out.`);
@@ -1693,25 +1698,36 @@ async function cmdSwapAsk(args: string[], deps: CliDeps, banned: RegExp[]): Prom
   };
   // Written even after a stop, and masked: what was paid for is kept, and no banned word reaches the file.
   let written = true;
+  let clash = false;
   try {
-    writeFileSync(answersFile, `${JSON.stringify(maskDeep(doc, banned), null, 2)}\n`, "utf8");
+    // "wx": a file that appeared since the check above is never replaced.
+    writeFileSync(answersFile, `${JSON.stringify(maskDeep(doc, banned), null, 2)}\n`, { encoding: "utf8", flag: "wx" });
     deps.out(`wrote ${values.out}/swap-answers.json (${answered.length} answers, ${failed.length} failed)`);
   } catch (e) {
     written = false;
-    deps.err(`swap-answers.json not written (${errnoCode(e)}): ${answersFile}`);
+    clash = errnoCode(e) === "EEXIST";
+    deps.err(
+      clash
+        ? `${answersFile} appeared during the run and was not replaced; the answers already paid for are in ${answersPath}.`
+        : `swap-answers.json not written (${errnoCode(e)}): ${answersFile}`,
+    );
   }
   const flagged = answered.filter((a) => a.register_hits.price_prompt.length > 0).length;
   deps.out(
     `${flagged} of ${answered.length} price prompts carry register words: reported, not refused; they are settled before the answers are frozen.`,
   );
   if (stop) deps.err(maskBanned(`swap ask stopped at ${stop.seed}: ${errorLine(stop.error)}`, banned));
+  if (clash) return EXIT.refused;
   return stop || !written ? EXIT.failed : EXIT.ok;
 }
 
-/** True when a spend-log row names `abs` as a path it wrote or was fetched to (relative or absolute). */
+/**
+ * True when a spend-log row names `abs` as a path it wrote or was fetched to (relative or absolute).
+ * Compared without case: the disk this runs on treats `L` and `l` as one folder.
+ */
 function rowWrites(r: SpendRow, abs: string, cwd: string): boolean {
   const paths = [r.out, r.output_path, ...(Array.isArray(r.output_paths) ? r.output_paths : [])];
-  return paths.some((p) => typeof p === "string" && resolve(cwd, p) === abs);
+  return paths.some((p) => typeof p === "string" && resolve(cwd, p).toLowerCase() === abs.toLowerCase());
 }
 
 async function cmdSwapRender(args: string[], deps: CliDeps, banned: RegExp[]): Promise<number> {
@@ -1802,7 +1818,7 @@ async function cmdSwapRender(args: string[], deps: CliDeps, banned: RegExp[]): P
   const logPath = resolve(deps.cwd, P62_SPEND_LOG);
   let prior: { rows: SpendRow[]; credits: number };
   try {
-    const { rows, spent } = readSpend(logPath);
+    const { rows, spent } = readSpend(logPath, P62_SPEND_LOG);
     prior = { rows, credits: spent.credits };
   } catch (e) {
     if (!(e instanceof SpendLogError)) throw e;
@@ -1827,15 +1843,13 @@ async function cmdSwapRender(args: string[], deps: CliDeps, banned: RegExp[]): P
   const est = videoCredits(RENDER_MODEL, seconds);
   try {
     requireYes(
-      { yes: values.yes, maxCredits, spent: prior.credits, hardStop: P62_HARD_STOP_CREDITS },
+      { yes: values.yes, maxCredits, spent: prior.credits, hardStop: P62_HARD_STOP_CREDITS, log: P62_SPEND_LOG },
       est,
       `swap render (${arm} ${wishId} seed ${seed}, ${seconds} s ${RENDER_MODEL})`,
       deps.err,
     );
   } catch (e) {
     if (!(e instanceof SpendRefused)) throw e;
-    // requireYes words its hard-stop line for P02's log; the count here is P62's own.
-    deps.err(`swap render counts only ${P62_SPEND_LOG}: ${prior.credits} credits logged, stop ${P62_HARD_STOP_CREDITS}.`);
     return EXIT.refused;
   }
   let result;

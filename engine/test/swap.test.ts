@@ -30,6 +30,17 @@ describe("SwapStrings and checkStrings", () => {
     expect(() => SwapStrings.parse({ ...good, extra: 1 })).toThrow();
     expect(() => SwapStrings.parse({ ...good, genesis_caption: " " })).toThrow();
   });
+  it("reports a banned word by field, as a count only, never the word", () => {
+    const bad = SwapStrings.parse({ ...good, genesis_caption: "A yard with a zebrafoo.", house_rules: { ...good.house_rules, 6: "show the quuxbar and the quuxbaz" } });
+    const hits = checkStrings(bad, BANNED);
+    expect(hits.map((h) => [h.field, h.kind])).toEqual([
+      ["genesis_caption", "banned"],
+      ["house_rules.6", "banned"],
+    ]);
+    expect(JSON.stringify(hits).toLowerCase()).not.toContain("zebrafoo");
+    expect(JSON.stringify(hits).toLowerCase()).not.toContain("quux");
+    expect(hits[0]?.words).toEqual(["[banned]"]);
+  });
   it("reports register words by field", () => {
     const bad = SwapStrings.parse({ ...good, genesis_caption: "An ink yard.", house_rules: { ...good.house_rules, 4: "the drawing shown" } });
     expect(checkStrings(bad, BANNED)).toEqual([
