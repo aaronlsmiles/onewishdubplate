@@ -1,0 +1,80 @@
+{
+  "defs": {
+    "version": "p62 edge_recall 1.2 (2026-12-05)",
+    "grid": "candidate resized (Lanczos) to 1344x768, est-line-2's native size, before extraction",
+    "line_extractor": "AnimeLineArt netG.pth via custom_controlnet_aux LineartAnimeDetector, detect_resolution=1024, per-map Otsu (as StillDrawn inkstab 1.0)",
+    "recall": "share of reference line pixels more than 11 px from the border with a candidate line pixel within 3 px (EDT)",
+    "shifted_recall": "mean recall with the candidate line map rolled (wrapping) 8 px left, right, up and down: the recall its density earns by chance",
+    "alignment": "(recall - shifted_recall) / (1 - shifted_recall): chance-corrected recall, the share of the reference edges found beyond what the candidate's density finds by luck",
+    "shift_drop": "recall - shifted_recall (kept for the record; not a pass mark)",
+    "verdict": "pass if recall >= 0.8 and alignment >= 0.5 and shifted_recall < 0.99; 'too dense to tell' (a fail) if shifted_recall >= 0.99; else fail"
+  },
+  "ref": "~/projects/stilldrawn/dataset/panels/est-line-2.png",
+  "ref_line_density": 0.1523,
+  "rows": {
+    "p62/frames/candidates/hd/mj-J10-1.png": {
+      "recall": 0.6115,
+      "shifted_recall": 0.5594,
+      "alignment": 0.1181,
+      "shift_drop": 0.052,
+      "line_density": 0.1069,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hd/mj-J10-2.png": {
+      "recall": 0.514,
+      "shifted_recall": 0.4747,
+      "alignment": 0.0747,
+      "shift_drop": 0.0392,
+      "line_density": 0.1206,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hd/mj-J10-3.png": {
+      "recall": 0.5605,
+      "shifted_recall": 0.5165,
+      "alignment": 0.0909,
+      "shift_drop": 0.044,
+      "line_density": 0.1283,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hd/mj-J10-4.png": {
+      "recall": 0.581,
+      "shifted_recall": 0.5367,
+      "alignment": 0.0955,
+      "shift_drop": 0.0443,
+      "line_density": 0.1175,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hd/mj-J11-1.png": {
+      "recall": 0.7704,
+      "shifted_recall": 0.6803,
+      "alignment": 0.2818,
+      "shift_drop": 0.0901,
+      "line_density": 0.1461,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hd/mj-J11-2.png": {
+      "recall": 0.6816,
+      "shifted_recall": 0.5931,
+      "alignment": 0.2174,
+      "shift_drop": 0.0885,
+      "line_density": 0.1434,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hd/mj-J11-3.png": {
+      "recall": 0.685,
+      "shifted_recall": 0.5885,
+      "alignment": 0.2347,
+      "shift_drop": 0.0966,
+      "line_density": 0.1632,
+      "verdict": "fail"
+    },
+    "p62/frames/candidates/hd/mj-J11-4.png": {
+      "recall": 0.633,
+      "shifted_recall": 0.553,
+      "alignment": 0.179,
+      "shift_drop": 0.08,
+      "line_density": 0.1302,
+      "verdict": "fail"
+    }
+  }
+}
