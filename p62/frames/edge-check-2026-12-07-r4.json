@@ -1,0 +1,48 @@
+{
+  "defs": {
+    "version": "p62 edge_recall 1.2 (2026-12-05)",
+    "grid": "candidate resized (Lanczos) to 1344x768, est-line-2's native size, before extraction",
+    "line_extractor": "AnimeLineArt netG.pth via custom_controlnet_aux LineartAnimeDetector, detect_resolution=1024, per-map Otsu (as StillDrawn inkstab 1.0)",
+    "recall": "share of reference line pixels more than 11 px from the border with a candidate line pixel within 3 px (EDT)",
+    "shifted_recall": "mean recall with the candidate line map rolled (wrapping) 8 px left, right, up and down: the recall its density earns by chance",
+    "alignment": "(recall - shifted_recall) / (1 - shifted_recall): chance-corrected recall, the share of the reference edges found beyond what the candidate's density finds by luck",
+    "shift_drop": "recall - shifted_recall (kept for the record; not a pass mark)",
+    "verdict": "pass if recall >= 0.8 and alignment >= 0.5 and shifted_recall < 0.99; 'too dense to tell' (a fail) if shifted_recall >= 0.99; else fail"
+  },
+  "ref": "~/projects/stilldrawn/dataset/panels/est-line-2.png",
+  "ref_line_density": 0.1523,
+  "rows": {
+    "p62/frames/candidates/hp/hplk-hp-a-1-d0.65-2122-s1.2.png": {
+      "recall": 0.9201,
+      "shifted_recall": 0.7589,
+      "alignment": 0.6685,
+      "shift_drop": 0.1612,
+      "line_density": 0.1487,
+      "verdict": "pass"
+    },
+    "p62/frames/candidates/hp/hplk-hp-a-1-d0.8-2122-s1.2.png": {
+      "recall": 0.9313,
+      "shifted_recall": 0.7644,
+      "alignment": 0.7086,
+      "shift_drop": 0.167,
+      "line_density": 0.1442,
+      "verdict": "pass"
+    },
+    "p62/frames/candidates/hp/hplk-hp-b-2-d0.65-2122-s1.2.png": {
+      "recall": 0.9116,
+      "shifted_recall": 0.7459,
+      "alignment": 0.6519,
+      "shift_drop": 0.1657,
+      "line_density": 0.1599,
+      "verdict": "pass"
+    },
+    "p62/frames/candidates/hp/hplk-hp-b-2-d0.8-2122-s1.2.png": {
+      "recall": 0.919,
+      "shifted_recall": 0.749,
+      "alignment": 0.677,
+      "shift_drop": 0.1699,
+      "line_density": 0.1538,
+      "verdict": "pass"
+    }
+  }
+}
