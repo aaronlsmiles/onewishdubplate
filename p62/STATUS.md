@@ -30,6 +30,7 @@ P02's ten wishes are rerun from different first frames of the same railway yard.
 | 2b | 6 Dec | Hp via Nano Banana 2.1: 12 stills at 2752:1536 from est-line-2 as reference, three prompt variants, registered to 1344×768 by scale and translation | 0 of 12 pass (alignment −0.06 to 0.18). The best translation within ±24 px still reaches only 0.17: the model redraws the perspective and moves the poles, so it is structural, not registration | Route dropped (hub call 21) | 0.55 |
 | 2b′ | 6 Dec | Hp fallback per call 1: RealVisXL V5.0 (fp16, commit ac93e0d) + MistoLine locally, inverted control, seeds 2120–2122 at strengths 1.0 and 1.2 | 4 of 6 pass, alignment 0.53–0.57 | 4 passing (hub call 21) | 0 |
 | 2d-mj | 7 Dec | Hd: the Midjourney Retexture jobs from Aaron's Niji sitting (hub `plans/2026-12-05-niji-panel-test/`), J10 (default model 8.2) and J11 (niji 7), 4 frames each from est-line-2 at 1456×832, through the frozen rule unchanged (1.2, hash checked). | **0 of 8 pass.** Recall 0.51–0.77 (needs 0.80), alignment 0.07–0.28 (needs 0.50), line density 0.11–0.16 (not too dense). Retexture keeps the layout but moves edges more than 3 px. Aaron's picks J10-3 (sepia) and J10-4 fail. `p62/frames/edge-check-2026-12-07-mj.json`, hashes `candidates-2026-12-07-mj.sha256`; hub call 25. | No: Hd stays with the local pool | £0 (subscription) |
+| 2e | 7 Dec | **Picks (Aaron: "go with your recommendation"):** Hd `hd-2120-s1.2-neg-dawn` (recall 0.987, alignment 0.926), Hp `hpl-2122-s1.0` (0.889, 0.570). Each kept at 1344×768 and given the pinned crop (`GENESIS_CROP`, centre, no scaling) to 1280×720; committed in `p62/frames/picked/` with `SHA256SUMS` (the 1344×768 hashes match `candidates-2026-12-06.sha256`). | Aaron asked why the Nano Banana frames failed when they look better: they redraw the yard (train bodies, poles and rails move by more than 3 px), so the drawing's edges land on gravel and wire texture by luck; overlays in hub `picks-2026-12-06/why-nano-banana-failed-*.png`; hub calls 26–27. | Yes: L, Hd and Hp frames fixed | £0 |
 
 ## Run log
 
@@ -45,6 +46,6 @@ P02's ten wishes are rerun from different first frames of the same railway yard.
 
 ## Next
 
-1. **Aaron's picks (Phase 2e).** Hd: `hd-2120-s1.2-neg-dawn` recommended; `hd-2120-s1.0-neg` is the same yard at night. Hp: `hpl-2122-s1.0` recommended. Contact sheets: hub `prototypes/plans/p62-line-art-hides-less/picks-2026-12-06/`; readings in hub call 23.
+1. ~~Aaron's picks (Phase 2e)~~ Done 7 Dec: Hd `hd-2120-s1.2-neg-dawn`, Hp `hpl-2122-s1.0` (hub call 26), cropped and hashed in `p62/frames/picked/`.
 2. ~~The Midjourney Retexture jobs join the Hd pool~~ Done 7 Dec (round 2d-mj): 0 of 8 pass the frozen rule, so Hd picks from the local pool.
-3. **Phase 2c, the construction layer**, after the Hd pick (it takes depth from that frame). Then the pinned 1280×720 crop and hashes for every picked frame, and the C and N sheet for Aaron.
+3. **Phase 2c, the construction layer** (sub-plan, Sonnet 5.5 · high), from the picked Hd frame: vanishing points, Depth Anything V2 Small cross-contours, hand-marked ellipse centres; then C and N get the same pinned crop and hashes, and the C and N sheet goes to Aaron.
