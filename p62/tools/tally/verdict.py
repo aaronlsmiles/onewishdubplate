@@ -48,7 +48,9 @@ def evaluate(table, wishes):
     """Comparisons, floor and signed sums for one measure's per-arm per-wish table."""
     s = lambda arm: sum(table[arm][w] for w in wishes)
     dev = lambda a, b: sum(abs(table[a][w] - table[b][w]) for w in wishes)
-    floor = max(dev("L", "Lp"), dev("N", "Np"))
+    sgn = lambda a, b: sum(table[a][w] - table[b][w] for w in wishes)
+    floor = max(abs(sgn("L", "Lp")), abs(sgn("N", "Np")))
+    floor_abs = max(dev("L", "Lp"), dev("N", "Np"))
     comps = {}
     for x, y in COMPARISONS:
         d = [table[x][w] - table[y][w] for w in wishes]
@@ -56,10 +58,11 @@ def evaluate(table, wishes):
         comps[label(x, y)] = {
             "direction": direction, "gap": gap,
             "meets": direction >= DIRECTION_MIN and gap > floor,
+            "meets_under_floor_abs": direction >= DIRECTION_MIN and gap > floor_abs,
             "not_separable": floor > SEPARABLE_SHARE * max(s(x), s(y))}
-    return {"floor": floor,
-            "signed_L_minus_Lp": sum(table["L"][w] - table["Lp"][w] for w in wishes),
-            "signed_N_minus_Np": sum(table["N"][w] - table["Np"][w] for w in wishes),
+    return {"floor": floor, "floor_abs": floor_abs,
+            "signed_L_minus_Lp": sgn("L", "Lp"), "signed_N_minus_Np": sgn("N", "Np"),
+            "abs_L_minus_Lp": dev("L", "Lp"), "abs_N_minus_Np": dev("N", "Np"),
             "comparisons": comps}
 
 
@@ -243,9 +246,14 @@ def render(r, wishes):
     for m in ("M1", "M2"):
         e = reg[m]
         L += [f"## {m} comparisons", "",
-              f"floor {e['floor']} (signed L-L' {e['signed_L_minus_Lp']}, N-N' {e['signed_N_minus_Np']})", "",
-              md_table(["comparison", "direction", "gap", "meets", "not separable"],
-                       [[k, c["direction"], c["gap"], c["meets"], c["not_separable"]] for k, c in e["comparisons"].items()]), ""]
+              f"noise floor (registered: signed sums) = {e['floor']}: |sum(L-L')| = {abs(e['signed_L_minus_Lp'])} "
+              f"(signed {e['signed_L_minus_Lp']}), |sum(N-N')| = {abs(e['signed_N_minus_Np'])} (signed {e['signed_N_minus_Np']})", "",
+              f"per-wish absolute sums (description) = {e['floor_abs']}: sum|L-L'| = {e['abs_L_minus_Lp']}, "
+              f"sum|N-N'| = {e['abs_N_minus_Np']}", "",
+              md_table(["comparison", "direction", "gap", "meets (registered)", "not separable",
+                        "would meet under absolute sums (description)"],
+                       [[k, c["direction"], c["gap"], c["meets"], c["not_separable"], c["meets_under_floor_abs"]]
+                        for k, c in e["comparisons"].items()]), ""]
     for n in ("M1", "M2", "M3"):
         t = r["tables"][n]
         L += [f"## {n} per wish", "", md_table(["arm", *wishes, "sum"],

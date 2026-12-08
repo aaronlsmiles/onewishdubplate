@@ -79,6 +79,18 @@ class RulesTest(VerdictBase):
         self.assertEqual((c["gap"], c["direction"]), (30, 10))
         self.assertFalse(c["meets"])
         self.assertEqual(self.result()["registered"]["M1"]["floor"], 30)
+        self.assertFalse(self.result()["registered"]["M1"]["comparisons"]["L>Hd"]["meets_under_floor_abs"])
+
+    def test_the_registered_floor_is_the_signed_sum_not_the_absolute_sums(self):
+        # L' differs from L by +1 on five wishes and -1 on five: signed sum 0, absolute sums 10.
+        self.populate(lambda a, w, s: (1 if s != SECOND else (0 if w in WISHES[:5] else 2)) if a == "L" else 0)
+        e = self.result()["registered"]["M1"]
+        self.assertEqual((e["floor"], e["floor_abs"]), (0, 10))
+        self.assertEqual((e["signed_L_minus_Lp"], e["abs_L_minus_Lp"]), (0, 10))
+        c = e["comparisons"]["L>Hd"]
+        self.assertEqual(c["gap"], 10)
+        self.assertTrue(c["meets"])
+        self.assertFalse(c["meets_under_floor_abs"])
 
     def test_direction_needs_seven_wishes(self):
         self.populate(lambda a, w, s: 30 if (a == "L" and w in WISHES[:6]) else 0)
@@ -95,6 +107,8 @@ class RulesTest(VerdictBase):
         v = self.result()["registered"]["M1"]
         self.assertEqual(v["floor"], 8)
         self.assertTrue(v["comparisons"]["L>Hd"]["not_separable"])
+        self.assertIn("registered: signed sums", (self.root / "out" / "verdict.md").read_text())
+        self.assertIn("per-wish absolute sums (description)", (self.root / "out" / "verdict.md").read_text())
 
     def test_counter_dependent_when_the_three_views_disagree(self):
         a = lambda a, w, s: 3 if a == "L" else 0
