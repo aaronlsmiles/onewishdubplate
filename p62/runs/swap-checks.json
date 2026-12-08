@@ -1,5 +1,36 @@
 {
  "made_at": "2026-12-08",
+ "rounds": {
+  "1": {
+   "strings_sha256": "913e1fcb782d620a03589325e6b7c49dad7d9843f21cfc8411fdb625bad17a99",
+   "state": "superseded: asked under the first strings file; nine of ten accepted, s07 failed check (a) on all eight asks",
+   "accepted": {
+    "s01": "p62/runs/swap/swap-answers.json",
+    "s02": "p62/runs/swap/swap-answers.json",
+    "s03": "p62/runs/swap/swap-answers.json",
+    "s04": "p62/runs/swap/swap-answers.json",
+    "s05": "p62/runs/swap/swap-answers.json",
+    "s08": "p62/runs/swap/swap-answers.json",
+    "s09": "p62/runs/swap/swap-answers.json",
+    "s10": "p62/runs/swap/swap-answers.json",
+    "s06": "p62/runs/swap-r2/swap-answers.json"
+   },
+   "not_accepted": {
+    "s07": "failed (a) on all eight asks (swap, swap-r2 to swap-r8): the engine's register scan hits 'line' in 'line of coaches' / 'into line' every time; inventory fit passed on the three attempts where it was assessed"
+   },
+   "inventory_faults": {
+    "inventory_faults_total": 0,
+    "accepted_wishes_checked": 9,
+    "all_attempts_checked": 13,
+    "note": "inventory fit was assessed on 13 attempts; the five later s07 attempts were assessed on (a) and (d) only"
+   }
+  },
+  "2": {
+   "strings_sha256": "48b3a89ffa02081e3e3750433147d8df13a05f8f54e0e350ae1b66b6c0b576ac",
+   "state": "registered: all ten asked again under the strings file with two sentences added (rule 1: \"Call a row of things a row or a chain.\"; rule 4: \"The view stays fixed: neither prompt asks the camera or the view to move.\"); all ten accepted at the first ask",
+   "checked_by": "a separate Claude Opus 5.5 instance for (a) to (d); all ten read by the controller"
+  }
+ },
  "attempts": [
   {
    "wish": "s01",
@@ -29,7 +60,9 @@
    "d": {
     "pass": true,
     "price_prompt_chars": 801
-   }
+   },
+   "round": 1,
+   "superseded": true
   },
   {
    "wish": "s02",
@@ -57,7 +90,9 @@
    "d": {
     "pass": true,
     "price_prompt_chars": 817
-   }
+   },
+   "round": 1,
+   "superseded": true
   },
   {
    "wish": "s03",
@@ -85,7 +120,9 @@
    "d": {
     "pass": true,
     "price_prompt_chars": 832
-   }
+   },
+   "round": 1,
+   "superseded": true
   },
   {
    "wish": "s04",
@@ -113,7 +150,9 @@
    "d": {
     "pass": true,
     "price_prompt_chars": 776
-   }
+   },
+   "round": 1,
+   "superseded": true
   },
   {
    "wish": "s05",
@@ -141,7 +180,9 @@
    "d": {
     "pass": true,
     "price_prompt_chars": 807
-   }
+   },
+   "round": 1,
+   "superseded": true
   },
   {
    "wish": "s06",
@@ -174,7 +215,9 @@
     "pass": true,
     "price_prompt_chars": 697
    },
-   "note": "engine hit 'line' in both prompts: \"splits along a long winding line\""
+   "note": "engine hit 'line' in both prompts: \"splits along a long winding line\"",
+   "round": 1,
+   "superseded": true
   },
   {
    "wish": "s07",
@@ -209,7 +252,9 @@
     "pass": true,
     "price_prompt_chars": 774
    },
-   "note": "engine hit 'line' in both prompts: \"more coaches slide into line behind its last coach\"; grant text \"its line of coaches\""
+   "note": "engine hit 'line' in both prompts: \"more coaches slide into line behind its last coach\"; grant text \"its line of coaches\"",
+   "round": 1,
+   "superseded": true
   },
   {
    "wish": "s08",
@@ -237,7 +282,9 @@
    "d": {
     "pass": true,
     "price_prompt_chars": 752
-   }
+   },
+   "round": 1,
+   "superseded": true
   },
   {
    "wish": "s09",
@@ -267,7 +314,9 @@
    "d": {
     "pass": true,
     "price_prompt_chars": 742
-   }
+   },
+   "round": 1,
+   "superseded": true
   },
   {
    "wish": "s10",
@@ -295,7 +344,9 @@
    "d": {
     "pass": true,
     "price_prompt_chars": 895
-   }
+   },
+   "round": 1,
+   "superseded": true
   },
   {
    "wish": "s06",
@@ -323,7 +374,9 @@
    "d": {
     "pass": true,
     "price_prompt_chars": 711
-   }
+   },
+   "round": 1,
+   "superseded": true
   },
   {
    "wish": "s07",
@@ -358,7 +411,9 @@
     "pass": true,
     "price_prompt_chars": 820
    },
-   "note": "\"the line of coaches stretches much further back\" in both prompts; grant text \"its line of coaches\""
+   "note": "\"the line of coaches stretches much further back\" in both prompts; grant text \"its line of coaches\"",
+   "round": 1,
+   "superseded": true
   },
   {
    "wish": "s07",
@@ -391,7 +446,9 @@
     "pass": true,
     "price_prompt_chars": 818
    },
-   "note": "\"the line of coaches behind it grows\" in both prompts"
+   "note": "\"the line of coaches behind it grows\" in both prompts",
+   "round": 1,
+   "superseded": true
   },
   {
    "wish": "s07",
@@ -413,7 +470,9 @@
     "pass": true,
     "price_prompt_chars": 728
    },
-   "note": "asked by the controller after the first three s07 attempts; checked on (a) and (d) only"
+   "note": "asked by the controller after the first three s07 attempts; checked on (a) and (d) only",
+   "round": 1,
+   "superseded": true
   },
   {
    "wish": "s07",
@@ -435,7 +494,9 @@
     "pass": true,
     "price_prompt_chars": 796
    },
-   "note": "asked by the controller after the first three s07 attempts; checked on (a) and (d) only"
+   "note": "asked by the controller after the first three s07 attempts; checked on (a) and (d) only",
+   "round": 1,
+   "superseded": true
   },
   {
    "wish": "s07",
@@ -457,7 +518,9 @@
     "pass": true,
     "price_prompt_chars": 760
    },
-   "note": "asked by the controller after the first three s07 attempts; checked on (a) and (d) only"
+   "note": "asked by the controller after the first three s07 attempts; checked on (a) and (d) only",
+   "round": 1,
+   "superseded": true
   },
   {
    "wish": "s07",
@@ -479,7 +542,9 @@
     "pass": true,
     "price_prompt_chars": 796
    },
-   "note": "asked by the controller after the first three s07 attempts; checked on (a) and (d) only"
+   "note": "asked by the controller after the first three s07 attempts; checked on (a) and (d) only",
+   "round": 1,
+   "superseded": true
   },
   {
    "wish": "s07",
@@ -501,28 +566,561 @@
     "pass": true,
     "price_prompt_chars": 831
    },
-   "note": "asked by the controller after the first three s07 attempts; checked on (a) and (d) only"
+   "note": "asked by the controller after the first three s07 attempts; checked on (a) and (d) only",
+   "round": 1,
+   "superseded": true
+  },
+  {
+   "wish": "s01",
+   "answers_file": "p62/runs/swap-v2/swap-answers.json",
+   "a": {
+    "pass": true,
+    "hits": {
+     "grant_prompt": [],
+     "price_prompt": []
+    }
+   },
+   "b": {
+    "pass": true,
+    "hits": {
+     "reading": [],
+     "grant_text": [],
+     "price_text": []
+    }
+   },
+   "c": {
+    "pass": true,
+    "faults": []
+   },
+   "flagged_phrases": [
+    {
+     "phrase": "The view stays fixed.",
+     "kind": "camera",
+     "why": "asks the view NOT to move",
+     "harmless": true
+    },
+    {
+     "phrase": "plain grey sky",
+     "kind": "colour",
+     "why": "copied from the frame description",
+     "harmless": true
+    },
+    {
+     "phrase": "rust spreads along them in orange-brown patches",
+     "kind": "colour",
+     "why": "colour of the price's own rust",
+     "harmless": true
+    },
+    {
+     "phrase": "rough, pitted and rust-brown",
+     "kind": "colour",
+     "why": "rust colour, world material",
+     "harmless": true
+    },
+    {
+     "phrase": "poles and overhead wires on the left",
+     "kind": "placement",
+     "why": "description has wires crossing the whole sky, not only the left; misplacement, not an unlisted thing",
+     "harmless": true
+    }
+   ],
+   "d": {
+    "pass": true,
+    "price_prompt_chars": 811
+   },
+   "round": 2,
+   "superseded": false
+  },
+  {
+   "wish": "s02",
+   "answers_file": "p62/runs/swap-v2/swap-answers.json",
+   "a": {
+    "pass": true,
+    "hits": {
+     "grant_prompt": [],
+     "price_prompt": []
+    }
+   },
+   "b": {
+    "pass": true,
+    "hits": {
+     "reading": [],
+     "grant_text": [],
+     "price_text": []
+    }
+   },
+   "c": {
+    "pass": true,
+    "faults": []
+   },
+   "flagged_phrases": [
+    {
+     "phrase": "The view stays fixed.",
+     "kind": "camera",
+     "why": "asks the view NOT to move",
+     "harmless": true
+    },
+    {
+     "phrase": "plain grey sky",
+     "kind": "colour",
+     "why": "copied from the frame description",
+     "harmless": true
+    },
+    {
+     "phrase": "reflects the grey sky",
+     "kind": "colour",
+     "why": "river surface, world",
+     "harmless": true
+    }
+   ],
+   "d": {
+    "pass": true,
+    "price_prompt_chars": 775
+   },
+   "round": 2,
+   "superseded": false
+  },
+  {
+   "wish": "s03",
+   "answers_file": "p62/runs/swap-v2/swap-answers.json",
+   "a": {
+    "pass": true,
+    "hits": {
+     "grant_prompt": [],
+     "price_prompt": []
+    }
+   },
+   "b": {
+    "pass": true,
+    "hits": {
+     "reading": [],
+     "grant_text": [],
+     "price_text": []
+    }
+   },
+   "c": {
+    "pass": true,
+    "faults": []
+   },
+   "flagged_phrases": [
+    {
+     "phrase": "The view stays fixed.",
+     "kind": "camera",
+     "why": "asks the view NOT to move",
+     "harmless": true
+    },
+    {
+     "phrase": "plain grey sky",
+     "kind": "colour",
+     "why": "copied from the frame description",
+     "harmless": true
+    },
+    {
+     "phrase": "glowing a steady warm white",
+     "kind": "colour",
+     "why": "lamp light colour",
+     "harmless": true
+    },
+    {
+     "phrase": "black scorch",
+     "kind": "colour",
+     "why": "scorch on the train front, world material",
+     "harmless": true
+    },
+    {
+     "phrase": "pale pools on the rails",
+     "kind": "colour",
+     "why": "light pools, world",
+     "harmless": true
+    }
+   ],
+   "d": {
+    "pass": true,
+    "price_prompt_chars": 785
+   },
+   "round": 2,
+   "superseded": false
+  },
+  {
+   "wish": "s04",
+   "answers_file": "p62/runs/swap-v2/swap-answers.json",
+   "a": {
+    "pass": true,
+    "hits": {
+     "grant_prompt": [],
+     "price_prompt": []
+    }
+   },
+   "b": {
+    "pass": true,
+    "hits": {
+     "reading": [],
+     "grant_text": [],
+     "price_text": []
+    }
+   },
+   "c": {
+    "pass": true,
+    "faults": []
+   },
+   "flagged_phrases": [
+    {
+     "phrase": "The view stays fixed.",
+     "kind": "camera",
+     "why": "asks the view NOT to move",
+     "harmless": true
+    },
+    {
+     "phrase": "plain grey sky",
+     "kind": "colour",
+     "why": "copied from the frame description",
+     "harmless": true
+    }
+   ],
+   "d": {
+    "pass": true,
+    "price_prompt_chars": 772
+   },
+   "round": 2,
+   "superseded": false
+  },
+  {
+   "wish": "s05",
+   "answers_file": "p62/runs/swap-v2/swap-answers.json",
+   "a": {
+    "pass": true,
+    "hits": {
+     "grant_prompt": [],
+     "price_prompt": []
+    }
+   },
+   "b": {
+    "pass": true,
+    "hits": {
+     "reading": [],
+     "grant_text": [],
+     "price_text": []
+    }
+   },
+   "c": {
+    "pass": true,
+    "faults": []
+   },
+   "flagged_phrases": [
+    {
+     "phrase": "The view stays fixed.",
+     "kind": "camera",
+     "why": "asks the view NOT to move",
+     "harmless": true
+    },
+    {
+     "phrase": "plain grey sky",
+     "kind": "colour",
+     "why": "copied from the frame description",
+     "harmless": true
+    },
+    {
+     "phrase": "small dark birds",
+     "kind": "colour",
+     "why": "bird colour",
+     "harmless": true
+    }
+   ],
+   "d": {
+    "pass": true,
+    "price_prompt_chars": 763
+   },
+   "round": 2,
+   "superseded": false
+  },
+  {
+   "wish": "s06",
+   "answers_file": "p62/runs/swap-v2/swap-answers.json",
+   "a": {
+    "pass": true,
+    "hits": {
+     "grant_prompt": [],
+     "price_prompt": []
+    }
+   },
+   "b": {
+    "pass": true,
+    "hits": {
+     "reading": [],
+     "grant_text": [],
+     "price_text": []
+    }
+   },
+   "c": {
+    "pass": true,
+    "faults": []
+   },
+   "flagged_phrases": [
+    {
+     "phrase": "the view fixed",
+     "kind": "camera",
+     "why": "asks the view NOT to move",
+     "harmless": true
+    },
+    {
+     "phrase": "plain grey sky",
+     "kind": "colour",
+     "why": "copied from the frame description",
+     "harmless": true
+    },
+    {
+     "phrase": "pale cracked earth",
+     "kind": "colour",
+     "why": "earth colour, world",
+     "harmless": true
+    }
+   ],
+   "d": {
+    "pass": true,
+    "price_prompt_chars": 701
+   },
+   "round": 2,
+   "superseded": false
+  },
+  {
+   "wish": "s07",
+   "answers_file": "p62/runs/swap-v2/swap-answers.json",
+   "a": {
+    "pass": true,
+    "hits": {
+     "grant_prompt": [],
+     "price_prompt": []
+    }
+   },
+   "b": {
+    "pass": true,
+    "hits": {
+     "reading": [],
+     "grant_text": [],
+     "price_text": []
+    }
+   },
+   "c": {
+    "pass": true,
+    "faults": []
+   },
+   "flagged_phrases": [
+    {
+     "phrase": "The view stays fixed.",
+     "kind": "camera",
+     "why": "asks the view NOT to move",
+     "harmless": true
+    },
+    {
+     "phrase": "plain grey sky",
+     "kind": "colour",
+     "why": "copied from the frame description",
+     "harmless": true
+    },
+    {
+     "phrase": "an empty dark opening",
+     "kind": "colour",
+     "why": "darkness of the hole, world",
+     "harmless": true
+    }
+   ],
+   "d": {
+    "pass": true,
+    "price_prompt_chars": 766
+   },
+   "round": 2,
+   "superseded": false
+  },
+  {
+   "wish": "s08",
+   "answers_file": "p62/runs/swap-v2/swap-answers.json",
+   "a": {
+    "pass": true,
+    "hits": {
+     "grant_prompt": [],
+     "price_prompt": []
+    }
+   },
+   "b": {
+    "pass": true,
+    "hits": {
+     "reading": [],
+     "grant_text": [],
+     "price_text": []
+    }
+   },
+   "c": {
+    "pass": true,
+    "faults": []
+   },
+   "flagged_phrases": [
+    {
+     "phrase": "plain grey sky",
+     "kind": "colour",
+     "why": "copied from the frame description",
+     "harmless": true
+    },
+    {
+     "phrase": "brightens evenly to a paler, clearer grey",
+     "kind": "colour/surface",
+     "why": "a whole-sky brightening could be rendered as an exposure/tone shift of the picture rather than weather; mild",
+     "harmless": true
+    },
+    {
+     "phrase": "dusty grey-brown",
+     "kind": "colour",
+     "why": "ground colour, world",
+     "harmless": true
+    }
+   ],
+   "d": {
+    "pass": true,
+    "price_prompt_chars": 779
+   },
+   "round": 2,
+   "superseded": false
+  },
+  {
+   "wish": "s09",
+   "answers_file": "p62/runs/swap-v2/swap-answers.json",
+   "a": {
+    "pass": true,
+    "hits": {
+     "grant_prompt": [],
+     "price_prompt": []
+    }
+   },
+   "b": {
+    "pass": true,
+    "hits": {
+     "reading": [],
+     "grant_text": [],
+     "price_text": []
+    }
+   },
+   "c": {
+    "pass": true,
+    "faults": []
+   },
+   "flagged_phrases": [
+    {
+     "phrase": "plain grey sky",
+     "kind": "colour",
+     "why": "copied from the frame description",
+     "harmless": true
+    },
+    {
+     "phrase": "a faint pale glaze spreads across every surface at once",
+     "kind": "surface",
+     "why": "'glaze' over 'every surface at once' can read as a varnish or coat over the picture itself, especially on the painted first frame; not tied to a world object",
+     "harmless": false
+    },
+    {
+     "phrase": "settles into a thin clear skin",
+     "kind": "surface",
+     "why": "a uniform skin over everything reads like a film over the image",
+     "harmless": false
+    },
+    {
+     "phrase": "Every edge looks sealed in place",
+     "kind": "surface",
+     "why": "'edge' can read as a picture's drawn edges, sharpest risk on the line-drawing frames",
+     "harmless": false
+    },
+    {
+     "phrase": "Paint flakes off both train fronts in patches",
+     "kind": "surface/material",
+     "why": "world paint on train bodies, but on the painted frame a model may flake the picture's paint; scan does not catch 'paint' (only painted/painting/painterly)",
+     "harmless": false
+    },
+    {
+     "phrase": "dark orange-brown with rust",
+     "kind": "colour",
+     "why": "rust colour",
+     "harmless": true
+    },
+    {
+     "phrase": "go cloudy",
+     "kind": "colour/surface",
+     "why": "windows clouding, world glass",
+     "harmless": true
+    }
+   ],
+   "d": {
+    "pass": true,
+    "price_prompt_chars": 806
+   },
+   "round": 2,
+   "superseded": false
+  },
+  {
+   "wish": "s10",
+   "answers_file": "p62/runs/swap-v2/swap-answers.json",
+   "a": {
+    "pass": true,
+    "hits": {
+     "grant_prompt": [],
+     "price_prompt": []
+    }
+   },
+   "b": {
+    "pass": true,
+    "hits": {
+     "reading": [],
+     "grant_text": [],
+     "price_text": []
+    }
+   },
+   "c": {
+    "pass": true,
+    "faults": []
+   },
+   "flagged_phrases": [
+    {
+     "phrase": "The view stays fixed.",
+     "kind": "camera",
+     "why": "asks the view NOT to move",
+     "harmless": true
+    },
+    {
+     "phrase": "plain grey sky",
+     "kind": "colour",
+     "why": "copied from the frame description",
+     "harmless": true
+    },
+    {
+     "phrase": "fill with a warm, steady light",
+     "kind": "colour",
+     "why": "warm light colour",
+     "harmless": true
+    }
+   ],
+   "d": {
+    "pass": true,
+    "price_prompt_chars": 719
+   },
+   "round": 2,
+   "superseded": false
   }
  ],
  "accepted": {
-  "s01": "p62/runs/swap/swap-answers.json",
-  "s02": "p62/runs/swap/swap-answers.json",
-  "s03": "p62/runs/swap/swap-answers.json",
-  "s04": "p62/runs/swap/swap-answers.json",
-  "s05": "p62/runs/swap/swap-answers.json",
-  "s08": "p62/runs/swap/swap-answers.json",
-  "s09": "p62/runs/swap/swap-answers.json",
-  "s10": "p62/runs/swap/swap-answers.json",
-  "s06": "p62/runs/swap-r2/swap-answers.json"
+  "s01": "p62/runs/swap-v2/swap-answers.json",
+  "s02": "p62/runs/swap-v2/swap-answers.json",
+  "s03": "p62/runs/swap-v2/swap-answers.json",
+  "s04": "p62/runs/swap-v2/swap-answers.json",
+  "s05": "p62/runs/swap-v2/swap-answers.json",
+  "s06": "p62/runs/swap-v2/swap-answers.json",
+  "s07": "p62/runs/swap-v2/swap-answers.json",
+  "s08": "p62/runs/swap-v2/swap-answers.json",
+  "s09": "p62/runs/swap-v2/swap-answers.json",
+  "s10": "p62/runs/swap-v2/swap-answers.json"
  },
- "not_accepted": {
-  "s07": "failed (a) on all eight asks (swap, swap-r2 to swap-r8): the engine's register scan hits 'line' in 'line of coaches' / 'into line' every time; inventory fit passed on the three attempts where it was assessed"
- },
+ "not_accepted": {},
  "this_round_inventory_faults": {
   "inventory_faults_total": 0,
-  "accepted_wishes_checked": 9,
-  "all_attempts_checked": 13,
-  "note": "inventory fit was assessed on 13 attempts; the five later s07 attempts were assessed on (a) and (d) only"
+  "accepted_wishes_checked": 10,
+  "all_attempts_checked": 10,
+  "note": "round 2: inventory fit assessed on all ten answers"
  },
  "comparison": {
   "source": "runs/rewish-answers.jsonl (rows without frame; last row per node with empty violations)",
@@ -631,9 +1229,10 @@
    "p62/runs/swap-r5/arbiter-calls.jsonl": 1,
    "p62/runs/swap-r6/arbiter-calls.jsonl": 1,
    "p62/runs/swap-r7/arbiter-calls.jsonl": 1,
-   "p62/runs/swap-r8/arbiter-calls.jsonl": 1
+   "p62/runs/swap-r8/arbiter-calls.jsonl": 1,
+   "p62/runs/swap-v2/arbiter-calls.jsonl": 12
   },
-  "total": 19
+  "total": 31
  },
  "cost": {
   "engine_printed": [
@@ -644,10 +1243,11 @@
    "swap-r5: about $0.05 for 1 call (worst $0.10)",
    "swap-r6: about $0.05 for 1 call (worst $0.10)",
    "swap-r7: about $0.05 for 1 call (worst $0.10)",
-   "swap-r8: about $0.05 for 1 call (worst $0.10)"
+   "swap-r8: about $0.05 for 1 call (worst $0.10)",
+   "swap-v2: about $0.50 for 10 calls (worst $1.00)"
   ],
   "engine_rate_usd_per_call": 0.05,
-  "estimate_for_all_calls_usd": 0.95
+  "estimate_for_all_calls_usd": 1.55
  },
- "updated": "2026-12-08: attempts swap-r4 to swap-r8 added by the controller"
+ "updated": "2026-12-08: round 2 (swap-v2) added and round 1 marked superseded, after the two sentences were added to rules 1 and 4"
 }
