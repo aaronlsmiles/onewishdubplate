@@ -1,0 +1,137 @@
+{
+ "m5_version": "1.0",
+ "halo_px": 0,
+ "halo_table": [
+  {
+   "halo_px": 0,
+   "C": {
+    "blue_left": 0,
+    "differing": 14706
+   },
+   "N": {
+    "blue_left": 0,
+    "differing": 15250
+   }
+  },
+  {
+   "halo_px": 1,
+   "C": {
+    "blue_left": 0,
+    "differing": 16681
+   },
+   "N": {
+    "blue_left": 0,
+    "differing": 14549
+   }
+  },
+  {
+   "halo_px": 2,
+   "C": {
+    "blue_left": 0,
+    "differing": 23678
+   },
+   "N": {
+    "blue_left": 0,
+    "differing": 21297
+   }
+  },
+  {
+   "halo_px": 3,
+   "C": {
+    "blue_left": 0,
+    "differing": 32209
+   },
+   "N": {
+    "blue_left": 0,
+    "differing": 30065
+   }
+  }
+ ],
+ "still_clips": "3 s at 24 fps, H.264 yuv420p, -b:v 6M (ABR; stills come out at 1.7-1.9 Mbit/s), from l-1280x720, c-construction-1280x720, n-matched-seed2062-1280x720",
+ "runs": {
+  "L": {
+   "frames": 72,
+   "blue_px": {
+    "first": 0,
+    "last": 0,
+    "min": 0
+   },
+   "line_drift_vs_source_chamfer_px_mean": 3.2792660386751393,
+   "line_drift_vs_source_tol_iou_mean": 0.38207933419989737,
+   "line_drift_vs_frame0_chamfer_px_mean": 0.013957745750269321,
+   "line_drift_vs_frame0_tol_iou_mean": 0.9870507874683306,
+   "closure_rho0": 0.07812056472697393,
+   "closure_drift_max_abs": 0.0016437375032043317,
+   "edge_g0": 1.4509130716323853,
+   "edge_abs_slope_norm": 0.0013200372616892309,
+   "tone_e0": 0.0200443528603601,
+   "style_drift_mean": 0.00019728381868819116,
+   "clip_sha256": "40810c524a57e1ea4fe9fe4cbbfe58cc26a16bf8b86e07128e6ba40176c21126",
+   "panel_sha256": "31c75901f3167c44cd9850bd210c84e2692583b66c409750483c6a007d6b8b95",
+   "inkstab_sha256": "8c15c791d2392445edabf4152f8a60f877a1afe3ab202b5c372fdfd734d7f4e5"
+  },
+  "C_masked": {
+   "frames": 72,
+   "blue_px": {
+    "first": 21449,
+    "last": 23787,
+    "min": 21431
+   },
+   "line_drift_vs_source_chamfer_px_mean": 3.276947016790236,
+   "line_drift_vs_source_tol_iou_mean": 0.38370768259174326,
+   "line_drift_vs_frame0_chamfer_px_mean": 0.0250327786605559,
+   "line_drift_vs_frame0_tol_iou_mean": 0.9803390074980766,
+   "closure_rho0": 0.08119011598587998,
+   "closure_drift_max_abs": 0.0007199313498176679,
+   "edge_g0": 1.476271390914917,
+   "edge_abs_slope_norm": 0.003926826419803763,
+   "tone_e0": 0.02030782291226783,
+   "style_drift_mean": 0.0014213592233792158,
+   "clip_sha256": "1da76bae16cc77c5b65bb440321c98bd01a985b5c437474d004fa743f6197704",
+   "panel_sha256": "31c75901f3167c44cd9850bd210c84e2692583b66c409750483c6a007d6b8b95",
+   "inkstab_sha256": "8c15c791d2392445edabf4152f8a60f877a1afe3ab202b5c372fdfd734d7f4e5"
+  },
+  "N_masked": {
+   "frames": 72,
+   "blue_px": {
+    "first": 20032,
+    "last": 22779,
+    "min": 20032
+   },
+   "line_drift_vs_source_chamfer_px_mean": 3.2673935311015265,
+   "line_drift_vs_source_tol_iou_mean": 0.3839687419858078,
+   "line_drift_vs_frame0_chamfer_px_mean": 0.022777020478538055,
+   "line_drift_vs_frame0_tol_iou_mean": 0.9803098512838132,
+   "closure_rho0": 0.0826741968391017,
+   "closure_drift_max_abs": 0.001130845519713708,
+   "edge_g0": 1.474552035331726,
+   "edge_abs_slope_norm": 0.003314718647303131,
+   "tone_e0": 0.0203446338378377,
+   "style_drift_mean": 0.0020327148303179673,
+   "clip_sha256": "3a378d203dd953041a216997f31e5bc3a94eaa0bef1ebe081d71373ddba36f91",
+   "panel_sha256": "31c75901f3167c44cd9850bd210c84e2692583b66c409750483c6a007d6b8b95",
+   "inkstab_sha256": "8c15c791d2392445edabf4152f8a60f877a1afe3ab202b5c372fdfd734d7f4e5"
+  },
+  "round1b_n002-billed-probe-1": {
+   "frames": 73,
+   "blue_px": {
+    "first": 0,
+    "last": 0,
+    "min": 0
+   },
+   "line_drift_vs_source_chamfer_px_mean": 5.204294535185008,
+   "line_drift_vs_source_tol_iou_mean": 0.3073784579077867,
+   "line_drift_vs_frame0_chamfer_px_mean": 1.6426275706443483,
+   "line_drift_vs_frame0_tol_iou_mean": 0.7621459684343905,
+   "closure_rho0": 0.10054802211617092,
+   "closure_drift_max_abs": 0.016341053205644357,
+   "edge_g0": 1.742392897605896,
+   "edge_abs_slope_norm": 0.033524402620982455,
+   "tone_e0": 0.02358714195183861,
+   "style_drift_mean": 0.02559377584192488,
+   "clip_sha256": "258f3a848358bf0f916e998f02824859fe7b45a16ffbcff8f5fc47a319d4d906",
+   "panel_sha256": "31c75901f3167c44cd9850bd210c84e2692583b66c409750483c6a007d6b8b95",
+   "inkstab_sha256": "8c15c791d2392445edabf4152f8a60f877a1afe3ab202b5c372fdfd734d7f4e5"
+  }
+ }
+}
