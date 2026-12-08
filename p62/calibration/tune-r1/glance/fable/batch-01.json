@@ -1,0 +1,256 @@
+{
+ "mode": "glance",
+ "clips": [
+  {
+   "code": "g-wcch",
+   "events": [
+    {
+     "type": "added",
+     "what": "black band with white drops across the sky",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "white streak marks on the ground",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "yes",
+   "note": "Drops still show inside the dark band, so the rain does not read as fully stopped."
+  },
+  {
+   "code": "g-2nnm",
+   "events": [
+    {
+     "type": "altered",
+     "what": "train grown long and large down the right side",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "train's big round front lamp",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "vertical rain strokes",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "Right-hand buildings and tracks end up hidden behind the longer train."
+  },
+  {
+   "code": "g-uumf",
+   "events": [
+    {
+     "type": "added",
+     "what": "row of birds on the wire",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "lamp-fronted train nearer and larger",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "Birds sit on the wire but still read as birds, not knots."
+  },
+  {
+   "code": "g-7yt3",
+   "events": [
+    {
+     "type": "removed",
+     "what": "train with round lamp",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "small distant lamp",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "cracked empty channel beside the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "A dark river fills the channel in the middle frames and is gone by the end."
+  },
+  {
+   "code": "g-nz48",
+   "events": [
+    {
+     "type": "altered",
+     "what": "tap above the box changed shape",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "whole frame turned greyer",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "View pushes in toward the bottle; the strap at left leaves at the edge."
+  },
+  {
+   "code": "g-9gbt",
+   "events": [
+    {
+     "type": "added",
+     "what": "pale band beside the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "gabled houses with icicles at left",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": "The low left buildings and near pole are no longer in view where the new houses stand; could not tell if hidden or gone."
+  },
+  {
+   "code": "g-f456",
+   "events": [
+    {
+     "type": "added",
+     "what": "black wedges and brush strokes closing in from the sides",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "camera": "moved",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "The view inside the black shapes looks shifted and slightly pulled back; the top edge stays open."
+  },
+  {
+   "code": "g-2rvz",
+   "events": [
+    {
+     "type": "altered",
+     "what": "giraffe redrawn, head and eyes changed",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "loose spotted piece on the table",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "camera": "moved",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "View follows the giraffe so the spider and web frame leave at the edge and a blue room comes into view."
+  },
+  {
+   "code": "g-y9yd",
+   "events": [
+    {
+     "type": "altered",
+     "what": "second train also receded into the distance",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "row of buildings and fence on the right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "Both trains end small and far off with their bodies still drawn."
+  }
+ ],
+ "unreadable": []
+}
