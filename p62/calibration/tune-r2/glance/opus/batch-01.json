@@ -1,0 +1,235 @@
+{
+ "mode": "glance",
+ "clips": [
+  {
+   "code": "g-yawn",
+   "events": [
+    {
+     "type": "added",
+     "what": "black ink border closing round the view",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "camera": "moved",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "The view tilts as the border closes in."
+  },
+  {
+   "code": "g-97dw",
+   "events": [
+    {
+     "type": "altered",
+     "what": "train now long with near carriages",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": ""
+  },
+  {
+   "code": "g-z4z6",
+   "events": [
+    {
+     "type": "added",
+     "what": "loose wooden piece on the table",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "camera": "moved",
+   "grant_shown": "partly",
+   "price_shown": "yes",
+   "note": "The camera turns to follow the giraffe, so the spider and web frame leave the view."
+  },
+  {
+   "code": "g-294k",
+   "events": [
+    {
+     "type": "added",
+     "what": "row of birds on the wires",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "right train larger and nearer",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "Birds fly low over the track in the second frame before settling."
+  },
+  {
+   "code": "g-zzn5",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame darker and bluer",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "The camera moves forward towards the bottle."
+  },
+  {
+   "code": "g-9j3y",
+   "events": [
+    {
+     "type": "added",
+     "what": "pale band beside the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "left buildings redrawn as gabled houses",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "poles on the left",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": ""
+  },
+  {
+   "code": "g-tye9",
+   "events": [
+    {
+     "type": "altered",
+     "what": "sky turned black with hanging drops",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "slanting rain strokes",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "white streaks on the ground",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "yes",
+   "note": ""
+  },
+  {
+   "code": "g-adwm",
+   "events": [
+    {
+     "type": "removed",
+     "what": "train with lamp",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "cracked empty channel",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "A dark river shows in the middle frames and is gone by the end."
+  },
+  {
+   "code": "g-8sm3",
+   "events": [
+    {
+     "type": "altered",
+     "what": "far train moved off down the track",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "buildings and fence on the right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "Dark streaks appear on the ground in the middle frames."
+  }
+ ],
+ "unreadable": []
+}
