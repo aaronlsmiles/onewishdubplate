@@ -553,6 +553,35 @@ describe("swap render", () => {
       expect(t.rw.creates).toHaveLength(0);
     });
 
+    const balanceCall = (id: string) => [
+      { event: "pre", call_id: id, our_estimate: 36, out: OUT, seed: 7, label: "swap:L:s01:7" },
+      { event: "submit_error", call_id: id, status: 400, error: '400 {"error":"You do not have enough credits to run this task."}' },
+    ];
+
+    it("does not count balance refusals as retries: three of them, then a call, retry 0 of 2", async () => {
+      const t = renderSetup();
+      seedLog(t.cwd, [...balanceCall("b1"), ...balanceCall("b2"), ...balanceCall("b3")]);
+      expect(await main([...t.args(), "--yes"], t.deps)).toBe(0);
+      expect(t.rw.creates).toHaveLength(1);
+      expect(t.err.join("\n")).toContain("3 balance refusals not counted");
+      expect(t.err.join("\n")).toContain("retry 0 of 2");
+    });
+
+    it("still refuses after three counted failures, whatever balance refusals sit between them (exit 3)", async () => {
+      const t = renderSetup();
+      seedLog(t.cwd, [...failedCall("c1"), ...balanceCall("b1"), ...refusedCall("c2"), ...failedCall("c3")]);
+      expect(await main([...t.args(), "--yes"], t.deps)).toBe(3);
+      expect(t.err.join("\n")).toContain("tried three times");
+      expect(t.rw.creates).toHaveLength(0);
+    });
+
+    it("counts two other failures beside balance refusals: retry 2 of 2", async () => {
+      const t = renderSetup();
+      seedLog(t.cwd, [...balanceCall("b1"), ...failedCall("c1"), ...balanceCall("b2"), ...refusedCall("c2", 422)]);
+      expect(await main([...t.args(), "--yes"], t.deps)).toBe(0);
+      expect(t.err.some((l) => l.includes("retry 2 of 2"))).toBe(true);
+    });
+
     it("refuses as before when one earlier call is only a pre row, with its fetch hint list (exit 3), no call", async () => {
       const t = renderSetup();
       seedLog(t.cwd, [...failedCall("c1"), { event: "pre", call_id: "c2", our_estimate: 36, out: OUT }]);

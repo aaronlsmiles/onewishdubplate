@@ -1844,12 +1844,17 @@ async function cmdSwapRender(args: string[], deps: CliDeps, banned: RegExp[]): P
       }
       return EXIT.refused;
     }
-    const why = history.calls.map((c) => `call ${c.call_id} ${c.ended}`).join("; ");
-    if (history.calls.length > SWAP_MAX_RETRIES) {
+    const counted = history.calls.filter((c) => !c.balance);
+    const skipped = history.calls.length - counted.length;
+    const why = [
+      ...counted.map((c) => `call ${c.call_id} ${c.ended}`),
+      ...(skipped > 0 ? [`${skipped} balance refusal${skipped === 1 ? "" : "s"} not counted`] : []),
+    ].join("; ");
+    if (counted.length > SWAP_MAX_RETRIES) {
       deps.err(`${clip} has been tried three times and each call failed (${why}); it is not called again.`);
       return EXIT.refused;
     }
-    deps.err(`retry ${history.calls.length} of ${SWAP_MAX_RETRIES} for ${clip}: ${why}.`);
+    deps.err(`retry ${counted.length} of ${SWAP_MAX_RETRIES} for ${clip}: ${why}.`);
   }
   const est = videoCredits(RENDER_MODEL, seconds);
   try {

@@ -111,6 +111,11 @@ export interface EarlierCall {
   failed: boolean;
   /** How the call ended, in the words the retry line quotes. */
   ended: string;
+  /**
+   * True when every refusal was Runway's HTTP 400 for an empty account balance. Such a call says
+   * nothing about the request, so it is not one of the clip's retries (P62 registration §16, 8 Dec 2026).
+   */
+  balance: boolean;
 }
 
 export interface ClipHistory {
@@ -119,6 +124,9 @@ export interface ClipHistory {
   /** Rows that wrote the clip but belong to no such call (the studio's fetch rows). */
   stray: SpendRow[];
 }
+
+/** Runway's refusal when the account's balance cannot pay for the task. */
+const BALANCE_REFUSAL = /do not have enough credits/i;
 
 function classifyCall(rows: readonly SpendRow[]): Omit<EarlierCall, "call_id"> {
   const ofEvent = (e: string) => rows.filter((r) => r.event === e);
@@ -131,12 +139,15 @@ function classifyCall(rows: readonly SpendRow[]): Omit<EarlierCall, "call_id"> {
   // A timeout or poll error means the task may still be running, whatever else the call logged.
   const unsettled = ofEvent("timeout").length > 0 || ofEvent("poll_error").length > 0;
   const status = (r: SpendRow) => (typeof r.status === "number" ? `HTTP ${r.status}` : String(r.status));
-  if (refusedSubmit && !failedTask && !unsettled) return { failed: true, ended: `refused at submit (${status(submitErrors[0]!)})` };
+  if (refusedSubmit && !failedTask && !unsettled) {
+    const balance = submitErrors.every((r) => r.status === 400 && typeof r.error === "string" && BALANCE_REFUSAL.test(r.error));
+    return { failed: true, balance, ended: `refused at submit (${status(submitErrors[0]!)}${balance ? ", not enough credits" : ""})` };
+  }
   if (failedTask && !refusedSubmit && !unsettled) {
     const f = finals[0]!;
-    return { failed: true, ended: `${String(f.status)}${typeof f.failure_code === "string" ? ` (${f.failure_code})` : ""}` };
+    return { failed: true, balance: false, ended: `${String(f.status)}${typeof f.failure_code === "string" ? ` (${f.failure_code})` : ""}` };
   }
-  return { failed: false, ended: "not known to have failed" };
+  return { failed: false, balance: false, ended: "not known to have failed" };
 }
 
 /**

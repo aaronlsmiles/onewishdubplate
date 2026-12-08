@@ -125,6 +125,23 @@ describe("clipHistory", () => {
     expect(only(rows).failed).toBe(false);
   });
 
+  it("a 400 saying the account has not enough credits is a balance refusal: plainly failed, and marked so", () => {
+    const row: SpendRow = { event: "submit_error", call_id: "c1", status: 400, error: '400 {"error":"You do not have enough credits to run this task.","docUrl":"https://docs.dev.runwayml.com/api"}' };
+    const c = only([pre(), row]);
+    expect(c.failed).toBe(true);
+    expect(c.balance).toBe(true);
+    expect(c.ended).toContain("not enough credits");
+  });
+
+  it.each([
+    ["a 400 about something else", [pre(), submitError(400)]],
+    ["a 429 that mentions credits", [pre(), { event: "submit_error", call_id: "c1", status: 429, error: "You do not have enough credits to run this task." }]],
+    ["a balance 400 beside a created row", [pre(), { event: "submit_error", call_id: "c1", status: 400, error: "You do not have enough credits to run this task." }, created()]],
+    ["a FAILED task", [pre(), created(), final("FAILED")]],
+  ] as [string, SpendRow[]][])("%s is not a balance refusal", (_name, rows) => {
+    expect(only(rows).balance).toBe(false);
+  });
+
   it("groups rows by call, ignores other clips' calls, and keeps the calls in log order", () => {
     const other: SpendRow = { event: "pre", call_id: "z", our_estimate: 36, out: "p62/runs/clips/L/s02-seed7.mp4" };
     const h = clipHistory([pre("a"), other, submitError(429, "a"), { ...submitError(500, "z") }, pre("b"), created("b"), final("FAILED", {}, "b")], writes);
