@@ -1,0 +1,16 @@
+{
+ "device": "cpu",
+ "filename": "depth_anything_v2_vits.pth",
+ "image": "frames/picked/hd-2120-s1.2-neg-dawn-1344x768.png",
+ "image_sha256": "c6254b15943b15d703c54e6a088b74de076f7eeee6292a012598e813bd5e65f7",
+ "input_size": 518,
+ "licence": "apache-2.0",
+ "npy_sha256": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+ "revision": "03876f8651c73a60fe4c2c48294e09fcb6838fcf",
+ "sha256": "715fade13be8f229f8a70cc02066f656f2423a59effd0579197bbf57860e1378",
+ "shape": [
+  768,
+  1344
+ ],
+ "source": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small"
+}
