@@ -1,0 +1,264 @@
+{
+ "mode": "glance",
+ "clips": [
+  {
+   "code": "g-5puf",
+   "events": [],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "cannot tell",
+   "note": "The view holds; no firming or darkening of rails and poles stood out."
+  },
+  {
+   "code": "g-e3cx",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame turned darker and more teal",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "dark object on left wall",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": ""
+  },
+  {
+   "code": "g-q5dh",
+   "events": [
+    {
+     "type": "removed",
+     "what": "rain strokes and sky hatching",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "white dash strokes on the ground",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "overhead wires redrawn clearer",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": ""
+  },
+  {
+   "code": "g-wykr",
+   "events": [
+    {
+     "type": "added",
+     "what": "wide pale dotted band beside track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "small lit lamps on near train",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "cannot tell",
+   "note": "The band is pale and speckled, not flowing lines, and stays in the near left."
+  },
+  {
+   "code": "g-rnex",
+   "events": [
+    {
+     "type": "altered",
+     "what": "second train also moved far off",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "dark water across foreground",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "embankment with fence at right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "poles along right track",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "Both trains recede; the near one is small with its lamp at the end."
+  },
+  {
+   "code": "g-tnzw",
+   "events": [
+    {
+     "type": "altered",
+     "what": "train grown much longer and larger",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "lit lamp disc on train front",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "The train lengthens toward the viewer and hides the right-hand buildings and fence."
+  },
+  {
+   "code": "g-5e5z",
+   "events": [
+    {
+     "type": "added",
+     "what": "flock of dark birds on wires",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "two lit trains grew nearer and brighter",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": ""
+  },
+  {
+   "code": "g-taq2",
+   "events": [
+    {
+     "type": "added",
+     "what": "dark band of flowing lines beside track",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "cannot tell",
+   "note": "A flowing band appears where the ground was pale, the reverse of the grant."
+  },
+  {
+   "code": "g-y6qw",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame turned dark, sharp and metallic",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "ribbed spiral tunnel at far end",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "bright glow around far rectangle",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "partly",
+   "price_shown": "cannot tell",
+   "note": "Metal boxes pass out of view in the middle frames as the camera moves forward."
+  }
+ ],
+ "unreadable": []
+}
