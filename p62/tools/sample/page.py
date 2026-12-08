@@ -27,7 +27,7 @@ def render(data, brief_md):
 
 TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sample</title>
+<title>Sample</title><link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:0 24px 80px;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#222;background:#faf8f3}
@@ -55,7 +55,7 @@ video{display:block;max-width:100%;background:#000;margin:0 0 16px}
 .hold{margin-bottom:14px;display:flex;gap:14px;align-items:center;color:#666;font-size:15px}
 #modal{position:fixed;inset:0;background:rgba(250,248,243,.97);overflow:auto;padding:24px;z-index:5}
 #modal .pair{display:flex;gap:16px;align-items:flex-start;margin:14px 0}
-#modal canvas{border:1px solid #ccc;flex:none}
+#modal canvas{border:1px solid #ccc;flex:none;max-width:calc(50vw - 36px);height:auto;image-rendering:pixelated}
 .note{color:#666}
 </style></head><body>
 <div id="progress"></div><main id="app"></main>
@@ -210,7 +210,7 @@ function cellModal(c, k, startImg) {
       return cv;
     };
     const m = el("div", {id: "modal"}, el("button", {onclick: () => m.remove()}, "Close"),
-      el("p", {}, `Cell ${CELLS[k]}: start on the left, end on the right, twice the size.`),
+      el("p", {}, `Cell ${CELLS[k]}: start on the left, end on the right, enlarged.`),
       el("div", {class: "pair"}, mk(startImg), mk(endImg)));
     document.body.append(m);
   };
