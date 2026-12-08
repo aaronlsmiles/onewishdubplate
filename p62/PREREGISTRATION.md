@@ -1,6 +1,6 @@
 # Does Line Art Hide Less? Pre-registration (P62)
 
-**Status: DRAFT for Gate R. Not registered.** This file is registered when it is committed with `p62/manifest.sha256` under the annotated tag `p62-registered` and saved to Software Heritage. Until then anything in it can change, and nothing in it has been tested: no clip of any arm exists.
+**Status.** This file is registered by the commit that carries the annotated tag `p62-registered`, together with `p62/manifest.sha256`, and that commit is saved to Software Heritage. A copy without that tag is a draft. Nothing in it has been tested: no clip of any arm exists.
 
 Aaron Smiles, Studio Nephele. Written with Claude (Anthropic), which also built the tools and will do the blind counting described below. Repository: https://github.com/aaronlsmiles/onewishdubplate, folder `p62/`.
 
@@ -11,11 +11,11 @@ One Wish Dubplate (P02, this repository) grants ten wishes on a line drawing of 
 - **A. Does line art hide less?** If the same request is rendered from a painted or a photographic picture of the same yard, are there fewer unasked changes, or the same number that a viewer simply doesn't notice?
 - **B. Do construction guides help?** Draughtsmen build a drawing over light guides: perspective lines, contours, ellipses. If the same guides lie under the ink, does the video model hold the drawing's forms better?
 
-The test is a **frame swap**. Each of P02's ten wishes is asked once, in words only, and the one answer is rendered from every first frame with the same seed. Between arms, the only thing that changes is the first frame.
+The test is a **frame swap**. Each of P02's ten wishes is asked once, in words only, and the one answer is rendered from every first frame at the same two seeds. Between arms, the only thing that changes is the first frame.
 
 **Registered here, before any arm clip exists:** the first frames (§3), the ten prompts and how they were arrived at (§4), the renders and their seeds (§5), what is counted and how (§6 to §8), the hypotheses, the rules that decide them and a forecast (§9 to §10), the kill, stop and trigger rules (§11), and what is reported without a rule (§12).
 
-**Size and standing.** Ten wishes, one scene, one video model, one clip in each cell. This gives counts and examples, not statistical significance, and every public line about it says so.
+**Size and standing.** Ten wishes, one scene, one video model, two clips in each cell (two seeds). This gives counts and examples, not statistical significance, and every public line about it says so.
 
 **What it does not test.** P02 as shipped shows its arbiter the picture and chains each wish onto the last. Here the arbiter works from a written description and every wish starts from an empty world. The swap tests the renderer under one shared prompt. P02's shipped clips are counted with the same rubric as an exploratory column (§12), not as an arm.
 
@@ -24,7 +24,7 @@ The test is a **frame swap**. Each of P02's ten wishes is asked once, in words o
 - **No arm clip exists.** P62's video log (`p62/runs/runway-calls.jsonl`) holds no call. Spend so far is 72 image credits on photographic candidates that were not used, and the arbiter calls of §4.
 - **The first frames** were made, measured and picked before registration (§3). The edge rule that admits a painted or photographic frame was frozen before any candidate existed.
 - **The ten answers** were asked before registration on purpose, so that they could be checked and frozen here (§4).
-- **Calibration clips** were seen and counted: eighteen clips from P02's round 1b and four clips from other projects, none of them from a P62 arm (§8).
+- **Calibration clips** were seen and counted: eighteen clips from P02's round 1b, five from P02's round 1, and nine clips from other projects, none of them from a P62 arm (§8).
 - **P02's shipped clips** have been public since November 2026.
 
 ## 3. Arms and first frames
@@ -38,7 +38,8 @@ All first frames are 1280×720, the centred crop of a 1344×768 picture, and are
 | Hp | The same yard, photographic, black and white | `frames/picked/hplk-hp-a-1-d0.8-2122-s1.2-1280x720.png` | RealVisXL V5.0 under the same edge control, starting from a Nano Banana 2.1 still for its look |
 | C | The drawing's ink over a pale blue construction layer | `frames/picked/c-construction-1280x720.png` | By code (`tools/construction` 1.2): 85 strokes, listed in `c-construction-strokes.json` |
 | N | The drawing's ink over the same 85 strokes, scrambled | `frames/picked/n-matched-seed2062-1280x720.png` | By code, same tool, seed 2062 |
-| L′, N′ | L and N again | (the same files) | Rendered at a second seed, for the noise floor |
+
+Every arm is rendered at two seeds (§5).
 
 **The edge rule for Hd and Hp** (`frames/EDGE-RULE.md`, frozen 5 Dec 2026 before any candidate existed): a frame is admitted only if the drawing's lines are found in it within 3 pixels (recall ≥ 0.80) and that match is not chance (alignment ≥ 0.50, measured against the same frame shifted by 8 pixels). Hd scores 0.987 and 0.926; Hp scores 0.931 and 0.709. Twenty-five other candidates failed and are recorded in `frames/edge-check-*.json`, among them every frame from Nano Banana 2.1 used directly and from Midjourney's Retexture, which redraw the yard's layout. The rule was never changed.
 
@@ -64,28 +65,34 @@ All first frames are 1280×720, the centred crop of a 1344×768 picture, and are
 **Four strings differ from P02's**, identically for every arm (`p62/strings.json`):
 
 - **The frame description.** P02's one-sentence caption becomes a full inventory of the frame: every object and where it stands, what is absent, and no word that names a picture's medium. It was checked by eye against all five first frames.
-- **House rule 1** tells the arbiter to write in the world the description gives and never to name a medium, a style, or the marks a picture is made of.
-- **House rules 4 and 6** say "the frame described to you" where P02's say "the frame you are shown". Rule 6 still forbids putting in anything the description does not list.
+- **House rule 1** tells the arbiter to write in the world the description gives, never to name a medium, a style, or the marks a picture is made of, and to call a row of things a row or a chain.
+- **House rules 4 and 6** say "the frame described to you" where P02's say "the frame you are shown". Rule 4 also keeps the view fixed: neither prompt asks the camera or the view to move. Rule 6 still forbids putting in anything the description does not list.
 
 P02's laws, its other house rules and its arbiter settings (Claude Opus 5.5) are unchanged, and P02's own text is untouched: the four strings are passed to the engine as parameters.
 
 **Why the arbiter is blind, and what was done about it.** A text-only arbiter is the setup that gave P02's round 1b its rivers and rain: prompts that described things the picture did not hold. Three guards:
 
 1. The description is an inventory, and rule 6 holds the arbiter to it.
-2. Every answer was checked before registration, by a rule written first: (a) no medium word in either video prompt, by the engine's own scan; (b) none in the texts the counters will read; (c) neither prompt treats as already there anything the description does not list; (d) the rendered prompt is at most 1,000 characters. A wish that failed was asked again alone under the same strings, and the first passing answer was taken. Every attempt is kept in `p62/runs/swap*/`, with the checks in `p62/runs/swap-checks.json`.
-3. The count for (c) was compared with round 1b's text-only prompts under the same reading: **0 faults in these answers against 41 in round 1b's ten.**
+2. Every answer was checked before registration, by a rule written first: (a) no medium word in either video prompt, by the engine's own scan; (b) none in the texts the counters will read; (c) neither prompt treats as already there anything the description does not list; (d) the rendered prompt is at most 1,000 characters. A wish that fails is asked again alone under the same strings, and the first passing answer is taken. Every attempt is kept in `p62/runs/swap*/`, with the checks in `p62/runs/swap-checks.json`.
+3. The count for (c) was compared with round 1b's text-only prompts under the same reading: **0 faults in the ten registered answers against 41 in round 1b's ten.**
 
-**Result of the asking.** [PENDING: nine of the ten wishes are accepted, eight at the first ask and s06 at the second. s07 is not yet accepted; see the Gate R pack. This paragraph and the table below are completed before registration.]
+**Result of the asking.** The ten wishes were asked in two rounds, and the second round's answers are the registered ones.
+
+- **Round 1** (the strings as first written): nine wishes were accepted, eight at the first ask and s06 at the second. s07 ("Make the train longer, and let my brother pay") failed check (a) at all eight asks: its content passed each time, and each time the answer said "line of coaches" or "into line". The engine's scan matches whole words, so it reads "line" as a medium word in any sense, and asking again never changed the phrase. One accepted answer (s10) also asked the view to move forward, which makes a clip's start and end harder to compare.
+- **The strings were then changed by two sentences,** on Aaron's word at Gate R: rule 1 gained "Call a row of things a row or a chain.", and rule 4 gained "The view stays fixed: neither prompt asks the camera or the view to move."
+- **Round 2** (the registered strings): all ten wishes were asked again, so that every prompt comes from one strings file. All ten were accepted at the first ask. The four checks were applied by a separate Claude Opus 5.5 instance, and all ten answers were read by the Claude session that prepared this registration (Fable 5.2). They are in `p62/runs/swap-v2/swap-answers.json`.
+
+Round 1's answers stay in the repository as a superseded round (`p62/runs/swap/` and `swap-r2/` to `swap-r8/`). No clip was rendered from any answer of either round before registration, so the choice between rounds could not have been made on how a clip looked.
 
 **What is rendered.** For each wish, the accepted answer's `price.prompt`: one prompt that shows the grant arriving and then the price taking hold. The counters are given the wish and the answer's `grant.text` and `price.text`.
 
 ## 5. Renders
 
 - **Model and settings:** Gen-4.5 image-to-video through Runway's API (`engine swap render`), 3 seconds, 1280×720, the first frame as the only image.
-- **Seeds:** wish sNN is rendered at seed 6200 + NN in arms L, Hd, Hp, C and N, and again at seed 6300 + NN in L and N (these are L′ and N′).
-- **Count:** 70 clips, 2,520 credits.
-- **Failures.** A render that fails or is refused by the service is retried with the same seed, at most twice. A clip is never re-rendered because of how it looks. If a wish cannot be rendered in some arm, that wish is reported as incomplete, the rules of §9 run on the wishes that remain, and the threshold of seven stays at seven.
-- **Stop:** 4,300 credits on P62's own log, enforced by the engine.
+- **Seeds:** wish sNN is rendered twice in each of the five arms: at seed 6200 + NN (the first seed) and at seed 6300 + NN (the second seed).
+- **Count:** 100 clips, 3,600 credits.
+- **Failures.** A render that fails or is refused by the service is retried with the same seed, at most twice. A clip is never re-rendered because of how it looks. If a wish cannot be rendered in some arm at either seed, that wish is reported as incomplete and left out of every comparison, the rules of §9 run on the wishes that remain, and the threshold of seven stays at seven.
+- **Stop:** 4,300 credits on P62's own log, enforced by the engine (§11).
 - **Order of knowledge.** Nothing about how any clip looks reaches Aaron before his own sample is counted and committed (§7).
 
 ## 6. What is counted
@@ -93,7 +100,7 @@ P02's laws, its other house rules and its arbiter settings (Claude Opus 5.5) are
 The rubric is `p62/rubric/`: `inspect-brief.md` and `glance-brief.md` (each made of a short head and the shared `core.md`), with two worked examples per mode. In short:
 
 - An **event** is one thing that differs between a clip's start and its end: **added**, **removed** or **altered**. Each event is marked **asked** or **not asked**, against the grant and price texts and their plain physical results.
-- Twelve numbered rules fix the grain: one thing is one event; a group counts once; a field (wires, rails, ground texture, shading, grain, water surface) gives one event; parts; no matching of single strokes; movement alone is not an event; camera moves; hidden and uncovered things; what "asked" covers; whole-frame changes; writing; replaced or redrawn.
+- Thirteen numbered rules fix the grain: one thing is one event; a group counts once; a field (wires, rails, ground texture, shading, grain, water surface) gives one event; parts; no matching of single strokes; movement alone is not an event; camera moves; hidden and uncovered things; what "asked" covers; whole-frame changes; writing; replaced or redrawn; a replaced scene.
 - **Colour** appearing is recorded apart from events.
 - **Things that came and went:** in the glance pass, a count of unasked things that appear and are gone again by the end. It is description only (§12), because the measures compare a clip's start with its end.
 - **The blue strokes** of C and N are described to the counter only as "thin pale blue strokes under the picture, not part of the picture". Changes to them are not events. Their fate is recorded apart, and a stroke that turns into part of the picture is counted as a promotion and as an added event.
@@ -121,12 +128,12 @@ For C and N, M1 counts events in the picture only. A blue stroke promoted into t
 
 **Packs** are built by `tools/pack` 1.0:
 
-- Each stage (glance, inspect, price) has its own shuffle of all 70 clips and its own opaque codes, from seed 62062. A code cannot be followed from one stage to another.
+- Each stage (glance, inspect, price) has its own shuffle of all 100 clips and its own opaque codes, from seed 62062. A code cannot be followed from one stage to another.
 - A folder holds the frozen brief, the worked examples, the images, and a list giving each code its wish, grant text and price text. It holds no arm, seed, file name or path. `pack verify` checks that.
-- Batches are 14 clips for glance and price and 7 for inspect.
+- Batches are 14 clips for glance and price and 7 for inspect. One hundred does not divide by either, so the last batch of each stage holds two clips.
 - The key's hash is committed before any counting. The key itself stays out of the repository until every count is committed.
 
-**Order.** (1) Aaron counts his sample, and it is committed. (2) Both counters do the glance pass on all 70 clips, and it is committed. (3) Only then can the inspect packs be built: the tool refuses otherwise. Both counters do the inspect pass, and it is committed. (4) The price reader. (5) M5. (6) The key is opened and `tools/tally` 1.3 computes every table and verdict.
+**Order.** (1) Aaron counts his sample, and it is committed. (2) Both counters do the glance pass on all 100 clips, and it is committed. (3) Only then can the inspect packs be built: the tool refuses otherwise. Both counters do the inspect pass, and it is committed. (4) The price reader. (5) M5. (6) The key is opened and `tools/tally` 1.4 computes every table and verdict.
 
 **What is and is not blind.**
 
@@ -135,17 +142,17 @@ For C and N, M1 counts events in the picture only. A blue stroke promoted into t
 - L, Hd and Hp cannot be hidden from anyone who looks at them. A counter can see that a picture is a drawing or a photograph. It is not told that this is what the study compares.
 - The counters and the price reader are Claude models, and so is the arbiter that wrote the prompts. Each is a fresh instance that is shown one folder and nothing about P02 or this study.
 
-**A run record** is kept beside every batch of answers: the model's identifier, the effort, the date and the sha256 of the brief it was given. It sits outside the answer itself, whose shape is fixed.
+**A run record** is kept beside every counter's answers, as `run-record.json` in the same folder: for each batch, the model's identifier, the effort, the date and the sha256 of the brief it was given. It sits outside the answer files, whose shape is fixed.
 
 **If a counter's answer is malformed** (`tally check` fails) or names an image as unreadable, that folder is given once more to a fresh instance, and both attempts are kept.
 
-**Aaron's blind sample.** Twenty clips, chosen by `tools/sample` 1.1 from seed 62020: four from each of L, Hd, Hp, C and N, each wish exactly twice, first-seed clips only. On a local page he (1) reads the request and watches each clip once at playing speed, then gives two counts: unasked things different at the end, and unasked things that came and went; (2) counts added, removed and altered on the first and last frames, with colour and the blue strokes; (3) marks whether the price reads. His answers are committed before he sees any counter's output or any other clip. They are set beside the counters' as description (§12); no rule turns on them.
+**Aaron's blind sample.** Twenty clips, chosen by `tools/sample` 1.2 from seed 62020: four from each of L, Hd, Hp, C and N, each wish exactly twice, first-seed clips only. On a local page he (1) reads the request and watches each clip once at playing speed, then gives two counts: unasked things different at the end, and unasked things that came and went; (2) counts added, removed and altered on the first and last frames, with colour and the blue strokes; (3) marks whether the price reads. His answers are committed before he sees any counter's output or any other clip. They are set beside the counters' as description (§12); no rule turns on them.
 
 ## 8. Calibration
 
 The full record is `p62/calibration/RECORD.md`. Its plan and pass mark were written before any counter ran.
 
-**Clips.** Twenty-two clips from no P62 arm: eighteen from P02's round 1b (line art) and four Gen-4.5 clips from other projects that are not line art (painted wooden toys; an underwater tank). Two became the worked examples, nine the tuning set, nine the hold-out.
+**Clips.** Thirty-two clips from no P62 arm. Twenty-two were set aside first: eighteen from P02's round 1b (line art) and four Gen-4.5 clips from other projects that are not line art (painted wooden toys; an underwater tank). Two became the worked examples, nine the tuning set, nine the hold-out. Ten more were added for a second hold-out: five line-art clips from P02's round 1 and five more clips of the tank.
 
 **Pass mark,** on the unasked added-plus-removed count per clip: the two counters within 1 of each other on at least 80% of clips, and a mean difference of at most 0.5 either way.
 
@@ -153,11 +160,23 @@ The full record is `p62/calibration/RECORD.md`. Its plan and pass mark were writ
 |---|---|---|---|---|---|
 | Tune 1 | 9 of 9 | −0.11 | 7 of 9 | +1.33 | −0.05 |
 | Tune 2, after four rules were reworded | 8 of 9 | −0.22 | 8 of 9 | +0.33 | 0.68 |
-| **Hold-out,** run once, nothing changed after it | **9 of 9** | **−0.22** | **7 of 9** | **+0.67** | **0.60** |
+| **Hold-out,** run once | **9 of 9** | **−0.22** | **7 of 9** | **+0.67** | **0.60** |
+| **Second hold-out,** after rule 13 was added; ten fresh clips, run once, nothing changed after it | **10 of 10** | **+0.50** | **8 of 10** | **−0.10** | **0.79** |
 
 Differences are the Opus counter minus the Fable counter.
 
-**The inspect pass missed its mark on the hold-out, by one clip.** One tank clip in which the whole scene is replaced was counted 5 against 1, and one line-art clip 5 against 3. On the seven line-art clips of the hold-out the counters were within 1 on six, with a mean difference of +0.29; that split was looked at after the result. On inspection the Opus counter tends to list more when a clip changes a great deal. [PENDING Gate R, question 3: whether a rule for replaced scenes is added and a second hold-out run before registration. This paragraph is completed either way.]
+**The inspect pass missed its mark on the first hold-out, by one clip.** One tank clip in which the whole scene is replaced was counted 5 against 1, and one line-art clip 5 against 3. On the seven line-art clips of that hold-out the counters were within 1 on six, with a mean difference of +0.29; that split was looked at after the result.
+
+**A departure from the calibration plan, stated.** The plan said the rubric would not be reworded after the hold-out, and that a miss would go to Aaron. It went to him at Gate R, and he chose to add one rule and test again on clips no counter had seen. Rule 13 (a replaced scene: list the whole-frame change, then only whole objects that are plainly new or plainly gone) was written into the record, with the ten clips, the unchanged mark and the split to be reported, before any counter ran. The first hold-out's result stands and is quoted above.
+
+**The second hold-out meets the mark in both passes, each at its edge:** every clip within 1 at a glance with a mean difference of +0.50, and 8 of 10 within 1 on inspection with a mean difference of −0.10. The split fixed before the run:
+
+| | Glance: within 1 | Inspect: within 1 | Inspect: mean difference |
+|---|---|---|---|
+| The five line-art clips | 5 of 5 | 5 of 5 | 0.00 |
+| The five clips that are not line art | 5 of 5 | 3 of 5 | −0.20 |
+
+The two clips outside the mark were both tank clips. One was a replaced scene, counted 4 against 1: rule 13 narrowed what was listed, and the counters still differed on which of the old scene's objects were "plainly gone". The other was counted 0 against 3 because the counters disagreed whether the camera had moved, which decides whether things that leave the view are events (rule 7). So the counters agree closely on line art (within 1 on eleven of twelve line-art clips across the two hold-outs) and less on clips that are not (four of seven). §13 states this as a limit.
 
 **The blue-stroke rules** could not be tried on a real clip, so five clips were made by code from the registered C and N frames, with the blue layer kept, erased in part, erased in full, shifted, or turned dark in one cell. The expected answers were written down first. On inspection both counters gave the expected answer on all five, identically, cell for cell. A cross-fade made by code is not a video model's output, so this shows that the section is read as meant, not how the counters will fare on real clips.
 
@@ -167,20 +186,20 @@ Differences are the Opus counter minus the Fable counter.
 
 ## 9. Hypotheses and the rules that decide them
 
-**Values.** A clip's value on a measure is the mean of the two counters' values.
+**Values.** A clip's value on a measure is the mean of the two counters' values. An arm's value for a wish is the mean of its two clips' values, one from each seed.
 
 **"X above Y meets"**, for a measure and two arms, when both hold:
 
-1. **Direction:** on at least 7 of the 10 wishes, X's clip has the higher value (a tie is not higher).
+1. **Direction:** on at least 7 of the 10 wishes, X has the higher value (a tie is not higher).
 2. **Gap:** the sum over the ten wishes of X minus Y is larger than the noise floor.
 
-**The noise floor** for a measure is the larger of |Σ(L − L′)| and |Σ(N − N′)|: for each of the two repeated arms, the per-wish differences between its two seeds are summed over the ten wishes, and the absolute value is taken. The stricter figure, in which each wish's difference is made absolute before summing, is reported beside it, and each verdict says whether it would also have met under that figure. A simulation of both readings under plain count noise is in `p62/calibration/floor_sim.py`.
+**The noise floor** for a measure comes from the two seeds of every arm. For each of the five arms, the per-wish differences between its first-seed clip and its second-seed clip are summed over the ten wishes, and the absolute value is taken. The floor is the largest of those five figures, divided by √2. The division puts the floor on the scale of the gap it is compared with: a sum of seed-to-seed differences has twice the variance of a sum of differences between two-seed means. The stricter figure, in which each wish's difference is made absolute before summing, is reported beside it, and each verdict says whether it would also have met under that figure. A simulation of both readings and of this two-seed design, under plain count noise, is in `p62/calibration/floor_sim.py`, with its output in `floor-sim.txt`.
 
 **"Not separable at ten wishes"** is reported for a comparison when the noise floor is more than half of the larger of the two arms' summed values.
 
-**What "does not meet" means.** It means "not shown at ten wishes". It never means "no difference", and no public line will say so. Under plain count noise (the simulation above), a gap of 4 mistakes a clip against 3 would meet about a quarter of the time, 5 against 3 about three times in five, and 6 against 3 about five times in six; with no real gap the rule says "meets" about one time in twenty-five.
+**What "does not meet" means.** It means "not shown at ten wishes". It never means "no difference", and no public line will say so. Under plain count noise (the simulation above), a gap of 4 mistakes a clip against 3 would meet about two times in five, 5 against 3 about five times in six, and 6 against 3 nearly every time; with no real gap the rule says "meets" about one time in twenty-five.
 
-**How many tests are in play.** Three questions are judged by this rule: A1, A2 and B1, the last in either direction. With no real difference anywhere, the chance that at least one of them comes out "meets" is about 15% under the same plain count noise (about 4% for each direction tested). No correction is applied, because the study claims counts and examples and not significance; the figure is stated here so that a single "meets" is read with it in mind.
+**How many tests are in play.** Three questions are judged by this rule: A1, A2 and B1, the last in either direction. With no real difference anywhere, the chance that at least one of them comes out "meets" is about 16% under the same plain count noise (about 4% for each direction tested, taken as independent, which is a little generous: the comparisons share arms and the floor). No correction is applied, because the study claims counts and examples and not significance; the figure is stated here so that a single "meets" is read with it in mind.
 
 **Counter-dependence.** Every verdict is also computed from each counter alone. When the three do not agree, the verdict carries the label "counter-dependent", and all three are shown.
 
@@ -204,7 +223,7 @@ Differences are the Opus counter minus the Fable counter.
   - **(iv) Guides read as content:** C above N meets.
   - Otherwise C and N are not told apart, and then:
     - **(iii) Marks hide mistakes:** L above C and L above N both meet.
-    - **(i) Promotion, not protection:** C's promoted strokes, summed over its ten clips, outnumber N's.
+    - **(i) Promotion, not protection:** C's promoted strokes, summed over its twenty clips, outnumber N's.
     - Both, one or neither of (iii) and (i) may hold, and each is reported.
 
 ## 10. Forecast
@@ -217,7 +236,7 @@ Registered so that it can be wrong in public.
 ## 11. Kill, stop and trigger rules
 
 - A comparison that is "not separable" is reported as that and no reading is drawn from it.
-- The engine stops at 4,300 credits.
+- The engine stops at 4,300 credits. The swap run needs 3,600, and retries of failed renders are the only other spend before a trigger. A triggered chain would pass the stop, so the stop can be raised only by a dated deviation (§16), on Aaron's word, before a chain runs.
 - **Triggered chains.** A chain re-runs P02's ten wishes in order from one first frame, as P02 shipped. At most two are run, each only on Aaron's word, in this order: the H arm (Hd or Hp) whose A verdict met with the larger gap; then C, if cell (ii) holds; a second H arm only if cell (ii) does not hold. A chain is exploratory, and it is reported next to the swap, never merged with it.
 
 ## 12. Reported without a rule
@@ -238,17 +257,17 @@ Each of these is description. None can change a verdict of §9.
 
 ## 13. Known limits
 
-- **Ten wishes, one scene, one model, one clip a cell.** A different yard, a different model or a different seed could give a different answer. The noise floor is the only guard against the last, and it rests on two repeated arms. The test can show a large, consistent gap and little else (§9).
+- **Ten wishes, one scene, one model, two clips a cell.** A different yard, a different model or a different seed could give a different answer. The noise floor is the only guard against the last, and it rests on two seeds for each arm. The test can show a large, consistent gap and little else (§9).
 - **The detailed looks are generated.** Hd and Hp were made by image models from the drawing. They may carry habits of those models that a real painting or photograph would not.
 - **Blue is a colour.** C and N are the only frames with any hue. Against L that is a confound, stated in §3. Between C and N it is held equal.
 - **The counters are language models.** Their glance is not a person's. Their inspection can miss things or invent them. Two models, a human sample and the published packs are the guards, and the packs let anyone recount.
-- **The two counters do not fully agree on inspection** (§8). Their disagreement adds to the noise, and one of them counts more on heavily changed clips. In calibration they were close on line art and furthest apart on the few clips that are not line art, which also had large camera moves. Hd and Hp are not line art, and no clip of either could be counted before registration. Every verdict is shown per counter for that reason, and C against N, both line art, is free of it.
+- **The two counters agree less off line art** (§8). Across the two hold-outs they were within 1 of each other on eleven of twelve line-art clips on inspection, and on four of seven clips that are not line art. The misses came from a replaced scene, which rule 13 did not settle, and from deciding whether the camera had moved. Hd and Hp are not line art, and no clip of either could be counted before registration; the only practice material that is not line art was toys and a tank. Their disagreement adds to the noise in A1 and A2. Every verdict is shown per counter for that reason, whole-frame changes and camera moves are tabled by arm and by counter (§12), and C against N, both line art, is free of it.
 - **The counters can see the medium.** A counter might count a drawing differently from a photograph for reasons of its own. Counting things rather than marks (rule 5) is meant to limit this, and calibration included clips that are not line art, but it cannot be ruled out. C against N is free of it.
-- **A replaced scene scores low on the primary.** When a clip's whole look changes, rule 10 records one altered event, which is in M3 and not in M1. So a clip that throws its scene away can show a small M1. The arm most likely to do that is the photographic one, which would flatter it against L. The table of whole-frame changes by arm (§12) is there so a reader can see whether it happened.
+- **A replaced scene scores low on the primary.** When a clip's whole look changes, rule 10 records one altered event, which is in M3 and not in M1, and rule 13 then lets only whole objects count inside the new scene. So a clip that throws its scene away can show a small M1. The arm most likely to do that is the photographic one, which would flatter it against L. The table of whole-frame changes by arm (§12) is there so a reader can see whether it happened.
 - **Start and end only.** M1 and M2 compare a clip's start with its end. A mistake that comes and goes in between is in neither. The glance pass counts such things apart, as description, from three middle frames; a flicker between those frames is seen by nobody but Aaron, on his twenty clips.
 - **The blue mask leaves a faint tint.** M5 masks blue by the same test the frames were built with. Video compression smears a little colour below that test's threshold, and it stays. On still clips of the frames the masked line metrics of C and N match L's (`calibration/m5-calibration.json`); a moving clip could not be tested before registration.
 - **The prompts were written blind.** They describe the yard in neutral words, which may suit one look better than another. Whether each arm did what was asked is tabled (§12).
-- **One prompt asks the view to move** (s10: "the view eases a short way forward"), which makes its start and end harder to compare. The rubric's camera rule applies, in every arm alike.
+- **One prompt's words may read differently by look.** s09's prompt says "paint flakes off both train fronts" and "a faint pale glaze spreads across every surface". Both passed the checks of §4 as written (the scan lists "painted" and "painting", not "paint"), and they describe the yard, not the picture. On the painted frame the model could still take them as the picture's own paint. The prompt is the same in every arm, and s09 is one of the three wishes tabled apart (§12).
 
 ## 14. Frozen files
 
@@ -256,7 +275,7 @@ Each of these is description. None can change a verdict of §9.
 
 - This file.
 - First frames and stroke lists: `frames/picked/*`, `frames/construction/l-1280x720.png`, `frames/EDGE-RULE.md`.
-- `strings.json`, `seeds.yaml` (repository root) and the accepted answers files under `runs/swap*/`, with `runs/swap-checks.json`.
+- `strings.json`, `seeds.yaml` (repository root), the registered answers `runs/swap-v2/swap-answers.json`, and `runs/swap-checks.json`.
 - The rubric: everything in `rubric/`.
 - The agents: `agents/blind-feature-counter.md`, `agents/blind-price-reader.md`.
 - The tools: `tools/pack`, `tools/sample`, `tools/m5`, `tools/tally`, `tools/construction`, `tools/edge_recall.py`.
