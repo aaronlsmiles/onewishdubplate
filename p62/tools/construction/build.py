@@ -60,18 +60,22 @@ def cmd_depth():
     print(f"depth {d.shape} min {d.min():.3f} max {d.max():.3f}")
 
 
+# Heavy enough that the blue survives a video model's downscaling (call 34).
+PERSPECTIVE_W, CONTOUR_W, ELLIPSE_W, AXIS_W = 2.0, 1.75, 2.0, 1.75
+
+
 def cmd_strokes():
     panel = np.asarray(Image.open(PANEL).convert("RGB"))
     segs, lengths = vanishing.detect_segments(LINE_LAYER)
     vps = vanishing.ransac_vps(segs, lengths, seed=VP_SEED)
-    persp = vanishing.perspective_strokes(segs, lengths, vps)
+    persp = vanishing.perspective_strokes(segs, lengths, vps, weight=PERSPECTIVE_W)
     ink = ellipses.ink_mask(panel)
-    cont = contours.cross_contours(np.load(DEPTH_NPY), ink=ink)
+    cont = contours.cross_contours(np.load(DEPTH_NPY), weight=CONTOUR_W, ink=ink)
     fits, ell = [], []
     for c in ellipses.load_centres()["centres"]:
         fit = ellipses.fit_ellipse(ink, c["x"], c["y"], c["r"])
         fits.append({"name": c["name"], **fit})
-        ell += ellipses.ellipse_strokes(fit)
+        ell += ellipses.ellipse_strokes(fit, weight=ELLIPSE_W, axis_weight=AXIS_W)
     all_strokes = persp + cont + ell
     meta = {"version": VERSION, "grid": [1344, 768], "units": "px on the 1344x768 grid",
             "vanishing_points": [{"point": vanishing.vp_point(v["vp"]),

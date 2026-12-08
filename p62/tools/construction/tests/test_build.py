@@ -23,6 +23,14 @@ class BuildTest(unittest.TestCase):
                              "c-1280x720", "n-1280x720", "nm-1280x720", "l-1280x720")}
         cls.panel = np.asarray(Image.open(build.PANEL).convert("RGB"))
 
+    def test_guides_are_drawn_at_the_heavier_weights(self):
+        by_kind = {}
+        for s in self.c:
+            by_kind.setdefault(s.kind, set()).add(s.weight)
+        self.assertEqual(by_kind["perspective"], {2.0})
+        self.assertEqual(by_kind["contour"], {1.75})
+        self.assertEqual(by_kind["ellipse"], {2.0, 1.75})
+
     def test_c_and_nm_have_equal_ink_on_paper(self):
         a, b = st.stats(self.c), st.stats(self.nm)
         self.assertEqual(a["count"], b["count"])

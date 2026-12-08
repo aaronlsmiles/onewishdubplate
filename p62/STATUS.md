@@ -33,6 +33,7 @@ P02's ten wishes are rerun from different first frames of the same railway yard.
 | 2e | 7 Dec | **Picks (Aaron: "go with your recommendation"):** Hd `hd-2120-s1.2-neg-dawn` (recall 0.987, alignment 0.926), Hp `hpl-2122-s1.0` (0.889, 0.570). Each kept at 1344×768 and given the pinned crop (`GENESIS_CROP`, centre, no scaling) to 1280×720; committed in `p62/frames/picked/` with `SHA256SUMS` (the 1344×768 hashes match `candidates-2026-12-06.sha256`). | Aaron asked why the Nano Banana frames failed when they look better: they redraw the yard (train bodies, poles and rails move by more than 3 px), so the drawing's edges land on gravel and wire texture by luck; overlays in hub `picks-2026-12-06/why-nano-banana-failed-*.png`; hub calls 26–27. | Yes: L, Hd and Hp frames fixed | £0 |
 | 2b″ | 7 Dec | Hp look round (Aaron: "try it"): RealVisXL V5.0 + MistoLine, img2img from Nano Banana candidates hp-a-1 and hp-b-2 (their look) under the drawing's inverted control (its structure), seed 2122, control 1.2, denoise 0.65 and 0.8, through the frozen rule unchanged | **4 of 4 pass**, recall 0.91–0.93, alignment 0.65–0.71 (the current pick: 0.57). Grainier, more weathered, closer to the Nano Banana look; `edge-check-2026-12-07-r4.json`, hashes `candidates-2026-12-07-r4.sha256`; hub call 29 | Yes: Aaron took it ("go with your recommendation", hub call 31); `hplk-hp-a-1-d0.8-2122-s1.2` is the Hp pick, `hpl-2122-s1.0` moved to `picked/superseded/` | £0 |
 | 2c | 8 Dec | Construction layer by code (`p62/tools/construction` 1.1, TDD, 60 tests): vanishing points (LSD + RANSAC) with a fan, horizon and parallels; cross-contours from Depth Anything V2 Small (Apache-2.0, pinned, CPU) on the picked Hd; ellipses round seven hand-marked lamps; one stroke list of 85; C under the ink in non-photo blue; N rigidly scrambled, seed 2062, inside the crop box. The look fixed a stubby fan, ruled-paper ground lines and contours that retraced silhouettes (hub call 32) | Separability holds: C and N equal L in every non-blue pixel. Ink hides 47% of C's guides and 32% of N's, so C shows 25% less blue (11,123 px against 14,830). Candidate N-matched (`nm-*`): each stroke shows as much blue as in C, 11,321 px (hub call 33) | Waiting on Aaron's sheet: C, and N or N-matched | 0 |
+| 2c′ | 8 Dec | Guides made heavier so they survive downscaling (perspective and ellipse 2.0 px, axes and contours 1.75; tool 1.2, 63 tests); same 85 strokes | Visible blue at 1280×720: C 19,256 px, N-matched 19,600 (+1.8%), uniform N 23,822 | Yes: Aaron approved C, and N-matched as arm N (hub call 34); copied to `frames/picked/` (`c-construction-*`, `n-matched-seed2062-*`) with stroke lists and hashes | 0 |
 
 ## Run log
 
@@ -43,6 +44,7 @@ P02's ten wishes are rerun from different first frames of the same railway yard.
 | 6 Dec | Hp route | Nano Banana 2.1 | RealVisXL V5.0 locally (the plan's named fallback) | No Nano Banana candidate passed |
 | 8 Dec | Phase 2c build (Tasks 1–9) | — | Sonnet 5.5 · high, one subagent | The plan's Run line; tasks share one package |
 | 8 Dec | Phase 2c look fixes and N-matched | — | Controller (Opus 5.5 · high), inline, TDD | Small changes found by looking; not worth a dispatch |
+| 8 Dec | Phase 2c heavier guides (tool 1.2) | — | Controller (Opus 5.5 · high), inline, TDD | Aaron's go on the recommendation; a weight change and a rebuild |
 
 ## Spend: about £0.55 of £45 · Runway credits 72 (Hp stills, `p62/runs/image-calls.jsonl`); video credits 0 of the 4,300 stop on `p62/runs/runway-calls.jsonl`
 
@@ -53,4 +55,5 @@ P02's ten wishes are rerun from different first frames of the same railway yard.
 1. ~~Aaron's picks (Phase 2e)~~ Done 7 Dec: Hd `hd-2120-s1.2-neg-dawn` (hub call 26), Hp `hplk-hp-a-1-d0.8-2122-s1.2` (hub call 31, replacing `hpl-2122-s1.0`), cropped and hashed in `p62/frames/picked/`.
 2. ~~The Midjourney Retexture jobs join the Hd pool~~ Done 7 Dec (round 2d-mj): 0 of 8 pass the frozen rule, so Hd picks from the local pool.
 3. ~~Phase 2c, the construction layer~~ Built 8 Dec (round 2c): frames in `p62/frames/construction/`, hashes in `picked/SHA256SUMS`, run record `construction/runs.json`.
-4. **Aaron's C and N sheet** (hub `prototypes/plans/p62-line-art-hides-less/picks-2026-12-08/sheet-grid-v5.png`): approve C, and choose uniform N or N-matched (hub call 33). Then Phase 3.
+4. ~~Aaron's C and N sheet~~ Approved 8 Dec (hub call 34): heavier guides, arm N is N-matched; both in `frames/picked/` with hashes.
+5. **Phase 3:** rubric, counters, registration (Fable · high; kick-off in the hub plan folder).
