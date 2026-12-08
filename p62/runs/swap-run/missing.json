@@ -21,5 +21,6 @@
     "p62/runs/clips/Hd/s04-seed6204.mp4"
   ],
   "cause": "every refusal (53 submits, 05:52:36Z to 05:59:01Z) was HTTP 400 'You do not have enough credits to run this task.': the account balance, before the auto top-up landed; retries were exhausted inside that window",
-  "credits_logged": 2988
+  "credits_logged": 2988,
+  "resolved": "8 Dec 2026: all 17 rendered under deviation 1 (PREREGISTRATION.md \u00a716); log driver-deviation1.log. One more balance refusal (11:17:51Z) during the re-render, not counted; the run resumed after the top-up. Total 100 clips, 3,600 credits."
 }
