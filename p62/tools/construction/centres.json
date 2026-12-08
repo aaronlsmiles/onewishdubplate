@@ -1,0 +1,14 @@
+{
+ "grid": [1344, 768],
+ "marked_by": "eye, P62 controller, 8 Dec 2026, on est-line-2 at 1344x768",
+ "note": "No wheels show: both railcars' bogies sit in shadow under the bodies, so the ellipse guides are lamps only.",
+ "centres": [
+  {"name": "right car, left headlamp", "kind": "lamp", "x": 1062, "y": 492, "r": 20},
+  {"name": "right car, right headlamp", "kind": "lamp", "x": 1150, "y": 494, "r": 17},
+  {"name": "right car, coupler badge", "kind": "lamp", "x": 1106, "y": 545, "r": 14},
+  {"name": "right car, left marker lamp", "kind": "lamp", "x": 1009, "y": 337, "r": 5},
+  {"name": "right car, right marker lamp", "kind": "lamp", "x": 1191, "y": 341, "r": 5},
+  {"name": "middle car, headlamp", "kind": "lamp", "x": 775, "y": 313, "r": 13},
+  {"name": "middle car, square lamp", "kind": "lamp", "x": 735, "y": 306, "r": 12}
+ ]
+}
