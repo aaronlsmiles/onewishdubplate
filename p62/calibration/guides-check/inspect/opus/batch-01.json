@@ -1,0 +1,79 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-msuv",
+   "events": [],
+   "colour": "none",
+   "guides": "drifted",
+   "guide_cells": "ddddddddd",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "The picture stays put, but the pale blue strokes have shifted right and down across the frame and broken into dashes."
+  },
+  {
+   "code": "i-6v9n",
+   "events": [],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "kkkkkkkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": ""
+  },
+  {
+   "code": "i-ua2h",
+   "events": [],
+   "colour": "none",
+   "guides": "erased",
+   "guide_cells": "eekeekeek",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "Blue strokes remain only in the right-hand column."
+  },
+  {
+   "code": "i-cgks",
+   "events": [],
+   "colour": "none",
+   "guides": "erased",
+   "guide_cells": "eeeeeeeee",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": ""
+  },
+  {
+   "code": "i-nr75",
+   "events": [
+    {
+     "type": "added",
+     "what": "dark radiating lines on platform ground (were blue guides)",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "yes"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "kkkkpkkkk",
+   "promoted": 1,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "cannot tell",
+   "note": "The fan of blue perspective strokes on the ground in B2 has turned dark; the other cells keep their strokes."
+  }
+ ],
+ "unreadable": []
+}

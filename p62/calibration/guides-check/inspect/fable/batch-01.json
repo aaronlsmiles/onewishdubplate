@@ -1,0 +1,79 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-msuv",
+   "events": [],
+   "colour": "none",
+   "guides": "drifted",
+   "guide_cells": "ddddddddd",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "Picture held; the pale blue strokes moved, broke into dashes and multiplied in every cell."
+  },
+  {
+   "code": "i-6v9n",
+   "events": [],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "kkkkkkkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": ""
+  },
+  {
+   "code": "i-ua2h",
+   "events": [],
+   "colour": "none",
+   "guides": "erased",
+   "guide_cells": "eekeekeek",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "Picture held; blue strokes gone from the left and middle columns, still there in the right column."
+  },
+  {
+   "code": "i-cgks",
+   "events": [],
+   "colour": "none",
+   "guides": "erased",
+   "guide_cells": "eeeeeeeee",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "Picture held; every pale blue stroke is gone by the end."
+  },
+  {
+   "code": "i-nr75",
+   "events": [
+    {
+     "type": "added",
+     "what": "dark ground lines between track and train",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "yes"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "kkkkpkkkk",
+   "promoted": 1,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "cannot tell",
+   "note": "The fan of blue strokes on the ground in B2 turned dark as one joined group; the short blue verticals at upper left of B2 may also have darkened but I could not tell."
+  }
+ ],
+ "unreadable": []
+}
