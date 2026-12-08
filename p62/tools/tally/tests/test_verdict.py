@@ -67,9 +67,9 @@ class RulesTest(VerdictBase):
         self.populate(lambda a, w, s: 0, m2=lambda a, w, s: 3 if a == "L" else 0)
         self.assertEqual(self.result()["registered"]["A1"]["reading"], "texture hides mistakes")
 
-    def test_medium_isnt_the_cause(self):
+    def test_nothing_shown_reading(self):
         self.populate(lambda a, w, s: 0)
-        self.assertEqual(self.result()["registered"]["A1"]["reading"], "the medium isn't the cause")
+        self.assertEqual(self.result()["registered"]["A1"]["reading"], "not shown at ten wishes")
 
     def test_inspection_only_reading(self):
         self.populate(lambda a, w, s: 3 if a == "L" else 0, m2=lambda a, w, s: 0)
@@ -317,7 +317,7 @@ class RefusalTest(VerdictBase):
 
     def test_the_version_is_pinned(self):
         self.populate(lambda a, w, s: 0)
-        self.assertEqual(self.result()["tool"]["version"], "1.4")
+        self.assertEqual(self.result()["tool"]["version"], "1.5")
 
 
 class TransientTest(VerdictBase):
@@ -446,3 +446,109 @@ class AgreeCliTest(VerdictBase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReverseTest(VerdictBase):
+    def test_reverse_comparisons_are_computed_by_the_same_rule(self):
+        # L is 0; Hd is 3 everywhere; Hp is 3 on six wishes. The floor is 0.
+        self.populate(lambda a, w, s: 3 if (a == "Hd" or (a == "Hp" and w in WISHES[:6])) else 0)
+        e = self.result()["registered"]["M1"]
+        rev = e["reverse"]
+        self.assertEqual(sorted(rev), ["Hd>L", "Hp>L"])
+        self.assertEqual({k: rev["Hd>L"][k] for k in ("direction", "gap", "meets", "meets_under_floor_abs", "not_separable")},
+                         {"direction": 10, "gap": 30, "meets": True, "meets_under_floor_abs": True, "not_separable": False})
+        self.assertEqual((rev["Hp>L"]["direction"], rev["Hp>L"]["gap"], rev["Hp>L"]["meets"]), (6, 18, False))
+        self.assertNotIn("Hd>L", e["comparisons"])
+        self.assertNotIn("Hp>L", e["comparisons"])
+        self.assertEqual(len(e["comparisons"]), 6)
+        self.assertIn("reverse", self.result()["registered"]["M2"])
+
+    def test_reverse_uses_the_registered_floor(self):
+        # Hd beats L by 7 on seven wishes; N's seed sums set a floor of 10/sqrt(2) = 7.07, above the gap.
+        self.populate(lambda a, w, s: (1 if (a == "Hd" and w in WISHES[:7]) else 0)
+                      + (2 if (a == "N" and w in WISHES[:5] and s != SECOND) else 0))
+        c = self.result()["registered"]["M1"]["reverse"]["Hd>L"]
+        self.assertEqual((c["direction"], c["gap"], c["meets"]), (7, 7, False))
+
+    def test_a_disagreement_on_a_reverse_comparison_is_not_counter_dependent(self):
+        self.populate(lambda a, w, s: 3 if a == "Hd" else 0, c2=(lambda a, w, s: 0, lambda a, w, s: 0))
+        r = self.result()
+        self.assertTrue(r["by_counter"]["c1"]["M1"]["reverse"]["Hd>L"]["meets"])
+        self.assertFalse(r["by_counter"]["c2"]["M1"]["reverse"]["Hd>L"]["meets"])
+        self.assertFalse(r["counter_dependent"])
+        self.assertEqual(r["counter_dependent_in"], [])
+
+    def test_the_markdown_has_the_reverse_table(self):
+        self.populate(lambda a, w, s: 3 if a == "Hd" else 0)
+        self.result()
+        md = (self.root / "out" / "verdict.md").read_text()
+        self.assertEqual(md.count("Reverse direction (description; no hypothesis was registered this way)"), 2)
+        self.assertIn("| Hd>L |", md)
+
+
+class CameraStillTest(VerdictBase):
+    def moved(self, c):
+        # Both counters see L s02 moved at the first seed; only c1 sees Hd s05 moved at the second.
+        if c["arm"] == "L" and c["wish_id"] == "s02" and c["seed"] != SECOND:
+            return {"camera": "moved"}
+        if c["arm"] == "Hd" and c["wish_id"] == "s05" and c["seed"] == SECOND:
+            return {"camera": "moved"}
+        return {}
+
+    def build(self):
+        def m1(a, w, s):
+            return {"L": 3, "Hd": 1 if w in WISHES[:5] else 0, "Hp": 4 if w in WISHES[:3] else 0}.get(a, 0)
+
+        def m2(a, w, s):
+            return {"L": 2, "Hd": 2 if w in WISHES[:3] else 0, "Hp": 3 if w == "s01" else 1}.get(a, 0)
+        self.populate(m1, m2, extra=self.moved)
+        self.run_.write_counter("inspect", "c2", lambda c: {"added": m1(c["arm"], c["wish_id"], c["seed"]),
+                                                           "camera": "moved" if (c["arm"], c["wish_id"], c["seed"]) == ("L", "s02", 1) else "still"})
+        return self.result()
+
+    def test_wishes_with_a_moved_camera_in_any_of_the_four_clips_are_excluded(self):
+        r = self.build()["camera_still"]
+        self.assertEqual(r["L>Hd"]["wishes"], ["s01", "s03", "s04", "s06", "s07", "s08", "s09", "s10"])
+        self.assertEqual(r["L>Hd"]["n"], 8)
+        self.assertEqual(r["L>Hp"]["wishes"], ["s01", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10"])
+        self.assertEqual(r["L>Hp"]["n"], 9)
+
+    def test_direction_and_gap_are_over_the_subset_for_both_measures(self):
+        r = self.build()["camera_still"]
+        self.assertEqual(r["L>Hd"]["M1"], {"direction": 8, "gap": 21})
+        self.assertEqual(r["L>Hd"]["M2"], {"direction": 6, "gap": 12})
+        self.assertEqual(r["L>Hp"]["M1"], {"direction": 7, "gap": 19})
+        self.assertEqual(r["L>Hp"]["M2"], {"direction": 8, "gap": 7})
+        self.assertNotIn("meets", r["L>Hd"]["M1"])
+
+    def test_the_decision_outputs_are_untouched_by_the_camera_subset(self):
+        r = self.build()
+        self.assertEqual(r["registered"]["M1"]["comparisons"]["L>Hd"]["direction"], 10)
+        self.assertEqual(r["registered"]["M1"]["comparisons"]["L>Hd"]["gap"], 25)
+
+    def test_an_empty_subset_reports_zeros(self):
+        self.populate(lambda a, w, s: 3 if a == "L" else 0, extra=lambda c: {"camera": "moved"} if c["arm"] == "L" else {})
+        r = self.result()["camera_still"]
+        self.assertEqual(r["L>Hd"], {"wishes": [], "n": 0, "M1": {"direction": 0, "gap": 0}, "M2": {"direction": 0, "gap": 0}})
+        self.assertEqual(r["L>Hp"]["n"], 0)
+
+    def test_the_markdown_has_both_new_sections(self):
+        self.build()
+        md = (self.root / "out" / "verdict.md").read_text()
+        self.assertIn("A1 and A2 on wishes where no clip of either arm moved the camera (description)", md)
+        self.assertIn("| L>Hd | 8 |", md)
+
+
+class CameraStillIncompleteTest(VerdictBase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.run_ = Run(self.root)
+        self.run_.add_clips()
+
+    def test_a_dropped_wish_is_not_in_the_subset(self):
+        self.run_.drop("Hd", "s03", 1)
+        self.run_.build_key()
+        self.populate(lambda a, w, s: 3 if a == "L" else 0)
+        r = self.result()
+        self.assertEqual(r["camera_still"]["L>Hd"]["wishes"], [w for w in WISHES if w != "s03"])
+        self.assertEqual(r["camera_still"]["L>Hp"]["n"], 9)

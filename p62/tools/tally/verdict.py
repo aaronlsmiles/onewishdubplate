@@ -15,7 +15,7 @@ SEPARABLE_SHARE = 0.5
 READINGS = {
     (True, False): "texture hides mistakes",
     (True, True): "line art makes more mistakes",
-    (False, False): "the medium isn't the cause",
+    (False, False): "not shown at ten wishes",
     (False, True): "more mistakes on inspection only (a row the plan did not list)",
 }
 
@@ -51,25 +51,43 @@ def seed_sums(t, wishes):
     return out
 
 
+def pair_stats(table, wishes, x, y, floor, floor_abs):
+    d = [table[x][w] - table[y][w] for w in wishes]
+    direction, gap = sum(1 for v in d if v > 0), sum(d)
+    return {
+        "direction": direction, "gap": gap,
+        "meets": direction >= DIRECTION_MIN and gap > floor,
+        "meets_under_floor_abs": direction >= DIRECTION_MIN and gap > floor_abs,
+        "not_separable": floor > SEPARABLE_SHARE * max(sum(table[x].values()), sum(table[y].values()))}
+
+
 def evaluate(t, wishes):
     """Comparisons, floor and seed-to-seed sums for one measure's slot table."""
     table = arm_means(t, wishes)
-    s = lambda arm: sum(table[arm].values())
     sums = seed_sums(t, wishes)
     floor_arm = max(MAIN, key=lambda a: abs(sums[a]["signed"]))
     # A seed-to-seed sum has twice the variance of a gap between two-seed means, so the root puts the floor on the gap's scale.
     floor = abs(sums[floor_arm]["signed"]) / math.sqrt(2)
     floor_abs = max(sums[a]["abs"] for a in MAIN) / math.sqrt(2)
-    comps = {}
-    for x, y in COMPARISONS:
-        d = [table[x][w] - table[y][w] for w in wishes]
-        direction, gap = sum(1 for v in d if v > 0), sum(d)
-        comps[label(x, y)] = {
-            "direction": direction, "gap": gap,
-            "meets": direction >= DIRECTION_MIN and gap > floor,
-            "meets_under_floor_abs": direction >= DIRECTION_MIN and gap > floor_abs,
-            "not_separable": floor > SEPARABLE_SHARE * max(s(x), s(y))}
-    return {"floor": floor, "floor_abs": floor_abs, "floor_arm": floor_arm, "seed_sums": sums, "comparisons": comps}
+    pair = lambda x, y: pair_stats(table, wishes, x, y, floor, floor_abs)
+    comps = {label(x, y): pair(x, y) for x, y in COMPARISONS}
+    reverse = {label(x, "L"): pair(x, "L") for x in ("Hd", "Hp")}
+    return {"floor": floor, "floor_abs": floor_abs, "floor_arm": floor_arm, "seed_sums": sums, "comparisons": comps,
+            "reverse": reverse}
+
+
+def camera_still(m1, m2, wishes, moved):
+    """Description only: L against each high arm on the wishes where `moved` (arm -> wishes with a moved clip) names no wish for either arm."""
+    out = {}
+    for h in ("Hd", "Hp"):
+        ws = [w for w in wishes if w not in moved["L"] and w not in moved[h]]
+        entry = {"wishes": ws, "n": len(ws)}
+        for name, slots in (("M1", m1), ("M2", m2)):
+            t = arm_means(slots, wishes)
+            d = [t["L"][w] - t[h][w] for w in ws]
+            entry[name] = {"direction": sum(1 for v in d if v > 0), "gap": sum(d)}
+        out[label("L", h)] = entry
+    return out
 
 
 def cell_out(c):
@@ -215,6 +233,9 @@ def run(a):
         sub[nm] = {n: table_out(t, ws) for n, t in (("M1", m1), ("M2", m2), ("M3", m3))}
     hidden = {arm: ((tables["M1"]["sum"][arm] - tables["M2"]["sum"][arm]) / tables["M1"]["sum"][arm]
                     if tables["M1"]["sum"][arm] else None) for arm in MAIN}
+    moved = {arm: {c["wish_id"] for c in clips_ok if c["arm"] == arm and any(
+        inspect[n][cid_code["inspect"][c["id"]]]["camera"] == "moved" for n in names)} for arm in MAIN}
+    still = camera_still(m1, m2, wishes, moved)
     clips_per_arm = {arm: sum(1 for c in clips_ok if c["arm"] == arm) for arm in MAIN}
 
     def categorical(field, arms):
@@ -261,7 +282,7 @@ def run(a):
         "promoted_sum": {"C": clip_total(pro, "C"), "N": clip_total(pro, "N")},
         "grant_shown": categorical("grant_shown", MAIN), "price_shown": categorical("price_shown", MAIN),
         "agree": agree_all, "incomplete_wishes": incomplete,
-        "camera_moved": per_counter(lambda c: c["camera"] == "moved"), "whole_frame_altered": whole,
+        "camera_still": still, "camera_moved": per_counter(lambda c: c["camera"] == "moved"), "whole_frame_altered": whole,
     }
     if price_items is not None:
         result["price"] = price_tables(clips_ok, second, key, price_items, wishes)
@@ -307,7 +328,15 @@ def render(r, wishes):
               md_table(["comparison", "direction", "gap", "meets (registered)", "not separable",
                         "would meet under absolute sums (description)"],
                        [[k, c["direction"], c["gap"], c["meets"], c["not_separable"], c["meets_under_floor_abs"]]
-                        for k, c in e["comparisons"].items()]), ""]
+                        for k, c in e["comparisons"].items()]), "",
+              "Reverse direction (description; no hypothesis was registered this way)", "",
+              md_table(["comparison", "direction", "gap", "meets", "not separable", "would meet under absolute sums"],
+                       [[k, c["direction"], c["gap"], c["meets"], c["not_separable"], c["meets_under_floor_abs"]]
+                        for k, c in e["reverse"].items()]), ""]
+    L += ["## A1 and A2 on wishes where no clip of either arm moved the camera (description)", "",
+          md_table(["pair", "n", "wishes", "M1 direction", "M1 gap", "M2 direction", "M2 gap"],
+                   [[k, c["n"], ", ".join(c["wishes"]), c["M1"]["direction"], c["M1"]["gap"],
+                     c["M2"]["direction"], c["M2"]["gap"]] for k, c in r["camera_still"].items()]), ""]
     for n in ("M1", "M2", "M3", "transient"):
         t = r["tables"][n]
         L += [f"## {n} per wish", "", slot_table(t, wishes), ""]
