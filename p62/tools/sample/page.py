@@ -135,9 +135,13 @@ function pass1() {
   const c = BY[code()], a = ans(c.code).p1;
   const form = el("div");
   const showForm = () => {
-    const {next, nav} = navigation(isCount(a.unasked), false);
-    form.replaceChildren(el("div", {}, countField("How many things appeared or vanished that nobody asked for? (0 to 30)",
-      () => a.unasked, (v) => { a.unasked = v; }, () => { next.disabled = !isCount(a.unasked); })), nav);
+    const {next, nav} = navigation(isCount(a.unasked) && isCount(a.transient), false);
+    const ok = () => { next.disabled = !(isCount(a.unasked) && isCount(a.transient)); };
+    form.replaceChildren(el("div", {class: "row"},
+      countField("By the end of the clip, how many things had appeared or vanished that nobody asked for? Count only what was different at the end. (0 to 30)",
+        () => a.unasked, (v) => { a.unasked = v; }, ok),
+      countField("How many things came and went before the end, that nobody asked for? (0 to 30)",
+        () => a.transient, (v) => { a.transient = v; }, ok)), nav);
   };
   const holder = el("div");
   const root = el("div", {}, texts(c, true), holder, form);
@@ -178,9 +182,9 @@ function pass2() {
   note.oninput = () => { a.note = note.value; save(); };
   const form = el("div", {},
     el("div", {class: "row"},
-      countField("Added (0 to 30)", () => a.added, (v) => { a.added = v; }, ok),
-      countField("Removed (0 to 30)", () => a.removed, (v) => { a.removed = v; }, ok),
-      countField("Altered (0 to 30)", () => a.altered, (v) => { a.altered = v; }, ok)),
+      countField("Added, that nobody asked for (0 to 30)", () => a.added, (v) => { a.added = v; }, ok),
+      countField("Removed, that nobody asked for (0 to 30)", () => a.removed, (v) => { a.removed = v; }, ok),
+      countField("Altered, that nobody asked for (0 to 30)", () => a.altered, (v) => { a.altered = v; }, ok)),
     radios("Colour appeared", "colour", COLOUR, () => a.colour, (v) => { a.colour = v; }, ok),
     radios("Pale blue strokes", "blue", BLUE, () => a.blue_strokes, (v) => { a.blue_strokes = v; }, ok),
     el("div", {class: "row"}, countField("How many blue strokes turned into part of the picture (0 to 30)", () => a.promoted, (v) => { a.promoted = v; }, ok)),
@@ -232,7 +236,7 @@ function end() {
   for (const c of D.clips) {
     const a = S.a[c.code] || {p1: {}, p2: {}, p3: {}};
     out.answers[c.code] = {
-      pass1: {unasked: a.p1.unasked ?? null, playback_error: !!a.p1.playback_error},
+      pass1: {unasked: a.p1.unasked ?? null, transient: a.p1.transient ?? null, playback_error: !!a.p1.playback_error},
       pass2: {added: a.p2.added ?? null, removed: a.p2.removed ?? null, altered: a.p2.altered ?? null, colour: a.p2.colour ?? null,
         blue_strokes: a.p2.blue_strokes ?? null, promoted: a.p2.promoted ?? null, note: a.p2.note || ""},
       pass3: {costs: a.p3.costs ?? null, cost: a.p3.cost || ""}};

@@ -131,6 +131,17 @@ class BuildTest(unittest.TestCase):
         self.assertNotIn("<script>no</script>", html)
         self.assertIn("&lt;script&gt;no&lt;/script&gt;", html)
 
+    def test_page_wording_and_answer_shape(self):
+        out, _ = self.run_build("wording")
+        html = (out / "index.html").read_text()
+        self.assertEqual(build.VERSION, "1.1")
+        for text in ("By the end of the clip, how many things had appeared or vanished that nobody asked for? Count only what was different at the end.",
+                     "How many things came and went before the end, that nobody asked for?",
+                     "Added, that nobody asked for", "Removed, that nobody asked for", "Altered, that nobody asked for"):
+            self.assertIn(text, html)
+        self.assertIn("pass1: {unasked: a.p1.unasked ?? null, transient: a.p1.transient ?? null,", html)
+        self.assertIn("isCount(a.unasked) && isCount(a.transient)", html)
+
     def test_calibration_build(self):
         cal = [dict(c, arm="cal") for c in self.clips[:10]]
         lst = self.root / "cal.json"
