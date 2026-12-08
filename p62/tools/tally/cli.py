@@ -35,7 +35,7 @@ def cmd_agree(a):
     res = agree.compare(ca, cb, ma)
     res["tool"] = {"name": "tally", "version": VERSION}
     prim = "M1" if ma == "inspect" else "M2"
-    for k in (prim, "M3"):
+    for k in (prim, "M3", "transient"):
         s = res[k]
         al = "n/a" if s["alpha"] is None else f"{s['alpha']:.3f}"
         print(f"{k}: n={s['n']} equal={s['equal']} within1={s['within_1']} mean diff={s['mean_diff']} alpha={al}")

@@ -29,10 +29,10 @@ class SampleTest(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.root)
 
-    def answers(self, unasked, added, removed, altered, costs):
+    def answers(self, unasked, added, removed, altered, costs, transient=(0, 0, 0, 0), drop=False):
         out = {}
-        for e, u, a, rm, al, co in zip(self.entries, unasked, added, removed, altered, costs):
-            out[e["code"]] = {"pass1": {"unasked": u, "playback_error": False},
+        for e, u, a, rm, al, co, tr in zip(self.entries, unasked, added, removed, altered, costs, transient):
+            out[e["code"]] = {"pass1": {"unasked": u, "playback_error": False, **({} if drop else {"transient": tr})},
                               "pass2": {"added": a, "removed": rm, "altered": al, "colour": "none",
                                         "blue_strokes": "none in this clip", "promoted": 0, "note": ""},
                               "pass3": {"costs": co, "cost": ""}}
@@ -68,6 +68,21 @@ class SampleTest(unittest.TestCase):
         self.assertEqual(self.chosen[0]["arm"], "L")
         self.assertEqual(r["price"]["agree"], 1.0)
         self.assertEqual(r["price"]["n"], 4)
+
+    def test_transient_pairing(self):
+        r_ = self.run_
+        r_.write_counter("glance", "c1", lambda c: {"added": 1, "transient": 1})
+        r_.write_counter("glance", "c2", lambda c: {"added": 2, "transient": 2})
+        a = self.answers([1] * 4, [1] * 4, [0] * 4, [1] * 4, ["no"] * 4, transient=(1, 2, 3, 0))
+        rc, out = self.go(a)
+        self.assertEqual(rc, 0)
+        t = json.loads(out.read_text())["pairings"]["transient_vs_glance_transient"]
+        self.assertEqual(t["c1"]["equal"], 0.25)
+        self.assertAlmostEqual(t["c2"]["mean_diff"], (-1 + 0 + 1 - 2) / 4)
+
+    def test_a_missing_pass1_transient_is_an_error(self):
+        a = self.answers([1] * 4, [1] * 4, [0] * 4, [1] * 4, ["no"] * 4, drop=True)
+        self.assertEqual(self.go(a)[0], 2)
 
     def test_nulls_are_skipped_and_price_is_optional(self):
         a = self.answers([None, 1, 1, 1], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0], [None, "no", "no", "no"])

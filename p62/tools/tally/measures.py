@@ -19,3 +19,7 @@ def colour(clip):
 
 def m4(clip):
     return clip["guides"], clip["promoted"]
+
+
+def transient(clip):
+    return clip["transient"]

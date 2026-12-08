@@ -29,7 +29,7 @@ def _clip(c, faults, seen):
     if code in seen:
         faults.append(f"{code}: code appears twice")
     seen.add(code)
-    for k in ("events", "colour", "guides", "guide_cells", "promoted", "camera", "grant_shown", "price_shown", "note"):
+    for k in ("events", "colour", "guides", "guide_cells", "promoted", "transient", "camera", "grant_shown", "price_shown", "note"):
         if k not in c:
             faults.append(f"{code}: missing {k}")
     if not isinstance(c.get("events"), list):
@@ -58,8 +58,9 @@ def _clip(c, faults, seen):
         g = c["guide_cells"]
         if not (g == "-" or (isinstance(g, str) and GUIDE_CELLS.match(g))):
             faults.append(f"{code}: guide_cells is {g!r}, expected nine letters from n k d e p, or '-'")
-    if "promoted" in c and not _whole(c["promoted"]):
-        faults.append(f"{code}: promoted is {c['promoted']!r}, expected a whole number >= 0")
+    for k in ("promoted", "transient"):
+        if k in c and not _whole(c[k]):
+            faults.append(f"{code}: {k} is {c[k]!r}, expected a whole number >= 0")
 
 
 def _item(it, faults, seen):

@@ -42,6 +42,15 @@ class SchemaTest(unittest.TestCase):
             c["guide_cells"] = v
             self.assertEqual(schema.check_doc(doc([c])), [], v)
 
+    def test_transient_is_required_and_a_whole_number(self):
+        for v in (True, 1.5, -1, "2"):
+            c = clip_answer("i-c")
+            c["transient"] = v
+            self.assertTrue(schema.check_doc(doc([c])), v)
+        c = clip_answer("i-c")
+        del c["transient"]
+        self.assertIn("transient", "\n".join(schema.check_doc(doc([c]))))
+
     def test_duplicate_codes_and_wrong_shape_are_faults(self):
         self.assertTrue(schema.check_doc(doc([clip_answer("i-a"), clip_answer("i-a")])))
         self.assertTrue(schema.check_doc({"mode": "glance"}))
@@ -62,6 +71,9 @@ class MeasuresTest(unittest.TestCase):
         c["events"].append(event("altered", asked="yes"))
         self.assertEqual(measures.added_removed(c), 3)
         self.assertEqual(measures.altered(c), 3)
+
+    def test_transient_count(self):
+        self.assertEqual(measures.transient(clip_answer("a", transient=3)), 3)
 
     def test_colour_and_m4(self):
         self.assertTrue(measures.colour(clip_answer("a", colour="part")))

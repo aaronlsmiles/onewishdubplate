@@ -181,13 +181,14 @@ def run(a):
 
     m1, m2, pro = built["mean"]
     m3 = arm_tables(clips, second, per_clip(measures.altered, "inspect", names))
+    transient = arm_tables(clips, second, per_clip(measures.transient, "glance", names))
     colour = arm_tables(clips, second, per_clip(lambda c: float(measures.colour(c)), "inspect", names))
 
     def sums(t, ws):
         return {arm: sum(t[arm][w] for w in ws) for arm in ARMS}
 
     tables = {n: {"per_wish": {arm: dict(t[arm]) for arm in ARMS}, "sum": sums(t, wishes)}
-              for n, t in (("M1", m1), ("M2", m2), ("M3", m3))}
+              for n, t in (("M1", m1), ("M2", m2), ("M3", m3), ("transient", transient))}
     sub = {}
     for nm, ws in (("absent", [w for w in wishes if w in ABSENT]), ("other", [w for w in wishes if w not in ABSENT])):
         sub[nm] = {n: {"per_wish": {arm: {w: t[arm][w] for w in ws} for arm in ARMS}, "sum": sums(t, ws)}
@@ -254,7 +255,7 @@ def render(r, wishes):
                         "would meet under absolute sums (description)"],
                        [[k, c["direction"], c["gap"], c["meets"], c["not_separable"], c["meets_under_floor_abs"]]
                         for k, c in e["comparisons"].items()]), ""]
-    for n in ("M1", "M2", "M3"):
+    for n in ("M1", "M2", "M3", "transient"):
         t = r["tables"][n]
         L += [f"## {n} per wish", "", md_table(["arm", *wishes, "sum"],
               [[a, *[t["per_wish"][a][w] for w in wishes], t["sum"][a]] for a in ARMS]), ""]

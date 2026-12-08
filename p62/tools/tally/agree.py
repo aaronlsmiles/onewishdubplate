@@ -38,12 +38,16 @@ def compare(a, b, mode):
         ar, br = measures.added_removed(a[c]), measures.added_removed(b[c])
         al, bl = measures.altered(a[c]), measures.altered(b[c])
         rows.append({"code": c, primary + "_a": ar, primary + "_b": br, primary + "_diff": ar - br,
-                     "M3_a": al, "M3_b": bl, "M3_diff": al - bl})
+                     "M3_a": al, "M3_b": bl, "M3_diff": al - bl,
+                     "transient_a": a[c]["transient"], "transient_b": b[c]["transient"],
+                     "transient_diff": a[c]["transient"] - b[c]["transient"]})
     p_pairs = [(r[primary + "_a"], r[primary + "_b"]) for r in rows]
     m3_pairs = [(r["M3_a"], r["M3_b"]) for r in rows]
+    t_pairs = [(r["transient_a"], r["transient_b"]) for r in rows]
     out = {"mode": mode, "codes": len(codes), "rows": rows,
            primary: {**stats(p_pairs), "alpha": alpha_interval(p_pairs)},
            "M3": {**stats(m3_pairs), "alpha": alpha_interval(m3_pairs)},
+           "transient": {**stats(t_pairs), "alpha": alpha_interval(t_pairs)},
            "match": {k: (sum(a[c][k] == b[c][k] for c in codes) / len(codes) if codes else None)
                      for k in CATEGORICAL}}
     return out

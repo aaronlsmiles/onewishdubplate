@@ -218,6 +218,18 @@ class RefusalTest(VerdictBase):
         self.assertEqual(self.verdict()[0], 2)
 
 
+class TransientTest(VerdictBase):
+    def test_transient_sums_per_arm_from_the_glance_answers(self):
+        self.populate(lambda a, w, s: 0)
+        for name, k in (("c1", 2), ("c2", 4)):
+            self.run_.write_counter("glance", name, lambda c, k=k: {"transient": k if c["arm"] == "C" else 0})
+        t = self.result()["tables"]["transient"]
+        self.assertEqual(t["sum"]["C"], 30)
+        self.assertEqual(t["sum"]["L"], 0)
+        self.assertEqual(t["per_wish"]["C"]["s01"], 3)
+        self.assertIn("transient", (self.root / "out" / "verdict.md").read_text())
+
+
 class AgreeCliTest(VerdictBase):
     def test_agree_summary_and_output(self):
         self.populate(lambda a, w, s: 2 if a == "L" else 0, c2=(lambda a, w, s: 1 if a == "L" else 0,) * 2)
@@ -231,6 +243,21 @@ class AgreeCliTest(VerdictBase):
         self.assertAlmostEqual(r["M1"]["mean_diff"], n_l / len(self.run_.clips))
         self.assertAlmostEqual(r["M1"]["within_1"], 1.0)
         self.assertEqual(r["match"]["colour"], 1.0)
+        self.assertEqual(r["transient"]["equal"], 1.0)
+        self.assertEqual(r["rows"][0]["transient_diff"], 0)
+
+    def test_agree_transient_differences(self):
+        self.populate(lambda a, w, s: 0)
+        self.run_.write_counter("glance", "c1", lambda c: {"transient": 2})
+        self.run_.write_counter("glance", "c2", lambda c: {"transient": 1 if c["arm"] == "L" else 2})
+        out = self.root / "ag.json"
+        a = sorted(str(p) for p in (self.root / "glance" / "c1").glob("batch-*.json"))
+        b = sorted(str(p) for p in (self.root / "glance" / "c2").glob("batch-*.json"))
+        cli.main(["agree", "--a", *a, "--b", *b, "--out", str(out)])
+        r = json.loads(out.read_text())["transient"]
+        n_l = sum(1 for c in self.run_.clips if c["arm"] == "L")
+        self.assertAlmostEqual(r["mean_diff"], n_l / len(self.run_.clips))
+        self.assertEqual(r["within_1"], 1.0)
 
 
 if __name__ == "__main__":

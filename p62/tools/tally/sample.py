@@ -21,7 +21,8 @@ def run(a):
     names = sorted(glance)
 
     pairs = {"glance_vs_M2": {n: [] for n in names}, "inspect_vs_M1": {n: [] for n in names},
-             "altered_vs_M3": {n: [] for n in names}}
+             "altered_vs_M3": {n: [] for n in names},
+             "transient_vs_glance_transient": {n: [] for n in names}}
     price_pairs = []
     for e in skey["entries"]:
         cid = e["code"] and e["clip_id"]
@@ -35,6 +36,10 @@ def run(a):
             gc, ic = glance[n][code["glance"][cid]], inspect[n][code["inspect"][cid]]
             if p1.get("unasked") is not None:
                 pairs["glance_vs_M2"][n].append((p1["unasked"], measures.added_removed(gc)))
+            if "transient" not in p1:
+                raise loading.Refused(f"the answers for {e['code']} have no pass1.transient")
+            if p1["transient"] is not None:
+                pairs["transient_vs_glance_transient"][n].append((p1["transient"], measures.transient(gc)))
             if p2.get("added") is not None and p2.get("removed") is not None:
                 pairs["inspect_vs_M1"][n].append((p2["added"] + p2["removed"], measures.added_removed(ic)))
             if p2.get("altered") is not None:

@@ -17,12 +17,12 @@ def event(kind="added", asked="no", from_guide="no", cell="A1"):
 
 
 def clip_answer(code, added=0, removed=0, altered=0, asked_extra=0, colour="none", guides="none",
-                promoted=0, camera="still", grant="yes", price="no"):
+                promoted=0, transient=0, camera="still", grant="yes", price="no"):
     ev = [event("added") for _ in range(added)] + [event("removed") for _ in range(removed)]
     ev += [event("altered") for _ in range(altered)]
     ev += [event("added", asked="yes") for _ in range(asked_extra)]
     return {"code": code, "events": ev, "colour": colour, "guides": guides, "guide_cells": "-",
-            "promoted": promoted, "camera": camera, "grant_shown": grant, "price_shown": price, "note": ""}
+            "promoted": promoted, "transient": transient, "camera": camera, "grant_shown": grant, "price_shown": price, "note": ""}
 
 
 class Run:
