@@ -1,2 +1,2 @@
 """Counts, agreement and the registered rules for P62's counters' answers."""
-VERSION = "1.3"
+VERSION = "1.4"

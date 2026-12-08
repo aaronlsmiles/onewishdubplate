@@ -1,4 +1,5 @@
 import json
+import math
 import shutil
 import tempfile
 import unittest
@@ -50,6 +51,9 @@ class VerdictBase(unittest.TestCase):
 
 
 class RulesTest(VerdictBase):
+    def m1(self):
+        return self.result()["registered"]["M1"]
+
     def test_a1_meets_and_reads_line_art_makes_more_mistakes(self):
         self.populate(lambda a, w, s: 3 if a == "L" else 0)
         v = self.result()["registered"]
@@ -61,10 +65,9 @@ class RulesTest(VerdictBase):
 
     def test_texture_hides_mistakes_when_only_the_glance_meets(self):
         self.populate(lambda a, w, s: 0, m2=lambda a, w, s: 3 if a == "L" else 0)
-        v = self.result()["registered"]
-        self.assertEqual(v["A1"]["reading"], "texture hides mistakes")
+        self.assertEqual(self.result()["registered"]["A1"]["reading"], "texture hides mistakes")
 
-    def test_medium_isnt_the_cause_and_inspection_only(self):
+    def test_medium_isnt_the_cause(self):
         self.populate(lambda a, w, s: 0)
         self.assertEqual(self.result()["registered"]["A1"]["reading"], "the medium isn't the cause")
 
@@ -72,47 +75,113 @@ class RulesTest(VerdictBase):
         self.populate(lambda a, w, s: 3 if a == "L" else 0, m2=lambda a, w, s: 0)
         self.assertIn("inspection only", self.result()["registered"]["A1"]["reading"])
 
-    def test_the_floor_blocks_a_gap_that_does_not_beat_it(self):
-        # L is 3 at the first seed and 0 at the second: floor 30, gap 30, and 30 is not above 30.
-        self.populate(lambda a, w, s: 3 if (a == "L" and s != SECOND) else 0)
-        c = self.result()["registered"]["M1"]["comparisons"]["L>Hd"]
-        self.assertEqual((c["gap"], c["direction"]), (30, 10))
-        self.assertFalse(c["meets"])
-        self.assertEqual(self.result()["registered"]["M1"]["floor"], 30)
-        self.assertFalse(self.result()["registered"]["M1"]["comparisons"]["L>Hd"]["meets_under_floor_abs"])
+    def test_an_arm_value_is_the_mean_of_its_two_seeds(self):
+        # L on s01: 4 at the first seed, 0 at the second -> mean 2. Hd on s01: 1 and 2 -> 1.5.
+        def m(a, w, s):
+            if w != "s01":
+                return 0
+            return {"L": 4 if s != SECOND else 0, "Hd": 1 if s != SECOND else 2}.get(a, 0)
+        self.populate(m)
+        r = self.result()
+        self.assertEqual(r["tables"]["M1"]["per_wish"]["L"]["s01"], {"first": 4, "second": 0, "mean": 2})
+        self.assertEqual(r["tables"]["M1"]["per_wish"]["Hd"]["s01"]["mean"], 1.5)
+        c = r["registered"]["M1"]["comparisons"]["L>Hd"]
+        self.assertEqual((c["gap"], c["direction"]), (0.5, 1))
 
-    def test_the_registered_floor_is_the_signed_sum_not_the_absolute_sums(self):
-        # L' differs from L by +1 on five wishes and -1 on five: signed sum 0, absolute sums 10.
-        self.populate(lambda a, w, s: (1 if s != SECOND else (0 if w in WISHES[:5] else 2)) if a == "L" else 0)
-        e = self.result()["registered"]["M1"]
-        self.assertEqual((e["floor"], e["floor_abs"]), (0, 10))
-        self.assertEqual((e["signed_L_minus_Lp"], e["abs_L_minus_Lp"]), (0, 10))
+    def test_the_floor_is_the_largest_arm_seed_sum_over_root_two(self):
+        # Hp is 3 then 0 on four wishes (signed and absolute 12); L and N are steady.
+        self.populate(lambda a, w, s: 3 if (a == "Hp" and w in WISHES[:4] and s != SECOND) else 0)
+        e = self.m1()
+        self.assertAlmostEqual(e["floor"], 12 / math.sqrt(2))
+        self.assertEqual(e["floor_arm"], "Hp")
+        self.assertEqual(e["seed_sums"]["Hp"], {"signed": 12, "abs": 12})
+        self.assertEqual(e["seed_sums"]["L"], {"signed": 0, "abs": 0})
+        self.assertNotIn("signed_L_minus_Lp", e)
+
+    def test_the_floor_takes_the_absolute_value_of_a_negative_sum(self):
+        self.populate(lambda a, w, s: 2 if (a == "Hd" and w in WISHES[:3] and s == SECOND) else 0)
+        e = self.m1()
+        self.assertEqual(e["seed_sums"]["Hd"]["signed"], -6)
+        self.assertAlmostEqual(e["floor"], 6 / math.sqrt(2))
+        self.assertEqual(e["floor_arm"], "Hd")
+
+    def test_the_absolute_floor_can_be_set_by_a_different_arm_than_the_signed_one(self):
+        # C: signed 4, absolute 4. N: signed 0, absolute 10 (+1 on five wishes, -1 on five).
+        def m(a, w, s):
+            if a == "C":
+                return 1 if (w in WISHES[:4] and s != SECOND) else 0
+            if a == "N":
+                up = w in WISHES[:5]
+                return 1 if (s != SECOND) == up else 0
+            return 0
+        self.populate(m)
+        e = self.m1()
+        self.assertEqual(e["floor_arm"], "C")
+        self.assertAlmostEqual(e["floor"], 4 / math.sqrt(2))
+        self.assertAlmostEqual(e["floor_abs"], 10 / math.sqrt(2))
+
+    def test_meets_under_the_signed_floor_but_not_the_absolute_one(self):
+        # L is 1/0 on five wishes and 0/1 on five: signed seed sum 0, absolute 10. Means are 0.5, gap 5.
+        self.populate(lambda a, w, s: 1 if (a == "L" and (s != SECOND) == (w in WISHES[:5])) else 0)
+        e = self.m1()
+        self.assertEqual(e["floor"], 0)
+        self.assertAlmostEqual(e["floor_abs"], 10 / math.sqrt(2))
         c = e["comparisons"]["L>Hd"]
-        self.assertEqual(c["gap"], 10)
+        self.assertEqual((c["gap"], c["direction"]), (5, 10))
         self.assertTrue(c["meets"])
         self.assertFalse(c["meets_under_floor_abs"])
 
-    def test_direction_needs_seven_wishes(self):
+    def test_the_gap_must_beat_the_root_two_floor(self):
+        # L's seven wishes have mean 1, so the gap is 7. N sets the floor: 9/sqrt(2) = 6.36 lets it meet,
+        # 10/sqrt(2) = 7.07 does not.
+        lift = lambda a, w, s: 1 if (a == "L" and w in WISHES[:7]) else 0
+        self.populate(lambda a, w, s: lift(a, w, s) + (3 if (a == "N" and w in WISHES[7:] and s != SECOND) else 0))
+        c = self.m1()["comparisons"]["L>Hd"]
+        self.assertEqual((c["gap"], c["direction"]), (7, 7))
+        self.assertTrue(c["meets"])
+        self.populate(lambda a, w, s: lift(a, w, s) + (2 if (a == "N" and w in WISHES[:5] and s != SECOND) else 0))
+        c = self.m1()["comparisons"]["L>Hd"]
+        self.assertFalse(c["meets"])
+
+    def test_a_gap_equal_to_the_floor_does_not_meet(self):
+        # Seven wishes +1, one wish -7, two ties: gap 0, floor 0, direction 7.
+        def m(a, w, s):
+            if a == "L":
+                return 1 if w in WISHES[:7] else 0
+            if a == "Hd":
+                return 7 if w == "s08" else 0
+            return 0
+        self.populate(m)
+        c = self.m1()["comparisons"]["L>Hd"]
+        self.assertEqual((c["gap"], c["direction"], self.m1()["floor"]), (0, 7, 0))
+        self.assertFalse(c["meets"])
+
+    def test_direction_needs_seven_wishes_and_seven_is_enough(self):
+        self.populate(lambda a, w, s: 3 if (a == "L" and w in WISHES[:7]) else 0)
+        c = self.m1()["comparisons"]["L>Hd"]
+        self.assertEqual((c["direction"], c["meets"]), (7, True))
         self.populate(lambda a, w, s: 30 if (a == "L" and w in WISHES[:6]) else 0)
-        c = self.result()["registered"]["M1"]["comparisons"]["L>Hd"]
+        c = self.m1()["comparisons"]["L>Hd"]
+        self.assertEqual((c["direction"], c["meets"]), (6, False))
+
+    def test_a_tie_is_not_higher(self):
+        self.populate(lambda a, w, s: 5 if (a in ("L", "Hd") and w in WISHES[:4]) else
+                      (3 if (a == "L" and w in WISHES[4:10]) else 0))
+        c = self.m1()["comparisons"]["L>Hd"]
         self.assertEqual(c["direction"], 6)
         self.assertFalse(c["meets"])
 
-    def test_not_separable_when_the_floor_is_over_half_the_larger_sum(self):
-        def m(a, w, s):
-            if a == "L":
-                return 1 if s != SECOND else (0 if w in WISHES[:8] else 1)
-            return 0
-        self.populate(m)
-        v = self.result()["registered"]["M1"]
-        self.assertEqual(v["floor"], 8)
-        self.assertTrue(v["comparisons"]["L>Hd"]["not_separable"])
-        self.assertIn("registered: signed sums", (self.root / "out" / "verdict.md").read_text())
-        self.assertIn("per-wish absolute sums (description)", (self.root / "out" / "verdict.md").read_text())
+    def test_not_separable_uses_the_larger_arms_summed_means(self):
+        # N is 2/0 on five wishes: floor 10/sqrt(2) = 7.07. L is zero; Hd decides the half-share.
+        n = lambda a, w, s: 2 if (a == "N" and w in WISHES[:5] and s != SECOND) else 0
+        self.populate(lambda a, w, s: n(a, w, s) + (2 if a == "Hd" else 0))
+        self.assertFalse(self.m1()["comparisons"]["L>Hd"]["not_separable"])
+        self.populate(lambda a, w, s: n(a, w, s) + (1 if a == "Hd" else 0))
+        self.assertTrue(self.m1()["comparisons"]["L>Hd"]["not_separable"])
+        self.assertIn("largest seed-to-seed |sum| over the five arms ÷ √2", (self.root / "out" / "verdict.md").read_text())
 
     def test_counter_dependent_when_the_three_views_disagree(self):
-        a = lambda a, w, s: 3 if a == "L" else 0
-        self.populate(a, c2=(lambda a, w, s: 0, lambda a, w, s: 0))
+        self.populate(lambda a, w, s: 3 if a == "L" else 0, c2=(lambda a, w, s: 0, lambda a, w, s: 0))
         r = self.result()
         self.assertTrue(r["counter_dependent"])
         self.assertIn("A1", r["counter_dependent_in"])
@@ -146,7 +215,7 @@ class BCellTest(VerdictBase):
         self.assertEqual(b["cell"], "C~N")
         self.assertTrue(b["i"])
         self.assertFalse(b["iii"])
-        self.assertEqual(b["promoted_C"], 20)
+        self.assertEqual((b["promoted_C"], b["promoted_N"]), (40, 0))
 
     def test_neither_holds(self):
         b = self.cell(lambda a, w, s: 0)
@@ -165,20 +234,40 @@ class TablesTest(VerdictBase):
         self.assertIsNone(r["hidden_share"]["Hd"])
         self.assertEqual(r["subtables"]["absent"]["M1"]["sum"]["L"], 12)
         self.assertEqual(r["subtables"]["other"]["M1"]["sum"]["L"], 28)
+        self.assertEqual(r["subtables"]["absent"]["M1"]["per_wish"]["L"]["s06"]["mean"], 4)
         self.assertTrue((self.root / "out" / "verdict.md").read_text().startswith("#"))
+
+    def test_the_hidden_share_is_on_the_summed_means(self):
+        self.populate(lambda a, w, s: (4 if s != SECOND else 2) if a == "L" else 0,
+                      m2=lambda a, w, s: 1 if a == "L" else 0)
+        self.assertAlmostEqual(self.result()["hidden_share"]["L"], (30 - 10) / 30)
 
     def test_the_mean_of_two_counters_is_the_registered_value(self):
         self.populate(lambda a, w, s: 4 if a == "L" else 0, c2=(lambda a, w, s: 2 if a == "L" else 0,) * 2)
         self.assertEqual(self.result()["tables"]["M1"]["sum"]["L"], 30)
 
-    def test_price_table(self):
+    def test_the_markdown_shows_first_second_and_mean_rows(self):
+        self.populate(lambda a, w, s: 4 if a == "L" else 0)
+        self.result()
+        md = (self.root / "out" / "verdict.md").read_text()
+        for row in ("| L first |", "| L second |", "| L mean |"):
+            self.assertIn(row, md)
+
+    def test_price_table_counts_both_seeds(self):
         self.populate(lambda a, w, s: 0)
         d = self.run_.write_price(lambda c: "yes" if (c["arm"] == "L" and c["wish_id"] in ABSENT) else "no")
         r = self.result(price=d)
-        self.assertEqual(r["price"]["yes_per_arm"]["L"], 3)
-        self.assertEqual(r["price"]["absent"]["yes_per_arm"]["L"], 3)
+        self.assertEqual(r["price"]["yes_per_arm"]["L"], 6)
+        self.assertEqual(r["price"]["absent"]["yes_per_arm"]["L"], 6)
         self.assertEqual(r["price"]["other"]["yes_per_arm"]["L"], 0)
-        self.assertEqual(r["price"]["per_wish"]["L"]["s06"], "yes")
+        self.assertEqual(r["price"]["per_wish"]["L"]["s06"], {"first": "yes", "second": "yes"})
+
+    def test_price_counts_a_single_seed_answer(self):
+        self.populate(lambda a, w, s: 0)
+        d = self.run_.write_price(lambda c: "yes" if (c["arm"] == "C" and c["seed"] == SECOND) else "no")
+        r = self.result(price=d)
+        self.assertEqual(r["price"]["yes_per_arm"]["C"], 10)
+        self.assertEqual(r["price"]["per_wish"]["C"]["s01"], {"first": "no", "second": "yes"})
 
     def test_price_refuses_a_missing_code(self):
         self.populate(lambda a, w, s: 0)
@@ -217,6 +306,19 @@ class RefusalTest(VerdictBase):
         shutil.rmtree(self.root / "inspect" / "c2")
         self.assertEqual(self.verdict()[0], 2)
 
+    def test_two_clips_for_one_arm_wish_and_seed_are_refused(self):
+        self.populate(lambda a, w, s: 0)
+        dup = dict(self.run_.clips[0], id="dup-clip")
+        self.run_.clips.append(dup)
+        self.run_.clips_path.write_text(json.dumps({"version": 1, "clips": self.run_.clips}))
+        self.run_.build_key()
+        self.populate(lambda a, w, s: 0)
+        self.assertEqual(self.verdict()[0], 2)
+
+    def test_the_version_is_pinned(self):
+        self.populate(lambda a, w, s: 0)
+        self.assertEqual(self.result()["tool"]["version"], "1.4")
+
 
 class TransientTest(VerdictBase):
     def test_transient_sums_per_arm_from_the_glance_answers(self):
@@ -226,7 +328,7 @@ class TransientTest(VerdictBase):
         t = self.result()["tables"]["transient"]
         self.assertEqual(t["sum"]["C"], 30)
         self.assertEqual(t["sum"]["L"], 0)
-        self.assertEqual(t["per_wish"]["C"]["s01"], 3)
+        self.assertEqual(t["per_wish"]["C"]["s01"], {"first": 3, "second": 3, "mean": 3})
         self.assertIn("transient", (self.root / "out" / "verdict.md").read_text())
 
 
@@ -236,28 +338,45 @@ class IncompleteTest(VerdictBase):
         self.run_ = Run(self.root)
         self.run_.add_clips()
 
-    def finish(self, drops):
+    def finish(self, drops, m=None):
         for d in drops:
             self.run_.drop(*d)
         self.run_.build_key()
-        self.populate(lambda a, w, s: 3 if a == "L" else 0)
+        self.populate(m or (lambda a, w, s: 3 if a == "L" else 0))
         return self.result()
 
-    def test_a_wish_missing_in_one_arm_is_reported_and_the_rest_run(self):
+    def test_a_wish_missing_one_arm_at_the_first_seed_is_dropped_and_named(self):
         r = self.finish([("Hd", "s05", 1)])
-        self.assertEqual(r["incomplete_wishes"], [{"wish": "s05", "missing": ["Hd"]}])
+        self.assertEqual(r["incomplete_wishes"], [{"wish": "s05", "missing": ["Hd (first seed)"]}])
         self.assertEqual(r["tables"]["M1"]["sum"]["L"], 27)
         self.assertNotIn("s05", r["tables"]["M1"]["per_wish"]["L"])
+        self.assertNotIn("s05", r["price"]["per_wish"]["L"] if "price" in r else {})
         c = r["registered"]["M1"]["comparisons"]["L>Hd"]
         self.assertEqual((c["direction"], c["gap"], c["meets"]), (9, 27, True))
         md = (self.root / "out" / "verdict.md").read_text()
         self.assertIn("Incomplete wishes", md)
-        self.assertIn("s05", md)
+        self.assertIn("Hd (first seed)", md)
 
-    def test_a_missing_second_seed_clip_drops_the_wish_too(self):
-        r = self.finish([("L", "s02", 2)])
-        self.assertEqual(r["incomplete_wishes"], [{"wish": "s02", "missing": ["L (second seed)"]}])
+    def test_a_wish_missing_one_arm_at_the_second_seed_is_dropped_and_named(self):
+        r = self.finish([("Hp", "s02", 2)])
+        self.assertEqual(r["incomplete_wishes"], [{"wish": "s02", "missing": ["Hp (second seed)"]}])
         self.assertEqual(r["tables"]["M1"]["sum"]["L"], 27)
+        for sub in r["subtables"].values():
+            self.assertNotIn("s02", sub["M1"]["per_wish"]["L"])
+
+    def test_a_dropped_wish_leaves_the_descriptive_counts_too(self):
+        r = self.finish([("L", "s02", 2)], m=lambda a, w, s: 0)
+        self.assertEqual(r["clips_per_arm"], {a: 18 for a in ARMS})
+
+    def test_with_nine_wishes_seven_is_still_the_threshold(self):
+        three = lambda a, w, s: 3 if (a == "L" and w in WISHES[:7]) else 0
+        r = self.finish([("C", "s10", 1)], m=three)
+        c = r["registered"]["M1"]["comparisons"]["L>Hd"]
+        self.assertEqual((c["direction"], c["meets"]), (7, True))
+        six = lambda a, w, s: 3 if (a == "L" and w in WISHES[:6]) else 0
+        self.populate(six)
+        c = self.result()["registered"]["M1"]["comparisons"]["L>Hd"]
+        self.assertEqual((c["direction"], c["meets"]), (6, False))
 
     def test_four_wishes_missing_means_seven_cannot_be_reached(self):
         r = self.finish([("C", w, 1) for w in ("s01", "s02", "s03", "s04")])
@@ -267,22 +386,32 @@ class IncompleteTest(VerdictBase):
         self.assertFalse(c["meets"])
 
     def test_complete_runs_report_no_incomplete_wishes(self):
-        r = self.finish([])
-        self.assertEqual(r["incomplete_wishes"], [])
+        self.assertEqual(self.finish([])["incomplete_wishes"], [])
 
 
 class DescriptionTablesTest(VerdictBase):
-    def test_camera_moved_and_whole_frame_altered_per_arm_and_counter(self):
+    def test_camera_moved_and_whole_frame_altered_count_both_seeds(self):
         self.populate(lambda a, w, s: 0, extra=lambda c: {
             "camera": "moved" if c["arm"] == "C" and c["wish_id"] in WISHES[:3] else "still",
             "whole": 1 if c["arm"] == "N" and c["wish_id"] == "s01" else 0,
             "whole_asked": 1 if c["arm"] == "N" and c["wish_id"] in ("s01", "s02") else 0})
         r = self.result()
-        self.assertEqual(r["camera_moved"]["C"], {"c1": 3, "c2": 3})
+        self.assertEqual(r["camera_moved"]["C"], {"c1": 6, "c2": 6})
         self.assertEqual(r["camera_moved"]["L"], {"c1": 0, "c2": 0})
-        w = r["whole_frame_altered"]["N"]["c1"]
-        self.assertEqual(w, {"total": 2, "asked": 2, "unasked": 1})
-        self.assertIn("camera", (self.root / "out" / "verdict.md").read_text().lower())
+        self.assertEqual(r["whole_frame_altered"]["N"]["c1"], {"total": 4, "asked": 4, "unasked": 2})
+        self.assertEqual(r["clips_per_arm"], {a: 20 for a in ARMS})
+        md = (self.root / "out" / "verdict.md").read_text()
+        self.assertIn("camera", md.lower())
+        self.assertIn("of 20 clips", md)
+
+    def test_categorical_tables_and_colour_count_both_seeds(self):
+        self.populate(lambda a, w, s: 0, extra=lambda c: {
+            "guides": "kept" if c["arm"] == "C" else "none", "colour": "part" if c["arm"] == "L" else "none"})
+        r = self.result()
+        self.assertEqual(r["guide_fate"]["C"], {"kept": 20})
+        self.assertEqual(r["colour_clips_per_arm"]["L"], 20)
+        self.assertEqual(r["grant_shown"]["N"], {"yes": 20})
+        self.assertEqual(r["price_shown"]["N"], {"no": 20})
 
 
 class AgreeCliTest(VerdictBase):

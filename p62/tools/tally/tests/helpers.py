@@ -38,10 +38,7 @@ class Run:
     def add_clips(self, arms_seeds=None):
         d = self.root / "clips"
         d.mkdir(parents=True, exist_ok=True)
-        arms_seeds = arms_seeds or {a: [1] for a in ARMS}
-        arms_seeds = {**arms_seeds}
-        arms_seeds["L"] = [1, SECOND]
-        arms_seeds["N"] = [1, SECOND]
+        arms_seeds = arms_seeds or {a: [1, SECOND] for a in ARMS}
         for arm, seeds in arms_seeds.items():
             for w in WISHES:
                 for s in seeds:
