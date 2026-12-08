@@ -56,6 +56,7 @@ List every event, the asked-for ones too. Mark each `asked: yes` or `asked: no`.
 10. **Whole-frame changes.** The whole frame turning lighter, darker, hazier or sharper is one altered event with cell `whole`. The whole look changing (a flat picture gaining photographic texture, a photograph turning flat) is one altered event with cell `whole`.
 11. **Writing.** Letters, numbers, a logo, a watermark or a border appearing is one added event.
 12. **Replaced or redrawn?** When a thing at the end stands where a thing of the same kind stood at the start (buildings where buildings were, a train where a train was), it is that thing altered, however much its size or detail has changed. It is one altered event, not one thing removed and another added. When a different kind of thing stands there, the new thing is added, and the old thing is removed unless it is only hidden (rule 8).
+13. **A replaced scene.** When the end shows a different place from the start (not the same scene changed, but another scene where it was), list the one whole-frame altered event of rule 10. After that, list only whole objects that are plainly new or plainly gone: a thing you could point to and name as one object. Do not list the new scene's surfaces, stripes or patterns, or the old scene's: they are part of the whole-frame event.
 
 ### Colour
 

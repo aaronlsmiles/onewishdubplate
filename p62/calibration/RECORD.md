@@ -158,3 +158,40 @@ Neither counter listed any change to a blue stroke as an event, other than the p
 **Glance:** both gave the expected `guides` on g1, g2, g4 and g5. On g3 neither saw the promotion in the small strip (not expected of a glance); one answered kept and the other erased. One counter marked the camera as moved on all five clips, which are still; in a glance that field is description only.
 
 The blue-stroke section was not reworded.
+
+### Second hold-out (8 Dec 2026): written before it was run
+
+**Why there is one.** This record said that if the hold-out missed, the rubric would not be reworded again and the question would go to Aaron. It went to him at Gate R with three options, and he chose this one: add one rule for a replaced scene, then run a second hold-out on fresh clips. That departs from the plan above ("not reworded again"), and the registration says so. The first hold-out's result stands as it is and is quoted beside this one. Nothing is reworded to it: the rule below addresses the one case the first hold-out showed the rules did not cover, and it is tested on clips no counter has seen.
+
+**The rule, added to `rubric/core.md` as rule 13 before any counter runs:**
+
+> 13. **A replaced scene.** When the end shows a different place from the start (not the same scene changed, but another scene where it was), list the one whole-frame altered event of rule 10. After that, list only whole objects that are plainly new or plainly gone: a thing you could point to and name as one object. Do not list the new scene's surfaces, stripes or patterns, or the old scene's: they are part of the whole-frame event.
+
+No other word of the rubric changes. The briefs are composed again from `core.md` (thirteen rules).
+
+**The clips: ten, none used above and none from a P62 arm.** Their sha256 hashes are added to `calibration-clips.sha256`.
+
+| # | Clip | Kind | Request given to the counters |
+|---|---|---|---|
+| 1 | P02 round 1 (2 Nov 2026), n002, billed clip, first probe | line art | wish s02 with round 1's grant and price texts |
+| 2 | the same, n004 | line art | wish s04 |
+| 3 | the same, n006 | line art | wish s06 |
+| 4 | the same, n007 | line art | wish s07 |
+| 5 | the same, n008 | line art | wish s08 |
+| 6 | tank, fresh water, "The scene continues." | not line art | no wish; the prompt as the grant |
+| 7 | tank, salt water, "The scene continues." | not line art | the same |
+| 8 | tank, salt water with pellets, "The scene continues." | not line art | the same |
+| 9 | tank, air, "The scene continues, as if in a documentary about a tank." | not line art | the same |
+| 10 | tank, fresh water (enhanced footage), "…as if in a documentary about a tank." | not line art | the same |
+
+- Clips 1 to 5 are from P02's round 1, the chained round before round 1b: Gen-4.5, 2 s each, each starting from the frame the wish before it ended on. Their grant and price texts are round 1's (`runs/seeds-answers.jsonl`). In a 2 s clip the price is asked for at the very end, so `price_shown` may often be "no"; that field has no mark.
+- Clips 6 to 10 are Gen-4.5 clips of an underwater test tank from another card, 5 s each. Neither prompt asks the camera to move, so a gap on these clips can't be put down to an asked-for camera move. They are other renders of tanks that appear in the tune and first hold-out sets; no clip is reused.
+- **Half are not line art on purpose.** The first hold-out's widest gap was on a clip that is not line art, and two of P62's five arms are not line art.
+
+**The mark is unchanged:** on the unasked added-plus-removed count per clip, the two counters within 1 of each other on at least 80% of clips (8 of the 10), and a mean signed difference of at most 0.5 either way, for glance and for inspect.
+
+**Also reported, as description and with no mark of its own:** the same figures for the five line-art clips and for the five others, apart. This is stated here, before the run, because the first hold-out's split was looked at only after its result.
+
+**How it is run.** Once. Key seed 6205, `pack` 1.0, the composed briefs with thirteen rules, fresh instances of `blind-feature-counter` on Opus 5.5 and Fable 5.2 at high effort. The glance answers are committed before the inspect packs are built. Scored with `tally agree` (1.3).
+
+**If it misses the mark too,** nothing is reworded, both results are quoted in the registration, and whether to register goes back to Aaron.
