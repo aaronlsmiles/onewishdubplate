@@ -91,7 +91,7 @@ Round 1's answers stay in the repository as a superseded round (`p62/runs/swap/`
 - **Model and settings:** Gen-4.5 image-to-video through Runway's API (`engine swap render`), 3 seconds, 1280×720, the first frame as the only image.
 - **Seeds:** wish sNN is rendered twice in each of the five arms: at seed 6200 + NN (the first seed) and at seed 6300 + NN (the second seed).
 - **Count:** 100 clips, 3,600 credits.
-- **Failures.** A render that fails or is refused by the service is retried with the same seed, at most twice. The engine allows a retry only when its log shows that every earlier call for that clip plainly failed: the service refused the request, or the task ended as failed or cancelled with no clip. A call whose outcome is not known (a timeout, a dropped connection) is fetched, never called again. A clip is never re-rendered because of how it looks. If a wish cannot be rendered in some arm at either seed, that wish is reported as incomplete and left out of every comparison, the rules of §9 run on the wishes that remain, and the threshold of seven stays at seven.
+- **Failures.** A render that fails or is refused by the service is retried with the same seed, at most twice. The engine allows a retry only when its log shows that every earlier call for that clip plainly failed: the service refused the request, or the task ended as failed or cancelled with no clip. A call whose outcome is not known (a timeout, a dropped connection) is fetched, never called again. A clip is never re-rendered because of how it looks. If any one of a wish's ten clips cannot be rendered after its retries, that wish is reported as incomplete and left out of every comparison, the rules of §9 run on the wishes that remain, and the threshold of seven stays at seven.
 - **Stop:** 4,300 credits on P62's own log, enforced by the engine (§11). A call whose cost the service never confirmed is held at its full estimate. If the stop fires before all 100 clips exist, the run ends there, and a wish without all ten of its clips is incomplete.
 - **Order of knowledge.** Nothing about how any clip looks reaches Aaron before his own sample is counted and committed (§7).
 
@@ -210,12 +210,12 @@ The two clips outside the mark were both tank clips. One was a replaced scene, c
 
 | At a glance (M2), L above H | On inspection (M1), L above H | Reading |
 |---|---|---|
-| meets | does not | Texture hides mistakes: they are there, and a glance misses them |
+| meets | does not | Texture hides mistakes at a glance; inspection does not show L above H |
 | meets | meets | Line art makes more mistakes |
 | does not | does not | Not shown at ten wishes |
 | does not | meets | More mistakes on inspection only (a row the plan left out; stated now) |
 
-The third row is not a finding that the medium makes no difference (see "What 'does not meet' means" above). No hypothesis is registered in the other direction. Whether Hd above L or Hp above L would have met under the same rule is reported beside each verdict, as description, so that a detailed look with more unasked changes than the drawing is seen and not read as "not shown".
+The first row does not say that inspection finds as many mistakes in H as in L, only that it does not show L above H at ten wishes; the hidden share for each arm (§12) is shown beside it. The third row is not a finding that the medium makes no difference (see "What 'does not meet' means" above). No hypothesis is registered in the other direction. Whether Hd above L or Hp above L would have met under the same rule is reported beside each verdict, as description, so that a detailed look with more unasked changes than the drawing is seen and not read as "not shown".
 
 ### B. The constructed register
 
