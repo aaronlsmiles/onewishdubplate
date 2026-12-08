@@ -495,6 +495,112 @@ describe("swap render", () => {
     expect(t.rw.creates).toHaveLength(0);
   });
 
+  describe("a retry after a call that plainly failed", () => {
+    const OUT = "p62/runs/clips/L/s01-seed7.mp4";
+    const LOG = "p62/runs/runway-calls.jsonl";
+    const failedCall = (id: string, code = "INTERNAL.BAD_OUTPUT.CODE01") => [
+      { event: "pre", call_id: id, our_estimate: 36, out: OUT, seed: 7, label: "swap:L:s01:7" },
+      { event: "created", call_id: id, task_id: `task-${id}`, estimated_cost_credits: 36 },
+      { event: "final", call_id: id, task_id: `task-${id}`, status: "FAILED", cost_credits: 0, failure: "bad", failure_code: code, output_path: null, output_paths: [] },
+    ];
+    const refusedCall = (id: string, status = 429) => [
+      { event: "pre", call_id: id, our_estimate: 36, out: OUT, seed: 7, label: "swap:L:s01:7" },
+      { event: "submit_error", call_id: id, status, error: "rate limited" },
+    ];
+    const seedLog = (cwd: string, rows: Record<string, unknown>[]) => {
+      mkdirSync(join(cwd, "p62/runs"), { recursive: true });
+      writeFileSync(join(cwd, LOG), rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
+    };
+
+    it("runs after one FAILED call: one more call, same clip and seed, the retry line printed", async () => {
+      const t = renderSetup();
+      seedLog(t.cwd, failedCall("c1"));
+      expect(await main([...t.args(), "--yes"], t.deps)).toBe(0);
+      expect(t.rw.creates).toHaveLength(1);
+      const pres = t.log().filter((r) => r.event === "pre");
+      expect(pres).toHaveLength(2);
+      expect(pres[1]).toMatchObject({ out: OUT, seed: 7 });
+      const line = t.err.find((l) => l.includes("retry 1 of 2"));
+      expect(line).toBeDefined();
+      expect(line).toContain("FAILED");
+      expect(line).toContain("INTERNAL.BAD_OUTPUT.CODE01");
+      expect(existsSync(join(t.cwd, OUT))).toBe(true);
+    });
+
+    it("runs after one refused submit (429)", async () => {
+      const t = renderSetup();
+      seedLog(t.cwd, refusedCall("c1", 429));
+      expect(await main([...t.args(), "--yes"], t.deps)).toBe(0);
+      expect(t.rw.creates).toHaveLength(1);
+      expect(t.err.find((l) => l.includes("retry 1 of 2"))).toContain("HTTP 429");
+    });
+
+    it("runs a second retry after two plainly failed calls, and says retry 2 of 2", async () => {
+      const t = renderSetup();
+      seedLog(t.cwd, [...failedCall("c1"), ...refusedCall("c2", 422)]);
+      expect(await main([...t.args(), "--yes"], t.deps)).toBe(0);
+      expect(t.rw.creates).toHaveLength(1);
+      expect(t.err.some((l) => l.includes("retry 2 of 2"))).toBe(true);
+      expect(t.err.some((l) => l.includes("retry 1 of 2"))).toBe(false);
+    });
+
+    it("refuses a fourth call after three plainly failed calls (exit 3), no call, and says so", async () => {
+      const t = renderSetup();
+      seedLog(t.cwd, [...failedCall("c1"), ...refusedCall("c2"), ...failedCall("c3")]);
+      expect(await main([...t.args(), "--yes"], t.deps)).toBe(3);
+      expect(t.err.join("\n")).toContain("tried three times");
+      expect(t.err.join("\n")).toContain("not called again");
+      expect(t.rw.creates).toHaveLength(0);
+    });
+
+    it("refuses as before when one earlier call is only a pre row, with its fetch hint list (exit 3), no call", async () => {
+      const t = renderSetup();
+      seedLog(t.cwd, [...failedCall("c1"), { event: "pre", call_id: "c2", our_estimate: 36, out: OUT }]);
+      expect(await main([...t.args(), "--yes"], t.deps)).toBe(3);
+      expect(t.err.join("\n")).toContain("may be running or already billed");
+      expect(t.err.join("\n")).toContain("call c2");
+      expect(t.rw.creates).toHaveLength(0);
+    });
+
+    it("refuses as before after a timeout, with the fetch hint (exit 3), no call", async () => {
+      const t = renderSetup();
+      seedLog(t.cwd, [
+        { event: "pre", call_id: "c1", our_estimate: 36, out: OUT },
+        { event: "created", call_id: "c1", task_id: "task-9", estimated_cost_credits: 36 },
+        { event: "timeout", call_id: "c1", task_id: "task-9", waited_seconds: 1800 },
+      ]);
+      expect(await main([...t.args(), "--yes"], t.deps)).toBe(3);
+      expect(t.err.join("\n")).toContain("fetch --task task-9");
+      expect(t.rw.creates).toHaveLength(0);
+    });
+
+    it("refuses as before when a studio fetch row wrote the clip path but has no pre row, even beside a failed call", async () => {
+      const t = renderSetup();
+      seedLog(t.cwd, [...failedCall("c1"), { event: "fetch", task_id: "task-7", output_path: OUT }]);
+      expect(await main([...t.args(), "--yes"], t.deps)).toBe(3);
+      expect(t.err.join("\n")).toContain("may be running or already billed");
+      expect(t.rw.creates).toHaveLength(0);
+    });
+
+    it("is still subject to the hard stop, counting the failed calls' credits as spentCredits does", async () => {
+      const t = renderSetup();
+      // A failed final that was billed (a moderation failure) counts its cost: 4,280 + 36 is past 4,300.
+      const billed = failedCall("c1");
+      (billed[2] as { cost_credits: number }).cost_credits = 4280;
+      seedLog(t.cwd, billed);
+      expect(await main([...t.args(), "--yes"], t.deps)).toBe(3);
+      expect(t.err.join("\n")).toContain("past the hard stop of 4300");
+      expect(t.rw.creates).toHaveLength(0);
+    });
+
+    it("still needs --yes", async () => {
+      const t = renderSetup();
+      seedLog(t.cwd, failedCall("c1"));
+      expect(await main(t.args(), t.deps)).toBe(3);
+      expect(t.rw.creates).toHaveLength(0);
+    });
+  });
+
   it("stops at P62's 4,300 credits, whatever P02's log holds", async () => {
     const t = renderSetup();
     spendLog(t.cwd, "p62/runs/runway-calls.jsonl", 4290);

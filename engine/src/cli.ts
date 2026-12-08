@@ -63,8 +63,10 @@ import {
   SWAP_FRAME,
   SWAP_KIND,
   SWAP_LANE,
+  SWAP_MAX_RETRIES,
   SwapStrings,
   checkStrings,
+  clipHistory,
   overridesOf,
   pngSize,
   registerHits,
@@ -1832,13 +1834,22 @@ async function cmdSwapRender(args: string[], deps: CliDeps, banned: RegExp[]): P
   }
   const earlier = prior.rows.filter((r) => rowWrites(r, clipAbs, deps.cwd));
   if (earlier.length > 0) {
-    deps.err(`${P62_SPEND_LOG} already has a call for ${clip}, so it may be running or already billed:`);
-    for (const r of earlier) {
-      if (r.event !== "pre") continue;
-      const tid = callTask(prior.rows, r.call_id);
-      deps.err(`  call ${str(r.call_id) ?? "?"}${tid === undefined ? " (no task id logged: check the dashboard)" : `: fetch it with ${fetchCommand(tid, clipAbs, logPath)}`}`);
+    const history = clipHistory(prior.rows, (r) => rowWrites(r, clipAbs, deps.cwd));
+    if (history.stray.length > 0 || history.calls.some((c) => !c.failed)) {
+      deps.err(`${P62_SPEND_LOG} already has a call for ${clip}, so it may be running or already billed:`);
+      for (const r of earlier) {
+        if (r.event !== "pre") continue;
+        const tid = callTask(prior.rows, r.call_id);
+        deps.err(`  call ${str(r.call_id) ?? "?"}${tid === undefined ? " (no task id logged: check the dashboard)" : `: fetch it with ${fetchCommand(tid, clipAbs, logPath)}`}`);
+      }
+      return EXIT.refused;
     }
-    return EXIT.refused;
+    const why = history.calls.map((c) => `call ${c.call_id} ${c.ended}`).join("; ");
+    if (history.calls.length > SWAP_MAX_RETRIES) {
+      deps.err(`${clip} has been tried three times and each call failed (${why}); it is not called again.`);
+      return EXIT.refused;
+    }
+    deps.err(`retry ${history.calls.length} of ${SWAP_MAX_RETRIES} for ${clip}: ${why}.`);
   }
   const est = videoCredits(RENDER_MODEL, seconds);
   try {

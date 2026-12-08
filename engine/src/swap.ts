@@ -6,6 +6,8 @@ import { z } from "zod";
 import { bannedHits } from "./banned.ts";
 import { PNG_SIGNATURE } from "./frames.ts";
 import type { HouseRuleOverrides } from "./laws.ts";
+import { submitRefused } from "./runway.ts";
+import type { SpendRow } from "./runway.ts";
 
 /** Kept apart from P02's runs/ log and its 7,000 stop: P62 is budgeted on its own. */
 export const P62_SPEND_LOG = "p62/runs/runway-calls.jsonl";
@@ -98,4 +100,58 @@ export function pngSize(buf: Buffer): { width: number; height: number } {
     throw new Error("not a PNG");
   }
   return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+}
+
+/** The registration allows a failed or refused render this many retries with the same seed. */
+export const SWAP_MAX_RETRIES = 2;
+
+export interface EarlierCall {
+  call_id: string;
+  /** True only when the log proves no billable task is running: a refused submit, or a task that ended FAILED or CANCELLED with no output. */
+  failed: boolean;
+  /** How the call ended, in the words the retry line quotes. */
+  ended: string;
+}
+
+export interface ClipHistory {
+  /** Calls whose pre row wrote the clip, in log order. */
+  calls: EarlierCall[];
+  /** Rows that wrote the clip but belong to no such call (the studio's fetch rows). */
+  stray: SpendRow[];
+}
+
+function classifyCall(rows: readonly SpendRow[]): Omit<EarlierCall, "call_id"> {
+  const ofEvent = (e: string) => rows.filter((r) => r.event === e);
+  const submitErrors = ofEvent("submit_error");
+  const finals = ofEvent("final");
+  const refusedSubmit = submitErrors.length > 0 && submitErrors.every((r) => submitRefused(r.status)) && ofEvent("created").length === 0;
+  const failedTask =
+    finals.length > 0 &&
+    finals.every((r) => (r.status === "FAILED" || r.status === "CANCELLED") && (r.output_path === null || r.output_path === undefined));
+  // A timeout or poll error means the task may still be running, whatever else the call logged.
+  const unsettled = ofEvent("timeout").length > 0 || ofEvent("poll_error").length > 0;
+  const status = (r: SpendRow) => (typeof r.status === "number" ? `HTTP ${r.status}` : String(r.status));
+  if (refusedSubmit && !failedTask && !unsettled) return { failed: true, ended: `refused at submit (${status(submitErrors[0]!)})` };
+  if (failedTask && !refusedSubmit && !unsettled) {
+    const f = finals[0]!;
+    return { failed: true, ended: `${String(f.status)}${typeof f.failure_code === "string" ? ` (${f.failure_code})` : ""}` };
+  }
+  return { failed: false, ended: "not known to have failed" };
+}
+
+/**
+ * Splits the spend-log rows that wrote one clip into calls and strays. `writes` says which rows name
+ * the clip; a call's other rows are found by call_id, since only its pre row names the path.
+ */
+export function clipHistory(rows: readonly SpendRow[], writes: (r: SpendRow) => boolean): ClipHistory {
+  const named = rows.filter(writes);
+  const calls: EarlierCall[] = [];
+  const ids = new Set<string>();
+  for (const r of named) {
+    if (r.event !== "pre" || typeof r.call_id !== "string" || ids.has(r.call_id)) continue;
+    ids.add(r.call_id);
+    calls.push({ call_id: r.call_id, ...classifyCall(rows.filter((x) => x.call_id === r.call_id)) });
+  }
+  const stray = named.filter((r) => !(typeof r.call_id === "string" && ids.has(r.call_id)));
+  return { calls, stray };
 }
