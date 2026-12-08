@@ -81,9 +81,9 @@ def vp_point(vp):
     return (float(x), float(y)) if np.hypot(x - GRID_W / 2, y - GRID_H / 2) < FAR_PX else None
 
 
-def perspective_strokes(segs, lengths, vps, weight=1.25, fan_max=28, fan_sep_deg=2.5,
-                        par_max=12, par_sep_px=14.0, par_min_len=60.0, par_extend_frac=0.25,
-                        overshoot_frac=0.08, overshoot_min=14.0):
+def perspective_strokes(segs, lengths, vps, weight=1.25, fan_max=16, fan_sep_deg=5.0,
+                        fan_min_reach=150.0, par_max=12, par_sep_px=14.0, par_min_len=60.0,
+                        par_extend_frac=0.25, overshoot_frac=0.2, overshoot_min=24.0):
     """A fan to each finite vanishing point with a level horizon through it, and extended
     parallels for each direction, all with drafting overshoot, clipped to the crop box."""
     out = []
@@ -97,7 +97,8 @@ def perspective_strokes(segs, lengths, vps, weight=1.25, fan_max=28, fan_sep_deg
                 a, b = segs[k, :2], segs[k, 2:]
                 end = a if np.linalg.norm(a - p) > np.linalg.norm(b - p) else b
                 dist = np.linalg.norm(end - p)
-                if dist < 1.0:
+                # Wires crowd the vanishing point; a fan line that stops near it is a stub, not a guide.
+                if dist < fan_min_reach:
                     continue
                 ang = np.degrees(np.arctan2(end[1] - p[1], end[0] - p[0]))
                 if any(abs((ang - c + 180) % 360 - 180) < fan_sep_deg for c in chosen):

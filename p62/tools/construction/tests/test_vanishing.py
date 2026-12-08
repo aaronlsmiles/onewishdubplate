@@ -56,6 +56,19 @@ class VanishingTest(unittest.TestCase):
         for a, b in zip(self.vps, again):
             np.testing.assert_array_equal(a["inliers"], b["inliers"])
 
+    def test_fan_has_no_stubs(self):
+        out = v.perspective_strokes(self.segs, self.lengths, self.vps, fan_min_reach=150.0)
+        vp = np.array([500.0, 300.0])
+        def through_vp(s):
+            a, b = np.array(s.points[0]), np.array(s.points[-1])
+            d = b - a
+            return abs(d[0] * (vp - a)[1] - d[1] * (vp - a)[0]) / np.hypot(*d) < 2.0
+        fan = [s for s in out if through_vp(s) and abs(s.points[0][1] - s.points[-1][1]) > 1]
+        self.assertGreater(len(fan), 3)
+        for s in fan:
+            reach = max(np.hypot(*(np.array(p) - vp)) for p in s.points)
+            self.assertGreaterEqual(reach, 150.0)
+
     def test_perspective_strokes(self):
         out = v.perspective_strokes(self.segs, self.lengths, self.vps)
         self.assertGreater(len(out), 8)

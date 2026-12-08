@@ -17,9 +17,22 @@ class BuildTest(unittest.TestCase):
     def setUpClass(cls):
         cls.c, _ = st.load(build.STROKES)
         cls.n, cls.n_meta = st.load(build.n_strokes_path(build.N_SEED))
+        cls.nm, _ = st.load(build.nm_strokes_path(build.N_SEED))
         cls.img = {k: np.asarray(Image.open(build.OUT / f"{k}.png").convert("RGB"))
-                   for k in ("c-1344x768", "n-1344x768", "c-1280x720", "n-1280x720", "l-1280x720")}
+                   for k in ("c-1344x768", "n-1344x768", "nm-1344x768",
+                             "c-1280x720", "n-1280x720", "nm-1280x720", "l-1280x720")}
         cls.panel = np.asarray(Image.open(build.PANEL).convert("RGB"))
+
+    def test_c_and_nm_have_equal_ink_on_paper(self):
+        a, b = st.stats(self.c), st.stats(self.nm)
+        self.assertEqual(a["count"], b["count"])
+        self.assertEqual(a["weights"], b["weights"])
+        self.assertAlmostEqual(a["total_length"], b["total_length"], delta=1e-5 * a["total_length"])
+
+    def test_nm_shows_about_as_much_blue_as_c(self):
+        c = render.is_blue(self.img["c-1280x720"]).sum()
+        nm = render.is_blue(self.img["nm-1280x720"]).sum()
+        self.assertLess(abs(nm - c) / c, 0.05)
 
     def test_c_and_n_have_equal_ink_on_paper(self):
         a, b = st.stats(self.c), st.stats(self.n)
@@ -29,11 +42,11 @@ class BuildTest(unittest.TestCase):
         self.assertAlmostEqual(a["total_length"], b["total_length"], delta=1e-5 * a["total_length"])
 
     def test_every_stroke_inside_the_crop_box(self):
-        for s in self.c + self.n:
+        for s in self.c + self.n + self.nm:
             self.assertTrue(g.inside_box(s.points, g.stroke_inset(s.weight)))
 
     def test_blue_whitened_c_and_n_equal_l(self):
-        for arm in ("c", "n"):
+        for arm in ("c", "n", "nm"):
             full = self.img[f"{arm}-1344x768"]
             keep = ~render.is_blue(full)
             np.testing.assert_array_equal(full[keep], self.panel[keep])

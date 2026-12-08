@@ -184,5 +184,1169 @@
    "vp_seed": 0
   },
   "tool": "p62/tools/construction 1.0"
+ },
+ {
+  "blue": {
+   "c": {
+    "alpha_px_1280": 19966,
+    "visible_blue_px_1280": 9862
+   },
+   "n": {
+    "alpha_px_1280": 20562,
+    "visible_blue_px_1280": 13657
+   }
+  },
+  "date": "2026-12-08",
+  "depth": {
+   "device": "cpu",
+   "filename": "depth_anything_v2_vits.pth",
+   "image": "frames/picked/hd-2120-s1.2-neg-dawn-1344x768.png",
+   "image_sha256": "c6254b15943b15d703c54e6a088b74de076f7eeee6292a012598e813bd5e65f7",
+   "input_size": 518,
+   "licence": "apache-2.0",
+   "npy_sha256": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+   "revision": "03876f8651c73a60fe4c2c48294e09fcb6838fcf",
+   "sha256": "715fade13be8f229f8a70cc02066f656f2423a59effd0579197bbf57860e1378",
+   "shape": [
+    768,
+    1344
+   ],
+   "source": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small"
+  },
+  "n_seed": 2062,
+  "repo_head_at_run": "7a72f72ff3d4652553002b76c76194404bbeb682",
+  "rule": {
+   "blue": [
+    164,
+    221,
+    237
+   ],
+   "coverage_floor": 0.5,
+   "ground_min_lum": 112,
+   "is_blue": "chroma >= 28 and blue the largest channel"
+  },
+  "sha256": {
+   "construction/c-1280x720.png": "308c3cdff6f50a3ce1042a48bc9e5bfb2883cf96422c04d7669fa2bea5644903",
+   "construction/c-1344x768.png": "887b7351a872a51708d0e04725c7e0afce2d77ac26215f2e750d1838af63910e",
+   "construction/depth-hd-small-16bit.png": "e6f249a041ee4ac5fb70d620343874f05b9df08ffe48b61a76b103c52a74a1fc",
+   "construction/depth-hd-small.npy": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+   "construction/l-1280x720.png": "7c5ce509318c92ba0bf0e86f76e9a47a23430ff84ce0e80c45a0f72929dc646e",
+   "construction/n-1280x720.png": "ece4841c915936154a5c858df752e525111050ff421fbfff2fce174c5f754ab4",
+   "construction/n-1344x768.png": "1f91af5472374f9f7ba85cf14ed5fb51111dbaa8de7664d2f3d529e60da0fd18",
+   "construction/n-strokes-seed2062.json": "d93760ae3d17ec59166e2f8b1a224a38af8a040e2f215c03a650c329b56c81fe",
+   "construction/strokes.json": "2de65017eb355519dfb0b49135a940efa5c6a3fb40157d7f094f60916be64f50"
+  },
+  "stats": {
+   "c": {
+    "by_kind": {
+     "contour": 9,
+     "ellipse": 21,
+     "perspective": 38
+    },
+    "count": 68,
+    "total_length": 17032.24
+   },
+   "n": {
+    "by_kind": {
+     "contour": 9,
+     "ellipse": 21,
+     "perspective": 38
+    },
+    "count": 68,
+    "total_length": 17032.236
+   }
+  },
+  "strokes_meta": {
+   "ellipse_fits": [
+    {
+     "a": 20.919429779052734,
+     "angle_deg": 90.72377014160156,
+     "b": 23.593624114990234,
+     "cx": 1059.85791015625,
+     "cy": 496.8792419433594,
+     "fitted": true,
+     "name": "right car, left headlamp"
+    },
+    {
+     "a": 18.792680740356445,
+     "angle_deg": 71.56074523925781,
+     "b": 20.205753326416016,
+     "cx": 1151.8372802734375,
+     "cy": 496.4033508300781,
+     "fitted": true,
+     "name": "right car, right headlamp"
+    },
+    {
+     "a": 13.299612998962402,
+     "angle_deg": 1.457490086555481,
+     "b": 17.647367477416992,
+     "cx": 1105.041259765625,
+     "cy": 543.354736328125,
+     "fitted": true,
+     "name": "right car, coupler badge"
+    },
+    {
+     "a": 6.317480564117432,
+     "angle_deg": 119.64019012451172,
+     "b": 7.028797626495361,
+     "cx": 1008.2544555664062,
+     "cy": 337.66650390625,
+     "fitted": true,
+     "name": "right car, left marker lamp"
+    },
+    {
+     "a": 6.74277925491333,
+     "angle_deg": 120.09703826904297,
+     "b": 7.387595176696777,
+     "cx": 1190.75,
+     "cy": 341.8524169921875,
+     "fitted": true,
+     "name": "right car, right marker lamp"
+    },
+    {
+     "a": 13.57800579071045,
+     "angle_deg": 4.147156238555908,
+     "b": 15.736071586608887,
+     "cx": 773.4091186523438,
+     "cy": 311.9343566894531,
+     "fitted": true,
+     "name": "middle car, headlamp"
+    },
+    {
+     "a": 14.605306625366211,
+     "angle_deg": 23.96227264404297,
+     "b": 15.53325080871582,
+     "cx": 735.6571655273438,
+     "cy": 305.90875244140625,
+     "fitted": true,
+     "name": "middle car, square lamp"
+    }
+   ],
+   "grid": [
+    1344,
+    768
+   ],
+   "segments": 1154,
+   "sources": {
+    "centres_sha256": "9e688b7c49dee562af968f99e39b366779e487ad6dc909d62b36b9aaa42c719c",
+    "depth_npy_sha256": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+    "line_layer_sha256": "ff7fc6e3a7effacf0b57cd17db2b946922d876f6766f60f79edb6d67977fe85e",
+    "panel_sha256": "31c75901f3167c44cd9850bd210c84e2692583b66c409750483c6a007d6b8b95"
+   },
+   "units": "px on the 1344x768 grid",
+   "vanishing_points": [
+    {
+     "homogeneous": [
+      -0.999783889,
+      -0.020788801,
+      -1.9181e-05
+     ],
+     "inliers": 275,
+     "point": null
+    },
+    {
+     "homogeneous": [
+      0.002698344,
+      -0.999996359,
+      -4.241e-06
+     ],
+     "inliers": 194,
+     "point": null
+    },
+    {
+     "homogeneous": [
+      -0.777671395,
+      -0.628668925,
+      -0.001607129
+     ],
+     "inliers": 117,
+     "point": [
+      483.88856187109025,
+      391.1751209808611
+     ]
+    }
+   ],
+   "version": "1.0",
+   "vp_seed": 0
+  },
+  "tool": "p62/tools/construction 1.0"
+ },
+ {
+  "blue": {
+   "c": {
+    "alpha_px_1280": 21737,
+    "visible_blue_px_1280": 11942
+   },
+   "n": {
+    "alpha_px_1280": 22667,
+    "visible_blue_px_1280": 15532
+   }
+  },
+  "date": "2026-12-08",
+  "depth": {
+   "device": "cpu",
+   "filename": "depth_anything_v2_vits.pth",
+   "image": "frames/picked/hd-2120-s1.2-neg-dawn-1344x768.png",
+   "image_sha256": "c6254b15943b15d703c54e6a088b74de076f7eeee6292a012598e813bd5e65f7",
+   "input_size": 518,
+   "licence": "apache-2.0",
+   "npy_sha256": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+   "revision": "03876f8651c73a60fe4c2c48294e09fcb6838fcf",
+   "sha256": "715fade13be8f229f8a70cc02066f656f2423a59effd0579197bbf57860e1378",
+   "shape": [
+    768,
+    1344
+   ],
+   "source": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small"
+  },
+  "n_seed": 2062,
+  "repo_head_at_run": "7a72f72ff3d4652553002b76c76194404bbeb682",
+  "rule": {
+   "blue": [
+    164,
+    221,
+    237
+   ],
+   "coverage_floor": 0.5,
+   "ground_min_lum": 112,
+   "is_blue": "chroma >= 28 and blue the largest channel"
+  },
+  "sha256": {
+   "construction/c-1280x720.png": "405443b0b22a96b1d25063c4966974ae4fb55a7c928bcb158c882450914694a9",
+   "construction/c-1344x768.png": "bac1b83cedb3d532458cdddf0e714c6d65fbb9d3d95cca6d57483c452b562966",
+   "construction/depth-hd-small-16bit.png": "e6f249a041ee4ac5fb70d620343874f05b9df08ffe48b61a76b103c52a74a1fc",
+   "construction/depth-hd-small.npy": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+   "construction/l-1280x720.png": "7c5ce509318c92ba0bf0e86f76e9a47a23430ff84ce0e80c45a0f72929dc646e",
+   "construction/n-1280x720.png": "b6cdd99f519a6024e3de49cdec0e8759cd3358c7f9040c98623f6257806a2721",
+   "construction/n-1344x768.png": "8317c286a401750ec82fde41aa375f379e5df37afd86960bf2ad92a874b0f92a",
+   "construction/n-strokes-seed2062.json": "0406360df64e705f379333ba04b83c6e1f614852f92e3e255a30744396cad7d9",
+   "construction/strokes.json": "0ef17258821739b2c1849ac1dae6d4922f6fe8c4e91d1dadfc8d52372dda843f"
+  },
+  "stats": {
+   "c": {
+    "by_kind": {
+     "contour": 32,
+     "ellipse": 21,
+     "perspective": 38
+    },
+    "count": 91,
+    "total_length": 18820.744
+   },
+   "n": {
+    "by_kind": {
+     "contour": 32,
+     "ellipse": 21,
+     "perspective": 38
+    },
+    "count": 91,
+    "total_length": 18820.743
+   }
+  },
+  "strokes_meta": {
+   "ellipse_fits": [
+    {
+     "a": 20.919429779052734,
+     "angle_deg": 90.72377014160156,
+     "b": 23.593624114990234,
+     "cx": 1059.85791015625,
+     "cy": 496.8792419433594,
+     "fitted": true,
+     "name": "right car, left headlamp"
+    },
+    {
+     "a": 18.792680740356445,
+     "angle_deg": 71.56074523925781,
+     "b": 20.205753326416016,
+     "cx": 1151.8372802734375,
+     "cy": 496.4033508300781,
+     "fitted": true,
+     "name": "right car, right headlamp"
+    },
+    {
+     "a": 13.299612998962402,
+     "angle_deg": 1.457490086555481,
+     "b": 17.647367477416992,
+     "cx": 1105.041259765625,
+     "cy": 543.354736328125,
+     "fitted": true,
+     "name": "right car, coupler badge"
+    },
+    {
+     "a": 6.317480564117432,
+     "angle_deg": 119.64019012451172,
+     "b": 7.028797626495361,
+     "cx": 1008.2544555664062,
+     "cy": 337.66650390625,
+     "fitted": true,
+     "name": "right car, left marker lamp"
+    },
+    {
+     "a": 6.74277925491333,
+     "angle_deg": 120.09703826904297,
+     "b": 7.387595176696777,
+     "cx": 1190.75,
+     "cy": 341.8524169921875,
+     "fitted": true,
+     "name": "right car, right marker lamp"
+    },
+    {
+     "a": 13.57800579071045,
+     "angle_deg": 4.147156238555908,
+     "b": 15.736071586608887,
+     "cx": 773.4091186523438,
+     "cy": 311.9343566894531,
+     "fitted": true,
+     "name": "middle car, headlamp"
+    },
+    {
+     "a": 14.605306625366211,
+     "angle_deg": 23.96227264404297,
+     "b": 15.53325080871582,
+     "cx": 735.6571655273438,
+     "cy": 305.90875244140625,
+     "fitted": true,
+     "name": "middle car, square lamp"
+    }
+   ],
+   "grid": [
+    1344,
+    768
+   ],
+   "segments": 1154,
+   "sources": {
+    "centres_sha256": "9e688b7c49dee562af968f99e39b366779e487ad6dc909d62b36b9aaa42c719c",
+    "depth_npy_sha256": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+    "line_layer_sha256": "ff7fc6e3a7effacf0b57cd17db2b946922d876f6766f60f79edb6d67977fe85e",
+    "panel_sha256": "31c75901f3167c44cd9850bd210c84e2692583b66c409750483c6a007d6b8b95"
+   },
+   "units": "px on the 1344x768 grid",
+   "vanishing_points": [
+    {
+     "homogeneous": [
+      -0.999783889,
+      -0.020788801,
+      -1.9181e-05
+     ],
+     "inliers": 275,
+     "point": null
+    },
+    {
+     "homogeneous": [
+      0.002698344,
+      -0.999996359,
+      -4.241e-06
+     ],
+     "inliers": 194,
+     "point": null
+    },
+    {
+     "homogeneous": [
+      -0.777671395,
+      -0.628668925,
+      -0.001607129
+     ],
+     "inliers": 117,
+     "point": [
+      483.88856187109025,
+      391.1751209808611
+     ]
+    }
+   ],
+   "version": "1.0",
+   "vp_seed": 0
+  },
+  "tool": "p62/tools/construction 1.0"
+ },
+ {
+  "blue": {
+   "c": {
+    "alpha_px_1280": 20926,
+    "visible_blue_px_1280": 11123
+   },
+   "n": {
+    "alpha_px_1280": 21768,
+    "visible_blue_px_1280": 14830
+   }
+  },
+  "date": "2026-12-08",
+  "depth": {
+   "device": "cpu",
+   "filename": "depth_anything_v2_vits.pth",
+   "image": "frames/picked/hd-2120-s1.2-neg-dawn-1344x768.png",
+   "image_sha256": "c6254b15943b15d703c54e6a088b74de076f7eeee6292a012598e813bd5e65f7",
+   "input_size": 518,
+   "licence": "apache-2.0",
+   "npy_sha256": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+   "revision": "03876f8651c73a60fe4c2c48294e09fcb6838fcf",
+   "sha256": "715fade13be8f229f8a70cc02066f656f2423a59effd0579197bbf57860e1378",
+   "shape": [
+    768,
+    1344
+   ],
+   "source": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small"
+  },
+  "n_seed": 2062,
+  "repo_head_at_run": "7a72f72ff3d4652553002b76c76194404bbeb682",
+  "rule": {
+   "blue": [
+    164,
+    221,
+    237
+   ],
+   "coverage_floor": 0.5,
+   "ground_min_lum": 112,
+   "is_blue": "chroma >= 28 and blue the largest channel"
+  },
+  "sha256": {
+   "construction/c-1280x720.png": "cd15912a2202365e8177f29f226ee5d2a0cc881621300cb1ec518d287fd3d3cc",
+   "construction/c-1344x768.png": "5985154d6d15029e9b7027facaf60385d0ca3048d18360597d4be400473279b0",
+   "construction/depth-hd-small-16bit.png": "e6f249a041ee4ac5fb70d620343874f05b9df08ffe48b61a76b103c52a74a1fc",
+   "construction/depth-hd-small.npy": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+   "construction/l-1280x720.png": "7c5ce509318c92ba0bf0e86f76e9a47a23430ff84ce0e80c45a0f72929dc646e",
+   "construction/n-1280x720.png": "de863845d3c2c71a18749d301f3b3446d9896c9cdcae7dc070cf00064089558c",
+   "construction/n-1344x768.png": "71aeda472585458c4da0a2c0326b2863cbe63215000959902a9af6f988a36477",
+   "construction/n-strokes-seed2062.json": "1e647163b1df21f567b3d89e7ccae37f36b14267a6a42ba210fe92eda45ebadd",
+   "construction/strokes.json": "0071a26f71cfb2b26dc2020fe5ed6762cd296aeeb86ffa440bd06fbf67389d80"
+  },
+  "stats": {
+   "c": {
+    "by_kind": {
+     "contour": 26,
+     "ellipse": 21,
+     "perspective": 38
+    },
+    "count": 85,
+    "total_length": 18090.697
+   },
+   "n": {
+    "by_kind": {
+     "contour": 26,
+     "ellipse": 21,
+     "perspective": 38
+    },
+    "count": 85,
+    "total_length": 18090.692
+   }
+  },
+  "strokes_meta": {
+   "ellipse_fits": [
+    {
+     "a": 20.919429779052734,
+     "angle_deg": 90.72377014160156,
+     "b": 23.593624114990234,
+     "cx": 1059.85791015625,
+     "cy": 496.8792419433594,
+     "fitted": true,
+     "name": "right car, left headlamp"
+    },
+    {
+     "a": 18.792680740356445,
+     "angle_deg": 71.56074523925781,
+     "b": 20.205753326416016,
+     "cx": 1151.8372802734375,
+     "cy": 496.4033508300781,
+     "fitted": true,
+     "name": "right car, right headlamp"
+    },
+    {
+     "a": 13.299612998962402,
+     "angle_deg": 1.457490086555481,
+     "b": 17.647367477416992,
+     "cx": 1105.041259765625,
+     "cy": 543.354736328125,
+     "fitted": true,
+     "name": "right car, coupler badge"
+    },
+    {
+     "a": 6.317480564117432,
+     "angle_deg": 119.64019012451172,
+     "b": 7.028797626495361,
+     "cx": 1008.2544555664062,
+     "cy": 337.66650390625,
+     "fitted": true,
+     "name": "right car, left marker lamp"
+    },
+    {
+     "a": 6.74277925491333,
+     "angle_deg": 120.09703826904297,
+     "b": 7.387595176696777,
+     "cx": 1190.75,
+     "cy": 341.8524169921875,
+     "fitted": true,
+     "name": "right car, right marker lamp"
+    },
+    {
+     "a": 13.57800579071045,
+     "angle_deg": 4.147156238555908,
+     "b": 15.736071586608887,
+     "cx": 773.4091186523438,
+     "cy": 311.9343566894531,
+     "fitted": true,
+     "name": "middle car, headlamp"
+    },
+    {
+     "a": 14.605306625366211,
+     "angle_deg": 23.96227264404297,
+     "b": 15.53325080871582,
+     "cx": 735.6571655273438,
+     "cy": 305.90875244140625,
+     "fitted": true,
+     "name": "middle car, square lamp"
+    }
+   ],
+   "grid": [
+    1344,
+    768
+   ],
+   "segments": 1154,
+   "sources": {
+    "centres_sha256": "9e688b7c49dee562af968f99e39b366779e487ad6dc909d62b36b9aaa42c719c",
+    "depth_npy_sha256": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+    "line_layer_sha256": "ff7fc6e3a7effacf0b57cd17db2b946922d876f6766f60f79edb6d67977fe85e",
+    "panel_sha256": "31c75901f3167c44cd9850bd210c84e2692583b66c409750483c6a007d6b8b95"
+   },
+   "units": "px on the 1344x768 grid",
+   "vanishing_points": [
+    {
+     "homogeneous": [
+      -0.999783889,
+      -0.020788801,
+      -1.9181e-05
+     ],
+     "inliers": 275,
+     "point": null
+    },
+    {
+     "homogeneous": [
+      0.002698344,
+      -0.999996359,
+      -4.241e-06
+     ],
+     "inliers": 194,
+     "point": null
+    },
+    {
+     "homogeneous": [
+      -0.777671395,
+      -0.628668925,
+      -0.001607129
+     ],
+     "inliers": 117,
+     "point": [
+      483.88856187109025,
+      391.1751209808611
+     ]
+    }
+   ],
+   "version": "1.0",
+   "vp_seed": 0
+  },
+  "tool": "p62/tools/construction 1.0"
+ },
+ {
+  "blue": {
+   "c": {
+    "alpha_px_1280": 20926,
+    "visible_blue_px_1280": 11123
+   },
+   "n": {
+    "alpha_px_1280": 21768,
+    "visible_blue_px_1280": 14830
+   },
+   "nm": {
+    "alpha_px_1280": 21100,
+    "visible_blue_px_1280": 11790
+   }
+  },
+  "date": "2026-12-08",
+  "depth": {
+   "device": "cpu",
+   "filename": "depth_anything_v2_vits.pth",
+   "image": "frames/picked/hd-2120-s1.2-neg-dawn-1344x768.png",
+   "image_sha256": "c6254b15943b15d703c54e6a088b74de076f7eeee6292a012598e813bd5e65f7",
+   "input_size": 518,
+   "licence": "apache-2.0",
+   "npy_sha256": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+   "revision": "03876f8651c73a60fe4c2c48294e09fcb6838fcf",
+   "sha256": "715fade13be8f229f8a70cc02066f656f2423a59effd0579197bbf57860e1378",
+   "shape": [
+    768,
+    1344
+   ],
+   "source": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small"
+  },
+  "n_seed": 2062,
+  "repo_head_at_run": "7a72f72ff3d4652553002b76c76194404bbeb682",
+  "rule": {
+   "blue": [
+    164,
+    221,
+    237
+   ],
+   "coverage_floor": 0.5,
+   "ground_min_lum": 112,
+   "is_blue": "chroma >= 28 and blue the largest channel"
+  },
+  "sha256": {
+   "construction/c-1280x720.png": "cd15912a2202365e8177f29f226ee5d2a0cc881621300cb1ec518d287fd3d3cc",
+   "construction/c-1344x768.png": "5985154d6d15029e9b7027facaf60385d0ca3048d18360597d4be400473279b0",
+   "construction/depth-hd-small-16bit.png": "e6f249a041ee4ac5fb70d620343874f05b9df08ffe48b61a76b103c52a74a1fc",
+   "construction/depth-hd-small.npy": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+   "construction/l-1280x720.png": "7c5ce509318c92ba0bf0e86f76e9a47a23430ff84ce0e80c45a0f72929dc646e",
+   "construction/n-1280x720.png": "de863845d3c2c71a18749d301f3b3446d9896c9cdcae7dc070cf00064089558c",
+   "construction/n-1344x768.png": "71aeda472585458c4da0a2c0326b2863cbe63215000959902a9af6f988a36477",
+   "construction/n-strokes-seed2062.json": "1e647163b1df21f567b3d89e7ccae37f36b14267a6a42ba210fe92eda45ebadd",
+   "construction/nm-1280x720.png": "17208dc6da7273b7223174247715b98a10d3a0dcfc8801edf35e4419ba58e4b0",
+   "construction/nm-1344x768.png": "908c7983c0931bd54a44bfd22e763befa529bc284d029c0e870624590bf75d20",
+   "construction/nm-strokes-seed2062.json": "1ed08bbca6bc96a787feff290e106ba10ea00aef0f2ffe35fc2726afea967702",
+   "construction/strokes.json": "0071a26f71cfb2b26dc2020fe5ed6762cd296aeeb86ffa440bd06fbf67389d80"
+  },
+  "stats": {
+   "c": {
+    "by_kind": {
+     "contour": 26,
+     "ellipse": 21,
+     "perspective": 38
+    },
+    "count": 85,
+    "total_length": 18090.697
+   },
+   "n": {
+    "by_kind": {
+     "contour": 26,
+     "ellipse": 21,
+     "perspective": 38
+    },
+    "count": 85,
+    "total_length": 18090.692
+   },
+   "nm": {
+    "by_kind": {
+     "contour": 26,
+     "ellipse": 21,
+     "perspective": 38
+    },
+    "count": 85,
+    "total_length": 18090.694
+   }
+  },
+  "strokes_meta": {
+   "ellipse_fits": [
+    {
+     "a": 20.919429779052734,
+     "angle_deg": 90.72377014160156,
+     "b": 23.593624114990234,
+     "cx": 1059.85791015625,
+     "cy": 496.8792419433594,
+     "fitted": true,
+     "name": "right car, left headlamp"
+    },
+    {
+     "a": 18.792680740356445,
+     "angle_deg": 71.56074523925781,
+     "b": 20.205753326416016,
+     "cx": 1151.8372802734375,
+     "cy": 496.4033508300781,
+     "fitted": true,
+     "name": "right car, right headlamp"
+    },
+    {
+     "a": 13.299612998962402,
+     "angle_deg": 1.457490086555481,
+     "b": 17.647367477416992,
+     "cx": 1105.041259765625,
+     "cy": 543.354736328125,
+     "fitted": true,
+     "name": "right car, coupler badge"
+    },
+    {
+     "a": 6.317480564117432,
+     "angle_deg": 119.64019012451172,
+     "b": 7.028797626495361,
+     "cx": 1008.2544555664062,
+     "cy": 337.66650390625,
+     "fitted": true,
+     "name": "right car, left marker lamp"
+    },
+    {
+     "a": 6.74277925491333,
+     "angle_deg": 120.09703826904297,
+     "b": 7.387595176696777,
+     "cx": 1190.75,
+     "cy": 341.8524169921875,
+     "fitted": true,
+     "name": "right car, right marker lamp"
+    },
+    {
+     "a": 13.57800579071045,
+     "angle_deg": 4.147156238555908,
+     "b": 15.736071586608887,
+     "cx": 773.4091186523438,
+     "cy": 311.9343566894531,
+     "fitted": true,
+     "name": "middle car, headlamp"
+    },
+    {
+     "a": 14.605306625366211,
+     "angle_deg": 23.96227264404297,
+     "b": 15.53325080871582,
+     "cx": 735.6571655273438,
+     "cy": 305.90875244140625,
+     "fitted": true,
+     "name": "middle car, square lamp"
+    }
+   ],
+   "grid": [
+    1344,
+    768
+   ],
+   "segments": 1154,
+   "sources": {
+    "centres_sha256": "9e688b7c49dee562af968f99e39b366779e487ad6dc909d62b36b9aaa42c719c",
+    "depth_npy_sha256": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+    "line_layer_sha256": "ff7fc6e3a7effacf0b57cd17db2b946922d876f6766f60f79edb6d67977fe85e",
+    "panel_sha256": "31c75901f3167c44cd9850bd210c84e2692583b66c409750483c6a007d6b8b95"
+   },
+   "units": "px on the 1344x768 grid",
+   "vanishing_points": [
+    {
+     "homogeneous": [
+      -0.999783889,
+      -0.020788801,
+      -1.9181e-05
+     ],
+     "inliers": 275,
+     "point": null
+    },
+    {
+     "homogeneous": [
+      0.002698344,
+      -0.999996359,
+      -4.241e-06
+     ],
+     "inliers": 194,
+     "point": null
+    },
+    {
+     "homogeneous": [
+      -0.777671395,
+      -0.628668925,
+      -0.001607129
+     ],
+     "inliers": 117,
+     "point": [
+      483.88856187109025,
+      391.1751209808611
+     ]
+    }
+   ],
+   "version": "1.0",
+   "vp_seed": 0
+  },
+  "tool": "p62/tools/construction 1.0"
+ },
+ {
+  "blue": {
+   "c": {
+    "alpha_px_1280": 20926,
+    "visible_blue_px_1280": 11123
+   },
+   "n": {
+    "alpha_px_1280": 21768,
+    "visible_blue_px_1280": 14830
+   },
+   "nm": {
+    "alpha_px_1280": 19993,
+    "visible_blue_px_1280": 11321
+   }
+  },
+  "date": "2026-12-08",
+  "depth": {
+   "device": "cpu",
+   "filename": "depth_anything_v2_vits.pth",
+   "image": "frames/picked/hd-2120-s1.2-neg-dawn-1344x768.png",
+   "image_sha256": "c6254b15943b15d703c54e6a088b74de076f7eeee6292a012598e813bd5e65f7",
+   "input_size": 518,
+   "licence": "apache-2.0",
+   "npy_sha256": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+   "revision": "03876f8651c73a60fe4c2c48294e09fcb6838fcf",
+   "sha256": "715fade13be8f229f8a70cc02066f656f2423a59effd0579197bbf57860e1378",
+   "shape": [
+    768,
+    1344
+   ],
+   "source": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small"
+  },
+  "n_seed": 2062,
+  "repo_head_at_run": "7a72f72ff3d4652553002b76c76194404bbeb682",
+  "rule": {
+   "blue": [
+    164,
+    221,
+    237
+   ],
+   "coverage_floor": 0.5,
+   "ground_min_lum": 112,
+   "is_blue": "chroma >= 28 and blue the largest channel"
+  },
+  "sha256": {
+   "construction/c-1280x720.png": "cd15912a2202365e8177f29f226ee5d2a0cc881621300cb1ec518d287fd3d3cc",
+   "construction/c-1344x768.png": "5985154d6d15029e9b7027facaf60385d0ca3048d18360597d4be400473279b0",
+   "construction/depth-hd-small-16bit.png": "e6f249a041ee4ac5fb70d620343874f05b9df08ffe48b61a76b103c52a74a1fc",
+   "construction/depth-hd-small.npy": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+   "construction/l-1280x720.png": "7c5ce509318c92ba0bf0e86f76e9a47a23430ff84ce0e80c45a0f72929dc646e",
+   "construction/n-1280x720.png": "de863845d3c2c71a18749d301f3b3446d9896c9cdcae7dc070cf00064089558c",
+   "construction/n-1344x768.png": "71aeda472585458c4da0a2c0326b2863cbe63215000959902a9af6f988a36477",
+   "construction/n-strokes-seed2062.json": "1e647163b1df21f567b3d89e7ccae37f36b14267a6a42ba210fe92eda45ebadd",
+   "construction/nm-1280x720.png": "386ea1e2570677f3e16f4eb3d0d09215c4ade4809bf28b7dc579b3a128e185ea",
+   "construction/nm-1344x768.png": "7bf7c5bd7ae404f62dfa0489d223a8d7fb5754ca4e2749f363244a893d13df10",
+   "construction/nm-strokes-seed2062.json": "86ebeb32e5351351284a9fbd21e380ceceb41514abd36192ccbfcd92591969d1",
+   "construction/strokes.json": "0071a26f71cfb2b26dc2020fe5ed6762cd296aeeb86ffa440bd06fbf67389d80"
+  },
+  "stats": {
+   "c": {
+    "by_kind": {
+     "contour": 26,
+     "ellipse": 21,
+     "perspective": 38
+    },
+    "count": 85,
+    "total_length": 18090.697
+   },
+   "n": {
+    "by_kind": {
+     "contour": 26,
+     "ellipse": 21,
+     "perspective": 38
+    },
+    "count": 85,
+    "total_length": 18090.692
+   },
+   "nm": {
+    "by_kind": {
+     "contour": 26,
+     "ellipse": 21,
+     "perspective": 38
+    },
+    "count": 85,
+    "total_length": 18090.691
+   }
+  },
+  "strokes_meta": {
+   "ellipse_fits": [
+    {
+     "a": 20.919429779052734,
+     "angle_deg": 90.72377014160156,
+     "b": 23.593624114990234,
+     "cx": 1059.85791015625,
+     "cy": 496.8792419433594,
+     "fitted": true,
+     "name": "right car, left headlamp"
+    },
+    {
+     "a": 18.792680740356445,
+     "angle_deg": 71.56074523925781,
+     "b": 20.205753326416016,
+     "cx": 1151.8372802734375,
+     "cy": 496.4033508300781,
+     "fitted": true,
+     "name": "right car, right headlamp"
+    },
+    {
+     "a": 13.299612998962402,
+     "angle_deg": 1.457490086555481,
+     "b": 17.647367477416992,
+     "cx": 1105.041259765625,
+     "cy": 543.354736328125,
+     "fitted": true,
+     "name": "right car, coupler badge"
+    },
+    {
+     "a": 6.317480564117432,
+     "angle_deg": 119.64019012451172,
+     "b": 7.028797626495361,
+     "cx": 1008.2544555664062,
+     "cy": 337.66650390625,
+     "fitted": true,
+     "name": "right car, left marker lamp"
+    },
+    {
+     "a": 6.74277925491333,
+     "angle_deg": 120.09703826904297,
+     "b": 7.387595176696777,
+     "cx": 1190.75,
+     "cy": 341.8524169921875,
+     "fitted": true,
+     "name": "right car, right marker lamp"
+    },
+    {
+     "a": 13.57800579071045,
+     "angle_deg": 4.147156238555908,
+     "b": 15.736071586608887,
+     "cx": 773.4091186523438,
+     "cy": 311.9343566894531,
+     "fitted": true,
+     "name": "middle car, headlamp"
+    },
+    {
+     "a": 14.605306625366211,
+     "angle_deg": 23.96227264404297,
+     "b": 15.53325080871582,
+     "cx": 735.6571655273438,
+     "cy": 305.90875244140625,
+     "fitted": true,
+     "name": "middle car, square lamp"
+    }
+   ],
+   "grid": [
+    1344,
+    768
+   ],
+   "segments": 1154,
+   "sources": {
+    "centres_sha256": "9e688b7c49dee562af968f99e39b366779e487ad6dc909d62b36b9aaa42c719c",
+    "depth_npy_sha256": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+    "line_layer_sha256": "ff7fc6e3a7effacf0b57cd17db2b946922d876f6766f60f79edb6d67977fe85e",
+    "panel_sha256": "31c75901f3167c44cd9850bd210c84e2692583b66c409750483c6a007d6b8b95"
+   },
+   "units": "px on the 1344x768 grid",
+   "vanishing_points": [
+    {
+     "homogeneous": [
+      -0.999783889,
+      -0.020788801,
+      -1.9181e-05
+     ],
+     "inliers": 275,
+     "point": null
+    },
+    {
+     "homogeneous": [
+      0.002698344,
+      -0.999996359,
+      -4.241e-06
+     ],
+     "inliers": 194,
+     "point": null
+    },
+    {
+     "homogeneous": [
+      -0.777671395,
+      -0.628668925,
+      -0.001607129
+     ],
+     "inliers": 117,
+     "point": [
+      483.88856187109025,
+      391.1751209808611
+     ]
+    }
+   ],
+   "version": "1.0",
+   "vp_seed": 0
+  },
+  "tool": "p62/tools/construction 1.0"
+ },
+ {
+  "blue": {
+   "c": {
+    "alpha_px_1280": 20926,
+    "visible_blue_px_1280": 11123
+   },
+   "n": {
+    "alpha_px_1280": 21768,
+    "visible_blue_px_1280": 14830
+   },
+   "nm": {
+    "alpha_px_1280": 19993,
+    "visible_blue_px_1280": 11321
+   }
+  },
+  "date": "2026-12-08",
+  "depth": {
+   "device": "cpu",
+   "filename": "depth_anything_v2_vits.pth",
+   "image": "frames/picked/hd-2120-s1.2-neg-dawn-1344x768.png",
+   "image_sha256": "c6254b15943b15d703c54e6a088b74de076f7eeee6292a012598e813bd5e65f7",
+   "input_size": 518,
+   "licence": "apache-2.0",
+   "npy_sha256": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+   "revision": "03876f8651c73a60fe4c2c48294e09fcb6838fcf",
+   "sha256": "715fade13be8f229f8a70cc02066f656f2423a59effd0579197bbf57860e1378",
+   "shape": [
+    768,
+    1344
+   ],
+   "source": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small"
+  },
+  "n_seed": 2062,
+  "repo_head_at_run": "7a72f72ff3d4652553002b76c76194404bbeb682",
+  "rule": {
+   "blue": [
+    164,
+    221,
+    237
+   ],
+   "coverage_floor": 0.5,
+   "ground_min_lum": 112,
+   "is_blue": "chroma >= 28 and blue the largest channel"
+  },
+  "sha256": {
+   "construction/c-1280x720.png": "cd15912a2202365e8177f29f226ee5d2a0cc881621300cb1ec518d287fd3d3cc",
+   "construction/c-1344x768.png": "5985154d6d15029e9b7027facaf60385d0ca3048d18360597d4be400473279b0",
+   "construction/depth-hd-small-16bit.png": "e6f249a041ee4ac5fb70d620343874f05b9df08ffe48b61a76b103c52a74a1fc",
+   "construction/depth-hd-small.npy": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+   "construction/l-1280x720.png": "7c5ce509318c92ba0bf0e86f76e9a47a23430ff84ce0e80c45a0f72929dc646e",
+   "construction/n-1280x720.png": "de863845d3c2c71a18749d301f3b3446d9896c9cdcae7dc070cf00064089558c",
+   "construction/n-1344x768.png": "71aeda472585458c4da0a2c0326b2863cbe63215000959902a9af6f988a36477",
+   "construction/n-strokes-seed2062.json": "cf7b26e92da88035870385cea33af2b041a09a3d9e4adadb9e98e0ac8452a052",
+   "construction/nm-1280x720.png": "386ea1e2570677f3e16f4eb3d0d09215c4ade4809bf28b7dc579b3a128e185ea",
+   "construction/nm-1344x768.png": "7bf7c5bd7ae404f62dfa0489d223a8d7fb5754ca4e2749f363244a893d13df10",
+   "construction/nm-strokes-seed2062.json": "84dc4fa41f2bcbdffaf51b33a240c1296120d3a4067d9a284fa044b173975e5e",
+   "construction/strokes.json": "1500e83494e150cdab0b5eb9e7a5e9abf9ef3c34ddbf34db5f7661861b10c27d"
+  },
+  "stats": {
+   "c": {
+    "by_kind": {
+     "contour": 26,
+     "ellipse": 21,
+     "perspective": 38
+    },
+    "count": 85,
+    "total_length": 18090.697
+   },
+   "n": {
+    "by_kind": {
+     "contour": 26,
+     "ellipse": 21,
+     "perspective": 38
+    },
+    "count": 85,
+    "total_length": 18090.692
+   },
+   "nm": {
+    "by_kind": {
+     "contour": 26,
+     "ellipse": 21,
+     "perspective": 38
+    },
+    "count": 85,
+    "total_length": 18090.691
+   }
+  },
+  "strokes_meta": {
+   "ellipse_fits": [
+    {
+     "a": 20.919429779052734,
+     "angle_deg": 90.72377014160156,
+     "b": 23.593624114990234,
+     "cx": 1059.85791015625,
+     "cy": 496.8792419433594,
+     "fitted": true,
+     "name": "right car, left headlamp"
+    },
+    {
+     "a": 18.792680740356445,
+     "angle_deg": 71.56074523925781,
+     "b": 20.205753326416016,
+     "cx": 1151.8372802734375,
+     "cy": 496.4033508300781,
+     "fitted": true,
+     "name": "right car, right headlamp"
+    },
+    {
+     "a": 13.299612998962402,
+     "angle_deg": 1.457490086555481,
+     "b": 17.647367477416992,
+     "cx": 1105.041259765625,
+     "cy": 543.354736328125,
+     "fitted": true,
+     "name": "right car, coupler badge"
+    },
+    {
+     "a": 6.317480564117432,
+     "angle_deg": 119.64019012451172,
+     "b": 7.028797626495361,
+     "cx": 1008.2544555664062,
+     "cy": 337.66650390625,
+     "fitted": true,
+     "name": "right car, left marker lamp"
+    },
+    {
+     "a": 6.74277925491333,
+     "angle_deg": 120.09703826904297,
+     "b": 7.387595176696777,
+     "cx": 1190.75,
+     "cy": 341.8524169921875,
+     "fitted": true,
+     "name": "right car, right marker lamp"
+    },
+    {
+     "a": 13.57800579071045,
+     "angle_deg": 4.147156238555908,
+     "b": 15.736071586608887,
+     "cx": 773.4091186523438,
+     "cy": 311.9343566894531,
+     "fitted": true,
+     "name": "middle car, headlamp"
+    },
+    {
+     "a": 14.605306625366211,
+     "angle_deg": 23.96227264404297,
+     "b": 15.53325080871582,
+     "cx": 735.6571655273438,
+     "cy": 305.90875244140625,
+     "fitted": true,
+     "name": "middle car, square lamp"
+    }
+   ],
+   "grid": [
+    1344,
+    768
+   ],
+   "segments": 1154,
+   "sources": {
+    "centres_sha256": "9e688b7c49dee562af968f99e39b366779e487ad6dc909d62b36b9aaa42c719c",
+    "depth_npy_sha256": "840a721352dedc2bc268bfb4d4cb4b82d76cf67b2491d74d581f410f232abc3b",
+    "line_layer_sha256": "ff7fc6e3a7effacf0b57cd17db2b946922d876f6766f60f79edb6d67977fe85e",
+    "panel_sha256": "31c75901f3167c44cd9850bd210c84e2692583b66c409750483c6a007d6b8b95"
+   },
+   "units": "px on the 1344x768 grid",
+   "vanishing_points": [
+    {
+     "homogeneous": [
+      -0.999783889,
+      -0.020788801,
+      -1.9181e-05
+     ],
+     "inliers": 275,
+     "point": null
+    },
+    {
+     "homogeneous": [
+      0.002698344,
+      -0.999996359,
+      -4.241e-06
+     ],
+     "inliers": 194,
+     "point": null
+    },
+    {
+     "homogeneous": [
+      -0.777671395,
+      -0.628668925,
+      -0.001607129
+     ],
+     "inliers": 117,
+     "point": [
+      483.88856187109025,
+      391.1751209808611
+     ]
+    }
+   ],
+   "version": "1.1",
+   "vp_seed": 0
+  },
+  "tool": "p62/tools/construction 1.1"
  }
 ]

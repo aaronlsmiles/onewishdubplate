@@ -35,6 +35,10 @@ def n_strokes_path(seed):
     return OUT / f"n-strokes-seed{seed}.json"
 
 
+def nm_strokes_path(seed):
+    return OUT / f"nm-strokes-seed{seed}.json"
+
+
 def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -61,8 +65,8 @@ def cmd_strokes():
     segs, lengths = vanishing.detect_segments(LINE_LAYER)
     vps = vanishing.ransac_vps(segs, lengths, seed=VP_SEED)
     persp = vanishing.perspective_strokes(segs, lengths, vps)
-    cont = contours.cross_contours(np.load(DEPTH_NPY))
     ink = ellipses.ink_mask(panel)
+    cont = contours.cross_contours(np.load(DEPTH_NPY), ink=ink)
     fits, ell = [], []
     for c in ellipses.load_centres()["centres"]:
         fit = ellipses.fit_ellipse(ink, c["x"], c["y"], c["r"])
@@ -91,8 +95,14 @@ def cmd_render(seed=N_SEED):
     n_strokes = scramble.scramble(c_strokes, seed)
     strokes.save(n_strokes_path(seed), n_strokes, {"derived_from_sha256": sha256(STROKES), "seed": seed,
                                                    "move": "rigid: rotation about the vertex centroid, then translation"})
+    nm_strokes = scramble.scramble_matched(c_strokes, seed, render.ground_mask(panel))
+    strokes.save(nm_strokes_path(seed), nm_strokes, {"derived_from_sha256": sha256(STROKES), "seed": seed,
+                                                     "move": "rigid: rotation about the vertex centroid, then translation",
+                                                     "match": {"tol": scramble.MATCH_TOL, "min_move_px": scramble.MIN_MOVE_PX,
+                                                               "min_turn_deg": scramble.MIN_TURN_DEG,
+                                                               "rule": "each stroke's share on ground within tol of its share in C"}})
     files = {}
-    for arm, sl in (("c", c_strokes), ("n", n_strokes)):
+    for arm, sl in (("c", c_strokes), ("n", n_strokes), ("nm", nm_strokes)):
         alpha = render.coverage(sl)
         full = render.composite(panel, alpha)
         crop = render.genesis_crop(full)
@@ -101,25 +111,27 @@ def cmd_render(seed=N_SEED):
         files[arm] = {"alpha_px_1280": int((render.genesis_crop(alpha) > 0).sum()),
                       "visible_blue_px_1280": visible_blue(crop)}
     render.save_png(render.genesis_crop(panel), OUT / "l-1280x720.png")
-    outputs = [STROKES, n_strokes_path(seed), DEPTH_NPY, DEPTH_PNG,
+    outputs = [STROKES, n_strokes_path(seed), nm_strokes_path(seed), DEPTH_NPY, DEPTH_PNG,
                OUT / "c-1344x768.png", OUT / "c-1280x720.png",
-               OUT / "n-1344x768.png", OUT / "n-1280x720.png", OUT / "l-1280x720.png"]
+               OUT / "n-1344x768.png", OUT / "n-1280x720.png",
+               OUT / "nm-1344x768.png", OUT / "nm-1280x720.png", OUT / "l-1280x720.png"]
     hashes = {str(p.relative_to(FRAMES)): sha256(p) for p in outputs}
     write_sums(hashes)
     record = {"date": dt.date.today().isoformat(), "tool": f"p62/tools/construction {VERSION}",
               "repo_head_at_run": git_head(), "n_seed": seed,
-              "stats": {"c": strokes.stats(c_strokes), "n": strokes.stats(n_strokes)},
+              "stats": {"c": strokes.stats(c_strokes), "n": strokes.stats(n_strokes),
+                        "nm": strokes.stats(nm_strokes)},
               "blue": files, "rule": {"blue": render.NONPHOTO_BLUE, "ground_min_lum": render.GROUND_MIN_LUM,
                                       "coverage_floor": render.COVERAGE_FLOOR,
                                       "is_blue": f"chroma >= {render.BLUE_MIN_CHROMA} and blue the largest channel"},
               "depth": json.loads(DEPTH_RECORD.read_text()), "strokes_meta": meta, "sha256": hashes}
-    for arm in ("c", "n"):
+    for arm in ("c", "n", "nm"):
         record["stats"][arm].pop("weights")
     runs_path = OUT / "runs.json"
     runs = json.loads(runs_path.read_text()) if runs_path.exists() else []
     runs.append(record)
     runs_path.write_text(json.dumps(runs, indent=1, sort_keys=True) + "\n")
-    for arm in ("c", "n"):
+    for arm in ("c", "n", "nm"):
         print(arm, files[arm])
 
 

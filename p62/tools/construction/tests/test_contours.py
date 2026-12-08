@@ -35,6 +35,54 @@ class ContoursTest(unittest.TestCase):
         out = c.cross_contours(ground_plane(), levels=4, min_len=2000.0)
         self.assertEqual(out, [])
 
+    def test_ground_lines_recede(self):
+        """Equal steps in world distance: the gaps between ground lines shrink towards the horizon."""
+        out = c.cross_contours(ground_plane(), levels=8, far_quantile=0.05)
+        ys = sorted({round(s.points[0][1]) for s in out}, reverse=True)
+        gaps = np.diff(ys) * -1
+        self.assertGreaterEqual(len(gaps), 5)
+        self.assertTrue(all(a > b for a, b in zip(gaps, gaps[1:])), gaps)
+
+    def test_a_contour_along_the_ink_is_dropped(self):
+        """A contour that mostly runs along an inked line retraces the drawing; it is not a guide."""
+        free = c.cross_contours(ground_plane(), levels=6, far_quantile=0.1)
+        y = round(free[0].points[0][1])
+        ink = np.zeros((g.GRID_H, g.GRID_W), bool)
+        ink[y - 1:y + 2, :] = True
+        inked = c.cross_contours(ground_plane(), levels=6, far_quantile=0.1, ink=ink)
+        self.assertEqual(len(inked), len(free) - 1)
+        self.assertNotIn(y, [round(s.points[0][1]) for s in inked])
+
+    def test_crossing_an_inked_line_is_kept(self):
+        """Guides cross the drawing's lines; only riding along them is cut."""
+        free = c.cross_contours(ground_plane(), levels=6, far_quantile=0.1)
+        ink = np.zeros((g.GRID_H, g.GRID_W), bool)
+        ink[:, 699:702] = True  # a vertical inked line every ground line crosses
+        crossed = c.cross_contours(ground_plane(), levels=6, far_quantile=0.1, ink=ink)
+        self.assertEqual(len(crossed), len(free))
+
+    def test_only_the_ridden_stretch_is_cut(self):
+        """A line that rides ink for half its length keeps its free half."""
+        free = c.cross_contours(ground_plane(), levels=6, far_quantile=0.1)
+        y = round(free[0].points[0][1])
+        ink = np.zeros((g.GRID_H, g.GRID_W), bool)
+        ink[y - 1:y + 2, 100:800] = True
+        kept = [s for s in c.cross_contours(ground_plane(), levels=6, far_quantile=0.1, ink=ink)
+                if abs(s.points[0][1] - y) < 2]
+        self.assertEqual(len(kept), 1)
+        xs = [p[0] for p in kept[0].points]
+        self.assertGreater(min(xs), 795)
+        self.assertGreater(max(xs), 1300)
+
+    def test_contours_keep_clear_of_a_depth_edge(self):
+        """The blur spreads a jump sideways; no contour may sit in that band beside the silhouette."""
+        d = ground_plane()
+        d[:, 600:] += 0.5
+        out = c.cross_contours(d, levels=8, far_quantile=0.0, near_quantile=1.0)
+        self.assertGreater(len(out), 0)
+        for s in out:
+            self.assertTrue(all(abs(p[0] - 600) > 8 for p in s.points))
+
     def test_runs(self):
         r = c._runs(np.array([True, True, False, True, False, False, True, True, True]))
         self.assertEqual([list(x) for x in r], [[0, 1], [3], [6, 7, 8]])

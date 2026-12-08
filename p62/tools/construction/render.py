@@ -46,3 +46,36 @@ def genesis_crop(rgb):
 
 def save_png(rgb, path):
     Image.fromarray(rgb, "RGB").save(path, format="PNG", optimize=False)
+
+
+def stroke_mask(stroke, ss=SUPERSAMPLE):
+    """(x0, y0, mask): the grid pixels one stroke covers after the coverage floor, in a local window."""
+    pts = np.asarray(stroke.points, float)
+    pad = stroke.weight + 2
+    x0 = max(int(np.floor(pts[:, 0].min() - pad)), 0)
+    y0 = max(int(np.floor(pts[:, 1].min() - pad)), 0)
+    x1 = min(int(np.ceil(pts[:, 0].max() + pad)) + 1, GRID_W)
+    y1 = min(int(np.ceil(pts[:, 1].max() + pad)) + 1, GRID_H)
+    w, h = x1 - x0, y1 - y0
+    canvas = Image.new("L", (w * ss, h * ss), 0)
+    half = (ss - 1) / 2
+    ImageDraw.Draw(canvas).line([((x - x0) * ss + half, (y - y0) * ss + half) for x, y in pts],
+                                fill=255, width=max(1, round(stroke.weight * ss)), joint="curve")
+    a = np.asarray(canvas, float).reshape(h, ss, w, ss).mean(axis=(1, 3)) / 255.0
+    return x0, y0, a >= COVERAGE_FLOOR
+
+
+def ground_mask(panel_rgb):
+    return panel_rgb.astype(float).mean(axis=2) >= GROUND_MIN_LUM
+
+
+def visible_px(stroke, ground):
+    """(pixels that land on ground and so show blue, all pixels the stroke covers)."""
+    x0, y0, m = stroke_mask(stroke)
+    return int((m & ground[y0:y0 + m.shape[0], x0:x0 + m.shape[1]]).sum()), int(m.sum())
+
+
+def visible_share(stroke, ground):
+    """Share of a stroke's pixels that land on ground, where the blue shows rather than under ink."""
+    v, n = visible_px(stroke, ground)
+    return v / n if n else 0.0
