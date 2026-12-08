@@ -19,6 +19,8 @@ P02's ten wishes are rerun from different first frames of the same railway yard.
   - At most two triggered chains, each on Aaron's go.
 - **Budget.** 9 days (9.25 planned); £45 on the card. The plan expects about £37, with £47 worst case if both triggers fire. Hard stop at 4,300 credits on P62's own log (`p62/runs/runway-calls.jsonl`).
 
+**Amended at Gate R (8 Dec 2026, on Aaron's answers; the criteria above stay as first frozen).** Every arm is rendered at two seeds, so there is no separate L′ or N′: 100 clips of 3 s, 3,600 credits. An arm's value for a wish is the mean of its two clips. The noise floor is the largest seed-to-seed difference over the five arms, divided by √2. Budget: £50 on the card (about £47 expected); a triggered chain needs the 4,300-credit stop raised first, by a dated deviation. The registered wording is `PREREGISTRATION.md`, which wins where it differs from this file.
+
 ## Rounds
 
 | # | Date | What was tried | Result | Kept? | £ |
@@ -38,6 +40,10 @@ P02's ten wishes are rerun from different first frames of the same railway yard.
 | 3b | 8 Dec | The rubric (`rubric/`), two blind agents (`agents/`), and calibration on 22 clips from no P62 arm, with the split and pass mark written first (`calibration/RECORD.md`) | Tune 1: inspect missed (7 of 9 within 1, +1.33); four rules reworded. Tune 2: both modes agree. **Hold-out, once: glance 9 of 9 within 1; inspect 7 of 9 (78% against the 80% mark), +0.67: a miss by one clip.** Blue-stroke rules on five made-by-code clips: both counters match the expected answers, cell for cell. Price brief: yes on 1 of 7 round 1b clips, 6 of 10 shipped clips (hub call 43) | Rubric not reworded after the hold-out; the miss goes to Aaron | 0 |
 | 3c | 8 Dec | The registered tools, test-first: `tools/pack` 1.0 (24 tests), `tools/sample` 1.1 (12), `tools/m5` 1.0 (15), `tools/tally` 1.3 (49) | m5: masked C and N match L's line metrics on still clips (`calibration/m5-calibration.json`). **The sample page's browser run-through was refused by the permission check and has not been run.** Noise floor registered as the signed sums after a simulation (`calibration/floor_sim.py`; hub call 40) | Yes, except the page's browser test | 0 |
 | 3d | 8 Dec | Draft `PREREGISTRATION.md` and the Gate R pack (hub plan folder, `gate-r-pack-2026-12-08.md`), sent for the expert read | Expert read: **ACCEPT WITH CHANGES**, no blocks, seven fixes before the freeze; four are done, three wait on Aaron's answers (hub call 44) | Waiting on Aaron at Gate R | 0 |
+| 3e | 8 Dec | Gate R answered ("go with your recommendations"). Rules 1 and 4 of `strings.json` each gain a sentence (a row of things is a row or a chain; the view stays fixed) and all ten wishes are asked again | 10 of 10 accepted at the first ask, 0 inventory faults (`runs/swap-v2/`). s07 no longer says "line of coaches"; s10's view no longer moves. Round 1 kept as superseded. s09's "paint flakes" and "pale glaze" pass the rule and are a named limit | Yes: these are the registered prompts | 0.47 |
+| 3f | 8 Dec | The sample page in a real browser: a 6-clip test build, headless Chrome, every pass answered, a reload mid-pass, the download checked | 142 of 142 checks. One fault found by looking and fixed first: the enlarged crops ran off a 1440-wide window (`tools/sample` 1.2) | Yes | 0 |
+| 3g | 8 Dec | Rule 13 (a replaced scene) added to the rubric and a second hold-out on ten fresh clips, half of them not line art; the rule, the clips, the mark and the split written into `calibration/RECORD.md` before any counter ran | Both passes meet the mark, each at its edge: glance 10 of 10 within 1 (mean difference +0.50); inspect 8 of 10 (−0.10). Line art 5 of 5; not line art 3 of 5. The replaced-scene clip was still 4 against 1 | Rubric frozen at thirteen rules; the weaker agreement off line art is a stated limit | 0 |
+| 3h | 8 Dec | Two seeds for every arm: `tools/tally` 1.4 (63 tests), the registration swept; then a second expert read of the revised registration | **ACCEPT WITH CHANGES**, no blocks: five text corrections (applied) and Aaron's go in his own words before the tag. Found while checking the reviewer's question: the engine refuses a second call for a clip that already has one on its log, so the registration's "retried at most twice" cannot be carried out as written | Waiting on Aaron: the go, and the retry rule | 0 |
 
 ## Run log
 
@@ -53,7 +59,7 @@ P02's ten wishes are rerun from different first frames of the same railway yard.
 | 8 Dec | The ten swap answers | Opus 5.5 · medium · subagent | The same, then five more asks of s07 by the controller inline | One command each; the fault was one word |
 | 8 Dec | Calibration counters | — | `blind-feature-counter` on Opus 5.5 · high and Fable 5.2 · high, a fresh instance for every folder | The plan's Phase 5 pairing, used for calibration too |
 
-## Spend: about £1.30 of £45 · Runway credits 72 (Hp stills, `p62/runs/image-calls.jsonl`); video credits 0 of the 4,300 stop on `p62/runs/runway-calls.jsonl`; arbiter about $0.95 (19 calls, `p62/runs/swap*/arbiter-calls.jsonl`)
+## Spend: about £1.80 of £50 · Runway credits 72 (Hp stills, `p62/runs/image-calls.jsonl`); video credits 0 of the 4,300 stop on `p62/runs/runway-calls.jsonl`; arbiter about $1.55 (31 calls, `p62/runs/swap*/arbiter-calls.jsonl`)
 
 ## Links: demo (none yet) · film (none yet) · thesis (none yet) · repo https://github.com/aaronlsmiles/onewishdubplate (p62/)
 
@@ -65,3 +71,4 @@ P02's ten wishes are rerun from different first frames of the same railway yard.
 4. ~~Aaron's C and N sheet~~ Approved 8 Dec (hub call 34): heavier guides, arm N is N-matched; both in `frames/picked/` with hashes.
 5. **Phase 3, up to Gate R:** built 8 Dec (rounds 3a to 3d). **Waiting on Aaron's answers to the Gate R pack** (hub `prototypes/plans/p62-line-art-hides-less/gate-r-pack-2026-12-08.md`): the s07 prompt, the sample page's browser test, the hold-out miss, the noise floor, one seed or two, his sample's size, and the go.
 6. **Then:** apply his answers and the expert's fixes, a fresh expert read, and registration (commit, manifest, tag `p62-registered`, Software Heritage), with publish-clearance and the identifier scan before the push. Nothing is pushed since `9fb6681`.
+7. **8 Dec, later:** his answers and both expert reads' fixes are applied (rounds 3e to 3h). **Not registered, nothing pushed since `9fb6681`.** Waiting on Aaron for two things: his go to register in his own words, and how a failed render is handled (the engine refuses a second call for the same clip). Then a last expert read of the changed text, the manifest, the tag `p62-registered`, the push and the Software Heritage save.
