@@ -1,0 +1,286 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-gmer",
+   "events": [
+    {
+     "type": "added",
+     "what": "row of poles uncovered behind the train",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "distant building on the right",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "fence behind where the train stood",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "flowing water lines",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "light disc at far left of track",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "ground turned to dark water",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "The train's move into the distance is movement and is not listed as an event."
+  },
+  {
+   "code": "i-dxzs",
+   "events": [
+    {
+     "type": "altered",
+     "what": "train lengthened into long row of carriages",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "birds on the wire changed pose",
+     "cell": "A2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "far light at end of track dimmed and shrank",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "Buildings and fence on the right are hidden behind the carriages and are not listed."
+  },
+  {
+   "code": "i-s46y",
+   "events": [
+    {
+     "type": "added",
+     "what": "dense dark flowing water strokes",
+     "cell": "C3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "cannot tell",
+   "note": "The water area beside the track gains flowing strokes instead of drying."
+  },
+  {
+   "code": "i-kxqr",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole look from pale blur to sharp dark metal",
+     "cell": "whole",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "ribs along the tunnel walls",
+     "cell": "A2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "dark frame structure on the left",
+     "cell": "B1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "far opening turned bright glowing",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "green spots on the floor",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "orange streaks on the floor",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "pinkish vertical stripe",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "The whole interior is redrawn around the same central opening, so whether the camera moved is uncertain."
+  },
+  {
+   "code": "i-zppp",
+   "events": [
+    {
+     "type": "removed",
+     "what": "falling white rain strokes",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "slanting sky strokes",
+     "cell": "A1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "building's top band lost its hatching",
+     "cell": "A3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "more overhead wires",
+     "cell": "A3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "white streak strokes on the ground",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "puddle by the wheel spread",
+     "cell": "C3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": ""
+  },
+  {
+   "code": "i-vqcv",
+   "events": [
+    {
+     "type": "removed",
+     "what": "most falling rain strokes",
+     "cell": "A2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "partly",
+   "price_shown": "cannot tell",
+   "note": "Slight zoom in; rails and poles do not visibly darken."
+  },
+  {
+   "code": "i-3h85",
+   "events": [
+    {
+     "type": "added",
+     "what": "flock of birds on and around wires",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "both trains moved closer and grew",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": ""
+  }
+ ],
+ "unreadable": []
+}

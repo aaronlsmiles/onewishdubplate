@@ -1,0 +1,83 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-cru8",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame darker and clearer",
+     "cell": "whole",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "orange band at base of far end",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "floor tile pattern",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "dark patches on left wall",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "blue markings on far wall",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "small fittings on side walls near far end",
+     "cell": "A3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "whole",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "Only the far end of the tank is in view at both ends; the frame turns from pale grey-green to saturated teal."
+  },
+  {
+   "code": "i-m7mq",
+   "events": [
+    {
+     "type": "altered",
+     "what": "pale water band on left ground widened, with drops",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "cannot tell",
+   "note": "The widened pale band lies beside the track but does not follow the rails into the distance."
+  }
+ ],
+ "unreadable": []
+}

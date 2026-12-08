@@ -1,0 +1,90 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-cru8",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame turned darker",
+     "cell": "whole",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "floor tile pattern, large hexagons to fine mesh",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "two bright spots with dark ovals on corner edges",
+     "cell": "A3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "dark blob on left wall",
+     "cell": "B1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "orange stripe on left wall now broad rust stains",
+     "cell": "A1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "dark squiggle marks on far floor",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "teal hatched patch on far floor",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "whole",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "The forward move is uneven across the frame, so the shared view was judged from the far wall and the card; the right-wall stripe and floor band were taken as out of view."
+  },
+  {
+   "code": "i-m7mq",
+   "events": [
+    {
+     "type": "added",
+     "what": "pale river patch with oval marks",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "cannot tell",
+   "note": "The river fills only the lower left corner and does not follow the rails into the distance."
+  }
+ ],
+ "unreadable": []
+}
