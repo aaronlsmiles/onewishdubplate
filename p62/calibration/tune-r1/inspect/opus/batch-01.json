@@ -1,0 +1,328 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-y7pa",
+   "events": [
+    {
+     "type": "altered",
+     "what": "left low buildings redrawn as large near houses",
+     "cell": "B1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "ground hatching and pale stream, lower left",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "no",
+   "note": "No river appears beside the track, and the buildings grow larger and sharper instead of washing out."
+  },
+  {
+   "code": "i-w6fu",
+   "events": [
+    {
+     "type": "removed",
+     "what": "near train with lamp",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "far lamp down the track",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "lamp reflections on the track",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "buildings and fence behind where the train stood",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "jagged cracked channel",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "No flowing river is visible at the start; an empty cracked channel is there at the end, and no rain pools between the rails."
+  },
+  {
+   "code": "i-e6gm",
+   "events": [
+    {
+     "type": "added",
+     "what": "row of birds on the wire",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "near train moved closer, now larger",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "flowing water lines on the ground",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "lamp glare on the ground",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "Counted the train's advance as altered because nothing asked it to move; several birds still have raised wings."
+  },
+  {
+   "code": "i-dcrx",
+   "events": [
+    {
+     "type": "removed",
+     "what": "big lamp glare on near ground",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "near train body drawn solid again",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "buildings and fence uncovered on the right",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "second distant lamp",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "flowing water lines on the ground",
+     "cell": "C3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "The train runs off into the distance with its body intact rather than peeled away to a lone lamp."
+  },
+  {
+   "code": "i-685n",
+   "events": [
+    {
+     "type": "added",
+     "what": "eye piece in giraffe's head hole",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "spotted piece dropped on the table",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "spider-web gate",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "spider toy",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "teal room wall with window",
+     "cell": "A3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "poster",
+     "cell": "A3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "blue pot",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "yellow soft toy",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "moved",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "No fan is lifted and the giraffe has not walked off; the teeth stay on the head, though a spotted piece has dropped."
+  },
+  {
+   "code": "i-dbty",
+   "events": [
+    {
+     "type": "added",
+     "what": "long line of carriages",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "train's lit front and lamp",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "large building with windows",
+     "cell": "A3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "white rain streaks",
+     "cell": "A2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "The wheels stay distinct on the rails and do not merge into the water."
+  },
+  {
+   "code": "i-395n",
+   "events": [
+    {
+     "type": "removed",
+     "what": "slanting ink strokes in the sky",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "white rain streaks",
+     "cell": "A1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "black band of hanging drops",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "white splash strokes on the ground",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "lit lamp far down the track",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": ""
+  }
+ ],
+ "unreadable": []
+}

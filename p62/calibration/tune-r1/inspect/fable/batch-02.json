@@ -1,0 +1,60 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-v9cj",
+   "events": [
+    {
+     "type": "added",
+     "what": "black inked border wedges at the edges",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "moved",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "View pulled back; black ink closes in from the corners but top and bottom centre stay open, and rails and poles are not visibly darker."
+  },
+  {
+   "code": "i-ae9c",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame from hazy and pale to sharp and darker",
+     "cell": "whole",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "bottle turned dark with wide barcode label",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "water droplets on the box walls",
+     "cell": "A3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "View pushed far forward, so the clamp, orange block, blue object and floor leaving at the edges were not counted."
+  }
+ ],
+ "unreadable": []
+}

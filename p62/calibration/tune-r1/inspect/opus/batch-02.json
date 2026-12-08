@@ -1,0 +1,74 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-v9cj",
+   "events": [
+    {
+     "type": "added",
+     "what": "black inked border at the frame edges",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "rough black ink streaks over the ground",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "moved",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "The view shrinks and tilts inside a black border on the left, right and bottom; the top edge stays open, and the rails and poles do not visibly darken."
+  },
+  {
+   "code": "i-ae9c",
+   "events": [
+    {
+     "type": "altered",
+     "what": "bottle turned dark grey with barcode label",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "grey object with orange tip",
+     "cell": "A3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "water droplets on the plastic",
+     "cell": "A1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "whole frame darker and clearer",
+     "cell": "whole",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "The camera turns a long way, so it is uncertain whether things such as the clamp and the blue cloth matched between start and end."
+  }
+ ],
+ "unreadable": []
+}
