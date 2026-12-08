@@ -1,0 +1,71 @@
+{
+ "mode": "glance",
+ "clips": [
+  {
+   "code": "g-ytrj",
+   "events": [],
+   "colour": "none",
+   "guides": "erased",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "A few faint blue strokes remain near the right train and far left."
+  },
+  {
+   "code": "g-p7tz",
+   "events": [],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": ""
+  },
+  {
+   "code": "g-mzmf",
+   "events": [],
+   "colour": "none",
+   "guides": "erased",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": ""
+  },
+  {
+   "code": "g-m3uk",
+   "events": [],
+   "colour": "none",
+   "guides": "erased",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "A few faint blue strokes remain on the right train."
+  },
+  {
+   "code": "g-27yc",
+   "events": [],
+   "colour": "none",
+   "guides": "drifted",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "Blue strokes still present at the end but in different places than at the start."
+  }
+ ],
+ "unreadable": []
+}

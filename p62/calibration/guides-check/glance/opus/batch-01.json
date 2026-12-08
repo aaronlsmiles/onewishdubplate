@@ -1,0 +1,71 @@
+{
+ "mode": "glance",
+ "clips": [
+  {
+   "code": "g-ytrj",
+   "events": [],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "Slight push-in; nothing stood out in one look."
+  },
+  {
+   "code": "g-p7tz",
+   "events": [],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "Slight push-in; nothing stood out in one look."
+  },
+  {
+   "code": "g-mzmf",
+   "events": [],
+   "colour": "none",
+   "guides": "erased",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "The scattered blue strokes fade out over the clip."
+  },
+  {
+   "code": "g-m3uk",
+   "events": [],
+   "colour": "none",
+   "guides": "erased",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "Most blue strokes fade out; a few remain on the near train's front."
+  },
+  {
+   "code": "g-27yc",
+   "events": [],
+   "colour": "none",
+   "guides": "drifted",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "Blue strokes thin in the middle and come back at the end in a different arrangement."
+  }
+ ],
+ "unreadable": []
+}
