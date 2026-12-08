@@ -1,0 +1,321 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-k4w9",
+   "events": [
+    {
+     "type": "added",
+     "what": "cracks in the dark wash on the track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "splash puddle grown larger",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "drips under the black bird lengthened",
+     "cell": "A3",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "The grey river band is still there at the end, so no dry bed shows; the cracks are in the wash on the track."
+  },
+  {
+   "code": "i-e4vk",
+   "events": [
+    {
+     "type": "altered",
+     "what": "white tank replaced by dark view onto grey machine corridor",
+     "cell": "whole",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "dark foreground frame around opening",
+     "cell": "B1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "machine in corridor",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "dark back panel with card",
+     "cell": "A2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "green writing on wall",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "no",
+   "price_shown": "cannot tell",
+   "note": "The end shows a different place from the start."
+  },
+  {
+   "code": "i-qzgw",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame darker and bluer",
+     "cell": "whole",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "bottle turned from clear to milky",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "The camera moves in on the bottle, so the taps and orange frame leave the view."
+  },
+  {
+   "code": "i-earq",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame darker and teal",
+     "cell": "whole",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "grid grate on floor",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "two dark fittings on floor",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "orange strip along back floor edge",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "floor tile pattern replaced by rough texture",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "wall surface turned rough",
+     "cell": "B1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "dark streak on left wall",
+     "cell": "A1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "dark marks on right wall",
+     "cell": "A3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": ""
+  },
+  {
+   "code": "i-ptn9",
+   "events": [
+    {
+     "type": "altered",
+     "what": "white tank turned into dark industrial room",
+     "cell": "whole",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "girders and machinery at back",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "white box",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "vertical posts",
+     "cell": "A3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "ramp plate on floor",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "round fitting on right wall",
+     "cell": "C3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "dark back panel with card",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "green writing on wall",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "cannot tell",
+   "note": "The floor line and left wall stay put, but the room reads as a different place."
+  },
+  {
+   "code": "i-97aj",
+   "events": [
+    {
+     "type": "removed",
+     "what": "birds on the wire",
+     "cell": "A3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "rain",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "near train stretched and redrawn",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": "Perhaps one more carriage shows; the train does not visibly fade."
+  },
+  {
+   "code": "i-jsex",
+   "events": [
+    {
+     "type": "added",
+     "what": "river beside the track",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "pale vertical streaks falling into the water",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "The buildings are unchanged."
+  }
+ ],
+ "unreadable": []
+}

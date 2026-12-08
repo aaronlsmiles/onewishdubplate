@@ -1,9 +1,13 @@
 {
- "batch": "batch-01.json",
  "agent": "blind-feature-counter",
- "model": "claude-opus-5-5",
- "effort": "high",
- "date": "2026-12-08",
- "brief": "rubric/glance-brief.md",
- "brief_sha256": "714b8edf77bef77fd86181eb5e51fe145ab457850dc963050a0132d10b9cd390"
+ "records": [
+  {
+   "batch": "batch-01.json",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "date": "2026-12-08",
+   "brief": "rubric/glance-brief.md",
+   "brief_sha256": "714b8edf77bef77fd86181eb5e51fe145ab457850dc963050a0132d10b9cd390"
+  }
+ ]
 }

@@ -1,0 +1,97 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-b4da",
+   "events": [
+    {
+     "type": "removed",
+     "what": "pale scalloped patches on the water surface",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "looped dark stroke by the glow on the track",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": "No slanting rain strokes are visible at either end, and no hanging hatching at the end."
+  },
+  {
+   "code": "i-qkc5",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame turned dark",
+     "cell": "whole",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "granular frost and snow texture on walls and floor",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "whole",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "partly",
+   "price_shown": "cannot tell",
+   "note": "Both ends are blurred and the view seems to push in, so matching things between them is uncertain."
+  },
+  {
+   "code": "i-bgmd",
+   "events": [
+    {
+     "type": "removed",
+     "what": "one of the two trains",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "buildings where the trains stood",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "dark smear lines along the rails",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "One train is small and far down the track at the end, counted as moved; no rain is visible at either end."
+  }
+ ],
+ "unreadable": []
+}

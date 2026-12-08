@@ -1,0 +1,83 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-b4da",
+   "events": [
+    {
+     "type": "altered",
+     "what": "dangling cable loop shrunk to a small hook",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "pale cloud-shaped puddles",
+     "cell": "C3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "no",
+   "note": "No rain strokes show at either end, and the sky, river and train look the same."
+  },
+  {
+   "code": "i-qkc5",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame turned dark blue-grey with sharp frosty texture",
+     "cell": "whole",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "whole",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "The start is a hazy photograph and the view seems to push into the dark opening, so it is hard to tell which parts are in view at both ends."
+  },
+  {
+   "code": "i-bgmd",
+   "events": [
+    {
+     "type": "added",
+     "what": "dark ink smears along the rails",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "large dark ink loops over the near train",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "The near train runs far down the track, uncovering more of the buildings and track; it is small at the end but does not look clearly fainter."
+  }
+ ],
+ "unreadable": []
+}

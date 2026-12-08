@@ -195,3 +195,32 @@ No other word of the rubric changes. The briefs are composed again from `core.md
 **How it is run.** Once. Key seed 6205, `pack` 1.0, the composed briefs with thirteen rules, fresh instances of `blind-feature-counter` on Opus 5.5 and Fable 5.2 at high effort. The glance answers are committed before the inspect packs are built. Scored with `tally agree` (1.3).
 
 **If it misses the mark too,** nothing is reworded, both results are quoted in the registration, and whether to register goes back to Aaron.
+
+### Second hold-out: result (8 Dec 2026), run once
+
+Packs: key seed 6205, fresh counters, the briefs with thirteen rules. Answers: `holdout2/`, with a `run-record.json` beside each counter's answers. Scored with `tally agree` 1.3 (the agreement code is the same in 1.4). Nothing in the rubric was changed after this run.
+
+| Mode | Clips | Equal | Within 1 | Mean difference (Opus − Fable) | α | Meets the mark? |
+|---|---|---|---|---|---|---|
+| Glance (M2) | 10 | 3 | 10 (100%) | +0.50 | 0.47 | Yes (the mean difference is at the limit of 0.5) |
+| Inspect (M1) | 10 | 3 | 8 (80%) | −0.10 | 0.79 | Yes (within 1 is at the limit of 80%) |
+
+**Both modes meet the mark, each at its edge.** One more clip outside "within 1" on inspection, or a slightly larger mean difference at a glance, would have been a miss.
+
+The split written down before the run, as description:
+
+| | Glance: within 1 | Glance: mean difference | Inspect: within 1 | Inspect: mean difference |
+|---|---|---|---|---|
+| The five line-art clips | 5 of 5 | +0.40 | 5 of 5 | 0.00 |
+| The five clips that are not line art | 5 of 5 | +0.60 | 3 of 5 | −0.20 |
+
+Altered counts (M3): glance equal on all ten; inspect within 1 on nine. `transient`: equal on nine at a glance (0 against 1 on one tank clip). Colour and blue strokes matched on every clip in both modes. Camera matched on all ten at a glance and on eight on inspection. `grant_shown` matched on eight at a glance and on only two on inspection (the tank clips' request is "The scene continues", which the counters read differently, and the 2 s line-art clips split between "partly" and "no" or "yes"); `price_shown` on nine and ten. Those fields have no mark.
+
+The two clips outside "within 1" on inspection, both tank clips:
+
+- **The replaced scene** (fresh water, enhanced footage: a white tank ends as a dark opening onto a corridor with a machine in it): 4 against 1. Both counters listed the whole-frame change and the machine. One went on to list the dark frame round the opening, and the old scene's back panel and wall writing as removed; the other stopped. This is the case rule 13 was written for. The rule narrowed what was listed (whole objects, no surfaces), and the gap is still there: the two counters do not agree on which of the old scene's objects count as "plainly gone" once the whole scene has gone.
+- **A clip where the counters disagree whether the camera moved** (air): 0 against 3. One marked the camera as moved and counted nothing that left the view (rule 7); the other marked it still and counted the taps, the tape and the floor pattern as removed, noting that it could also be a push-in.
+
+On the other three tank clips the counts were large and close (5 against 6, 7 against 6, 0 against 1).
+
+**What this means for the study.** On line art the two counters agree closely: across both hold-outs, within 1 on eleven of twelve line-art clips on inspection. On clips that are not line art they agree less: within 1 on four of seven across both hold-outs, and the misses come from a replaced scene and from deciding whether the camera moved. Two of P62's five arms are not line art. The registration states this as a limit, shows every verdict for each counter alone, and tables whole-frame changes and camera moves by arm so a reader can see where the counts rest on those two judgements.

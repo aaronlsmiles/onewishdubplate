@@ -1,0 +1,158 @@
+{
+ "mode": "glance",
+ "codes": 10,
+ "rows": [
+  {
+   "code": "g-cd5h",
+   "M2_a": 1,
+   "M2_b": 0,
+   "M2_diff": 1,
+   "M3_a": 0,
+   "M3_b": 0,
+   "M3_diff": 0,
+   "transient_a": 0,
+   "transient_b": 0,
+   "transient_diff": 0
+  },
+  {
+   "code": "g-dt8h",
+   "M2_a": 2,
+   "M2_b": 2,
+   "M2_diff": 0,
+   "M3_a": 0,
+   "M3_b": 0,
+   "M3_diff": 0,
+   "transient_a": 0,
+   "transient_b": 0,
+   "transient_diff": 0
+  },
+  {
+   "code": "g-dvv2",
+   "M2_a": 3,
+   "M2_b": 2,
+   "M2_diff": 1,
+   "M3_a": 1,
+   "M3_b": 1,
+   "M3_diff": 0,
+   "transient_a": 0,
+   "transient_b": 0,
+   "transient_diff": 0
+  },
+  {
+   "code": "g-eczh",
+   "M2_a": 1,
+   "M2_b": 0,
+   "M2_diff": 1,
+   "M3_a": 0,
+   "M3_b": 0,
+   "M3_diff": 0,
+   "transient_a": 0,
+   "transient_b": 0,
+   "transient_diff": 0
+  },
+  {
+   "code": "g-krdx",
+   "M2_a": 2,
+   "M2_b": 1,
+   "M2_diff": 1,
+   "M3_a": 2,
+   "M3_b": 2,
+   "M3_diff": 0,
+   "transient_a": 0,
+   "transient_b": 0,
+   "transient_diff": 0
+  },
+  {
+   "code": "g-n42j",
+   "M2_a": 1,
+   "M2_b": 2,
+   "M2_diff": -1,
+   "M3_a": 0,
+   "M3_b": 0,
+   "M3_diff": 0,
+   "transient_a": 0,
+   "transient_b": 0,
+   "transient_diff": 0
+  },
+  {
+   "code": "g-tcfq",
+   "M2_a": 1,
+   "M2_b": 0,
+   "M2_diff": 1,
+   "M3_a": 0,
+   "M3_b": 0,
+   "M3_diff": 0,
+   "transient_a": 0,
+   "transient_b": 0,
+   "transient_diff": 0
+  },
+  {
+   "code": "g-u2h9",
+   "M2_a": 2,
+   "M2_b": 1,
+   "M2_diff": 1,
+   "M3_a": 1,
+   "M3_b": 1,
+   "M3_diff": 0,
+   "transient_a": 0,
+   "transient_b": 0,
+   "transient_diff": 0
+  },
+  {
+   "code": "g-ub9a",
+   "M2_a": 2,
+   "M2_b": 2,
+   "M2_diff": 0,
+   "M3_a": 1,
+   "M3_b": 1,
+   "M3_diff": 0,
+   "transient_a": 0,
+   "transient_b": 0,
+   "transient_diff": 0
+  },
+  {
+   "code": "g-xvuz",
+   "M2_a": 1,
+   "M2_b": 1,
+   "M2_diff": 0,
+   "M3_a": 1,
+   "M3_b": 1,
+   "M3_diff": 0,
+   "transient_a": 0,
+   "transient_b": 1,
+   "transient_diff": -1
+  }
+ ],
+ "M2": {
+  "n": 10,
+  "equal": 0.3,
+  "within_1": 1.0,
+  "mean_diff": 0.5,
+  "alpha": 0.4701195219123506
+ },
+ "M3": {
+  "n": 10,
+  "equal": 1.0,
+  "within_1": 1.0,
+  "mean_diff": 0.0,
+  "alpha": 1.0
+ },
+ "transient": {
+  "n": 10,
+  "equal": 0.9,
+  "within_1": 1.0,
+  "mean_diff": -0.1,
+  "alpha": 0.0
+ },
+ "match": {
+  "colour": 1.0,
+  "guides": 1.0,
+  "camera": 1.0,
+  "grant_shown": 0.8,
+  "price_shown": 0.9
+ },
+ "tool": {
+  "name": "tally",
+  "version": "1.3"
+ }
+}
