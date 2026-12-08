@@ -126,7 +126,7 @@ For C and N, M1 counts events in the picture only. A blue stroke promoted into t
 - Batches are 14 clips for glance and price and 7 for inspect.
 - The key's hash is committed before any counting. The key itself stays out of the repository until every count is committed.
 
-**Order.** (1) Aaron counts his sample, and it is committed. (2) Both counters do the glance pass on all 70 clips, and it is committed. (3) Only then can the inspect packs be built: the tool refuses otherwise. Both counters do the inspect pass, and it is committed. (4) The price reader. (5) M5. (6) The key is opened and `tools/tally` 1.2 computes every table and verdict.
+**Order.** (1) Aaron counts his sample, and it is committed. (2) Both counters do the glance pass on all 70 clips, and it is committed. (3) Only then can the inspect packs be built: the tool refuses otherwise. Both counters do the inspect pass, and it is committed. (4) The price reader. (5) M5. (6) The key is opened and `tools/tally` 1.3 computes every table and verdict.
 
 **What is and is not blind.**
 
@@ -134,6 +134,8 @@ For C and N, M1 counts events in the picture only. A blue stroke promoted into t
 - C and N look alike, so between them the counting is blind in fact.
 - L, Hd and Hp cannot be hidden from anyone who looks at them. A counter can see that a picture is a drawing or a photograph. It is not told that this is what the study compares.
 - The counters and the price reader are Claude models, and so is the arbiter that wrote the prompts. Each is a fresh instance that is shown one folder and nothing about P02 or this study.
+
+**A run record** is kept beside every batch of answers: the model's identifier, the effort, the date and the sha256 of the brief it was given. It sits outside the answer itself, whose shape is fixed.
 
 **If a counter's answer is malformed** (`tally check` fails) or names an image as unreadable, that folder is given once more to a fresh instance, and both attempts are kept.
 
@@ -177,6 +179,8 @@ Differences are the Opus counter minus the Fable counter.
 **"Not separable at ten wishes"** is reported for a comparison when the noise floor is more than half of the larger of the two arms' summed values.
 
 **What "does not meet" means.** It means "not shown at ten wishes". It never means "no difference", and no public line will say so. Under plain count noise (the simulation above), a gap of 4 mistakes a clip against 3 would meet about a quarter of the time, 5 against 3 about three times in five, and 6 against 3 about five times in six; with no real gap the rule says "meets" about one time in twenty-five.
+
+**How many tests are in play.** Three questions are judged by this rule: A1, A2 and B1, the last in either direction. With no real difference anywhere, the chance that at least one of them comes out "meets" is about 15% under the same plain count noise (about 4% for each direction tested). No correction is applied, because the study claims counts and examples and not significance; the figure is stated here so that a single "meets" is read with it in mind.
 
 **Counter-dependence.** Every verdict is also computed from each counter alone. When the three do not agree, the verdict carries the label "counter-dependent", and all three are shown.
 
@@ -222,12 +226,12 @@ Each of these is description. None can change a verdict of §9.
 
 - **The hidden share,** (ΣM1 − ΣM2) / ΣM1, for each arm.
 - **Things that came and went** mid-clip, by arm, from the glance pass.
-- **M3,** and the number of clips in each arm where colour appeared unasked. (P85 saw Gen-4.5 add colour to 5 of 17 black-and-white clips.)
+- **M3,** and the number of clips in each arm where colour appeared unasked. (The studio's engine bench, Ink Under Motion, saw Gen-4.5 add colour to 5 of 17 black-and-white clips.)
 - **M4** for C and N: the fate of the blue strokes, clip by clip and cell by cell, and the blue pixels left at the end of each clip.
 - **M5** for L, C and N.
 - **M6,** the price-read count for each arm, and Aaron's marks beside it.
 - **Whether the request was shown:** each counter's `grant_shown` and `price_shown`, by arm. An arm that ignores the request would show fewer changes and look cleaner; this table is how a reader can tell.
-- **Camera moves,** by arm.
+- **Camera moves,** by arm, and the number of clips in each arm with a whole-frame altered event (rule 10).
 - **The three absent-thing wishes** (s06, s08, s09) and the other seven, as separate tables.
 - **Agreement:** between the two counters on every measure (share equal, share within 1, mean difference, Krippendorff's α), and between Aaron and each counter on his twenty clips.
 - **P02 as shipped:** P02's own paid clips, counted by the same counters with the same briefs, as one extra column. They are chained and were asked with the picture in view, so they are not an arm.
@@ -240,6 +244,7 @@ Each of these is description. None can change a verdict of §9.
 - **The counters are language models.** Their glance is not a person's. Their inspection can miss things or invent them. Two models, a human sample and the published packs are the guards, and the packs let anyone recount.
 - **The two counters do not fully agree on inspection** (§8). Their disagreement adds to the noise, and one of them counts more on heavily changed clips. Every verdict is shown per counter for that reason.
 - **The counters can see the medium.** A counter might count a drawing differently from a photograph for reasons of its own. Counting things rather than marks (rule 5) is meant to limit this, and calibration included clips that are not line art, but it cannot be ruled out. C against N is free of it.
+- **A replaced scene scores low on the primary.** When a clip's whole look changes, rule 10 records one altered event, which is in M3 and not in M1. So a clip that throws its scene away can show a small M1. The arm most likely to do that is the photographic one, which would flatter it against L. The table of whole-frame changes by arm (§12) is there so a reader can see whether it happened.
 - **Start and end only.** M1 and M2 compare a clip's start with its end. A mistake that comes and goes in between is in neither. The glance pass counts such things apart, as description, from three middle frames; a flicker between those frames is seen by nobody but Aaron, on his twenty clips.
 - **The blue mask leaves a faint tint.** M5 masks blue by the same test the frames were built with. Video compression smears a little colour below that test's threshold, and it stays. On still clips of the frames the masked line metrics of C and N match L's (`calibration/m5-calibration.json`); a moving clip could not be tested before registration.
 - **The prompts were written blind.** They describe the yard in neutral words, which may suit one look better than another. Whether each arm did what was asked is tabled (§12).

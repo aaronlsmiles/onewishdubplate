@@ -13,3 +13,13 @@ mean count per clip: L, H (N as L) | reading | share 'L above H meets' | share '
 6, 3 | per-wish absolute sums | 0.449 | 0.526
 8, 4 | signed sums (registered) | 0.922 | 0.009
 8, 4 | per-wish absolute sums | 0.612 | 0.284
+
+two seeds for every arm; floor = largest seed-to-seed |sum| over five arms, divided by root two
+mean count per clip: L, H | share 'L above H meets' | share 'not separable'
+1, 1 | 0.030 | 0.339
+3, 3 | 0.043 | 0.023
+2, 1 | 0.650 | 0.099
+4, 3 | 0.400 | 0.009
+5, 3 | 0.844 | 0.002
+6, 3 | 0.981 | 0.001
+8, 4 | 0.996 | 0.000
