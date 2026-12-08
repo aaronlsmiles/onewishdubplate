@@ -1,0 +1,299 @@
+{
+ "mode": "glance",
+ "clips": [
+  {
+   "code": "g-eczh",
+   "events": [],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": "Rain strokes appear in the middle frames and are gone by the end; not counted as transient because the request is about the rain stopping."
+  },
+  {
+   "code": "g-dvv2",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame turned darker and bluer",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "floor grate near far wall",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "oval mark on left wall",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "Orange seams and near floor pass out of view as the camera moves in."
+  },
+  {
+   "code": "g-u2h9",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole scene replaced by dark tunnel view",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "machine at far end",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "partly",
+   "price_shown": "cannot tell",
+   "note": "The camera pushes through the far panel into a different place, so nothing of the start is in view at the end."
+  },
+  {
+   "code": "g-cd5h",
+   "events": [
+    {
+     "type": "added",
+     "what": "pale water streams on the ground",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "thin rain streaks",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": "Water pools out from the pole and the trains rather than one river beside the track."
+  },
+  {
+   "code": "g-n42j",
+   "events": [
+    {
+     "type": "added",
+     "what": "domed building with steps on right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "one of two glowing scribbled lamps",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "dark smear lines along the rails",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "The train and its glow recede to a small shape at the vanishing point; counted as movement."
+  },
+  {
+   "code": "g-dt8h",
+   "events": [
+    {
+     "type": "removed",
+     "what": "most of the birds on the wire",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "falling rain drips",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "train redrawn with more carriages",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": ""
+  },
+  {
+   "code": "g-krdx",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame turned darker, bluer and sharper",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "walls turned rough and icy",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "white lumps at foot of far panel",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "Orange seams pass out of view as the camera moves in."
+  },
+  {
+   "code": "g-ub9a",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame turned dark",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "metal frames and stair beyond far end",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "white box on far floor",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "The blurred dark far end opens into a dark room with structures in it."
+  },
+  {
+   "code": "g-xvuz",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame turned darker and bluer",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "round disc on left wall",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 1,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "Strap ratchet, tap and orange frame pass out of view as the camera moves in; a blue object shows at the left edge in one middle frame."
+  },
+  {
+   "code": "g-tcfq",
+   "events": [
+    {
+     "type": "altered",
+     "what": "centre puddle turned to dark cracked bed",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "Pale water wash on the ground is still there at the end; the train keeps moving through."
+  }
+ ],
+ "unreadable": []
+}
