@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-08",
+  "rendered": 83,
+  "missing": [
+    "p62/runs/clips/C/s02-seed6202.mp4",
+    "p62/runs/clips/C/s02-seed6302.mp4",
+    "p62/runs/clips/N/s02-seed6202.mp4",
+    "p62/runs/clips/N/s02-seed6302.mp4",
+    "p62/runs/clips/L/s03-seed6203.mp4",
+    "p62/runs/clips/L/s03-seed6303.mp4",
+    "p62/runs/clips/Hd/s03-seed6203.mp4",
+    "p62/runs/clips/Hd/s03-seed6303.mp4",
+    "p62/runs/clips/Hp/s03-seed6203.mp4",
+    "p62/runs/clips/Hp/s03-seed6303.mp4",
+    "p62/runs/clips/C/s03-seed6203.mp4",
+    "p62/runs/clips/C/s03-seed6303.mp4",
+    "p62/runs/clips/N/s03-seed6203.mp4",
+    "p62/runs/clips/N/s03-seed6303.mp4",
+    "p62/runs/clips/L/s04-seed6204.mp4",
+    "p62/runs/clips/L/s04-seed6304.mp4",
+    "p62/runs/clips/Hd/s04-seed6204.mp4"
+  ],
+  "cause": "every refusal (53 submits, 05:52:36Z to 05:59:01Z) was HTTP 400 'You do not have enough credits to run this task.': the account balance, before the auto top-up landed; retries were exhausted inside that window",
+  "credits_logged": 2988
+}
