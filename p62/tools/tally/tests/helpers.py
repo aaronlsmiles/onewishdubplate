@@ -17,10 +17,12 @@ def event(kind="added", asked="no", from_guide="no", cell="A1"):
 
 
 def clip_answer(code, added=0, removed=0, altered=0, asked_extra=0, colour="none", guides="none",
-                promoted=0, transient=0, camera="still", grant="yes", price="no"):
+                promoted=0, transient=0, camera="still", whole=0, whole_asked=0, grant="yes", price="no"):
     ev = [event("added") for _ in range(added)] + [event("removed") for _ in range(removed)]
     ev += [event("altered") for _ in range(altered)]
     ev += [event("added", asked="yes") for _ in range(asked_extra)]
+    ev += [event("altered", cell="whole") for _ in range(whole)]
+    ev += [event("altered", asked="yes", cell="whole") for _ in range(whole_asked)]
     return {"code": code, "events": ev, "colour": colour, "guides": guides, "guide_cells": "-",
             "promoted": promoted, "transient": transient, "camera": camera, "grant_shown": grant, "price_shown": price, "note": ""}
 
@@ -54,6 +56,10 @@ class Run:
         self.second = {w: SECOND for w in WISHES}
         self.second_path = self.root / "second.json"
         self.second_path.write_text(json.dumps(self.second))
+
+    def drop(self, arm, wish, seed=1):
+        self.clips = [c for c in self.clips if not (c["arm"] == arm and c["wish_id"] == wish and c["seed"] == seed)]
+        self.clips_path.write_text(json.dumps({"version": 1, "clips": self.clips}))
 
     def build_key(self):
         stages = {}

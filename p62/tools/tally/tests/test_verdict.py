@@ -230,6 +230,61 @@ class TransientTest(VerdictBase):
         self.assertIn("transient", (self.root / "out" / "verdict.md").read_text())
 
 
+class IncompleteTest(VerdictBase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.run_ = Run(self.root)
+        self.run_.add_clips()
+
+    def finish(self, drops):
+        for d in drops:
+            self.run_.drop(*d)
+        self.run_.build_key()
+        self.populate(lambda a, w, s: 3 if a == "L" else 0)
+        return self.result()
+
+    def test_a_wish_missing_in_one_arm_is_reported_and_the_rest_run(self):
+        r = self.finish([("Hd", "s05", 1)])
+        self.assertEqual(r["incomplete_wishes"], [{"wish": "s05", "missing": ["Hd"]}])
+        self.assertEqual(r["tables"]["M1"]["sum"]["L"], 27)
+        self.assertNotIn("s05", r["tables"]["M1"]["per_wish"]["L"])
+        c = r["registered"]["M1"]["comparisons"]["L>Hd"]
+        self.assertEqual((c["direction"], c["gap"], c["meets"]), (9, 27, True))
+        md = (self.root / "out" / "verdict.md").read_text()
+        self.assertIn("Incomplete wishes", md)
+        self.assertIn("s05", md)
+
+    def test_a_missing_second_seed_clip_drops_the_wish_too(self):
+        r = self.finish([("L", "s02", 2)])
+        self.assertEqual(r["incomplete_wishes"], [{"wish": "s02", "missing": ["L (second seed)"]}])
+        self.assertEqual(r["tables"]["M1"]["sum"]["L"], 27)
+
+    def test_four_wishes_missing_means_seven_cannot_be_reached(self):
+        r = self.finish([("C", w, 1) for w in ("s01", "s02", "s03", "s04")])
+        self.assertEqual(len(r["incomplete_wishes"]), 4)
+        c = r["registered"]["M1"]["comparisons"]["L>Hd"]
+        self.assertEqual(c["direction"], 6)
+        self.assertFalse(c["meets"])
+
+    def test_complete_runs_report_no_incomplete_wishes(self):
+        r = self.finish([])
+        self.assertEqual(r["incomplete_wishes"], [])
+
+
+class DescriptionTablesTest(VerdictBase):
+    def test_camera_moved_and_whole_frame_altered_per_arm_and_counter(self):
+        self.populate(lambda a, w, s: 0, extra=lambda c: {
+            "camera": "moved" if c["arm"] == "C" and c["wish_id"] in WISHES[:3] else "still",
+            "whole": 1 if c["arm"] == "N" and c["wish_id"] == "s01" else 0,
+            "whole_asked": 1 if c["arm"] == "N" and c["wish_id"] in ("s01", "s02") else 0})
+        r = self.result()
+        self.assertEqual(r["camera_moved"]["C"], {"c1": 3, "c2": 3})
+        self.assertEqual(r["camera_moved"]["L"], {"c1": 0, "c2": 0})
+        w = r["whole_frame_altered"]["N"]["c1"]
+        self.assertEqual(w, {"total": 2, "asked": 2, "unasked": 1})
+        self.assertIn("camera", (self.root / "out" / "verdict.md").read_text().lower())
+
+
 class AgreeCliTest(VerdictBase):
     def test_agree_summary_and_output(self):
         self.populate(lambda a, w, s: 2 if a == "L" else 0, c2=(lambda a, w, s: 1 if a == "L" else 0,) * 2)

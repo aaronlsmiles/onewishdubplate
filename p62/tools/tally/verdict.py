@@ -154,10 +154,19 @@ def run(a):
             gap = need - set(answers[n])
             if gap:
                 raise loading.Refused(f"counter {n} is missing {len(gap)} {s} code(s)")
-    missing = {c["id"] for c in clips} - set(cid_code["glance"])
+    missing = {c["id"] for c in clips} - set(cid_code["glance"]) - set(cid_code["inspect"])
     if missing:
         raise loading.Refused("the key does not cover every clip in the list")
-    wishes = sorted({c["wish_id"] for c in clips})
+    all_wishes = sorted({c["wish_id"] for c in clips})
+    have = arm_tables(clips, second, lambda cid: True)
+    incomplete = []
+    for w in all_wishes:
+        gone = [(arm if not arm.endswith("p") else arm[0] + " (second seed)") for arm in ARMS if w not in have[arm]]
+        if gone:
+            incomplete.append({"wish": w, "missing": gone})
+    dropped = {i["wish"] for i in incomplete}
+    wishes = [w for w in all_wishes if w not in dropped]
+    clips_ok = [c for c in clips if c["wish_id"] not in dropped]
     price_items = price_reader(a.price, key) if a.price else None
 
     def per_clip(fn, stage, counters):
@@ -165,13 +174,9 @@ def run(a):
         return lambda cid: mean([fn(ans[n][cid_code[stage][cid]]) for n in counters])
 
     def build(counters):
-        m1 = arm_tables(clips, second, per_clip(measures.added_removed, "inspect", counters))
-        m2 = arm_tables(clips, second, per_clip(measures.added_removed, "glance", counters))
-        pro = arm_tables(clips, second, per_clip(lambda c: c["promoted"], "inspect", counters))
-        for t in (m1, m2, pro):
-            for arm in ARMS:
-                if sorted(t[arm]) != wishes:
-                    raise loading.Refused(f"arm {arm} does not have a clip for every wish")
+        m1 = arm_tables(clips_ok, second, per_clip(measures.added_removed, "inspect", counters))
+        m2 = arm_tables(clips_ok, second, per_clip(measures.added_removed, "glance", counters))
+        pro = arm_tables(clips_ok, second, per_clip(lambda c: c["promoted"], "inspect", counters))
         return m1, m2, pro
 
     views = {"mean": names, names[0]: [names[0]], names[1]: [names[1]]}
@@ -180,9 +185,9 @@ def run(a):
     bad = differing([judged["mean"], judged[names[0]], judged[names[1]]])
 
     m1, m2, pro = built["mean"]
-    m3 = arm_tables(clips, second, per_clip(measures.altered, "inspect", names))
-    transient = arm_tables(clips, second, per_clip(measures.transient, "glance", names))
-    colour = arm_tables(clips, second, per_clip(lambda c: float(measures.colour(c)), "inspect", names))
+    m3 = arm_tables(clips_ok, second, per_clip(measures.altered, "inspect", names))
+    transient = arm_tables(clips_ok, second, per_clip(measures.transient, "glance", names))
+    colour = arm_tables(clips_ok, second, per_clip(lambda c: float(measures.colour(c)), "inspect", names))
 
     def sums(t, ws):
         return {arm: sum(t[arm][w] for w in ws) for arm in ARMS}
@@ -200,12 +205,28 @@ def run(a):
         out = {}
         for arm in arms:
             cnt = Counter()
-            for c in first_seed_ids(clips, second):
+            for c in first_seed_ids(clips_ok, second):
                 if c["arm"] == arm:
                     for n in names:
                         cnt[inspect[n][cid_code["inspect"][c["id"]]][field]] += 1 / len(names)
             out[arm] = dict(cnt)
         return out
+
+    def per_counter(test):
+        out = {arm: {n: 0 for n in names} for arm in MAIN}
+        for c in first_seed_ids(clips_ok, second):
+            for n in names:
+                out[c["arm"]][n] += int(test(inspect[n][cid_code["inspect"][c["id"]]]))
+        return out
+
+    def whole_altered(asked):
+        def test(clip):
+            return any(e["type"] == "altered" and e["cell"] == "whole" and (asked is None or e["asked"] == asked)
+                       for e in clip["events"])
+        return per_counter(test)
+
+    whole = {arm: {n: {"total": whole_altered(None)[arm][n], "asked": whole_altered("yes")[arm][n],
+                       "unasked": whole_altered("no")[arm][n]} for n in names} for arm in MAIN}
 
     agree_all = {}
     for stage, ans in (("glance", glance), ("inspect", inspect)):
@@ -223,10 +244,11 @@ def run(a):
         "guide_fate": categorical("guides", ["C", "N"]),
         "promoted_sum": {"C": sum(pro["C"].values()), "N": sum(pro["N"].values())},
         "grant_shown": categorical("grant_shown", MAIN), "price_shown": categorical("price_shown", MAIN),
-        "agree": agree_all,
+        "agree": agree_all, "incomplete_wishes": incomplete,
+        "camera_moved": per_counter(lambda c: c["camera"] == "moved"), "whole_frame_altered": whole,
     }
     if price_items is not None:
-        result["price"] = price_tables(clips, second, key, price_items, wishes)
+        result["price"] = price_tables(clips_ok, second, key, price_items, wishes)
 
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -239,6 +261,9 @@ def render(r, wishes):
     L = ["# Verdict", "", f"tally {r['tool']['version']} · counters {', '.join(r['counters'])} · "
          f"key {r['key_sha256'][:12]} · counter-dependent: {r['counter_dependent']}"
          + (f" ({', '.join(r['counter_dependent_in'])})" if r["counter_dependent"] else ""), ""]
+    L += ["## Incomplete wishes", ""]
+    L += [f"- {i['wish']}: missing {', '.join(i['missing'])}" for i in r["incomplete_wishes"]] or ["None."]
+    L += [""]
     reg = r["registered"]
     L += ["## Readings (mean of the two counters)", ""]
     L += [f"- A1 (L above Hd): {reg['A1']['reading']}", f"- A2 (L above Hp): {reg['A2']['reading']}",
@@ -267,6 +292,12 @@ def render(r, wishes):
           "## Guide fate", "", "```", json.dumps(r["guide_fate"]), "```", "",
           f"Promoted: C {r['promoted_sum']['C']}, N {r['promoted_sum']['N']}", "",
           "## grant_shown / price_shown", "", "```", json.dumps(r["grant_shown"]), json.dumps(r["price_shown"]), "```", ""]
+    cn = r["counters"]
+    L += ["## Camera moved (clips, per counter; description)", "",
+          md_table(["arm", *cn], [[a, *[r["camera_moved"][a][n] for n in cn]] for a in MAIN]), "",
+          "## Whole-frame altered (clips with an altered event over the whole frame; description)", "",
+          md_table(["arm", *[f"{n} {k}" for n in cn for k in ("total", "asked", "unasked")]],
+                   [[a, *[r["whole_frame_altered"][a][n][k] for n in cn for k in ("total", "asked", "unasked")]] for a in MAIN]), ""]
     L += ["## Agreement", "", "```", json.dumps(r["agree"], indent=1, default=float), "```", ""]
     if "price" in r:
         p = r["price"]
