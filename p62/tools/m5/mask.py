@@ -5,7 +5,7 @@ from scipy.ndimage import distance_transform_edt
 from construction.render import is_blue
 
 # Video compression smears colour past a stroke's edge, so the mask is widened by this many pixels.
-HALO_PX = 2
+HALO_PX = 0
 
 
 def blue_mask(frame, halo):
