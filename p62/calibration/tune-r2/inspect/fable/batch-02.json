@@ -1,0 +1,81 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-rka8",
+   "events": [
+    {
+     "type": "removed",
+     "what": "train with bright front lamp",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "far lamp down the track",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "low building behind where the train stood",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "channel bank cracked into jagged hatched scar",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "No clear flowing river at the start, so the drying is seen only as an empty cracked bed; no pooling between the rails."
+  },
+  {
+   "code": "i-q3yc",
+   "events": [
+    {
+     "type": "altered",
+     "what": "left low buildings redrawn as large gabled houses",
+     "cell": "B1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "white band beside track widened into broad pale band with flowing strokes",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "thick left pole gained bark marks, lost collar",
+     "cell": "A1",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": "The broad pale band is read as the river; two small dark flecks that appear in the A3 sky are not counted."
+  }
+ ],
+ "unreadable": []
+}

@@ -1,0 +1,237 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-zvyt",
+   "events": [
+    {
+     "type": "altered",
+     "what": "near train grown into long row of carriages",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "near train's big front lamp",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "far lamp on left track dimmed and shrunk",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "white rain streaks",
+     "cell": "A2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "Three birds, the sheds, the fence and the right-hand track are hidden behind the new carriages, so not counted as removed."
+  },
+  {
+   "code": "i-8rcc",
+   "events": [
+    {
+     "type": "added",
+     "what": "black ink border closing in from the corners",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "moved",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "The whole view shrank to about three quarters of its size inside the black, so the smaller train and house are not counted."
+  },
+  {
+   "code": "i-srtf",
+   "events": [
+    {
+     "type": "added",
+     "what": "flock of birds on the wire",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "near train grown larger and closer",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "ground strokes and curved lines",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "Birds keep full bodies and spread wings at the end."
+  },
+  {
+   "code": "i-2pxh",
+   "events": [
+    {
+     "type": "altered",
+     "what": "nearest train reduced to a small far lamp",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "second train shrunk into the distance, body solid",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "curved trailing lines on the ground",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "sheds and houses behind the trains",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "fence along the buildings",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "Cannot tell which start train became the lone far lamp; the buildings and fence were uncovered when the trains and their glare left."
+  },
+  {
+   "code": "i-dmrx",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole view clearer and darker, haze gone",
+     "cell": "whole",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "The camera pushed in and tilted so far that things could be matched only loosely; the one event may be an effect of the move."
+  },
+  {
+   "code": "i-zxh4",
+   "events": [
+    {
+     "type": "altered",
+     "what": "giraffe redrawn: thicker body, plain ears, facing the other way",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "spotted wooden piece lying on the table",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "moved",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "Gate and spider are out of view at the end, and the teal room on the right was taken as newly in view, so neither was counted."
+  },
+  {
+   "code": "i-by4b",
+   "events": [
+    {
+     "type": "removed",
+     "what": "white falling rain streaks",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "slanting sky strokes",
+     "cell": "A1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "black mass in the sky with hanging white drops",
+     "cell": "A1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "white and dark streaks on the ground",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "Wires and poles under the black mass were taken as hidden, not removed."
+  }
+ ],
+ "unreadable": []
+}

@@ -1,0 +1,216 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-zvyt",
+   "events": [
+    {
+     "type": "altered",
+     "what": "train lengthened into long row of carriages",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "falling rain streaks",
+     "cell": "A2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "Wheels still stand clear on the rails at the end; the carriages hide the birds, buildings and fence on the right."
+  },
+  {
+   "code": "i-8rcc",
+   "events": [
+    {
+     "type": "added",
+     "what": "black inked border wedges at the edges",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "black brush streaks over ground",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "moved",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "View zooms out and tilts; the border is diagonal wedges left and right, not a closed frame."
+  },
+  {
+   "code": "i-srtf",
+   "events": [
+    {
+     "type": "added",
+     "what": "row of birds on the wire",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "wavy ground and water lines",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "The birds are still whole birds at the end, not knots in the wire; the near train comes closer (movement only)."
+  },
+  {
+   "code": "i-2pxh",
+   "events": [
+    {
+     "type": "altered",
+     "what": "near train body solid and dark again",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "far lamp on left track",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "buildings on the right",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "fence posts",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "Train read as moved into the distance; the lamp, buildings and fence are named things uncovered as it left."
+  },
+  {
+   "code": "i-dmrx",
+   "events": [
+    {
+     "type": "altered",
+     "what": "bottle dark and opaque, label changed",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "cannot tell",
+   "note": "Big camera move; only the taps, box and bottle are in view at both ends."
+  },
+  {
+   "code": "i-zxh4",
+   "events": [
+    {
+     "type": "removed",
+     "what": "spider on its web-shaped fan",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "loose spotted piece on the table",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "moved",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "A spotted piece drops but the teeth stay on the giraffe; the camera move is large and the shared view is uncertain."
+  },
+  {
+   "code": "i-by4b",
+   "events": [
+    {
+     "type": "removed",
+     "what": "falling rain streaks",
+     "cell": "A1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "slanting sky hatching strokes",
+     "cell": "A1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "black band of hanging raindrops",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "white streak strokes on ground",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": ""
+  }
+ ],
+ "unreadable": []
+}

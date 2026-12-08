@@ -1,0 +1,74 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-rka8",
+   "events": [
+    {
+     "type": "removed",
+     "what": "train with bright front lamp",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "far lamp glow on left track",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "buildings uncovered behind the train",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "jagged cracked scar along the track",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "No river can be made out at the start, and no pale empty bed at the end; no rain pooling between the rails is seen."
+  },
+  {
+   "code": "i-q3yc",
+   "events": [
+    {
+     "type": "altered",
+     "what": "low left buildings redrawn as large gabled houses",
+     "cell": "B1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "pale band beside track widened with flow lines",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": "The buildings grow sharper and nearer rather than washing away."
+  }
+ ],
+ "unreadable": []
+}
