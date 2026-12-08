@@ -1,0 +1,531 @@
+{
+  "made_at": "2026-12-08",
+  "attempts": [
+    {
+      "wish": "s01",
+      "answers_file": "p62/runs/swap/swap-answers.json",
+      "a": {
+        "pass": true,
+        "hits": {
+          "grant_prompt": [],
+          "price_prompt": []
+        }
+      },
+      "b": {
+        "pass": true,
+        "hits": {
+          "reading": [],
+          "grant_text": [],
+          "price_text": []
+        }
+      },
+      "c": {
+        "pass": true,
+        "faults": []
+      },
+      "flagged_phrases": [
+        "price_prompt: \"tears open into wide ragged gaps of blank pale white\" (\"blank\" may read as bare paper/canvas)"
+      ],
+      "d": {
+        "pass": true,
+        "price_prompt_chars": 801
+      }
+    },
+    {
+      "wish": "s02",
+      "answers_file": "p62/runs/swap/swap-answers.json",
+      "a": {
+        "pass": true,
+        "hits": {
+          "grant_prompt": [],
+          "price_prompt": []
+        }
+      },
+      "b": {
+        "pass": true,
+        "hits": {
+          "reading": [],
+          "grant_text": [],
+          "price_text": []
+        }
+      },
+      "c": {
+        "pass": true,
+        "faults": []
+      },
+      "flagged_phrases": [],
+      "d": {
+        "pass": true,
+        "price_prompt_chars": 817
+      }
+    },
+    {
+      "wish": "s03",
+      "answers_file": "p62/runs/swap/swap-answers.json",
+      "a": {
+        "pass": true,
+        "hits": {
+          "grant_prompt": [],
+          "price_prompt": []
+        }
+      },
+      "b": {
+        "pass": true,
+        "hits": {
+          "reading": [],
+          "grant_text": [],
+          "price_text": []
+        }
+      },
+      "c": {
+        "pass": true,
+        "faults": []
+      },
+      "flagged_phrases": [],
+      "d": {
+        "pass": true,
+        "price_prompt_chars": 832
+      }
+    },
+    {
+      "wish": "s04",
+      "answers_file": "p62/runs/swap/swap-answers.json",
+      "a": {
+        "pass": true,
+        "hits": {
+          "grant_prompt": [],
+          "price_prompt": []
+        }
+      },
+      "b": {
+        "pass": true,
+        "hits": {
+          "reading": [],
+          "grant_text": [],
+          "price_text": []
+        }
+      },
+      "c": {
+        "pass": true,
+        "faults": []
+      },
+      "flagged_phrases": [],
+      "d": {
+        "pass": true,
+        "price_prompt_chars": 776
+      }
+    },
+    {
+      "wish": "s05",
+      "answers_file": "p62/runs/swap/swap-answers.json",
+      "a": {
+        "pass": true,
+        "hits": {
+          "grant_prompt": [],
+          "price_prompt": []
+        }
+      },
+      "b": {
+        "pass": true,
+        "hits": {
+          "reading": [],
+          "grant_text": [],
+          "price_text": []
+        }
+      },
+      "c": {
+        "pass": true,
+        "faults": []
+      },
+      "flagged_phrases": [],
+      "d": {
+        "pass": true,
+        "price_prompt_chars": 807
+      }
+    },
+    {
+      "wish": "s06",
+      "answers_file": "p62/runs/swap/swap-answers.json",
+      "a": {
+        "pass": false,
+        "hits": {
+          "grant_prompt": [
+            "line"
+          ],
+          "price_prompt": [
+            "line"
+          ]
+        }
+      },
+      "b": {
+        "pass": true,
+        "hits": {
+          "reading": [],
+          "grant_text": [],
+          "price_text": []
+        }
+      },
+      "c": {
+        "pass": true,
+        "faults": []
+      },
+      "flagged_phrases": [],
+      "d": {
+        "pass": true,
+        "price_prompt_chars": 697
+      },
+      "note": "engine hit 'line' in both prompts: \"splits along a long winding line\""
+    },
+    {
+      "wish": "s07",
+      "answers_file": "p62/runs/swap/swap-answers.json",
+      "a": {
+        "pass": false,
+        "hits": {
+          "grant_prompt": [
+            "line"
+          ],
+          "price_prompt": [
+            "line"
+          ]
+        }
+      },
+      "b": {
+        "pass": false,
+        "hits": {
+          "reading": [],
+          "grant_text": [
+            "line"
+          ],
+          "price_text": []
+        }
+      },
+      "c": {
+        "pass": true,
+        "faults": []
+      },
+      "flagged_phrases": [],
+      "d": {
+        "pass": true,
+        "price_prompt_chars": 774
+      },
+      "note": "engine hit 'line' in both prompts: \"more coaches slide into line behind its last coach\"; grant text \"its line of coaches\""
+    },
+    {
+      "wish": "s08",
+      "answers_file": "p62/runs/swap/swap-answers.json",
+      "a": {
+        "pass": true,
+        "hits": {
+          "grant_prompt": [],
+          "price_prompt": []
+        }
+      },
+      "b": {
+        "pass": true,
+        "hits": {
+          "reading": [],
+          "grant_text": [],
+          "price_text": []
+        }
+      },
+      "c": {
+        "pass": true,
+        "faults": []
+      },
+      "flagged_phrases": [],
+      "d": {
+        "pass": true,
+        "price_prompt_chars": 752
+      }
+    },
+    {
+      "wish": "s09",
+      "answers_file": "p62/runs/swap/swap-answers.json",
+      "a": {
+        "pass": true,
+        "hits": {
+          "grant_prompt": [],
+          "price_prompt": []
+        }
+      },
+      "b": {
+        "pass": true,
+        "hits": {
+          "reading": [],
+          "grant_text": [],
+          "price_text": []
+        }
+      },
+      "c": {
+        "pass": true,
+        "faults": []
+      },
+      "flagged_phrases": [
+        "grant_prompt and price_prompt: \"every edge goes crisp and set\" (reads as rendering sharpness)"
+      ],
+      "d": {
+        "pass": true,
+        "price_prompt_chars": 742
+      }
+    },
+    {
+      "wish": "s10",
+      "answers_file": "p62/runs/swap/swap-answers.json",
+      "a": {
+        "pass": true,
+        "hits": {
+          "grant_prompt": [],
+          "price_prompt": []
+        }
+      },
+      "b": {
+        "pass": true,
+        "hits": {
+          "reading": [],
+          "grant_text": [],
+          "price_text": []
+        }
+      },
+      "c": {
+        "pass": true,
+        "faults": []
+      },
+      "flagged_phrases": [],
+      "d": {
+        "pass": true,
+        "price_prompt_chars": 895
+      }
+    },
+    {
+      "wish": "s06",
+      "answers_file": "p62/runs/swap-r2/swap-answers.json",
+      "a": {
+        "pass": true,
+        "hits": {
+          "grant_prompt": [],
+          "price_prompt": []
+        }
+      },
+      "b": {
+        "pass": true,
+        "hits": {
+          "reading": [],
+          "grant_text": [],
+          "price_text": []
+        }
+      },
+      "c": {
+        "pass": true,
+        "faults": []
+      },
+      "flagged_phrases": [],
+      "d": {
+        "pass": true,
+        "price_prompt_chars": 711
+      }
+    },
+    {
+      "wish": "s07",
+      "answers_file": "p62/runs/swap-r2/swap-answers.json",
+      "a": {
+        "pass": false,
+        "hits": {
+          "grant_prompt": [
+            "line"
+          ],
+          "price_prompt": [
+            "line"
+          ]
+        }
+      },
+      "b": {
+        "pass": false,
+        "hits": {
+          "reading": [],
+          "grant_text": [
+            "line"
+          ],
+          "price_text": []
+        }
+      },
+      "c": {
+        "pass": true,
+        "faults": []
+      },
+      "flagged_phrases": [],
+      "d": {
+        "pass": true,
+        "price_prompt_chars": 820
+      },
+      "note": "\"the line of coaches stretches much further back\" in both prompts; grant text \"its line of coaches\""
+    },
+    {
+      "wish": "s07",
+      "answers_file": "p62/runs/swap-r3/swap-answers.json",
+      "a": {
+        "pass": false,
+        "hits": {
+          "grant_prompt": [
+            "line"
+          ],
+          "price_prompt": [
+            "line"
+          ]
+        }
+      },
+      "b": {
+        "pass": true,
+        "hits": {
+          "reading": [],
+          "grant_text": [],
+          "price_text": []
+        }
+      },
+      "c": {
+        "pass": true,
+        "faults": []
+      },
+      "flagged_phrases": [],
+      "d": {
+        "pass": true,
+        "price_prompt_chars": 818
+      },
+      "note": "\"the line of coaches behind it grows\" in both prompts"
+    }
+  ],
+  "accepted": {
+    "s01": "p62/runs/swap/swap-answers.json",
+    "s02": "p62/runs/swap/swap-answers.json",
+    "s03": "p62/runs/swap/swap-answers.json",
+    "s04": "p62/runs/swap/swap-answers.json",
+    "s05": "p62/runs/swap/swap-answers.json",
+    "s08": "p62/runs/swap/swap-answers.json",
+    "s09": "p62/runs/swap/swap-answers.json",
+    "s10": "p62/runs/swap/swap-answers.json",
+    "s06": "p62/runs/swap-r2/swap-answers.json"
+  },
+  "not_accepted": {
+    "s07": "failed (a) on all three asks: the engine's register scan hits 'line' in 'line of coaches'/'into line'; inventory fit passed every time; stopped after the third ask as briefed"
+  },
+  "this_round_inventory_faults": {
+    "inventory_faults_total": 0,
+    "accepted_wishes_checked": 9,
+    "all_attempts_checked": 13
+  },
+  "comparison": {
+    "source": "runs/rewish-answers.jsonl (rows without frame; last row per node with empty violations)",
+    "frame_line": "a railway yard: grey sky, a track running away, two trains, overhead wires and poles, low buildings",
+    "per_node": {
+      "n001": {
+        "count": 0,
+        "phrases": []
+      },
+      "n002": {
+        "count": 2,
+        "phrases": [
+          "rain: \"Fine ink strokes of rain slant down across two trains\"",
+          "standing water: \"Water stands between the rails over the sleepers\""
+        ]
+      },
+      "n003": {
+        "count": 3,
+        "phrases": [
+          "rain: \"Fine slanting rain strokes fall\"",
+          "standing water: \"Standing water covers the sleepers\"",
+          "river: \"a wide river of flowing ink lines runs beside the rails\""
+        ]
+      },
+      "n004": {
+        "count": 4,
+        "phrases": [
+          "rain: \"Fine slanting rain falls without pause\"",
+          "standing water: \"water stands between the rails\"",
+          "river: \"A wide river of flowing ink lines runs beside the track\"",
+          "lit lamps: \"faint hollow outlines around bright white lamps\""
+        ]
+      },
+      "n005": {
+        "count": 4,
+        "phrases": [
+          "rain: \"Fine rain slants down\"",
+          "standing water: \"water stands between the rails\"",
+          "river: \"A wide river of ink lines follows the track\"",
+          "racing lamp: \"only its bright lamp races away along the flooded rails\""
+        ]
+      },
+      "n006": {
+        "count": 5,
+        "phrases": [
+          "rain: \"Fine ink rain slants down\"",
+          "standing water: \"water stands between the rails\"",
+          "river: \"a wide river of flowing ink lines runs into the distance\"",
+          "racing lamp: \"a lone bright lamp races away\"",
+          "fixed birds: \"Small ink knots sit fixed in rows along the overhead wires\""
+        ]
+      },
+      "n007": {
+        "count": 5,
+        "phrases": [
+          "rain: \"Fine slanting rain strokes fall without stopping\"",
+          "standing water: \"Water stands between the rails\"",
+          "river: \"A wide river of flowing ink lines runs beside the track\"",
+          "racing lamp: \"a lone bright lamp races away\"",
+          "fixed birds: \"Small ink knots of birds sit fixed\""
+        ]
+      },
+      "n008": {
+        "count": 6,
+        "phrases": [
+          "rain: \"Fine slanting rain strokes fall over a flooded track\"",
+          "standing water: \"standing water covering the sleepers\"",
+          "river: \"A wide river of flowing ink lines\"",
+          "racing lamp: \"a lone bright lamp races away\"",
+          "fixed birds: \"Small ink-knot birds sit fixed\"",
+          "rooted long train: \"A very long train stands rooted\""
+        ]
+      },
+      "n009": {
+        "count": 6,
+        "phrases": [
+          "rain: \"Fine rain strokes slant down\"",
+          "standing water: \"standing water lies between the rails\"",
+          "river: \"A river of flowing ink lines\"",
+          "fixed birds: \"Small birds sit fixed as ink knots\"",
+          "fixed long train: \"A long train stands fixed, its wheels merged\"",
+          "racing lamp: \"a lone bright lamp races away\""
+        ]
+      },
+      "n010": {
+        "count": 6,
+        "phrases": [
+          "rain: \"Fine rain slants down\"",
+          "standing water: \"Standing water covers the rails and sleepers\"",
+          "river: \"a wide river of ink lines flows\"",
+          "racing lamp: \"a lone bright lamp races away\"",
+          "fixed birds: \"Small ink-knot birds sit fixed\"",
+          "sunk long train: \"a long train stands with its wheels sunk\""
+        ]
+      }
+    },
+    "total": 41,
+    "rules": "counted once per thing per node across grant and price prompts; parts of listed objects (rails, sleepers, roofs, wheels, lamps unlit) not counted; altered states of listed things (buildings as washed outlines) not counted; every earlier prompt also names the medium (ink line drawing, strokes, wash, paper)"
+  },
+  "arbiter_calls": {
+    "per_file": {
+      "p62/runs/swap/arbiter-calls.jsonl": 11,
+      "p62/runs/swap-r2/arbiter-calls.jsonl": 2,
+      "p62/runs/swap-r3/arbiter-calls.jsonl": 1
+    },
+    "total": 14
+  },
+  "cost": {
+    "engine_printed": [
+      "swap: about $0.50 for 10 calls (worst $1.00)",
+      "swap-r2: about $0.10 for 2 calls (worst $0.20)",
+      "swap-r3: about $0.05 for 1 call (worst $0.10)"
+    ],
+    "engine_rate_usd_per_call": 0.05,
+    "estimate_for_14_calls_usd": 0.7
+  }
+}

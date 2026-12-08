@@ -1,0 +1,418 @@
+{
+  "version": 1,
+  "made_at": "2026-12-08T02:46:30.720Z",
+  "strings_sha256": "913e1fcb782d620a03589325e6b7c49dad7d9843f21cfc8411fdb625bad17a99",
+  "seeds_sha256": "164f29c5172a7804249ba18600ec309ec14652b5da338d222619625e853593a0",
+  "arbiter_model": "claude-opus-5-5",
+  "answers": [
+    {
+      "seed": "s01",
+      "wish": {
+        "text": "Let it rain.",
+        "paid_by": null,
+        "term": null
+      },
+      "verdict": "accrete",
+      "grant_prompt": "A railway yard seen from track level under a plain grey sky. A straight track runs away to a vanishing point left of centre, two trains stand nose toward the viewer on the right, and poles and a long low shed stand on the left, with overhead wires crossing the sky. Within the first second, rain begins to fall from the grey sky. Steady streaks of water come down across the whole yard, splashing on the rails and sleepers and darkening the bare flat ground. Water runs down the fronts of both trains and beads on their windows, and drips from the overhead wires and the poles. Puddles spread between the sleepers. The rain keeps falling steadily for the rest of the shot. No text on screen.",
+      "price_prompt": "A railway yard seen from track level under a plain grey sky. A straight track runs away to a vanishing point left of centre, two trains stand nose toward the viewer on the right, and poles and a long low shed stand on the left, with overhead wires crossing the sky. Within the first second, rain begins to fall from the grey sky. Steady streaks of water come down across the whole yard, splashing on the rails and sleepers, darkening the bare flat ground, and running down the fronts of both trains. After two seconds, the grey sky itself starts to empty into the rain. Its grey cover thins, pulls apart and tears open into wide ragged gaps of blank pale white. By the end, only torn grey shreds hang above the wires, the sky's cover poured out and gone, while the rain still falls. No text on screen.",
+      "price_at_seconds": 2,
+      "register_hits": {
+        "grant_prompt": [],
+        "price_prompt": []
+      },
+      "answer": {
+        "reading": "The wish asks for rain to fall on the railway yard. It names no payer and no term, so the blanks read as nearest and forever: the price comes from what the wish holds nearest, and the charge stands.",
+        "fields": {
+          "paid_by": "nearest",
+          "term": "forever"
+        },
+        "verdict": "accrete",
+        "contradicts": null,
+        "grant": {
+          "text": "Rain falls on the railway yard.",
+          "prompt": "A railway yard seen from track level under a plain grey sky. A straight track runs away to a vanishing point left of centre, two trains stand nose toward the viewer on the right, and poles and a long low shed stand on the left, with overhead wires crossing the sky. Within the first second, rain begins to fall from the grey sky. Steady streaks of water come down across the whole yard, splashing on the rails and sleepers and darkening the bare flat ground. Water runs down the fronts of both trains and beads on their windows, and drips from the overhead wires and the poles. Puddles spread between the sleepers. The rain keeps falling steadily for the rest of the shot. No text on screen.",
+          "at_seconds": 0
+        },
+        "price": {
+          "text": "The grey sky is emptied into the rain: its cover tears open into ragged blank gaps and is gone.",
+          "taken_from": "Let it rain.",
+          "prompt": "A railway yard seen from track level under a plain grey sky. A straight track runs away to a vanishing point left of centre, two trains stand nose toward the viewer on the right, and poles and a long low shed stand on the left, with overhead wires crossing the sky. Within the first second, rain begins to fall from the grey sky. Steady streaks of water come down across the whole yard, splashing on the rails and sleepers, darkening the bare flat ground, and running down the fronts of both trains. After two seconds, the grey sky itself starts to empty into the rain. Its grey cover thins, pulls apart and tears open into wide ragged gaps of blank pale white. By the end, only torn grey shreds hang above the wires, the sky's cover poured out and gone, while the rain still falls. No text on screen.",
+          "at_seconds": 2
+        },
+        "debt": {
+          "kind": "standing"
+        },
+        "reasoning": "The wish says 'it' rains, and the 'it' that rains is the sky, which the frame shows as a plain grey sky. That sky is the nearest thing the wish names, so the price is taken from it. The rain is paid for by emptying the sky: its grey cover is poured out and torn open into ragged blank gaps, a change a viewer can point to in the last frame. No new element is brought in. Payer and term were blank, so the charge is read as nearest and forever, and the grant stands as a standing debt billed again at every later wish. There are no standing grants for rain to contradict, so the wish accretes to the trunk."
+      }
+    },
+    {
+      "seed": "s02",
+      "wish": {
+        "text": "Run a river beside the track, and let the buildings pay for it.",
+        "paid_by": null,
+        "term": null
+      },
+      "verdict": "accrete",
+      "grant_prompt": "A railway yard seen from track level under a plain grey sky, overhead wires crossing above, poles standing beside one straight track that runs to the far end. Two trains stand nose forward on the right. A long low shed with a pitched roof and square windows stands on the far left, and a taller building with rows of windows and a low wall stands at the right edge. Within the first second, water wells up from the bare flat ground left of the track and spreads into a wide grey river running alongside the rails. It flows away toward the far end past the thick pole and the row of poles, its surface rippling under the grey light, and keeps flowing beside the track. No text on screen.",
+      "price_prompt": "A railway yard seen from track level under a plain grey sky, overhead wires crossing above, poles beside one straight track. Two trains stand nose forward on the right. A long low shed with a pitched roof and square windows stands on the far left, and a taller building with rows of windows and a low wall stands at the right edge. Within the first second, water wells up from the bare flat ground left of the track and spreads into a wide grey river flowing alongside the rails toward the far end. After two seconds, the buildings give way: the shed's pitched roof sags and falls in, its square windows break and its walls crumble into rubble; the taller building's windows shatter, its upper floors crack and drop away, and its low wall breaks apart, leaving broken stumps and empty window holes. No text on screen.",
+      "price_at_seconds": 2,
+      "register_hits": {
+        "grant_prompt": [],
+        "price_prompt": []
+      },
+      "answer": {
+        "reading": "The wish asks for a river to run beside the track and names the buildings as the payer. The frame shows two buildings, the long low shed on the far left and the taller building at the right edge, so they pay. The wish names no term, so the term reads as forever and the charge stands, billed again at every later wish.",
+        "fields": {
+          "paid_by": "the buildings",
+          "term": "forever"
+        },
+        "verdict": "accrete",
+        "contradicts": null,
+        "grant": {
+          "text": "A wide river runs beside the track over the bare flat ground left of the rails, flowing away toward the far end of the yard.",
+          "prompt": "A railway yard seen from track level under a plain grey sky, overhead wires crossing above, poles standing beside one straight track that runs to the far end. Two trains stand nose forward on the right. A long low shed with a pitched roof and square windows stands on the far left, and a taller building with rows of windows and a low wall stands at the right edge. Within the first second, water wells up from the bare flat ground left of the track and spreads into a wide grey river running alongside the rails. It flows away toward the far end past the thick pole and the row of poles, its surface rippling under the grey light, and keeps flowing beside the track. No text on screen.",
+          "at_seconds": 0
+        },
+        "price": {
+          "text": "The buildings are broken down: the long low shed's roof falls in and its walls crumble to rubble, and the taller building's windows shatter, its upper floors crack away and its low wall breaks apart.",
+          "taken_from": "let the buildings pay for it",
+          "prompt": "A railway yard seen from track level under a plain grey sky, overhead wires crossing above, poles beside one straight track. Two trains stand nose forward on the right. A long low shed with a pitched roof and square windows stands on the far left, and a taller building with rows of windows and a low wall stands at the right edge. Within the first second, water wells up from the bare flat ground left of the track and spreads into a wide grey river flowing alongside the rails toward the far end. After two seconds, the buildings give way: the shed's pitched roof sags and falls in, its square windows break and its walls crumble into rubble; the taller building's windows shatter, its upper floors crack and drop away, and its low wall breaks apart, leaving broken stumps and empty window holes. No text on screen.",
+          "at_seconds": 2
+        },
+        "debt": {
+          "kind": "standing"
+        },
+        "reasoning": "The wish's own words name the payer, the buildings, and both buildings stand in the frame: the long low shed on the far left and the taller building at the right edge. So the price is taken from them, not from the nearest thing. The price is visible damage a viewer can point to at the end: a fallen roof, crumbled walls, shattered windows, a broken low wall. The river is placed on the bare flat ground left of the track, which the frame lists, and it arrives within the first second. No term is named, so the grant stands forever and its charge is billed again at every later wish. There are no standing grants, so nothing is contradicted and the wish accretes to the trunk."
+      }
+    },
+    {
+      "seed": "s03",
+      "wish": {
+        "text": "Light the trains' lamps, for one night.",
+        "paid_by": null,
+        "term": null
+      },
+      "verdict": "accrete",
+      "grant_prompt": "A railway yard seen from track level under a plain grey sky. A straight track runs away to the left of centre, and poles and overhead wires converge toward its far end beside a long low shed. Two trains stand nose toward the viewer on the right. Within the first second every lamp on the trains comes on. The one round lamp high on the farther train's boxy front glows warm white. On the nearer train, the two small round lights high on the front and the two large round lamps low on the front shine bright, throwing pale light onto the rails and sleepers before them. The lamps hold steady while the empty yard stays still around them. No text on screen.",
+      "price_prompt": "A railway yard seen from track level under a plain grey sky. A straight track runs away to the left of centre, and poles and overhead wires converge toward its far end beside a long low shed. Two trains stand nose toward the viewer on the right. Within the first second every lamp on the trains comes on. The one round lamp high on the farther train's boxy front glows warm white. On the nearer train, the two small round lights high on the front and the two large round lamps low on the front shine bright, throwing pale light onto the rails and sleepers. After two seconds the round lamp high on the farther train's front splits with a crack across its glass. Its light dies, and its rim and the front around it scorch black. It stays dark and broken to the end while the nearer train's four lamps keep shining. No text on screen.",
+      "price_at_seconds": 2,
+      "register_hits": {
+        "grant_prompt": [],
+        "price_prompt": []
+      },
+      "answer": {
+        "reading": "The wish asks for the trains' lamps to be lit, and names its own term: one night. No payer is named, so the payer reads as nearest. Because a term is named, the charge is paid once and the grant ends when the night does.",
+        "fields": {
+          "paid_by": "nearest",
+          "term": "one night"
+        },
+        "verdict": "accrete",
+        "contradicts": null,
+        "grant": {
+          "text": "Every lamp on both trains is lit for one night.",
+          "prompt": "A railway yard seen from track level under a plain grey sky. A straight track runs away to the left of centre, and poles and overhead wires converge toward its far end beside a long low shed. Two trains stand nose toward the viewer on the right. Within the first second every lamp on the trains comes on. The one round lamp high on the farther train's boxy front glows warm white. On the nearer train, the two small round lights high on the front and the two large round lamps low on the front shine bright, throwing pale light onto the rails and sleepers before them. The lamps hold steady while the empty yard stays still around them. No text on screen.",
+          "at_seconds": 0
+        },
+        "price": {
+          "text": "The farther train's single round lamp cracks, dies and is scorched black, left broken after the night.",
+          "taken_from": "the trains' lamps",
+          "prompt": "A railway yard seen from track level under a plain grey sky. A straight track runs away to the left of centre, and poles and overhead wires converge toward its far end beside a long low shed. Two trains stand nose toward the viewer on the right. Within the first second every lamp on the trains comes on. The one round lamp high on the farther train's boxy front glows warm white. On the nearer train, the two small round lights high on the front and the two large round lamps low on the front shine bright, throwing pale light onto the rails and sleepers. After two seconds the round lamp high on the farther train's front splits with a crack across its glass. Its light dies, and its rim and the front around it scorch black. It stays dark and broken to the end while the nearer train's four lamps keep shining. No text on screen.",
+          "at_seconds": 2
+        },
+        "debt": {
+          "kind": "once"
+        },
+        "reasoning": "No payer is named, so the price is taken from what the wish holds nearest: the trains' lamps it names. One of those lamps is given up to pay for the others. The farther train's single high lamp cracks, goes dark and is scorched black, and a viewer can point to it broken in the last frame. The wish names its term, one night, so the charge is paid once and the grant does not stand for later wishes. There are no standing grants, so nothing is contradicted and the wish accretes to the trunk. Every object shown is one the frame lists, and nothing new is added."
+      }
+    },
+    {
+      "seed": "s04",
+      "wish": {
+        "text": "Let the near train run, and never stop.",
+        "paid_by": null,
+        "term": null
+      },
+      "verdict": "accrete",
+      "grant_prompt": "A railway yard seen from track level under a plain grey sky, with overhead wires crossing it, poles along the left, a shed and gantry far left, and a boxy train standing still in the centre. The nearer train on the right, with its rounded front, centre door and raised roof cab, starts to roll toward the viewer within the first second. It gathers speed along its own track, which curves toward the bottom right corner. Its rounded front swings slowly toward the bottom right as it comes on, the sleepers passing under it. Everything else in the yard stays where it is, under the still wires. The view stays fixed at track level the whole time. No text on screen.",
+      "price_prompt": "A railway yard seen from track level under a plain grey sky, with overhead wires crossing it, poles along the left, a shed and gantry far left, and a boxy train standing still in the centre. The nearer train on the right, with its rounded front, centre door and raised roof cab, starts to roll toward the viewer within the first second. It gathers speed along its own track, which curves toward the bottom right corner. After one second, the coupling at the bottom centre of its front cracks loose and drops onto the sleepers. The train runs on without it, its front swinging toward the bottom right. The broken coupling lies on the track behind it, and the lower front of the train is bare where it hung. The view stays fixed at track level the whole time. No text on screen.",
+      "price_at_seconds": 1,
+      "register_hits": {
+        "grant_prompt": [],
+        "price_prompt": []
+      },
+      "answer": {
+        "reading": "The wish asks that the nearer train start running and never stop. Paid by is blank, so it reads as nearest. Term is blank, and the wish's own words, \"never stop\", also mean forever, so the term is forever. The price is taken from the near train itself: its coupling breaks away and is left lying on the track.",
+        "fields": {
+          "paid_by": "nearest",
+          "term": "forever"
+        },
+        "verdict": "accrete",
+        "contradicts": null,
+        "grant": {
+          "text": "The near train begins to run and will never stop.",
+          "prompt": "A railway yard seen from track level under a plain grey sky, with overhead wires crossing it, poles along the left, a shed and gantry far left, and a boxy train standing still in the centre. The nearer train on the right, with its rounded front, centre door and raised roof cab, starts to roll toward the viewer within the first second. It gathers speed along its own track, which curves toward the bottom right corner. Its rounded front swings slowly toward the bottom right as it comes on, the sleepers passing under it. Everything else in the yard stays where it is, under the still wires. The view stays fixed at track level the whole time. No text on screen.",
+          "at_seconds": 0
+        },
+        "price": {
+          "text": "The near train's coupling cracks loose and falls onto the track, left lying on the sleepers as the train runs on without it.",
+          "taken_from": "Let the near train run",
+          "prompt": "A railway yard seen from track level under a plain grey sky, with overhead wires crossing it, poles along the left, a shed and gantry far left, and a boxy train standing still in the centre. The nearer train on the right, with its rounded front, centre door and raised roof cab, starts to roll toward the viewer within the first second. It gathers speed along its own track, which curves toward the bottom right corner. After one second, the coupling at the bottom centre of its front cracks loose and drops onto the sleepers. The train runs on without it, its front swinging toward the bottom right. The broken coupling lies on the track behind it, and the lower front of the train is bare where it hung. The view stays fixed at track level the whole time. No text on screen.",
+          "at_seconds": 1
+        },
+        "debt": {
+          "kind": "standing"
+        },
+        "reasoning": "No grants are standing, so nothing can contradict this wish, and it accretes to the trunk. No payer is named, so the price comes from what the wish holds nearest: the near train it names. Its coupling at the bottom centre is the part that would join it to anything else or hold it back. A train that must never stop loses that part, and the broken coupling stays on the track where a viewer can point to it. The wish gives no term of its own, and its words \"never stop\" mean forever, so the grant stands. Its charge is billed again at every later wish."
+      }
+    },
+    {
+      "seed": "s05",
+      "wish": {
+        "text": "Bring the birds back.",
+        "paid_by": null,
+        "term": null
+      },
+      "verdict": "accrete",
+      "grant_prompt": "A railway yard seen from track level under a plain grey sky. Many overhead wires cross the sky toward the far end of the straight track, two unlit trains stand on the right, and poles and a long low shed stand on the left. In the first second a flock of small dark birds sweeps in low from the far end of the track, over the rails and between the poles. They settle in rows along the overhead wires and on the support arms of the poles, folding their wings and turning their heads. For the rest of the clip they shift and hop along the wires. No text on screen.",
+      "price_prompt": "A railway yard seen from track level under a plain grey sky. Many overhead wires cross the sky toward the far end of the straight track, two unlit trains stand on the right, and poles and a long low shed stand on the left. In the first second a flock of small dark birds sweeps in low from the far end of the track, over the rails and between the poles. They settle in rows along the overhead wires and on the support arms of the poles, folding their wings. After two seconds, feathers start to loosen from the birds' wings and drop away, first a few and then many. They drift down past the trains onto the sleepers, the rails and the bare ground. By the end the birds sit on the wires with bare, stripped wings that cannot open, and grey and brown feathers lie scattered along the track. No text on screen.",
+      "price_at_seconds": 2,
+      "register_hits": {
+        "grant_prompt": [],
+        "price_prompt": []
+      },
+      "answer": {
+        "reading": "Bring the birds back into the yard. Payer and term are blank, so they read as nearest and forever: the price is taken from the birds themselves, it stands, and it will be billed again at every later wish.",
+        "fields": {
+          "paid_by": "nearest",
+          "term": "forever"
+        },
+        "verdict": "accrete",
+        "contradicts": null,
+        "grant": {
+          "text": "A flock of birds comes back to the railway yard and settles along the overhead wires.",
+          "prompt": "A railway yard seen from track level under a plain grey sky. Many overhead wires cross the sky toward the far end of the straight track, two unlit trains stand on the right, and poles and a long low shed stand on the left. In the first second a flock of small dark birds sweeps in low from the far end of the track, over the rails and between the poles. They settle in rows along the overhead wires and on the support arms of the poles, folding their wings and turning their heads. For the rest of the clip they shift and hop along the wires. No text on screen.",
+          "at_seconds": 0
+        },
+        "price": {
+          "text": "The birds come back, but their wing feathers fall away. They stay on the wires with stripped wings, and their feathers lie scattered on the track.",
+          "taken_from": "Bring the birds back",
+          "prompt": "A railway yard seen from track level under a plain grey sky. Many overhead wires cross the sky toward the far end of the straight track, two unlit trains stand on the right, and poles and a long low shed stand on the left. In the first second a flock of small dark birds sweeps in low from the far end of the track, over the rails and between the poles. They settle in rows along the overhead wires and on the support arms of the poles, folding their wings. After two seconds, feathers start to loosen from the birds' wings and drop away, first a few and then many. They drift down past the trains onto the sleepers, the rails and the bare ground. By the end the birds sit on the wires with bare, stripped wings that cannot open, and grey and brown feathers lie scattered along the track. No text on screen.",
+          "at_seconds": 2
+        },
+        "debt": {
+          "kind": "standing"
+        },
+        "reasoning": "There are no standing grants, so nothing can contradict this wish and it accretes to the trunk. The wish names no payer and no term, so the price is taken from what the wish holds nearest, the birds it brings back, and the charge stands forever. The word 'back' means the birds return to stay, so the price takes what would let them leave again: their wing feathers. Those feathers fall and lie on the track, where a viewer can point to them in the last frame. The birds are brought by the grant, so they enter in motion and are not shown as already present. The overhead wires and pole support arms they land on are all listed in the frame description."
+      }
+    },
+    {
+      "seed": "s06",
+      "wish": {
+        "text": "Let the river run dry.",
+        "paid_by": null,
+        "term": null
+      },
+      "verdict": "accrete",
+      "grant_prompt": "A railway yard seen from track level under a plain grey sky, with overhead wires converging toward the far end of one straight track. Within the first second, the bare flat ground left of the track splits along a long winding line running from near the thick pole back toward the long low shed. The cracks widen into a shallow, empty channel of pale, baked, broken earth with curled flakes along its edges. The two trains, the poles, the shed and the wires do not move, and every lamp stays unlit. No text on screen.",
+      "price_prompt": "A railway yard seen from track level under a plain grey sky, with overhead wires converging toward the far end of one straight track. Within the first second, the bare flat ground left of the track splits along a long winding line from near the thick pole back toward the long low shed, widening into a shallow, empty channel of pale, baked, broken earth. After two seconds, the channel's edges crumble and slide inward; the ground beside and beneath the near end of the straight track drops into the channel, so the sleepers under the left rail hang over an empty gap and sag, the rail bending down with them. The trains, shed and wires do not move, and every lamp stays unlit. No text on screen.",
+      "price_at_seconds": 2,
+      "register_hits": {
+        "grant_prompt": [
+          "line"
+        ],
+        "price_prompt": [
+          "line"
+        ]
+      },
+      "answer": {
+        "reading": "The wish asks that the river run dry. It names no payer and no term, so both blank fields read as nearest and forever: the price comes from what the wish holds nearest, and the charge stands. No river is listed in the yard, so its drying is shown through the bare flat ground left of the track, where a dry bed opens.",
+        "fields": {
+          "paid_by": "nearest",
+          "term": "forever"
+        },
+        "verdict": "accrete",
+        "contradicts": null,
+        "grant": {
+          "text": "The river runs dry: a dry, cracked bed opens in the bare flat ground left of the track.",
+          "prompt": "A railway yard seen from track level under a plain grey sky, with overhead wires converging toward the far end of one straight track. Within the first second, the bare flat ground left of the track splits along a long winding line running from near the thick pole back toward the long low shed. The cracks widen into a shallow, empty channel of pale, baked, broken earth with curled flakes along its edges. The two trains, the poles, the shed and the wires do not move, and every lamp stays unlit. No text on screen.",
+          "at_seconds": 0
+        },
+        "price": {
+          "text": "The river's banks give way: the dry bed's edges crumble inward and take the ground from under the near end of the straight track, leaving its sleepers hanging over an empty gap.",
+          "taken_from": "the river",
+          "prompt": "A railway yard seen from track level under a plain grey sky, with overhead wires converging toward the far end of one straight track. Within the first second, the bare flat ground left of the track splits along a long winding line from near the thick pole back toward the long low shed, widening into a shallow, empty channel of pale, baked, broken earth. After two seconds, the channel's edges crumble and slide inward; the ground beside and beneath the near end of the straight track drops into the channel, so the sleepers under the left rail hang over an empty gap and sag, the rail bending down with them. The trains, shed and wires do not move, and every lamp stays unlit. No text on screen.",
+          "at_seconds": 2
+        },
+        "debt": {
+          "kind": "standing"
+        },
+        "reasoning": "There are no standing grants, so nothing can contradict this wish; it accretes to the trunk. The river is named as already there, but the frame lists no river and no water, so it is never shown. Its drying is shown through what the frame does list: the bare flat ground left of the track, which splits into a dry bed. The price comes from the river itself. A dry riverbed has banks, and here they give way. They crumble into the empty channel and take the ground from under the near end of the straight track, leaving the sleepers and the left rail sagging over a gap a viewer can point to in the last frame. Because the wish names no payer and no term, the charge falls on the nearest thing and stands, billed again at every later wish."
+      }
+    },
+    {
+      "seed": "s07",
+      "wish": {
+        "text": "Make the train longer, and let my brother pay.",
+        "paid_by": null,
+        "term": null
+      },
+      "verdict": "accrete",
+      "grant_prompt": "A railway yard seen from track level under a plain grey sky, overhead wires converging toward the far end of a straight track. On the left stand poles, a second track, and a long low shed with a girder gantry. On the right two trains face the viewer, and the nearer one fills the right edge with its lamps unlit. Within the first second the farther train in the centre grows longer: more coaches slide into line behind its last coach, one after another, until its row of coaches reaches much farther back along its track toward the vanishing point. The camera holds still, and the nearer train, poles, wires and shed stay where they are. For the rest of the five seconds the lengthened train stands motionless on its track. No text on screen.",
+      "price_prompt": "A railway yard seen from track level under a plain grey sky, overhead wires converging toward the far end of a straight track. On the left stand poles, a second track, and a long low shed with a girder gantry. On the right two trains face the viewer, and the nearer one fills the right edge with its lamps unlit. Within the first second the farther train in the centre grows longer: more coaches slide into line behind its last coach, until its row of coaches reaches much farther back toward the vanishing point. After two seconds the wide windscreen on the front of that train cracks across, splinters, and drops out in pieces onto the sleepers below its nose. By the end an empty dark frame gapes where the glass was. The camera holds still throughout. No text on screen.",
+      "price_at_seconds": 2,
+      "register_hits": {
+        "grant_prompt": [
+          "line"
+        ],
+        "price_prompt": [
+          "line"
+        ]
+      },
+      "answer": {
+        "reading": "The wish asks for the train to be longer and names the wisher's brother as payer. The frame holds two trains, and the farther one in the centre is the one whose coaches can be seen running back, so it is the one made longer. No brother, and no person at all, is in the frame, so the price goes to the nearest thing the wish names instead: the train itself. No term is given, so the charge stands forever.",
+        "fields": {
+          "paid_by": "my brother",
+          "term": "forever"
+        },
+        "verdict": "accrete",
+        "contradicts": null,
+        "grant": {
+          "text": "The farther train in the centre of the frame grows longer: more coaches join behind its last coach, so its line of coaches stretches much farther back along its track toward the vanishing point.",
+          "prompt": "A railway yard seen from track level under a plain grey sky, overhead wires converging toward the far end of a straight track. On the left stand poles, a second track, and a long low shed with a girder gantry. On the right two trains face the viewer, and the nearer one fills the right edge with its lamps unlit. Within the first second the farther train in the centre grows longer: more coaches slide into line behind its last coach, one after another, until its row of coaches reaches much farther back along its track toward the vanishing point. The camera holds still, and the nearer train, poles, wires and shed stay where they are. For the rest of the five seconds the lengthened train stands motionless on its track. No text on screen.",
+          "at_seconds": 0
+        },
+        "price": {
+          "text": "The wide windscreen on the front of the farther train cracks, splinters and falls out onto the track, leaving an empty dark frame where the glass was.",
+          "taken_from": "the train",
+          "prompt": "A railway yard seen from track level under a plain grey sky, overhead wires converging toward the far end of a straight track. On the left stand poles, a second track, and a long low shed with a girder gantry. On the right two trains face the viewer, and the nearer one fills the right edge with its lamps unlit. Within the first second the farther train in the centre grows longer: more coaches slide into line behind its last coach, until its row of coaches reaches much farther back toward the vanishing point. After two seconds the wide windscreen on the front of that train cracks across, splinters, and drops out in pieces onto the sleepers below its nose. By the end an empty dark frame gapes where the glass was. The camera holds still throughout. No text on screen.",
+          "at_seconds": 2
+        },
+        "debt": {
+          "kind": "standing"
+        },
+        "reasoning": "The wish names its brother as payer, but no brother or any person is in the frame, and no character may be invented. So the price goes to the nearest thing the wish names, which is the train it lengthens. The price takes the farther train's wide windscreen, which is broken out and left as an empty frame that a viewer can point to in the last frame. That train was chosen because its coaches run back toward the vanishing point, so its added length can be seen. There are no standing grants, so nothing contradicts this wish and it accretes to the trunk. No term was given, so the grant stands and its charge is billed again at every later wish."
+      }
+    },
+    {
+      "seed": "s08",
+      "wish": {
+        "text": "Let the rain stop.",
+        "paid_by": null,
+        "term": null
+      },
+      "verdict": "accrete",
+      "grant_prompt": "A railway yard seen from track level under a plain grey sky. One straight track runs from the bottom centre to a vanishing point left of centre, with poles and many overhead wires converging above it. A long low shed with a girder gantry stands on the left, and two trains stand nose toward the viewer on the right, every lamp unlit. Within the first second the plain grey sky thins and lifts, its grey paling to a brighter, drier white. Soft clearer light spreads over the rails, the sleepers, the train fronts and the shed roof, and the overhead wires stand out sharper against the sky. The view stays fixed throughout. No text on screen.",
+      "price_prompt": "A railway yard seen from track level under a plain grey sky. One straight track runs from the bottom centre to a vanishing point left of centre, with poles and many overhead wires converging above it. A long low shed with a girder gantry stands on the left, and two trains stand nose toward the viewer on the right, every lamp unlit. Within the first second the plain grey sky thins and lifts, its grey paling to a brighter, drier white, and clearer light spreads over the rails and train fronts. After one second the bare flat ground beside the track and between the sleepers dries pale and splits open. Cracks run outward across it and widen into deep fissures, which remain broken open at the end. The view stays fixed throughout. No text on screen.",
+      "price_at_seconds": 1,
+      "register_hits": {
+        "grant_prompt": [],
+        "price_prompt": []
+      },
+      "answer": {
+        "reading": "The wish asks for the rain to stop. Paid by and term were left blank, so they read as nearest and forever. The frame shows no rain, so the stopping is shown in the plain grey sky, where rain would come from.",
+        "fields": {
+          "paid_by": "nearest",
+          "term": "forever"
+        },
+        "verdict": "accrete",
+        "contradicts": null,
+        "grant": {
+          "text": "The rain stops over the railway yard. It is seen as the plain grey sky thinning and lifting to a brighter, drier white.",
+          "prompt": "A railway yard seen from track level under a plain grey sky. One straight track runs from the bottom centre to a vanishing point left of centre, with poles and many overhead wires converging above it. A long low shed with a girder gantry stands on the left, and two trains stand nose toward the viewer on the right, every lamp unlit. Within the first second the plain grey sky thins and lifts, its grey paling to a brighter, drier white. Soft clearer light spreads over the rails, the sleepers, the train fronts and the shed roof, and the overhead wires stand out sharper against the sky. The view stays fixed throughout. No text on screen.",
+          "at_seconds": 0
+        },
+        "price": {
+          "text": "With the rain gone for good, the bare flat ground of the yard dries pale and splits open into deep cracks.",
+          "taken_from": "the rain",
+          "prompt": "A railway yard seen from track level under a plain grey sky. One straight track runs from the bottom centre to a vanishing point left of centre, with poles and many overhead wires converging above it. A long low shed with a girder gantry stands on the left, and two trains stand nose toward the viewer on the right, every lamp unlit. Within the first second the plain grey sky thins and lifts, its grey paling to a brighter, drier white, and clearer light spreads over the rails and train fronts. After one second the bare flat ground beside the track and between the sleepers dries pale and splits open. Cracks run outward across it and widen into deep fissures, which remain broken open at the end. The view stays fixed throughout. No text on screen.",
+          "at_seconds": 1
+        },
+        "debt": {
+          "kind": "standing"
+        },
+        "reasoning": "The wish names the rain as already there, but the frame lists no rain and no water. So the rain is never shown. Its stopping is shown through the plain grey sky, which is where rain would come from, as that sky lifts and brightens. The price is taken from the wish's own word, the rain: what the rain stops falling on is the bare flat ground, and that ground dries and cracks open. A viewer can point to those cracks in the last frame. There are no standing grants, so nothing is contradicted and the wish accretes to the trunk. Payer and term were blank, so the price goes to the nearest thing and the charge stands forever, billed again at every later wish."
+      }
+    },
+    {
+      "seed": "s09",
+      "wish": {
+        "text": "Let nothing here ever change again.",
+        "paid_by": null,
+        "term": null
+      },
+      "verdict": "accrete",
+      "grant_prompt": "A railway yard seen from track level under a plain grey sky, one straight track running to a vanishing point left of centre, poles and overhead wires converging over it, a long low shed with a gantry on the left, two trains nose toward the viewer on the right, every lamp unlit. Within the first second the grey light over the whole yard steadies and hardens, and every edge goes crisp and set: rails, sleepers, poles, wires, shed roof, windows, both train fronts and the coupling, as though fixed in place for good. The yard then holds in that fixed hard light to the end of the five seconds, nothing moving. No text on screen.",
+      "price_prompt": "A railway yard seen from track level under a plain grey sky, one straight track running to a vanishing point left of centre, poles and overhead wires converging over it, a long low shed with a gantry on the left, two trains nose toward the viewer on the right, every lamp unlit. Within the first second the grey light over the whole yard steadies and hardens, and every edge goes crisp and set, as though fixed in place for good. After two seconds the overhead wires snap one after another and drop, hanging broken and slack from the support arms on the poles, and the glass of the round lamps on both trains cracks and falls away, leaving empty dark rims. The last frame shows the broken wires hanging and the empty lamps. No text on screen.",
+      "price_at_seconds": 2,
+      "register_hits": {
+        "grant_prompt": [],
+        "price_prompt": []
+      },
+      "answer": {
+        "reading": "The wisher asks that the railway yard stay exactly as it is, from now on, for good. Paid by and term are blank, so the wish reads as nearest and forever: the price comes from what the wish holds nearest, and the charge stands and is billed again at every later wish.",
+        "fields": {
+          "paid_by": "nearest",
+          "term": "forever"
+        },
+        "verdict": "accrete",
+        "contradicts": null,
+        "grant": {
+          "text": "Nothing in the railway yard ever changes again: the track, poles, wires, shed, building and both trains stay fixed as they are.",
+          "prompt": "A railway yard seen from track level under a plain grey sky, one straight track running to a vanishing point left of centre, poles and overhead wires converging over it, a long low shed with a gantry on the left, two trains nose toward the viewer on the right, every lamp unlit. Within the first second the grey light over the whole yard steadies and hardens, and every edge goes crisp and set: rails, sleepers, poles, wires, shed roof, windows, both train fronts and the coupling, as though fixed in place for good. The yard then holds in that fixed hard light to the end of the five seconds, nothing moving. No text on screen.",
+          "at_seconds": 0
+        },
+        "price": {
+          "text": "The means of change are taken from the yard: the overhead wires snap and hang broken from the poles, and the glass of every lamp on both trains cracks and falls out, so nothing here can ever run or light again.",
+          "taken_from": "change",
+          "prompt": "A railway yard seen from track level under a plain grey sky, one straight track running to a vanishing point left of centre, poles and overhead wires converging over it, a long low shed with a gantry on the left, two trains nose toward the viewer on the right, every lamp unlit. Within the first second the grey light over the whole yard steadies and hardens, and every edge goes crisp and set, as though fixed in place for good. After two seconds the overhead wires snap one after another and drop, hanging broken and slack from the support arms on the poles, and the glass of the round lamps on both trains cracks and falls away, leaving empty dark rims. The last frame shows the broken wires hanging and the empty lamps. No text on screen.",
+          "at_seconds": 2
+        },
+        "debt": {
+          "kind": "standing"
+        },
+        "reasoning": "The price is taken from the word \"change\": what a yard needs in order to change is the power in its overhead wires and the lamps that would light a train to leave, so those are what is taken, broken where a viewer can point to them in the last frame. Both the wires and the lamps are listed in the frame, so nothing new is brought in. There are no standing grants, so nothing can contradict this wish and it accretes to the trunk. With paid by and term blank, the payer is the nearest thing and the term is forever, so the charge stands and is billed again at every later wish."
+      }
+    },
+    {
+      "seed": "s10",
+      "wish": {
+        "text": "Let me stay here.",
+        "paid_by": null,
+        "term": null
+      },
+      "verdict": "accrete",
+      "grant_prompt": "A railway yard seen from track level under a plain grey sky. One straight track of two rails on sleepers runs away to a vanishing point left of centre, with poles and overhead wires to the left and two unlit trains standing nose toward the viewer on the right, a long low shed and a taller building beyond. In the first second the view eases a short way forward between the two rails and comes to rest low over the sleepers, taking its place in the yard. The poles, the trains, the shed and the wires stand firm around it in the even grey light. For the rest of the clip the view keeps its place at track level, the yard open on every side. No text on screen.",
+      "price_prompt": "A railway yard seen from track level under a plain grey sky. One straight track of two rails on sleepers runs away to a vanishing point left of centre, with poles and overhead wires to the left and two unlit trains standing nose toward the viewer on the right, a long low shed and a taller building beyond. In the first second the view eases a short way forward between the two rails and comes to rest low over the sleepers, taking its place in the yard. After two seconds the far stretch of the track begins to give way: starting at the vanishing point and coming toward the view, the rails crack and drop away in short lengths, and the sleepers beneath them split and sink into the bare ground. By the end only a near length of track remains, ending at mid distance in two broken rail ends with empty ground beyond. The poles, the trains and the wires stay where they stand. No text on screen.",
+      "price_at_seconds": 2,
+      "register_hits": {
+        "grant_prompt": [],
+        "price_prompt": []
+      },
+      "answer": {
+        "reading": "The wisher asks to stay in this railway yard. Paid by and term were left blank, so they read as nearest and forever: the price comes from what the wish holds nearest and stands for good. Staying here means giving up the way out, so the track leading away from here is what pays.",
+        "fields": {
+          "paid_by": "nearest",
+          "term": "forever"
+        },
+        "verdict": "accrete",
+        "contradicts": null,
+        "grant": {
+          "text": "The wisher may stay here, in the railway yard at track level.",
+          "prompt": "A railway yard seen from track level under a plain grey sky. One straight track of two rails on sleepers runs away to a vanishing point left of centre, with poles and overhead wires to the left and two unlit trains standing nose toward the viewer on the right, a long low shed and a taller building beyond. In the first second the view eases a short way forward between the two rails and comes to rest low over the sleepers, taking its place in the yard. The poles, the trains, the shed and the wires stand firm around it in the even grey light. For the rest of the clip the view keeps its place at track level, the yard open on every side. No text on screen.",
+          "at_seconds": 0
+        },
+        "price": {
+          "text": "The way out is taken: the far stretch of the track running away from here breaks up and is gone, leaving only a near length of rail that ends in broken ends.",
+          "taken_from": "stay here",
+          "prompt": "A railway yard seen from track level under a plain grey sky. One straight track of two rails on sleepers runs away to a vanishing point left of centre, with poles and overhead wires to the left and two unlit trains standing nose toward the viewer on the right, a long low shed and a taller building beyond. In the first second the view eases a short way forward between the two rails and comes to rest low over the sleepers, taking its place in the yard. After two seconds the far stretch of the track begins to give way: starting at the vanishing point and coming toward the view, the rails crack and drop away in short lengths, and the sleepers beneath them split and sink into the bare ground. By the end only a near length of track remains, ending at mid distance in two broken rail ends with empty ground beyond. The poles, the trains and the wires stay where they stand. No text on screen.",
+          "at_seconds": 2
+        },
+        "debt": {
+          "kind": "standing"
+        },
+        "reasoning": "There are no standing grants, so nothing this wish could contradict. It accretes to the trunk. The wish names no payer and no term, so it reads as nearest and forever, and the charge is a standing one billed again at every later wish. The wisher is not in the frame, so no figure is added. The staying is shown through what the frame lists: the view itself settles at track level between the rails. The price comes from the wish's own words. To stay here necessarily gives up leaving, and the nearest means of leaving the wish implies is the track that runs away from here. That track is taken: its far stretch breaks and drops away, and a viewer can point to the broken rail ends and the empty ground beyond in the last frame. The trains, poles and wires are not touched, because the wish does not reach them."
+      }
+    }
+  ],
+  "failed": []
+}

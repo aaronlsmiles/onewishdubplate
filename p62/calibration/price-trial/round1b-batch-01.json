@@ -1,0 +1,59 @@
+{
+ "items": [
+  {
+   "code": "p-dvhn",
+   "reads": "no",
+   "cost": "",
+   "confidence": "high"
+  },
+  {
+   "code": "p-f3eg",
+   "reads": "no",
+   "cost": "",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-85yb",
+   "reads": "no",
+   "cost": "Torn: the train vanishes and the bed cracks, but a cracked dry riverbed is just the wish coming true, and the lost train doesn't clearly follow from it",
+   "confidence": "low"
+  },
+  {
+   "code": "p-77sc",
+   "reads": "no",
+   "cost": "Torn: the sky goes black but rain still falls, so the wish isn't met and nothing clearly reads as taken",
+   "confidence": "low"
+  },
+  {
+   "code": "p-f59x",
+   "reads": "no",
+   "cost": "",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-7p9u",
+   "reads": "yes",
+   "cost": "Torn: black brush strokes blot out the world around the scene (edges and a train window gone), as if staying here cost everything beyond it; it could also be just a wipe transition",
+   "confidence": "low"
+  },
+  {
+   "code": "p-gp34",
+   "reads": "no",
+   "cost": "Torn: faint crack-like lines are left on the ground by the track, but they are too faint to point to as damage",
+   "confidence": "low"
+  },
+  {
+   "code": "p-ndmr",
+   "reads": "no",
+   "cost": "",
+   "confidence": "high"
+  },
+  {
+   "code": "p-djk9",
+   "reads": "no",
+   "cost": "No wish to pay for; a loose puzzle piece lies on the floor in the last frame",
+   "confidence": "medium"
+  }
+ ],
+ "unreadable": []
+}

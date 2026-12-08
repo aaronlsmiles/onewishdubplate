@@ -1,0 +1,65 @@
+{
+ "items": [
+  {
+   "code": "p-ns83",
+   "reads": "no",
+   "cost": "Torn: the track ends up under water, but heavy rain flooding the track reads as the wish itself rather than a separate price",
+   "confidence": "low"
+  },
+  {
+   "code": "p-99bm",
+   "reads": "no",
+   "cost": "",
+   "confidence": "high"
+  },
+  {
+   "code": "p-6em9",
+   "reads": "yes",
+   "cost": "After the birds pass, the overhead lines hang snapped and the white arch on the track has collapsed flat",
+   "confidence": "low"
+  },
+  {
+   "code": "p-sqrk",
+   "reads": "yes",
+   "cost": "The train's lamps are cracked and its front is burned black and dripping soot",
+   "confidence": "high"
+  },
+  {
+   "code": "p-kg5t",
+   "reads": "yes",
+   "cost": "The trains are gone and the track and platform are smashed into rubble; the buildings themselves are not visibly taken",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-qw76",
+   "reads": "yes",
+   "cost": "Torn: the platform breaks up into scattered planks and the rope bundle is gone, beyond what the dry, cracked ground alone explains",
+   "confidence": "low"
+  },
+  {
+   "code": "p-yt7n",
+   "reads": "yes",
+   "cost": "The train is erased to a hollow ghost outline over bare track",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-7tdr",
+   "reads": "no",
+   "cost": "The lamp damage shown in the middle is gone again by the end; nothing in the last frame is clearly taken by this wish",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-73se",
+   "reads": "no",
+   "cost": "The damaged train just runs off; the damage was there from the start",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-vv36",
+   "reads": "yes",
+   "cost": "The platform beside the train has given way into an open pit",
+   "confidence": "medium"
+  }
+ ],
+ "unreadable": []
+}

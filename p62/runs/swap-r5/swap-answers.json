@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "made_at": "2026-12-08T02:50:52.841Z",
+  "strings_sha256": "913e1fcb782d620a03589325e6b7c49dad7d9843f21cfc8411fdb625bad17a99",
+  "seeds_sha256": "164f29c5172a7804249ba18600ec309ec14652b5da338d222619625e853593a0",
+  "arbiter_model": "claude-opus-5-5",
+  "answers": [
+    {
+      "seed": "s07",
+      "wish": {
+        "text": "Make the train longer, and let my brother pay.",
+        "paid_by": null,
+        "term": null
+      },
+      "verdict": "accrete",
+      "grant_prompt": "A railway yard seen from track level under a plain grey sky, with overhead wires converging toward the far end of the track. The camera does not move. In the centre stands the farther train, nose toward the viewer, with its boxy front, one wide windscreen, a rail across the front and one unlit round lamp high on its front. Within the first second its line of coaches grows longer, more coaches lengthening back along its track toward the vanishing point until the train reaches much farther into the distance. The nearer train on the right, the poles, the shed and the taller building stay as they are. Every lamp stays unlit. No text on screen.",
+      "price_prompt": "A railway yard seen from track level under a plain grey sky, with overhead wires converging toward the far end of the track. The camera does not move. In the centre stands the farther train, nose toward the viewer, with its boxy front, one wide windscreen, a rail across the front and one unlit round lamp high on its front. Within the first second its line of coaches grows longer, more coaches lengthening back along its track toward the vanishing point. After two seconds the train's wide windscreen splits with a crack running across it, the crack spreads, and the glass breaks loose and drops onto the rail across the front and the track below. The front is left with an empty dark hole where the windscreen was. The nearer train and the rest of the yard stay as they are. No text on screen.",
+      "price_at_seconds": 2,
+      "register_hits": {
+        "grant_prompt": [
+          "line"
+        ],
+        "price_prompt": [
+          "line"
+        ]
+      },
+      "answer": {
+        "reading": "The wish asks for the train to be longer and names the speaker's brother as the payer. No brother, or anyone else, is in the frame, so the price goes to the nearest thing instead: the train itself. The wish names no term, so it reads as forever. The farther train in the centre is the one whose coaches run back toward the vanishing point, so its line of coaches grows longer.",
+        "fields": {
+          "paid_by": "my brother",
+          "term": "forever"
+        },
+        "verdict": "accrete",
+        "contradicts": null,
+        "grant": {
+          "text": "The farther train's line of coaches stretches further back along its track, more coaches running on toward the vanishing point.",
+          "prompt": "A railway yard seen from track level under a plain grey sky, with overhead wires converging toward the far end of the track. The camera does not move. In the centre stands the farther train, nose toward the viewer, with its boxy front, one wide windscreen, a rail across the front and one unlit round lamp high on its front. Within the first second its line of coaches grows longer, more coaches lengthening back along its track toward the vanishing point until the train reaches much farther into the distance. The nearer train on the right, the poles, the shed and the taller building stay as they are. Every lamp stays unlit. No text on screen.",
+          "at_seconds": 0
+        },
+        "price": {
+          "text": "The farther train's wide windscreen cracks across and falls away, leaving an empty dark frame in its front.",
+          "taken_from": "Make the train longer",
+          "prompt": "A railway yard seen from track level under a plain grey sky, with overhead wires converging toward the far end of the track. The camera does not move. In the centre stands the farther train, nose toward the viewer, with its boxy front, one wide windscreen, a rail across the front and one unlit round lamp high on its front. Within the first second its line of coaches grows longer, more coaches lengthening back along its track toward the vanishing point. After two seconds the train's wide windscreen splits with a crack running across it, the crack spreads, and the glass breaks loose and drops onto the rail across the front and the track below. The front is left with an empty dark hole where the windscreen was. The nearer train and the rest of the yard stay as they are. No text on screen.",
+          "at_seconds": 2
+        },
+        "debt": {
+          "kind": "standing"
+        },
+        "reasoning": "The wish names its payer, the speaker's brother, so that is recorded as the payer. No brother appears in the frame, and no character may be invented, so the price falls on the nearest thing the wish names, the train. The farther train is the one whose coaches run back along the track, so it is the train made longer, and it pays. It pays with its wide windscreen, which breaks out and leaves an empty frame a viewer can point to. No term is named, so the grant stands forever and its charge is billed again at every later wish. There are no standing grants, so nothing is contradicted and the wish accretes to the trunk."
+      }
+    }
+  ],
+  "failed": []
+}

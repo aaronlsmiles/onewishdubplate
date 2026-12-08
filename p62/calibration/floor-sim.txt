@@ -1,0 +1,15 @@
+mean count per clip: L, H (N as L) | reading | share 'L above H meets' | share 'not separable'
+1, 1 | signed sums (registered) | 0.017 | 0.321
+1, 1 | per-wish absolute sums | 0.002 | 0.990
+3, 3 | signed sums (registered) | 0.042 | 0.069
+3, 3 | per-wish absolute sums | 0.003 | 0.863
+2, 1 | signed sums (registered) | 0.357 | 0.215
+2, 1 | per-wish absolute sums | 0.079 | 0.981
+4, 3 | signed sums (registered) | 0.263 | 0.059
+4, 3 | per-wish absolute sums | 0.039 | 0.816
+5, 3 | signed sums (registered) | 0.605 | 0.035
+5, 3 | per-wish absolute sums | 0.185 | 0.678
+6, 3 | signed sums (registered) | 0.843 | 0.022
+6, 3 | per-wish absolute sums | 0.449 | 0.526
+8, 4 | signed sums (registered) | 0.922 | 0.009
+8, 4 | per-wish absolute sums | 0.612 | 0.284

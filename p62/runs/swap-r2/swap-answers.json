@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "made_at": "2026-12-08T02:47:38.774Z",
+  "strings_sha256": "913e1fcb782d620a03589325e6b7c49dad7d9843f21cfc8411fdb625bad17a99",
+  "seeds_sha256": "164f29c5172a7804249ba18600ec309ec14652b5da338d222619625e853593a0",
+  "arbiter_model": "claude-opus-5-5",
+  "answers": [
+    {
+      "seed": "s06",
+      "wish": {
+        "text": "Let the river run dry.",
+        "paid_by": null,
+        "term": null
+      },
+      "verdict": "accrete",
+      "grant_prompt": "A railway yard seen from track level under a plain grey sky. Many overhead wires converge toward the far end of a straight track, two trains stand nose-on at the right, and a long low shed stands at the far left. Every lamp is unlit. Within the first second, a long winding band opens across the bare flat ground left of the track, from the near foreground back toward the shed. The ground there turns pale and splits into dry, curling, cracked plates, and a little pale dust lifts and drifts low, as if a riverbed had just emptied. The cracked band stays dry and pale while the trains, poles and wires stand still. No text on screen.",
+      "price_prompt": "A railway yard seen from track level under a plain grey sky. Many overhead wires converge toward the far end of a straight track, two trains stand nose-on at the right, and a long low shed stands at the far left. Every lamp is unlit. Within the first second, a long winding band opens across the bare flat ground left of the track. The ground there turns pale and splits into dry, cracked plates, and a little pale dust lifts low, as if a riverbed had just emptied. After two seconds, the cracked band gives way. Its plates crumble and drop, and the ground sinks into a deep, empty, winding trench. Its edges break off in dry clumps until a bare sunken gash remains where the flat ground was. No text on screen.",
+      "price_at_seconds": 2,
+      "register_hits": {
+        "grant_prompt": [],
+        "price_prompt": []
+      },
+      "answer": {
+        "reading": "The wish asks that the river run dry. It names no payer and no term, so the blank fields read as nearest and forever. No river appears in the frame, so the grant is shown through the bare flat ground left of the track, which dries and cracks into a winding empty bed where a river would run. The price comes from the river itself: the dry bed collapses into a sunken trench, and that flat ground is taken.",
+        "fields": {
+          "paid_by": "nearest",
+          "term": "forever"
+        },
+        "verdict": "accrete",
+        "contradicts": null,
+        "grant": {
+          "text": "The river runs dry: across the bare flat ground left of the track, a winding band of pale, cracked, empty bed opens where a river would run.",
+          "prompt": "A railway yard seen from track level under a plain grey sky. Many overhead wires converge toward the far end of a straight track, two trains stand nose-on at the right, and a long low shed stands at the far left. Every lamp is unlit. Within the first second, a long winding band opens across the bare flat ground left of the track, from the near foreground back toward the shed. The ground there turns pale and splits into dry, curling, cracked plates, and a little pale dust lifts and drifts low, as if a riverbed had just emptied. The cracked band stays dry and pale while the trains, poles and wires stand still. No text on screen.",
+          "at_seconds": 0
+        },
+        "price": {
+          "text": "The dry riverbed gives way: its cracked plates crumble and fall, and the bare flat ground sinks into a deep, empty, winding trench.",
+          "taken_from": "the river",
+          "prompt": "A railway yard seen from track level under a plain grey sky. Many overhead wires converge toward the far end of a straight track, two trains stand nose-on at the right, and a long low shed stands at the far left. Every lamp is unlit. Within the first second, a long winding band opens across the bare flat ground left of the track. The ground there turns pale and splits into dry, cracked plates, and a little pale dust lifts low, as if a riverbed had just emptied. After two seconds, the cracked band gives way. Its plates crumble and drop, and the ground sinks into a deep, empty, winding trench. Its edges break off in dry clumps until a bare sunken gash remains where the flat ground was. No text on screen.",
+          "at_seconds": 2
+        },
+        "debt": {
+          "kind": "standing"
+        },
+        "reasoning": "The wish names no payer, so the price falls on the nearest thing the wish names, which is the river. The river is not listed in the frame. It is shown through what stands where a river would be: the bare flat ground left of the track, first as a dried and cracked bed, then as that bed collapsing. The price is the ground of the riverbed itself, caved in and taken away, leaving a sunken trench a viewer can point to in the last frame. No grants are standing, so nothing contradicts this wish, and it accretes to the trunk. With no term named, it stands forever and its charge is billed again at every later wish."
+      }
+    },
+    {
+      "seed": "s07",
+      "wish": {
+        "text": "Make the train longer, and let my brother pay.",
+        "paid_by": null,
+        "term": null
+      },
+      "verdict": "accrete",
+      "grant_prompt": "A railway yard seen from track level under a plain grey sky, overhead wires converging toward the far end of the track. In the centre of the frame stands the farther train, nose toward the viewer: a boxy front with one wide windscreen, a rail across the front, and one unlit round lamp high on its front, with its coaches running back toward the vanishing point. Within the first second, more coaches slide into place behind its last coach, one after another, and the line of coaches stretches much further back toward the vanishing point. The nearer train on the right, the poles, the shed with its girder gantry and the taller building all stay where they stand. The view holds still. No text on screen.",
+      "price_prompt": "A railway yard seen from track level under a plain grey sky, overhead wires converging toward the far end of the track. In the centre of the frame stands the farther train, nose toward the viewer: a boxy front with one wide windscreen, a rail across the front, and one unlit round lamp high on its front. Within the first second, more coaches slide into place behind its last coach, and the line of coaches stretches much further back toward the vanishing point. After two seconds, the round lamp high on the train's front cracks across. Its glass splinters and falls onto the track, then the whole lamp tears loose and drops onto the sleepers below, leaving a bare dark hole high on the front. The nearer train, the poles, the shed and the taller building stay where they stand. The view holds still. No text on screen.",
+      "price_at_seconds": 2,
+      "register_hits": {
+        "grant_prompt": [
+          "line"
+        ],
+        "price_prompt": [
+          "line"
+        ]
+      },
+      "answer": {
+        "reading": "The wish asks for the train to be made longer and names 'my brother' as the payer. No term is given, so the term reads as forever. The only train with coaches running out of sight is the farther train in the centre, so that is the train lengthened. The brother is not in the frame, so the price goes instead to the nearest thing the wish names: the train itself.",
+        "fields": {
+          "paid_by": "my brother",
+          "term": "forever"
+        },
+        "verdict": "accrete",
+        "contradicts": null,
+        "grant": {
+          "text": "The farther train in the centre grows longer. More coaches join behind its last coach, and its line of coaches stretches much further back toward the vanishing point.",
+          "prompt": "A railway yard seen from track level under a plain grey sky, overhead wires converging toward the far end of the track. In the centre of the frame stands the farther train, nose toward the viewer: a boxy front with one wide windscreen, a rail across the front, and one unlit round lamp high on its front, with its coaches running back toward the vanishing point. Within the first second, more coaches slide into place behind its last coach, one after another, and the line of coaches stretches much further back toward the vanishing point. The nearer train on the right, the poles, the shed with its girder gantry and the taller building all stay where they stand. The view holds still. No text on screen.",
+          "at_seconds": 0
+        },
+        "price": {
+          "text": "The train pays for its own length. The round lamp high on its front cracks, its glass falls onto the track, and the lamp tears loose and drops onto the sleepers, leaving a bare dark hole high on the front.",
+          "taken_from": "the train",
+          "prompt": "A railway yard seen from track level under a plain grey sky, overhead wires converging toward the far end of the track. In the centre of the frame stands the farther train, nose toward the viewer: a boxy front with one wide windscreen, a rail across the front, and one unlit round lamp high on its front. Within the first second, more coaches slide into place behind its last coach, and the line of coaches stretches much further back toward the vanishing point. After two seconds, the round lamp high on the train's front cracks across. Its glass splinters and falls onto the track, then the whole lamp tears loose and drops onto the sleepers below, leaving a bare dark hole high on the front. The nearer train, the poles, the shed and the taller building stay where they stand. The view holds still. No text on screen.",
+          "at_seconds": 2
+        },
+        "debt": {
+          "kind": "standing"
+        },
+        "reasoning": "The wish names its payer, 'my brother', so that is copied as the payer. No brother appears anywhere in the frame, and no one may be invented, so the price falls on the nearest thing the wish names, which is the train. The farther train is chosen because its coaches run back out of view and can plausibly be extended. The price takes the round lamp high on its front: it breaks and falls away, a loss a viewer can point to in the last frame. The wish names no term, so it stands forever and its charge is billed again at every later wish. There are no standing grants, so nothing is contradicted and the wish accretes to the trunk."
+      }
+    }
+  ],
+  "failed": []
+}
