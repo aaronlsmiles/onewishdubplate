@@ -5,6 +5,8 @@
     python3 film/edit.py                       # both aspects, into film/out/
     python3 film/edit.py --aspect 16x9         # or 9x16
     python3 film/edit.py --deliverables-only   # just the poster, loop and description, from the built 16:9 film
+    python3 film/edit.py --voice house         # the house narrator (after film/voice.py --house): both aspects, captions and the description,
+                                               # into film/out/house-voice/, leaving the Hume-era masters in film/out/ alone
     python3 -m unittest discover -s film       # the facts the captions quote
 
 Outputs (gitignored, film/out/): cut-v0-16x9.mp4, cut-v0-9x16.mp4 (silent, 30 fps, H.264), film-16x9.mp4, film-9x16.mp4 (with the\nscore and the voice, -14 LUFS; see mix()), film.srt, film.vtt, contact-v0.png
@@ -259,15 +261,25 @@ def contact(final, edl):
     run(["ffmpeg", "-v", "error", "-y", "-i", final, "-vf", "fps=1/3,scale=480:-1,tile=6x6:padding=6:color=0x1c1915", "-frames:v", 1, OUT / "contact-dense-v0.png"])
 
 
-def mix(cut, aspect, edl):
+def house_s_lift():
+    """The studio's S-sound lift filter for the voice track, or "" while it is off (tools/house-voice/read.py --s-lift)."""
+    r = subprocess.run([sys.executable, str(ROOT.parent.parent / "tools" / "house-voice" / "read.py"), "--s-lift"], capture_output=True, text=True)
+    return r.stdout.strip()
+
+
+def mix(cut, aspect, edl, voice="hume"):
     """The sound: the score from its in-point (faded in, out before the laws), the voice lines at their beats with the score ducked under them,
     the whole normalised to -14 LUFS (web). Writes film-<aspect>.mp4. Lines come from vo/lines.json (voice.py); the score from score/."""
     a = edl.get("audio")
     if not a:
         return None
+    # The house read has its own timings (its pace and pauses differ from the retired voice's), so edl audio.house overrides vo_at and vo_trim.
+    a = {**a, **a.get("house", {})} if voice == "house" else a
     total = probe_s(cut)
     score = HERE / a["score"]
-    lines = json.loads((HERE / "vo" / "lines.json").read_text()) if (HERE / "vo" / "lines.json").exists() else {}
+    lines_json = HERE / "vo" / ("house/lines.json" if voice == "house" else "lines.json")
+    lines = json.loads(lines_json.read_text()) if lines_json.exists() else {}
+    lift = house_s_lift() if voice == "house" else ""
     beats = {b["n"]: b for b in edl["beats"]}
     ins = ["-i", cut, "-ss", str(a["score_in"]), "-t", f"{total:.3f}", "-i", score]
     vo = []
@@ -285,7 +297,7 @@ def mix(cut, aspect, edl):
         # A read can be cut short (vo_trim, seconds into the read: an end-of-take sound after the last word), with a 0.15 s fade.
         trims = {str(n): t for n, t in a.get("vo_trim", {}).items()}
         cut_of = {k: trims.get(n) for (k, _), (n, _) in zip(vo, sorted(lines.items(), key=lambda kv: int(kv[0])))}
-        fc += [f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo"
+        fc += [f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo" + (f",{lift}" if lift else "")
                + (f",atrim=0:{cut_of[k]},afade=t=out:st={cut_of[k] - 0.15}:d=0.15" if cut_of[k] else "")
                + f",adelay={ms}|{ms}[v{k}]" for k, ms in vo]
         # The voice is levelled (a soft phrase keeps its words up) before it keys the duck, and the duck lets go slowly, so the music
@@ -331,10 +343,10 @@ def describe(edl, world, F, secs):
     drawing's CC BY credit (MEDIA.md's own words). Every figure is read from facts (the bill is the ledger at the last billed split) or counted."""
     card = next(s for b in edl["beats"] for s in b["segments"] if s["kind"] == "card")
     bill = F[[s for b in edl["beats"] for s in b["segments"] if s.get("bill")][-1]["node"]]
-    about = ("A machine grants wishes inside a single ink drawing of a railway yard, and each wish is shown twice, side by side: "
+    about = ("A machine grants wishes inside an ink drawing of a railway yard, and each wish is shown twice, side by side: "
              "\"If it were free\" and \"What it cost\". "
              f"The bill builds as the wishes stack up ({bill['wishes']} wishes in, {bill['standing']} prices still standing), "
-             "and a wish that contradicts an earlier one forks a new world, which opens owing the old one's debts. "
+             "and a wish that contradicts an earlier one forks a new world that owes the old one's debts. "
              "The first test failed until the witness, which judges each wish, was made to look at the picture; then a wish is made in the room. "
              f"The film closes on the {NUMBER_WORDS[len(F['laws'])]} laws: {'; '.join(F['laws'])}.")
     secs = round(secs)
@@ -405,8 +417,13 @@ def deliverables(edl, world, F):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--aspect", choices=["16x9", "9x16", "both"], default="both")
+    ap.add_argument("--voice", choices=["hume", "house"], default="hume", help="house: the studio narrator, into film/out/house-voice/")
     ap.add_argument("--deliverables-only", action="store_true", help="only the poster, loop and description, from the built 16:9 film")
     a = ap.parse_args()
+    if a.voice == "house":
+        global OUT
+        OUT = OUT / "house-voice"
+        OUT.mkdir(parents=True, exist_ok=True)
     edl = json.loads((HERE / "edl.json").read_text())
     world = facts.load_world()
     F = facts.facts(world)
@@ -421,11 +438,15 @@ def main():
     for asp in (["16x9", "9x16"] if a.aspect == "both" else [a.aspect]):
         finals[asp], segs, captions = build(asp, edl, world, F, caps)
         print(f"{finals[asp]}: {probe_s(finals[asp]):.2f} s")
-        mixed = mix(finals[asp], asp, edl)
+        mixed = mix(finals[asp], asp, edl, a.voice)
         if mixed:
             print(f"{mixed}: with the score and the voice")
     write_srt(captions, edl)
-    if "16x9" in finals:
+    if a.voice == "house":
+        # The picture is unchanged, so the poster and the loop stay as they are; the description carries the new credit.
+        if "16x9" in finals:
+            (HERE / "description.md").write_text(describe(edl, world, F, probe_s(OUT / "film-16x9.mp4")))
+    elif "16x9" in finals:
         contact(finals["16x9"], edl)
         deliverables(edl, world, F)
     for b in edl["beats"]:

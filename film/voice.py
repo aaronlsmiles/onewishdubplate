@@ -4,6 +4,11 @@ film/build/films.json). Run under op run so the key never sits in a file:
 Without --yes it prints each line and the characters it would send (what Hume bills) and stops. Lines come from
 film/vo-lines.json; each read goes to film/vo/<beat>-<hash>.wav (gitignored) and film/vo/lines.json records text,
 generation id, duration and characters. A line already read with the same text, voice and direction is skipped.
+
+The studio's house narrator (ElevenLabs) replaced the Hume voice, which is retired:
+    cd ~/projects/studio && op run --env-file=tools/elevenlabs.env.op -- python3 prototypes/onewishdubplate/film/voice.py --house [--yes]
+reads the same words through the shared reader (tools/house-voice/read.py) into film/vo/house/ and writes
+film/vo/house/lines.json in the same shape as lines.json, which edit.py --voice house mixes.
 """
 import base64
 import hashlib
@@ -42,7 +47,31 @@ def key_of(line):
     return hashlib.sha1(json.dumps(basis).encode()).hexdigest()[:10]
 
 
+def house():
+    """The same words in the house voice, through the shared reader (which checks every line word for word and logs the spend)."""
+    import subprocess
+    out = VO / "house"
+    out.mkdir(parents=True, exist_ok=True)
+    script = out / "script.json"
+    script.write_text(json.dumps([{"id": f"b{l['beat']:02}", "say": l["say"]} for l in CFG["lines"]], indent=1, ensure_ascii=False) + "\n")
+    reader = HERE.parents[2] / "tools" / "house-voice" / "read.py"
+    cmd = [sys.executable, str(reader), str(script), str(out), "--card", "P02"] + (["--yes"] if "--yes" in sys.argv else [])
+    if subprocess.run(cmd).returncode:
+        sys.exit("the house-voice reader failed")
+    man = json.loads((out / "manifest.json").read_text()) if (out / "manifest.json").exists() else None
+    if not man:
+        return
+    log = {}
+    for row in man["lines"]:
+        beat = str(int(row["id"][1:]))
+        log[beat] = {"text": row["say"], "file": f"house/{row['file']}", "duration": row["duration"], "characters": len(row["say"]), "word_for_word": row["match"]}
+    (out / "lines.json").write_text(json.dumps(log, indent=1, ensure_ascii=False) + "\n")
+    print(f"{sum(1 for r in man['lines'] if not r['match'])} lines not word for word; wrote {out / 'lines.json'}")
+
+
 def main():
+    if "--house" in sys.argv:
+        return house()
     VO.mkdir(exist_ok=True)
     log_path = VO / "lines.json"
     log = json.loads(log_path.read_text()) if log_path.exists() else {}

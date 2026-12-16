@@ -254,7 +254,7 @@
      "kind": "card",
      "title": "One Wish Dubplate",
      "address": "onewishdubplate.studionephele.com",
-     "credit": "Made with Runway Gen-4.5 and Claude; voice by Hume; score made with Suno; drawing from StillDrawn (CC BY).",
+     "credit": "Made with Runway Gen-4.5 and Claude; Narration: Studio Nephele narrator (ElevenLabs); score made with Suno; drawing from StillDrawn (CC BY).",
      "dur": 6
     }
    ]
@@ -274,6 +274,13 @@
   },
   "vo_trim": {
    "8": 7.0
+  },
+  "house": {
+   "vo_at": {
+    "8": 93.5
+   },
+   "vo_trim": {},
+   "why": "The house read of the closing line is shorter and flows without the old long pause, so it starts 0.5 s later: 'a world is mostly' then lands at 97.0 s, where its caption comes up, and 'didn't ask for' lands after the score is silent (98.5 s)."
   }
  },
  "deliverables": {
