@@ -16,7 +16,8 @@
    "duration": 4.32,
    "match": true,
    "ratio": 1.0,
-   "diffs": []
+   "diffs": [],
+   "treatment": "s-dip-gentle"
   },
   {
    "key": "9a50f12c4cd5",
@@ -30,7 +31,8 @@
    "duration": 3.04,
    "match": true,
    "ratio": 1.0,
-   "diffs": []
+   "diffs": [],
+   "treatment": "s-dip-gentle"
   },
   {
    "key": "066de7b24321",
@@ -44,7 +46,8 @@
    "duration": 6.4,
    "match": true,
    "ratio": 1.0,
-   "diffs": []
+   "diffs": [],
+   "treatment": "s-dip-gentle"
   },
   {
    "key": "c4e41233a0fa",
@@ -58,7 +61,8 @@
    "duration": 6.08,
    "match": true,
    "ratio": 1.0,
-   "diffs": []
+   "diffs": [],
+   "treatment": "s-dip-gentle"
   },
   {
    "key": "d6e7552d04b1",
@@ -72,7 +76,8 @@
    "duration": 6.88,
    "match": true,
    "ratio": 1.0,
-   "diffs": []
+   "diffs": [],
+   "treatment": "s-dip-gentle"
   },
   {
    "key": "6f45e1b33c10",
@@ -86,7 +91,8 @@
    "duration": 3.28,
    "match": true,
    "ratio": 1.0,
-   "diffs": []
+   "diffs": [],
+   "treatment": "s-dip-gentle"
   },
   {
    "key": "9ff1c742ab1d",
@@ -100,7 +106,8 @@
    "duration": 6.32,
    "match": true,
    "ratio": 1.0,
-   "diffs": []
+   "diffs": [],
+   "treatment": "s-dip-gentle"
   }
  ]
 }
