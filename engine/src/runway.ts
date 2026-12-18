@@ -151,7 +151,7 @@ const MONEY_FIELDS = ["our_estimate", "estimated_cost_credits", "cost_credits"] 
  * - anything else with a `pre` row (no final, a final with no cost, another 4xx, a 5xx or network
  *   submit error, a timeout, a poll error) holds max(our_estimate, the created row's
  *   estimated_cost_credits), because the task may exist and be billed.
- * Rows without a matching pre row (the studio's `fetch`) are ignored. SpendLogError (the CLI
+ * Rows without a matching pre row (`engine fetch`) are ignored. SpendLogError (the CLI
  * refuses, exit 3) for: a pre row without a string call_id or a numeric our_estimate; a negative
  * our_estimate, estimated_cost_credits or cost_credits on any row; a call with both a created row
  * and a submit_error (the engine never writes both, so the log cannot be trusted to count it).
@@ -288,9 +288,22 @@ export type PendingTask = PromiseLike<CreatedTask> & {
   waitForTaskOutput(options?: WaitOptions): Promise<SucceededTask>;
 };
 
+/** What `tasks.retrieve()` says about a task, in the fields the engine reads (every status shares `id` and `status`). */
+export interface TaskState {
+  id: string;
+  status: string;
+  cost?: { credits: number };
+  output?: string[];
+  failure?: string;
+  failureCode?: string;
+}
+
 export interface RunwayClient {
   imageToVideo: {
     create(body: ImageToVideoBody, options?: { maxRetries?: number }): PendingTask;
+  };
+  tasks: {
+    retrieve(id: string): PromiseLike<TaskState>;
   };
 }
 

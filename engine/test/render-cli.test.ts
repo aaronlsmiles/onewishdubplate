@@ -8,7 +8,7 @@ import { planRender, recordRender, seedFor } from "../src/chain.ts";
 import { EVAL_PROMPT, main } from "../src/cli.ts";
 import type { CliDeps } from "../src/cli.ts";
 import { nodeOf } from "../src/graph.ts";
-import { RUNWAY_SH, downloadTo } from "../src/runway-node.ts";
+import { downloadTo } from "../src/runway-node.ts";
 import { spentCredits } from "../src/runway.ts";
 import { World } from "../src/schema.ts";
 import type { World as WorldT } from "../src/schema.ts";
@@ -60,10 +60,10 @@ async function setup(outcomes: Outcome[] = [], world: WorldT | null = threeWishe
 const RENDER = ["render", "n001", "--probe"];
 
 /**
- * What the studio's fetch (tools/runway/runway_gen.py cmd_fetch) does: the clip replaces whatever is
- * at --out (os.replace), and one row goes to --log in its exact shape: time (microseconds), event,
- * task_id, status, cost_credits, output_path (the --out given: absolute, as the hint prints it),
- * output_paths. No call_id: the hard stop ignores it.
+ * What `engine fetch` leaves behind, written by hand: the clip at --out and one row in --log with
+ * time, event, task_id, status, cost_credits, output_path (absolute, as the hint prints it) and
+ * output_paths. No call_id: the hard stop ignores it. For tests of adoption rules; the real command
+ * has its own tests (fetch-cli.test.ts and the run-as-printed one below).
  */
 function fetchByHand(cwd: string, clip: string, taskId: string, cost: number | null, bytes: Buffer = CLIP): void {
   mkdirSync(join(clip, ".."), { recursive: true });
@@ -426,34 +426,54 @@ describe("engine render: a paid clip is never lost or overwritten", () => {
     expect(await main([...RENDER, "--task-id", "task-1", "--yes"], t.deps)).toBe(2);
   });
 
-  it("a timeout prints a fetch command that runs as printed; a hand-placed file is refused, and the studio fetch's row makes it adoptable at the fetch's cost", async () => {
+  it("a timeout prints the engine's own fetch command; a hand-placed file is refused, and a fetch row makes it adoptable at the fetch's cost", async () => {
     const t = await setup([{ kind: "timeout", estimated: 30 }]);
     expect(await main([...RENDER, "--lane", "wished", "--yes"], t.deps)).toBe(4);
     const clip = join(t.cwd, "world/clips/n001-wished-probe-0.mp4");
     const log = join(t.cwd, "runs/runway-calls.jsonl");
-    expect(t.err.join("\n")).toContain(`${RUNWAY_SH} fetch --task task-1 --out ${clip} --log ${log}`);
-    expect(RUNWAY_SH).toMatch(/^\/.*\/tools\/runway\/runway\.sh$/);
-    expect(existsSync(RUNWAY_SH)).toBe(true);
+    expect(t.err.join("\n")).toContain(`npm run engine -- fetch --task task-1 --out ${clip} --log ${log}`);
     expect(t.err.join("\n")).toContain("engine render n001 --probe --lane wished --adopt --task-id task-1");
     // The repeat guard names the outcome and the way out.
     expect(await main([...RENDER, "--lane", "wished", "--yes"], t.deps)).toBe(2);
     expect(t.err.at(-1)).toContain("timed out");
-    expect(t.err.at(-1)).toContain("fetch it first");
+    expect(t.err.at(-1)).toContain("fetch it first (npm run engine -- fetch --task task-1");
     expect(t.err.at(-1)).toContain("--adopt --task-id task-1");
     // A file put there by hand, with no row in the log, proves nothing: refused.
     mkdirSync(join(clip, ".."), { recursive: true });
     writeFileSync(clip, CLIP);
     expect(await main([...RENDER, "--lane", "wished", "--adopt", "--task-id", "task-1"], t.deps)).toBe(3);
     expect(t.err.at(-1)).toContain("not adoptable");
+    expect(t.err.at(-1)).toContain("engine fetch");
     expect(await main([...RENDER, "--lane", "wished", "--adopt"], t.deps)).toBe(1);
-    // The studio's fetch writes the clip and its row: now it is that task's output.
+    // A fetch row for the clip makes it that task's output.
     fetchByHand(t.cwd, clip, "task-1", 28);
     expect(await main([...RENDER, "--lane", "wished", "--adopt", "--task-id", "task-9"], t.deps)).toBe(1);
     expect(await main([...RENDER, "--lane", "wished", "--adopt", "--task-id", "task-1"], t.deps)).toBe(0);
     expect(nodeOf(t.read(), "n001").lanes.wished.probe).toMatchObject({ task_id: "task-1", credits: 28, regen: 0 });
-    expect(t.out.join("\n")).toContain("the studio fetch row's cost");
+    expect(t.out.join("\n")).toContain("the engine fetch row's cost");
     expect(t.out.join("\n")).toContain("the spend log stays the truth");
     expect(spentCredits(t.rows()).credits).toBe(30); // the timed-out call is still held at max(24, 30)
+  });
+
+  it("the printed fetch command runs as printed through main, and --adopt --task-id accepts its row at the fetched cost", async () => {
+    const t = await setup([{ kind: "timeout", estimated: 30 }]);
+    expect(await main([...RENDER, "--lane", "wished", "--yes"], t.deps)).toBe(4);
+    const clip = join(t.cwd, "world/clips/n001-wished-probe-0.mp4");
+    const printed = t.err.find((l) => l.includes("npm run engine -- fetch"));
+    const command = /npm run engine -- (fetch .*?--log \S+)/.exec(printed ?? "")?.[1];
+    if (command === undefined) throw new Error(`no fetch command in: ${t.err.join(" | ")}`);
+    // Still running on Runway's side: the printed command says so and writes nothing.
+    t.rw.taskStates.set("task-1", { id: "task-1", status: "RUNNING" });
+    expect(await main(command.split(" "), t.deps)).toBe(4);
+    expect(existsSync(clip)).toBe(false);
+    // The task finished: the same command downloads the clip and writes the row.
+    t.rw.taskStates.set("task-1", { id: "task-1", status: "SUCCEEDED", cost: { credits: 28 }, output: [dataUrl(CLIP)] });
+    expect(await main(command.split(" "), t.deps)).toBe(0);
+    expect(readFileSync(clip).equals(CLIP)).toBe(true);
+    expect(t.rows().filter((r) => r.event === "fetch").map((r) => r.status)).toEqual(["RUNNING", "SUCCEEDED"]);
+    expect(await main([...RENDER, "--lane", "wished", "--adopt", "--task-id", "task-1"], t.deps)).toBe(0);
+    expect(nodeOf(t.read(), "n001").lanes.wished.probe).toMatchObject({ task_id: "task-1", credits: 28, regen: 0 });
+    expect(t.out.join("\n")).toContain("the engine fetch row's cost");
   });
 
   it("a download failure writes a download_error row, exits 1 and settles at the final's cost; fetched by hand, --adopt records it", async () => {
@@ -467,7 +487,7 @@ describe("engine render: a paid clip is never lost or overwritten", () => {
     expect(t.rows()[2]).toMatchObject({ status: "SUCCEEDED", cost_credits: 24, output_path: null, download_error: "HTTP 403" });
     expect(spentCredits(t.rows())).toEqual({ credits: 24, calls: 1, reserved: 0 });
     const clip = join(t.cwd, "world/clips/n001-wished-probe-0.mp4");
-    expect(t.err.join("\n")).toContain(`${RUNWAY_SH} fetch --task task-1 --out ${clip}`);
+    expect(t.err.join("\n")).toContain(`npm run engine -- fetch --task task-1 --out ${clip}`);
     expect(nodeOf(t.read(), "n001").lanes.wished.probe).toBeUndefined();
     expect(await main([...RENDER, "--lane", "wished", "--yes"], t.deps)).toBe(2);
     expect(t.err.at(-1)).toContain("its download failed");

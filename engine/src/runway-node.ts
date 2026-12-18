@@ -6,24 +6,16 @@
  */
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, linkSync, mkdirSync, openSync, readFileSync, rmSync, writeSync, fsyncSync, closeSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { dirname, extname, resolve } from "node:path";
 import RunwayML, { APIConnectionError, APIError, TaskFailedError, TaskTimedOutError } from "@runwayml/sdk";
 import type { ClientOptions } from "@runwayml/sdk";
 import { appendJsonl } from "./log.ts";
 import { DATA_URI_MAX, EXIT_FAILED, EXIT_PENDING, RequestError, parseSpendLog, spentCredits, submitRefused } from "./runway.ts";
-import type { ImageToVideoBody, RunwayClient, Spent, SpendRow, SucceededTask } from "./runway.ts";
+import type { ImageToVideoBody, RunwayClient, Spent, SpendRow, SucceededTask, TaskState } from "./runway.ts";
 
 /** Where every paid Runway call is logged, relative to the repo root (committed, as P47 chose). */
 export const SPEND_LOG = "runs/runway-calls.jsonl";
 export const ENDPOINT = "/image_to_video";
-/**
- * The studio hub's Runway client, which has the free `fetch` command (re-download a task's
- * outputs). Absolute: this repo sits at <hub>/prototypes/onewishdubplate, and this file at
- * engine/src, so the hint printed after a timeout runs as printed from any directory.
- */
-export const RUNWAY_SH = fileURLToPath(new URL("../../../../tools/runway/runway.sh", import.meta.url));
-
 /** How long the CLI waits for a video task: the studio's VIDEO_TIMEOUT (L37), 30 minutes. A timeout never cancels. */
 export const VIDEO_TIMEOUT_MS = 30 * 60 * 1000;
 
@@ -116,6 +108,79 @@ export async function downloadTo(url: string, dest: string, link: (from: string,
   }
 }
 
+/** Output n of a task: the first is `out` itself, the rest sit beside it as name-1.ext, name-2.ext. */
+export function outputPath(out: string, n: number): string {
+  if (n === 0) return out;
+  const ext = extname(out);
+  return `${out.slice(0, out.length - ext.length)}-${n}${ext}`;
+}
+
+export interface FetchDeps {
+  runway: RunwayClient;
+  /** Absolute path of the spend log. */
+  log: string;
+  err: (line: string) => void;
+  out: (line: string) => void;
+  download: (url: string, dest: string) => Promise<void>;
+}
+
+/**
+ * Free: look the task up and, if it succeeded, download its outputs to `outAbs` (see outputPath).
+ * One `fetch` row goes to the log whatever the status, in the shape `render --adopt` reads. Returns
+ * the exit code: 0 done, 4 still running (never cancelled), 1 failed or not downloadable.
+ */
+export async function fetchTask(deps: FetchDeps, taskId: string, outAbs: string): Promise<number> {
+  let task: TaskState;
+  try {
+    task = await deps.runway.tasks.retrieve(taskId);
+  } catch (e) {
+    deps.err(`could not look up task ${taskId}: ${short(e)}`);
+    return EXIT_FAILED;
+  }
+  const status = (task.status ?? "").toUpperCase();
+  const row: Record<string, unknown> = {
+    event: "fetch",
+    task_id: taskId,
+    status,
+    cost_credits: task.cost?.credits ?? null,
+    output_path: null,
+    output_paths: [],
+  };
+  if (status !== "SUCCEEDED") {
+    logRow(deps.log, row);
+    if (status === "PENDING" || status === "THROTTLED" || status === "RUNNING") {
+      deps.err(`task ${taskId} is ${status}; try again later (it is not cancelled).`);
+      return EXIT_PENDING;
+    }
+    deps.err(`task ${taskId} ${status}: ${task.failure ?? "no reason given"} [${task.failureCode ?? "no code"}]`);
+    return EXIT_FAILED;
+  }
+  const urls = task.output ?? [];
+  const paths: string[] = [];
+  let failure: string | null = urls.length === 0 ? "no output URL" : null;
+  for (const [i, url] of urls.entries()) {
+    const dest = outputPath(outAbs, i);
+    try {
+      await deps.download(url, dest);
+      paths.push(dest);
+    } catch (e) {
+      failure = short(e).slice(0, 300);
+      break;
+    }
+  }
+  row.output_path = paths[0] ?? null;
+  row.output_paths = paths;
+  if (failure !== null) {
+    row.download_error = failure;
+    logRow(deps.log, row);
+    deps.err(`task ${taskId} succeeded but the download failed (${failure}); its output URL has probably expired (outputs live 24-48 h).`);
+    return EXIT_FAILED;
+  }
+  logRow(deps.log, row);
+  deps.out(JSON.stringify({ task_id: taskId, cost_credits: row.cost_credits, paths }));
+  return 0;
+}
+
 /** The call stopped. `code` is the exit code: 1 failed (logged, never resubmitted), 4 still running. */
 export class CallStopped extends Error {
   readonly code: number;
@@ -164,9 +229,9 @@ function shellWord(s: string): string {
   return /^[\w@%+=:,./-]+$/.test(s) ? s : `'${s.replace(/'/g, "'\\''")}'`;
 }
 
-/** The studio client's fetch, with absolute paths, so it runs as printed from any directory. */
+/** The engine's own free fetch, as typed from the repo root; absolute paths, so --out and --log do not depend on where it is run. */
 export function fetchCommand(tid: string, clipAbs: string, logAbs: string): string {
-  return `${shellWord(RUNWAY_SH)} fetch --task ${shellWord(tid)} --out ${shellWord(clipAbs)} --log ${shellWord(logAbs)}`;
+  return `npm run engine -- fetch --task ${shellWord(tid)} --out ${shellWord(clipAbs)} --log ${shellWord(logAbs)}`;
 }
 
 function fetchHint(deps: PaidCallDeps, tid: string, out: string): string {
