@@ -49,7 +49,7 @@ The unit of interaction in generated story is the consequence, not the prompt.
 
 ## Run it with your own keys
 
-You need Node 24, `ANTHROPIC_API_KEY` for the arbiter and, from the render phase on, `RUNWAYML_API_SECRET`.
+You need Node 24, ffmpeg, `ANTHROPIC_API_KEY` for the arbiter and, from the render phase on, `RUNWAYML_API_SECRET`.
 
 ```
 npm install
@@ -134,6 +134,10 @@ A promoted wish's canonical node stays in `world/world.json`; taking it out of t
 - **Unit tests:** `npm test` (engine and web).
 - **The replay's e2e:** `npm run e2e -w web`.
 - **The room's e2e:** `npm run e2e:room -w web`. It builds the Worker with `PUBLIC_OWD_STAGE=local` against `web/wrangler.e2e.jsonc`, makes a test Access key and five local rooms (0, 1, 3 and 12 visitor wishes, and one the flows change) with a local D1 and R2, and starts `web/tools/e2e-fakes.ts`, a small fake Anthropic and Runway on 127.0.0.1. Nothing leaves the machine and no account is touched. In a local build alone the two upstream base URLs may point at the fakes (`web/src/lib/room/upstream.ts`); `web/tools/check-stage.ts` proves that code is gone from every stage build.
+
+## Taking it over
+
+A handover pack for a team picking the project up cold is in [docs/handover/](docs/handover/README.md): architecture, an integration checklist, design intent, telemetry and a cold pickup log. AI coding agents wrote and checked it for the author, and two fresh AI agents ran the cold pickup. The replay page needs no paid keys.
 
 ## Status
 

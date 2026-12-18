@@ -603,7 +603,7 @@ describe("swap render", () => {
       expect(t.rw.creates).toHaveLength(0);
     });
 
-    it("refuses as before when a studio fetch row wrote the clip path but has no pre row, even beside a failed call", async () => {
+    it("refuses as before when an engine fetch row wrote the clip path but has no pre row, even beside a failed call", async () => {
       const t = renderSetup();
       seedLog(t.cwd, [...failedCall("c1"), { event: "fetch", task_id: "task-7", output_path: OUT }]);
       expect(await main([...t.args(), "--yes"], t.deps)).toBe(3);

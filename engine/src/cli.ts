@@ -47,6 +47,7 @@ import {
   SPEND_LOG,
   downloadTo,
   fetchCommand,
+  fetchTask,
   fileSha256,
   paidImageToVideo,
   pngDataUri,
@@ -103,7 +104,7 @@ export interface CliDeps {
   loadBanned: () => RegExp[];
   /** stdin is a terminal (readback needs one). */
   interactive: boolean;
-  /** The Runway client; built only after a paid command's --yes. */
+  /** The Runway client; built only after a paid command's --yes (fetch is free and builds it without). */
   runway: () => RunwayClient;
   /** Fetch an output URL to a file (outputs expire in 24-48 h, so at once). */
   download: (url: string, dest: string) => Promise<void>;
@@ -120,6 +121,7 @@ const USAGE = `usage:
   engine ledger [--branch ID] [--world PATH]
   engine render <node> --probe|--final [--lane wished|billed|both] [--regen] [--reason "..."] [--world PATH] [--max-credits N] --yes
   engine render <node> --probe|--final [--lane wished|billed|both] --adopt [--task-id ID] [--world PATH]
+  engine fetch --task <id> --out <path> [--log <path>]
   engine eval [--world PATH] [--max-credits N] --yes
   engine swap ask <seeds.yaml> --strings <strings.json> [--only s01,s06] [--out DIR] --yes
   engine swap render --answers <swap-answers.json> --wish <id> --arm <id> --frame <png> --seed <n> [--max-credits N] --yes
@@ -151,8 +153,12 @@ const USAGE = `usage:
           --final: 5 s each (120). --regen needs --reason, and so does repeating a call the spend log already has.
           A final may be regenerated once (D12); probes as often as Gate P needs. It never overwrites a clip on disk.
   --adopt  free, no call: record a clip already paid for and on disk, from the spend log (a lost last
-           frame, a clip fetched with the studio's fetch). Only a clip whose own final or fetch row is the
+           frame, a clip fetched with engine fetch). Only a clip whose own final or fetch row is the
            newest write to its path, from the slot's current input, is adopted. --task-id ID picks one task.
+  fetch   free: looks a task up on Runway and downloads its outputs (they live 24-48 h) to --out, logging a fetch row
+          that render --adopt reads (--log defaults to ${SPEND_LOG}). A second output goes beside --out as name-1.ext, and
+          so on. Needs RUNWAYML_API_SECRET, no --yes. Exit 4 while the task is still running (it is not cancelled), 1 if it
+          failed or its outputs cannot be downloaded. Run it as: npm run engine -- fetch --task ID --out PATH
   eval    one 2 s Gen-4.5 probe on the genesis frame (24 credits); world.json is not touched
   swap ask  asks each seed wish once, text only, on its own empty world, with the genesis caption and house rules 1, 4
           and 6 taken from --strings; writes swap-answers.json (default p62/runs/swap) and never overwrites one.
@@ -936,6 +942,31 @@ async function cmdLedger(args: string[], deps: CliDeps): Promise<number> {
   return EXIT.ok;
 }
 
+/** `fetch`: free, so no --yes and no banned list; it only needs the Runway key the SDK reads. */
+async function cmdFetch(args: string[], deps: CliDeps): Promise<number> {
+  const { values, positionals } = parse({
+    args,
+    allowPositionals: true,
+    options: { task: { type: "string" }, out: { type: "string" }, log: { type: "string", default: SPEND_LOG } },
+  });
+  if (values.task === undefined || values.out === undefined || positionals.length > 0) {
+    deps.err(USAGE);
+    return EXIT.usage;
+  }
+  let runway: RunwayClient;
+  try {
+    runway = deps.runway();
+  } catch (e) {
+    deps.err(e instanceof Error ? e.message : String(e));
+    return EXIT.failed;
+  }
+  return await fetchTask(
+    { runway, log: resolve(deps.cwd, values.log), err: deps.err, out: deps.out, download: deps.download },
+    values.task,
+    resolve(deps.cwd, values.out),
+  );
+}
+
 async function cmdBranch(args: string[], deps: CliDeps): Promise<number> {
   const [sub, ...rest] = args;
   if (sub !== "new") {
@@ -1352,8 +1383,8 @@ function writtenPaths(cwd: string, r: SpendRow): string[] {
 
 /**
  * The logged call to adopt for this slot, newest first (only `taskId`'s with --task-id). A call is
- * adoptable only with provenance: its own engine `final` row (SUCCEEDED) or a studio `fetch` row
- * (same task_id, SUCCEEDED; tools/runway/runway_gen.py cmd_fetch) wrote the slot's clip path, and
+ * adoptable only with provenance: its own engine `final` row (SUCCEEDED) or a `fetch` row
+ * (same task_id, SUCCEEDED; written by `engine fetch`) wrote the slot's clip path, and
  * that write is the newest final or fetch write to the path in the whole log, so the bytes there
  * are that task's. A file with no such row is not adoptable. The call's input must also still be
  * the slot's planned input (meta.frame_in and input_sha256), or the chain would break.
@@ -1378,7 +1409,7 @@ function findAdoptable(deps: CliDeps, rows: readonly SpendRow[], plan: RenderPla
     if (mine === undefined) {
       if (taskId !== undefined) {
         return {
-          refuse: `task ${tid} has no row in ${SPEND_LOG} that wrote ${clip} (its own final, or the studio fetch's row): a file with no row is not adoptable. Fetch it with the studio's fetch, which logs the row.`,
+          refuse: `task ${tid} has no row in ${SPEND_LOG} that wrote ${clip} (its own final, or the engine fetch row): a file with no row is not adoptable. Fetch it with engine fetch, which logs the row.`,
         };
       }
       continue;
@@ -1421,7 +1452,7 @@ function findAdoptable(deps: CliDeps, rows: readonly SpendRow[], plan: RenderPla
     const held = finalCost === null ? `; the log has no final cost for ${tid}, so the spend log stays the truth and still holds the estimate against the hard stop` : "";
     if (mine.r.event === "fetch") {
       const fetchCost = typeof mine.r.cost_credits === "number" ? mine.r.cost_credits : null;
-      if (fetchCost !== null) return { ok: { ...base, credits: fetchCost, source: `the studio fetch row's cost${held}` } };
+      if (fetchCost !== null) return { ok: { ...base, credits: fetchCost, source: `the engine fetch row's cost${held}` } };
       return { ok: { ...base, credits: finalCost ?? cap ?? est, source: `the fetch row has no cost, so ${finalCost !== null ? "the final's cost" : cap !== null ? "the API's estimated_cost_credits" : "our estimate"}${held}` } };
     }
     return { ok: { ...base, credits: finalCost ?? Math.max(est, cap ?? 0), source: finalCost === null ? "held estimate: the final has no cost" : "the final's cost" } };
@@ -1459,7 +1490,7 @@ async function cmdAdopt(deps: CliDeps, worldPath: string, nodeId: string, kind: 
     }
     if ("none" in result) {
       deps.err(
-        `nothing to adopt for ${nodeId} ${lane} ${kind} ${plan.regen}: no call in ${SPEND_LOG}${taskId === undefined ? "" : ` for task ${taskId}`} has a final or studio fetch row that wrote its clip, with the clip on disk.`,
+        `nothing to adopt for ${nodeId} ${lane} ${kind} ${plan.regen}: no call in ${SPEND_LOG}${taskId === undefined ? "" : ` for task ${taskId}`} has a final or engine fetch row that wrote its clip, with the clip on disk.`,
       );
       missed += 1;
       continue;
@@ -2308,6 +2339,7 @@ export async function main(argv: string[], deps: CliDeps): Promise<number> {
     if (cmd === "swap" && rest[0] === "ask") return await cmdSwapAsk(rest.slice(1), deps, banned);
     if (cmd === "swap" && rest[0] === "render") return await cmdSwapRender(rest.slice(1), deps, banned);
     if (cmd === "export") return await cmdExport(rest, deps, banned);
+    if (cmd === "fetch") return await cmdFetch(rest, deps);
     if (cmd === "branch") return await cmdBranch(rest, deps);
     if (cmd === "witness") return await cmdWitness(rest, deps, banned);
     if (cmd === "room" && rest[0] === "hide") return await cmdRoomHide(rest.slice(1), deps);

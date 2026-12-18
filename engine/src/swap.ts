@@ -121,7 +121,7 @@ export interface EarlierCall {
 export interface ClipHistory {
   /** Calls whose pre row wrote the clip, in log order. */
   calls: EarlierCall[];
-  /** Rows that wrote the clip but belong to no such call (the studio's fetch rows). */
+  /** Rows that wrote the clip but belong to no such call (`engine fetch` rows). */
   stray: SpendRow[];
 }
 

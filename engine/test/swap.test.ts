@@ -149,7 +149,7 @@ describe("clipHistory", () => {
     expect(h.stray).toEqual([]);
   });
 
-  it("reports a row that writes the clip with no pre row of its own (a studio fetch) as stray", () => {
+  it("reports a row that writes the clip with no pre row of its own (an engine fetch) as stray", () => {
     const fetched: SpendRow = { event: "fetch", task_id: "t9", output_path: OUT };
     const h = clipHistory([pre(), submitError(429), fetched], writes);
     expect(h.calls).toHaveLength(1);

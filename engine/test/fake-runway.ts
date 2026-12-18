@@ -1,5 +1,5 @@
 import { TaskFailedError, TaskTimedOutError } from "@runwayml/sdk";
-import type { ImageToVideoBody, PendingTask, RunwayClient, SucceededTask, WaitOptions } from "../src/runway.ts";
+import type { ImageToVideoBody, PendingTask, RunwayClient, SucceededTask, TaskState, WaitOptions } from "../src/runway.ts";
 
 /** What the fake does for one create() call. */
 export type Outcome =
@@ -13,6 +13,10 @@ export type Outcome =
 export interface FakeRunway extends RunwayClient {
   creates: { body: ImageToVideoBody; options: { maxRetries?: number } | undefined }[];
   waits: (WaitOptions | undefined)[];
+  /** What tasks.retrieve returns, by task id; an id not set here rejects like an unknown task. */
+  taskStates: Map<string, TaskState>;
+  /** The ids tasks.retrieve was asked for, in order. */
+  retrieved: string[];
 }
 
 const AT = "2026-11-02T10:00:00.000Z";
@@ -29,10 +33,22 @@ export function fakeRunway(outcomes: Outcome[]): FakeRunway {
   const queue = [...outcomes];
   const creates: FakeRunway["creates"] = [];
   const waits: FakeRunway["waits"] = [];
+  const taskStates = new Map<string, TaskState>();
+  const retrieved: string[] = [];
   let n = 0;
   return {
     creates,
     waits,
+    taskStates,
+    retrieved,
+    tasks: {
+      async retrieve(id) {
+        retrieved.push(id);
+        const state = taskStates.get(id);
+        if (!state) throw new Error(`fake runway: no task ${id}`);
+        return state;
+      },
+    },
     imageToVideo: {
       create(body, options) {
         creates.push({ body, options });

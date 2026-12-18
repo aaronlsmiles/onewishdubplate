@@ -24,7 +24,6 @@ import {
   VIDEO_TIMEOUT_MS,
   downloadTo,
   paidImageToVideo,
-  RUNWAY_SH,
   pngDataUri,
   readSpend,
   runwaySdk,
@@ -412,7 +411,7 @@ describe("paidImageToVideo (the CLI path)", () => {
     });
     await expect(paidImageToVideo(t.deps, t.call)).rejects.toMatchObject({ code: 1 });
     expect(t.rows()[2]).toMatchObject({ event: "final", status: "SUCCEEDED", cost_credits: 24, output_path: null, download_error: "HTTP 403" });
-    expect(t.err.join("\n")).toContain(`${RUNWAY_SH} fetch --task task-1 --out ${join(t.cwd, "world/clips/n001-wished-probe-0.mp4")} --log ${t.deps.log}`);
+    expect(t.err.join("\n")).toContain(`npm run engine -- fetch --task task-1 --out ${join(t.cwd, "world/clips/n001-wished-probe-0.mp4")} --log ${t.deps.log}`);
   });
 
   it("a success with no output URL is a failed download", async () => {
