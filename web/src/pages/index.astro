@@ -6,6 +6,8 @@ import Bill from '../components/Bill.astro';
 import Reading from '../components/Reading.astro';
 import Provenance from '../components/Provenance.astro';
 import PlainWords from '../components/PlainWords.astro';
+import TopBar from '../components/TopBar.astro';
+import Foot from '../components/Foot.astro';
 import { finding, trunkOf } from '../lib/facts';
 import { isForkFirst } from '../lib/bill';
 import { history } from '@owd/engine/graph';
@@ -16,23 +18,7 @@ const firstFork = [...world.nodes].sort((a, b) => a.order - b.order).find((n) =>
 const chain = history(world, trunkOf(world).id).map((n) => n.id).join(',');
 ---
 <Base>
-  <header class="bar">
-    <div class="bar-in">
-      <a class="brand" href="/" aria-label="One Wish Dubplate, home">
-        <svg viewBox="0 0 16 16" aria-hidden="true" fill="none">
-          <rect x="0.75" y="0.75" width="14.5" height="14.5" stroke="currentColor" stroke-width="1.5" />
-          <line x1="8" y1="0.75" x2="8" y2="15.25" stroke="currentColor" stroke-width="1.5" />
-          <ellipse cx="8" cy="8" rx="5" ry="3.6" stroke="var(--gold-line)" stroke-width="1.5" transform="rotate(-18 8 8)" />
-        </svg>
-        <span>One Wish Dubplate</span>
-      </a>
-      <nav aria-label="Primary">
-        <a href="/" aria-current="page">Replay</a>
-      </nav>
-      <PlainWords part="switch" />
-      <button type="button" data-theme-toggle hidden>Theme: system</button>
-    </div>
-  </header>
+  <TopBar current="replay" />
   <main id="main" class="column">
     <div class="title-row">
       <div class="title-text">
@@ -57,14 +43,12 @@ const chain = history(world, trunkOf(world).id).map((n) => n.id).join(',');
     </div>
   </main>
   {/* Credits and licences (publication clearance, 4 Nov): the start frame's CC BY credit, the tools, the code's licence, the film. The clips are given no licence. */}
-  <footer class="foot" aria-label="Credits and licences">
-    <div class="foot-in">
-      <p>Start frame: StillDrawn est-line-2 (Aaron Smiles), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, cropped and animated.</p>
-      <p>Clips made with Runway Gen-4.5; readings by Claude.</p>
-      <p><a class="foot-link" href="https://github.com/aaronlsmiles/onewishdubplate">Code: MIT</a></p>
-      <p><a class="foot-link" href="https://media.studionephele.com/onewishdubplate/films/v1/film-16x9.mp4">Watch the film</a></p>
-    </div>
-  </footer>
+  <Foot>
+    <p>Start frame: StillDrawn est-line-2 (Aaron Smiles), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, cropped and animated.</p>
+    <p>Clips made with Runway Gen-4.5; readings by Claude.</p>
+    <p><a class="foot-link" href="https://github.com/aaronlsmiles/onewishdubplate">Code: MIT</a></p>
+    <p><a class="foot-link" href="https://media.studionephele.com/onewishdubplate/films/v1/film-16x9.mp4">Watch the film</a></p>
+  </Foot>
   <!-- A link to a wish (?w=n003) is painted on that wish at once, before the page's scripts have loaded: no flash of n010. -->
   <script is:inline define:vars={{ DEF: DEFAULT_DURATION }}>
     (function () {

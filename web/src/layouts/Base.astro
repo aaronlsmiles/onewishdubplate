@@ -3,8 +3,8 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import { indexable } from '../lib/robots';
 
-const title = 'One Wish Dubplate';
-const description = 'A world meant to bill you: every wish granted, and the world renders what it costs.';
+interface Props { title?: string; description?: string }
+const { title = 'One Wish Dubplate', description = 'A world meant to bill you: every wish granted, and the world renders what it costs.' } = Astro.props;
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -26,6 +26,7 @@ const description = 'A world meant to bill you: every wish granted, and the worl
     <script is:inline>
       try { const q = new URLSearchParams(location.search).get("plain"); if (q === "1" || (q !== "0" && localStorage.getItem("owd-plain") === "on")) document.documentElement.dataset.plain = "on"; } catch {}
     </script>
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

@@ -10,8 +10,8 @@
 import '../styles/plainwords.css';
 import { PENCIL_PATH, UI } from '../content/plainwords';
 
-interface Props { part: 'invite' | 'switch'; fork?: string }
-const { part, fork = '' } = Astro.props;
+interface Props { part: 'invite' | 'switch'; fork?: string; page?: 'replay' | 'line-art' }
+const { part, fork = '', page = 'replay' } = Astro.props;
 ---
 {part === 'invite' && <aside class="pw-invite" aria-label={UI.label} data-plain-invite data-fork={fork} hidden>
   <svg class="pw-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
@@ -19,5 +19,6 @@ const { part, fork = '' } = Astro.props;
   </svg>
   <button type="button" class="pw-btn" data-plain-follow>{UI.follow} <span aria-hidden="true">→</span></button>
 </aside>}
-{part === 'invite' && <script>import '../islands/plain-words';</script>}
+{part === 'invite' && page === 'replay' && <script>import '../islands/plain-words';</script>}
+{part === 'invite' && page === 'line-art' && <script>import '../islands/plain-words-p62';</script>}
 {part === 'switch' && <button type="button" class="pw-switch" data-plain-switch aria-pressed="false" hidden>{UI.switch}</button>}

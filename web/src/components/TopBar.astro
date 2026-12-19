@@ -1,0 +1,28 @@
+---
+/**
+ * The top bar of the replay and the line art test: the mark, the wordmark, the page links, the plain-words switch and the theme toggle.
+ * `current` is the page the reader is on. (The room's page has its own bar and does not use this.)
+ */
+import PlainWords from './PlainWords.astro';
+
+interface Props { current: 'replay' | 'line-art' }
+const { current } = Astro.props;
+---
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="/" aria-label="One Wish Dubplate, home">
+      <svg viewBox="0 0 16 16" aria-hidden="true" fill="none">
+        <rect x="0.75" y="0.75" width="14.5" height="14.5" stroke="currentColor" stroke-width="1.5" />
+        <line x1="8" y1="0.75" x2="8" y2="15.25" stroke="currentColor" stroke-width="1.5" />
+        <ellipse cx="8" cy="8" rx="5" ry="3.6" stroke="var(--gold-line)" stroke-width="1.5" transform="rotate(-18 8 8)" />
+      </svg>
+      <span>One Wish Dubplate</span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="/" aria-current={current === 'replay' ? 'page' : undefined}>Replay</a>
+      <a href="/does-line-art-hide-less" aria-current={current === 'line-art' ? 'page' : undefined}>Line art test</a>
+    </nav>
+    <PlainWords part="switch" />
+    <button type="button" data-theme-toggle hidden>Theme: system</button>
+  </div>
+</header>

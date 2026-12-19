@@ -1,0 +1,197 @@
+/* The line art test page (docs/DESIGN.md, "The line art test page"). No new tokens: the replay's, on the replay's column.
+   Gold marks the opened cell's loop and the focus ring and nothing else; the pins are ink; pencil blue is the plain-words layer's. */
+
+.lat-page h2 { font-size: 16px; font-weight: 600; line-height: 1.35; }
+.lat-page h3 { font-size: 14px; font-weight: 600; line-height: 1.4; margin-top: 24px; }
+.lat-page > section { margin-top: 40px; }
+.lat-page section > h2 + p { margin-top: 4px; }
+.lat-line, .lat-legend, .lat-rule { color: var(--muted); max-width: 80ch; }
+.lat-page p { max-width: 80ch; }
+.lat-page .finding { max-width: 80ch; }
+
+/* The seed switch: a two-option segmented control, 32 px, square, the theme toggle's 1 px border. */
+.lat-page .title-text { flex: 1 1 520px; }
+.lat-seed-wrap { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: min(100%, 360px); }
+.lat-seed-wrap .pw-note { margin-top: 0; }
+.lat-seed { display: inline-flex; align-items: stretch; border: 1px solid var(--control); height: var(--control-h); }
+.lat-seed-l { display: inline-flex; align-items: center; padding: 0 12px; color: var(--muted); font-weight: 600; }
+.lat-seed button { min-width: var(--control-h); border: 0; border-left: 1px solid var(--control); padding: 0 12px; font-weight: 600; }
+.lat-seed button[aria-pressed="true"] { background: var(--text); color: var(--ground); }
+@media (hover: hover) and (pointer: fine) { .lat-seed button[aria-pressed="true"]:hover { background: var(--muted); } }
+@media (max-width: 640px) { .lat-seed button { min-width: 44px; } .lat-seed-wrap { align-items: flex-start; max-width: none; width: 100%; } }
+
+/* One cell holds both seeds' layers, one on the other; the seed picks which shows (set on <html> before first paint). */
+.lat-stack { display: grid; }
+.lat-stack > * { grid-area: 1 / 1; transition: opacity 120ms var(--ease), visibility 0s linear 0s; }
+html:not([data-seed="2"]) .lat-stack > .s2, html[data-seed="2"] .lat-stack > .s1 { opacity: 0; visibility: hidden; transition: opacity 120ms var(--ease), visibility 0s linear 120ms; }
+
+/* ---- The grid ---- */
+.lat-scroll { margin-top: var(--gap); }
+html:not([data-js]) .lat-scroll { overflow-x: auto; }
+.lat { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.lat .c-label { width: 200px; }
+.lat .c-gap, .lat td.lat-gap { width: 16px; padding: 0; }
+.lat th, .lat td { padding: 8px 6px; vertical-align: top; text-align: left; font-weight: 400; }
+.lat th[scope="col"] { padding-bottom: 8px; }
+.lat-look { display: block; font-size: 14px; font-weight: 600; line-height: 1.3; }
+.lat-sub { display: block; margin-top: 2px; font-size: 12px; line-height: 1.35; color: var(--muted); }
+.lat-ship { background: var(--surface); }
+.lat td.lat-gap { background: none; }
+.lat-first img, .lat-still img, .lat-bpair img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--surface); object-fit: cover; }
+.lat-first th { font-size: 14px; font-weight: 600; vertical-align: middle; }
+.lat-chained { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; color: var(--muted); font-size: 12px; }
+.lat tbody th.lat-rh { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-right: 12px; font-weight: 600; }
+.lat-id { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 400; }
+.lat-wish { font-size: 14px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.lat-play { margin-top: auto; }
+.lat tbody tr + tr > * { border-top: 1px solid var(--rule); }
+.lat tbody tr + tr > .lat-gap { border-top: 0; }
+.lat-c a.lat-l { display: block; color: inherit; text-decoration: none; }
+.lat-still { position: relative; display: block; }
+.lat-still video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--surface); }
+.lat-n { display: block; margin-top: 4px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.lat-n.is-zero, .lat-muted { color: var(--muted); }
+.lat-l.is-opened { outline: 2px solid var(--gold-line); outline-offset: 2px; }
+.lat-l:focus-visible { outline: 3px solid var(--gold-line); outline-offset: 2px; }
+.lat-replay { display: inline-flex; align-items: center; min-height: 24px; margin-top: 4px; font-size: 12px; }
+.lat tfoot td, .lat tfoot th { font-size: 14px; font-variant-numeric: tabular-nums; border-top: 1px solid var(--border); }
+.lat tfoot .lat-both td, .lat tfoot .lat-both th { border-top: 0; color: var(--muted); }
+.lat tfoot th { font-weight: 600; }
+.lat tfoot td.lat-gap { border-top: 0; }
+.lat tfoot .lat-sum td:not(.lat-gap) { font-weight: 600; }
+.lat tfoot .lat-both td { font-weight: 400; }
+.lat-err { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; margin: 0; padding: 4px; background: var(--surface); font-size: 12px; line-height: 1.3; }
+.lat-err button { min-height: 32px; padding: 0 8px; font-size: 12px; }
+.clip-error { color: var(--text); font-size: 14px; }
+.clip-error button { margin-left: 8px; }
+.lat-vid .clip-error { margin-top: 8px; }
+
+@media (max-width: 1099px) {
+  .lat .c-label { width: 160px; }
+  .lat-wish { -webkit-line-clamp: 1; }
+}
+.lat-phone { display: none; }
+@media (max-width: 959px) {
+  html[data-js] .lat-scroll { display: none; }
+  html[data-js] .lat-phone { display: block; margin-top: var(--gap); }
+}
+
+/* ---- One wish at a time, below 960 px ---- */
+.lat-pick { display: flex; align-items: center; gap: 8px; }
+.lat-pick-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lat-pick-mid .lat-wish { -webkit-line-clamp: 3; }
+.lat-step { min-width: 44px; min-height: 44px; padding: 0; font-size: 24px; line-height: 1; }
+.lat-step:disabled { opacity: .4; cursor: default; }
+.lat-select { display: block; width: 100%; min-height: 44px; margin-top: 8px; padding: 0 8px; font: inherit; color: var(--text); background: var(--ground); border: 1px solid var(--control); }
+.lat-looks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.lat-looks button { min-height: 44px; padding: 0 4px; font-weight: 600; }
+.lat-looks button[aria-pressed="true"] { background: var(--text); color: var(--ground); border-color: var(--text); }
+.lat-pstage { margin-top: 16px; }
+.lat-phead { margin: 0 0 8px; font-size: 16px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.lat-thumb { width: 33.333%; margin: 0 0 8px; }
+.lat-thumb img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--surface); }
+.lat-thumb figcaption, .lat-frame figcaption { margin-top: 4px; font-size: 12px; color: var(--muted); }
+.lat-pfirst { display: none; }
+.lat-plast { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.lat-count { margin-top: 8px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lat-ptot { width: 100%; margin-top: 24px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.lat-ptot th, .lat-ptot td { padding: 8px 4px; text-align: left; font-weight: 400; border-top: 1px solid var(--rule); font-size: 14px; }
+.lat-ptot td, .lat-ptot thead th:not(:first-child) { text-align: right; }
+.lat-ptot thead th { font-size: 12px; color: var(--muted); border-top: 0; font-weight: 600; }
+.lat-ptot tbody th { font-weight: 600; }
+
+/* ---- The viewer's content (the dialog's and the one-wish view's) ---- */
+.lat-detail { display: block; }
+.lat-vid { max-width: 960px; }
+/* In the dialog the clip is sized so the frames and both lists are in view below it on an ordinary window. */
+.lat-viewer .lat-vid { width: min(100%, 960px, max(480px, calc((100svh - 480px) * 16 / 9))); }
+.lat-vid video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--surface); }
+.lat-dw { margin-top: var(--gap); display: grid; gap: var(--gap); }
+.lat-frames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-content: start; }
+.lat-frame { margin: 0; }
+.lat-fimg { position: relative; }
+.lat-fimg > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--surface); }
+@media (min-width: 1100px) { .lat-dw { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); } }
+@media (max-width: 959px) { .lat-frames { grid-template-columns: minmax(0, 1fr); } }
+.lat-lists { display: grid; gap: var(--gap); align-content: start; }
+.lat-list h3 { margin: 0 0 4px; }
+.lat-list ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.ev { font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.ev-n { font-variant-numeric: tabular-nums; font-weight: 600; }
+.ev-n small { font-size: 11px; font-weight: 600; margin-right: 1px; }
+.ev-a { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.ev-none { color: var(--muted); }
+
+/* The pins: a numbered 20 px dot at the centre of its ninth. Each ninth lays its dots out in rows from its centre, so they never overlap one another. */
+.pins { position: absolute; inset: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); pointer-events: none; }
+.pin-cell { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 2px; }
+.pin-whole { position: absolute; top: 2px; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.pin { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 3px; border-radius: 50%; font-size: 11px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; box-sizing: border-box; }
+.pin small { font-size: 9px; font-weight: 600; margin-right: 1px; }
+.pin--unasked { background: var(--text); color: var(--ground); border: 2px solid var(--ground); }
+.pin--asked { background: color-mix(in srgb, var(--ground) 82%, transparent); color: var(--text); border: 2px solid var(--text); }
+
+/* The dialog: the replay's in-place viewer rule (Escape, Close or a press outside shuts it). */
+.lat-viewer { width: min(1208px, calc(100vw - 2 * var(--margin))); max-width: none; max-height: calc(100svh - 2 * var(--margin)); overflow: hidden; padding: var(--gap); background: var(--ground); color: var(--text); border: 0;
+  opacity: 0; transform: scale(0.98); transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out), overlay 160ms allow-discrete, display 160ms allow-discrete; }
+.lat-viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; opacity: 1; transform: none;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), overlay 200ms allow-discrete, display 200ms allow-discrete; }
+@starting-style { .lat-viewer[open] { opacity: 0; transform: scale(0.98); } }
+.lat-viewer::backdrop { background: rgb(28 25 21 / 0); transition: background-color 160ms var(--ease-out), overlay 160ms allow-discrete, display 160ms allow-discrete; }
+.lat-viewer[open]::backdrop { background: rgb(28 25 21 / 0.72); transition: background-color 200ms var(--ease-out), overlay 200ms allow-discrete, display 200ms allow-discrete; }
+@starting-style { .lat-viewer[open]::backdrop { background: rgb(28 25 21 / 0); } }
+.lat-vbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.lat-vbar h2 { font-size: 16px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; min-width: 0; }
+.lat-vbody { overflow: auto; min-height: 0; overscroll-behavior: contain; }
+.lat-vhint { font-size: 12px; color: var(--muted); }
+html:has(.lat-viewer[open]) { overflow: hidden; }
+
+/* ---- What the test said ---- */
+.lat-floors { margin-top: 24px; }
+.lat-legend { margin-top: 12px; }
+.lat-tbl { margin-top: 8px; overflow-x: auto; }
+.lat-tbl--small { max-width: 560px; }
+table.verdict { width: 100%; min-width: 600px; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+table.verdict th, table.verdict td { padding: 8px 12px 8px 0; text-align: left; vertical-align: top; border-top: 1px solid var(--rule); font-weight: 400; }
+table.verdict thead th { border-top: 0; border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--muted); }
+table.verdict tbody th { font-weight: 400; }
+.lat-tbl--small table.verdict { min-width: 0; }
+.lat-tbl--small table.verdict td, .lat-tbl--small table.verdict thead th:not(:first-child) { text-align: right; padding-right: 4px; }
+.lat-m2 { margin-top: 24px; }
+.lat-m2 summary { min-height: var(--control-h); display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; list-style: none; }
+.lat-m2 summary::-webkit-details-marker { display: none; }
+.lat-m2 summary::before { content: "+"; display: inline-block; width: 16px; text-align: center; }
+.lat-m2[open] summary::before { content: "−"; }
+.lat-note { margin-top: 12px; }
+.lat-list-plain { margin: 8px 0 0; padding-left: 20px; max-width: 80ch; display: grid; gap: 6px; }
+.lat-said h3:first-of-type { margin-top: 32px; }
+
+/* ---- The blue strokes ---- */
+.lat-bfig { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin-top: var(--gap); max-width: 920px; }
+.lat-bfig figure { margin: 0; }
+.lat-bpair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lat-bfig figcaption { margin-top: 6px; font-size: 14px; font-weight: 600; }
+@media (max-width: 959px) { .lat-bfig { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 960px) { .lat-bfig { max-width: none; } }
+.lat-blue .lat-tbl { margin-top: var(--gap); }
+
+/* ---- What we learned ---- */
+.lat-learned-in { display: grid; gap: 32px; margin-top: var(--gap); }
+@media (min-width: 1100px) { .lat-learned-in { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 48px; align-items: start; } .lat-swing { position: sticky; top: 24px; } }
+.lat-items { margin: 0; padding-left: 24px; display: grid; gap: 16px; font-size: 16px; line-height: 1.55; max-width: 68ch; }
+.lat-items strong { font-weight: 600; }
+.lat-swing { margin: 0; }
+.lat-swing ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+.sw-l { display: block; font-size: 14px; margin-bottom: 4px; }
+.sw-row { display: flex; align-items: center; gap: 8px; }
+.sw-bar { display: block; height: 12px; width: var(--w); background: var(--text); flex: none; max-width: calc(100% - 56px); }
+.sw-v { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lat-swing figcaption { margin-top: 12px; font-size: 12px; color: var(--muted); }
+
+/* ---- The plain-words layer on this page ---- */
+.lat-page .pw-shell { min-height: 287px; }
+@media (max-width: 1023px) { .lat-page .pw-shell { min-height: 375px; } }
+@media (max-width: 640px) { .lat-page .pw-shell { min-height: 610px; } }
+.lat-grid > .pw-note, .lat-said > .pw-note, .lat-blue > .pw-note { margin-top: var(--gap); }
+.lat-said > .pw-note { margin-bottom: 8px; }
+.lat-blue .pw-note { margin-bottom: 8px; }
