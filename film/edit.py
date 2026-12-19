@@ -343,10 +343,10 @@ def describe(edl, world, F, secs):
     drawing's CC BY credit (MEDIA.md's own words). Every figure is read from facts (the bill is the ledger at the last billed split) or counted."""
     card = next(s for b in edl["beats"] for s in b["segments"] if s["kind"] == "card")
     bill = F[[s for b in edl["beats"] for s in b["segments"] if s.get("bill")][-1]["node"]]
-    about = ("A machine grants wishes inside an ink drawing of a railway yard, and each wish is shown twice, side by side: "
+    about = ("A machine grants wishes inside a single ink drawing of a railway yard, and each wish is shown twice, side by side: "
              "\"If it were free\" and \"What it cost\". "
              f"The bill builds as the wishes stack up ({bill['wishes']} wishes in, {bill['standing']} prices still standing), "
-             "and a wish that contradicts an earlier one forks a new world that owes the old one's debts. "
+             "and a wish that contradicts an earlier one forks a new world, which opens owing the old one's debts. "
              "The first test failed until the witness, which judges each wish, was made to look at the picture; then a wish is made in the room. "
              f"The film closes on the {NUMBER_WORDS[len(F['laws'])]} laws: {'; '.join(F['laws'])}.")
     secs = round(secs)

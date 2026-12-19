@@ -74,7 +74,8 @@ class FactsTest(unittest.TestCase):
         # the only link is the licence: nothing to the prototype's own host, which is public only at Gate G
         self.assertEqual(re.findall(r"https?://\S+?(?=\)|\s|$)", text), [edit.CC_BY])
         self.assertIn("cropped and animated", text)
-        self.assertLess(len(text.split()), 150)
+        # 152, not 150: Aaron, 19 Dec 2026, so his signed-off wording stays beside the longer narration credit.
+        self.assertLess(len(text.split()), 152)
 
     def test_description_md_is_what_edit_py_writes(self):
         edl = json.loads((HERE / "edl.json").read_text())
