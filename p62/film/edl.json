@@ -1,0 +1,167 @@
+{
+ "fps": 30,
+ "lead": 0.3,
+ "tail": 0.35,
+ "last_tail": 0.9,
+ "words_per_s": 2.48,
+ "air": 0.6,
+ "caption_hold": 0.25,
+ "label": "One Wish Dubplate · the line art test",
+ "title": {
+  "title": "Does Line Art Hide Less?",
+  "sub": "5 looks · 10 wishes · 2 seeds · 100 clips"
+ },
+ "end_card": {
+  "dur": 5.0,
+  "title": "Does Line Art Hide Less?",
+  "address": "onewishdubplate.studionephele.com/does-line-art-hide-less",
+  "credits": [
+   "Narration: Studio Nephele narrator (ElevenLabs)",
+   "Clips: Runway Gen-4.5"
+  ]
+ },
+ "beats": [
+  {
+   "id": "b01",
+   "name": "the dice",
+   "capture": "b01",
+   "caption": "Same picture. Same words. A different roll of the dice.",
+   "crop": {
+    "w": 972,
+    "x": 40
+   }
+  },
+  {
+   "id": "b02",
+   "name": "the question",
+   "capture": "b02",
+   "title": true,
+   "caption": "Does a line drawing make a video model’s unasked changes easier to see than a painted picture, or a photo?",
+   "crop": {
+    "w": 1560,
+    "x": 54,
+    "win_y": 430
+   }
+  },
+  {
+   "id": "b03",
+   "name": "five ways",
+   "capture": "b03",
+   "caption": "I made the same railway yard five ways. Ten wishes from each, every one rendered twice: 100 clips.",
+   "crop": {
+    "w": 1560,
+    "x": 54
+   }
+  },
+  {
+   "id": "b04",
+   "name": "two counters",
+   "capture": "b04",
+   "caption": "Two Claude models counted every change nobody asked for, each on its own.",
+   "crop": {
+    "w": 1560,
+    "x": 54
+   }
+  },
+  {
+   "id": "b05",
+   "name": "the notes",
+   "capture": "b05",
+   "caption": "Each note is a change they found.",
+   "crop": {
+    "w": 972,
+    "x": [
+     [
+      0,
+      54
+     ],
+     [
+      1.2,
+      54
+     ],
+     [
+      2.3,
+      948
+     ]
+    ]
+   }
+  },
+  {
+   "id": "b06",
+   "name": "what the test said",
+   "capture": "b06",
+   "caption": "The answer: not shown at ten wishes. That isn’t “no difference”. The test couldn’t tell the looks apart.",
+   "crop": {
+    "w": 972,
+    "x": 30
+   }
+  },
+  {
+   "id": "b07",
+   "name": "the swing",
+   "capture": "b07",
+   "caption": "The painted look’s two rolls differed by 10 unasked changes. No two looks it compared were more than 4.75 apart.",
+   "crop": {
+    "w": 650,
+    "x": 1270,
+    "y": 20,
+    "win_h": 560
+   }
+  },
+  {
+   "id": "b08",
+   "name": "the dice mattered",
+   "freeze": "b07",
+   "caption": "The dice mattered more than the look.",
+   "crop": {
+    "w": 650,
+    "x": 1270,
+    "y": 20,
+    "win_h": 560
+   }
+  },
+  {
+   "id": "b09",
+   "name": "blue strokes",
+   "capture": "b09",
+   "caption": "One thing did show. The model kept pale blue guide lines in nearly every clip, and wiped the same lines, jumbled, from 11 of 20.",
+   "crop": {
+    "w": 1260,
+    "x": [
+     [
+      0,
+      30
+     ],
+     [
+      5.4,
+      30
+     ],
+     [
+      6.6,
+      660
+     ]
+    ]
+   }
+  },
+  {
+   "id": "b10",
+   "name": "so",
+   "capture": "b10",
+   "caption": "So before you trust a gap between two clips, roll the dice twice.",
+   "crop": {
+    "w": 1210,
+    "x": 40
+   }
+  }
+ ],
+ "deliverables": {
+  "poster_beat": "b02",
+  "poster_at": 1.6,
+  "loop": {
+   "beat": "b04",
+   "from": 0.0,
+   "dur": 6.0,
+   "blend": 0.6
+  }
+ }
+}

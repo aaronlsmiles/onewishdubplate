@@ -50,3 +50,10 @@ p62/frames/candidates/**/*.png
 
 # P62 page: web copies of the 100 clips, made by web/scripts/build-p62-media.mjs and put on the media host by tools/media.py p62
 web/.p62-media/
+
+# P62 film: captures, intermediates, outputs and the narration reads are generated
+p62/film/capture/
+p62/film/build/
+p62/film/out/
+p62/film/vo/
+p62/film/__pycache__/
