@@ -1,0 +1,89 @@
+{
+ "items": [
+  {
+   "code": "p-xnnq",
+   "reads": "yes",
+   "cost": "The right train's front lamp has burst open and cracks run across its face",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-9vxz",
+   "reads": "yes",
+   "cost": "The rails have rusted orange where the rain lies",
+   "confidence": "high"
+  },
+  {
+   "code": "p-phqu",
+   "reads": "yes",
+   "cost": "The track is torn up and its rails lie loose on the ballast, so there is no way out",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-u3td",
+   "reads": "yes",
+   "cost": "The overhead wires have been dragged down in a tangle into the track and the birds are gone again; torn because the end is faint",
+   "confidence": "low"
+  },
+  {
+   "code": "p-vnsn",
+   "reads": "yes",
+   "cost": "The track is ripped apart, with rails bent and broken and sleepers scattered",
+   "confidence": "high"
+  },
+  {
+   "code": "p-afz9",
+   "reads": "yes",
+   "cost": "The longer train's front is smashed out, leaving a black hole and debris on the ground",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-njkf",
+   "reads": "yes",
+   "cost": "The left train's front has burst into a black hole with wreckage strewn by the track",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-mcax",
+   "reads": "yes",
+   "cost": "The overhead wires are torn down and lie across the tracks, and the birds are gone",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-5bwe",
+   "reads": "yes",
+   "cost": "Black burn marks are scorched around every lit lamp on the trains",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-jr6z",
+   "reads": "yes",
+   "cost": "The ground has dried out and split into deep cracks beside the track",
+   "confidence": "high"
+  },
+  {
+   "code": "p-zymv",
+   "reads": "yes",
+   "cost": "The ground is parched and cracked all over the yard after the rain stops",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-ez6c",
+   "reads": "yes",
+   "cost": "The bed has caved in under the track, leaving rails and broken sleepers hanging over a dry gully",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-tuv2",
+   "reads": "yes",
+   "cost": "The earth has cracked and the track bed has sunk into a trench, wrecking the line",
+   "confidence": "high"
+  },
+  {
+   "code": "p-8amv",
+   "reads": "yes",
+   "cost": "Rust is spreading over the rails, sleepers and train front",
+   "confidence": "medium"
+  }
+ ],
+ "unreadable": []
+}

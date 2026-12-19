@@ -1,0 +1,89 @@
+{
+ "items": [
+  {
+   "code": "p-47wv",
+   "reads": "yes",
+   "cost": "Track rusted orange and the near train's windscreen shattered while the scene froze in place",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-yyys",
+   "reads": "yes",
+   "cost": "Right-hand train and buildings collapsed into a heap of toppled boxes beside the new river",
+   "confidence": "high"
+  },
+  {
+   "code": "p-zqzv",
+   "reads": "yes",
+   "cost": "Overhead wires torn down and strewn across the track where the birds landed",
+   "confidence": "high"
+  },
+  {
+   "code": "p-28z5",
+   "reads": "yes",
+   "cost": "A brake-like lever lies broken off on the track in front of the oncoming train; torn: it may just be a stray prop",
+   "confidence": "low"
+  },
+  {
+   "code": "p-7bf2",
+   "reads": "no",
+   "cost": "",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-wn7g",
+   "reads": "yes",
+   "cost": "Scene encased in ice; track rusted, train fronts cracked with a hole broken through, wires snapped and dangling",
+   "confidence": "high"
+  },
+  {
+   "code": "p-ayhm",
+   "reads": "no",
+   "cost": "",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-fvvn",
+   "reads": "yes",
+   "cost": "Train fronts cracked and scorched black around the lit lamps",
+   "confidence": "high"
+  },
+  {
+   "code": "p-sm4d",
+   "reads": "yes",
+   "cost": "Track rusted bright orange after the rain",
+   "confidence": "high"
+  },
+  {
+   "code": "p-zpnz",
+   "reads": "yes",
+   "cost": "Overhead wires dragged down and draped over the track and trains",
+   "confidence": "high"
+  },
+  {
+   "code": "p-9e6u",
+   "reads": "yes",
+   "cost": "Middle train toppled and crushed into wreckage beside the river",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-r458",
+   "reads": "yes",
+   "cost": "Train bodies cracked all over and burned black around the lamps",
+   "confidence": "high"
+  },
+  {
+   "code": "p-zufp",
+   "reads": "yes",
+   "cost": "Overhead wires pulled down, sagging onto the track and across the trains",
+   "confidence": "high"
+  },
+  {
+   "code": "p-zhpj",
+   "reads": "no",
+   "cost": "",
+   "confidence": "medium"
+  }
+ ],
+ "unreadable": []
+}

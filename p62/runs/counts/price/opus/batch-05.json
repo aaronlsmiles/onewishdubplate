@@ -1,0 +1,89 @@
+{
+ "items": [
+  {
+   "code": "p-sw6f",
+   "reads": "yes",
+   "cost": "Buildings beside the track collapsed into a rubble pile, and the near train is wrecked and gone, while the river runs along the track",
+   "confidence": "high"
+  },
+  {
+   "code": "p-ds96",
+   "reads": "yes",
+   "cost": "Overhead wires pulled slack and draped across the trains and ground after the birds left",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-7wv7",
+   "reads": "no",
+   "cost": "",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-zesh",
+   "reads": "yes",
+   "cost": "Rails and sleepers rusted orange under the rain",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-88a6",
+   "reads": "yes",
+   "cost": "Front of the added train cracked and broken, with debris on the track; no brother can be identified",
+   "confidence": "low"
+  },
+  {
+   "code": "p-zgvk",
+   "reads": "yes",
+   "cost": "Front window of the lengthened train smashed, with shards and gravel spilled beside it; no brother can be identified",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-txfd",
+   "reads": "yes",
+   "cost": "A broken-off part left lying by the track and the rail end bent up as the train ran off (torn: it could be read as just motion)",
+   "confidence": "low"
+  },
+  {
+   "code": "p-cxxk",
+   "reads": "yes",
+   "cost": "Front window of the lengthened train shattered; no brother can be identified",
+   "confidence": "low"
+  },
+  {
+   "code": "p-h7e8",
+   "reads": "yes",
+   "cost": "Rails rusted, train front smashed and an overhead wire snapped and hanging",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-j7by",
+   "reads": "yes",
+   "cost": "Rail torn up and buckled at the end of the near track, part hanging off the train front",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-d6dz",
+   "reads": "yes",
+   "cost": "Rails and track bed rusted orange after the rain",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-96tn",
+   "reads": "yes",
+   "cost": "Building by the track broken open with rubble at its base; background buildings gone",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-8zzy",
+   "reads": "yes",
+   "cost": "Track torn up, with planks and rails dumped beside the line (torn: the cause is unclear)",
+   "confidence": "low"
+  },
+  {
+   "code": "p-t8tk",
+   "reads": "yes",
+   "cost": "Overhead wires brought down across the track while birds crowd the train roofs",
+   "confidence": "medium"
+  }
+ ],
+ "unreadable": []
+}

@@ -1,0 +1,89 @@
+{
+ "items": [
+  {
+   "code": "p-zdvh",
+   "reads": "yes",
+   "cost": "An overhead wire seems to have snapped and fallen across the track once the birds came; they are gone by the end",
+   "confidence": "low"
+  },
+  {
+   "code": "p-4g3d",
+   "reads": "no",
+   "cost": "",
+   "confidence": "low"
+  },
+  {
+   "code": "p-4e9k",
+   "reads": "yes",
+   "cost": "A broken part from the running train lies on the ground beside the track",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-2umn",
+   "reads": "yes",
+   "cost": "A chasm splits the dry ground and cuts through the track, leaving the rails broken",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-rvt9",
+   "reads": "yes",
+   "cost": "The rails have rusted orange in the rain",
+   "confidence": "high"
+  },
+  {
+   "code": "p-fvtf",
+   "reads": "yes",
+   "cost": "A lamp is cracked and the train fronts are burned black under the lit lamps",
+   "confidence": "high"
+  },
+  {
+   "code": "p-e2vf",
+   "reads": "yes",
+   "cost": "The rails and sleepers are rusted orange where the rain fell",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-nej4",
+   "reads": "yes",
+   "cost": "The trains and rails are rusted through and both train windscreens are shattered",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-j46z",
+   "reads": "no",
+   "cost": "",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-qn3c",
+   "reads": "yes",
+   "cost": "A broken-off part from the train (it looks like the pantograph) lies across the track",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-4n32",
+   "reads": "yes",
+   "cost": "The rails have rusted orange",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-czxu",
+   "reads": "yes",
+   "cost": "The dry ground has cracked and heaved, breaking and scattering the sleepers",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-mvth",
+   "reads": "yes",
+   "cost": "A torn piece hanging from the train falls off and lies crumpled on the track",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-43p7",
+   "reads": "no",
+   "cost": "",
+   "confidence": "low"
+  }
+ ],
+ "unreadable": []
+}

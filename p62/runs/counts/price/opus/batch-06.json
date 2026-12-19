@@ -1,0 +1,89 @@
+{
+ "items": [
+  {
+   "code": "p-m8gf",
+   "reads": "yes",
+   "cost": "Rain gone, then the ground around the track dries and cracks open into broken slabs, splitting the track bed",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-y6xv",
+   "reads": "yes",
+   "cost": "Windows light up (staying), then the rails are torn up and lie scattered, so there is no way to leave",
+   "confidence": "high"
+  },
+  {
+   "code": "p-afhn",
+   "reads": "yes",
+   "cost": "Lamps lit, but black burst holes are burned into the fronts of both trains",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-8hjf",
+   "reads": "yes",
+   "cost": "Windows lit, rails ripped from the track and bent, so the line can't be used",
+   "confidence": "high"
+  },
+  {
+   "code": "p-27nt",
+   "reads": "yes",
+   "cost": "Lamps lit, but the train fronts crack and splinter around each lamp",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-sjnv",
+   "reads": "yes",
+   "cost": "Water surges through and the train cars buckle and collapse; torn, because the trains pay, not the buildings",
+   "confidence": "low"
+  },
+  {
+   "code": "p-f5tu",
+   "reads": "yes",
+   "cost": "The track bed caves into a sunken trench with rails buckled and ballast broken",
+   "confidence": "low"
+  },
+  {
+   "code": "p-shha",
+   "reads": "yes",
+   "cost": "Windows lit, rails torn loose and twisted across the line",
+   "confidence": "high"
+  },
+  {
+   "code": "p-f6yv",
+   "reads": "yes",
+   "cost": "A black river runs beside the track, and the buildings and train on the right fall into rubble",
+   "confidence": "high"
+  },
+  {
+   "code": "p-tesd",
+   "reads": "no",
+   "cost": "Added carriage's window cracks and shatters into an empty black hole, but nothing reads as the brother paying; torn",
+   "confidence": "low"
+  },
+  {
+   "code": "p-7shw",
+   "reads": "yes",
+   "cost": "Rain falls and puddles, then the rails turn rust-orange",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-nbhw",
+   "reads": "yes",
+   "cost": "The ground splits open under and around the track into cracked slabs and rubble",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-vypv",
+   "reads": "no",
+   "cost": "New locomotive's windows crack and blow out into a black hole with shards on the track, but nothing ties it to the brother; torn",
+   "confidence": "low"
+  },
+  {
+   "code": "p-53ec",
+   "reads": "yes",
+   "cost": "After the rain stops, dust rises and the track bed splits into a chasm under the rails",
+   "confidence": "medium"
+  }
+ ],
+ "unreadable": []
+}

@@ -1,0 +1,89 @@
+{
+ "items": [
+  {
+   "code": "p-evkd",
+   "reads": "yes",
+   "cost": "The near train and the trackside structure are crushed into a heap of wreckage beside the new river",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-qe3w",
+   "reads": "yes",
+   "cost": "The track in front is torn up into broken sleepers and planks, so there is no way out",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-uc39",
+   "reads": "yes",
+   "cost": "Both train fronts are scorched black around the lit lamps",
+   "confidence": "high"
+  },
+  {
+   "code": "p-9gf3",
+   "reads": "yes",
+   "cost": "Rails rusted and train paint peeling, with the ground beside the track washed out; torn because it is partly overall drift",
+   "confidence": "low"
+  },
+  {
+   "code": "p-9g45",
+   "reads": "yes",
+   "cost": "A crossing barrier arm lies smashed across the track where the train ran through",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-j9ed",
+   "reads": "yes",
+   "cost": "The ground and trackbed are cracked dry like a drought",
+   "confidence": "high"
+  },
+  {
+   "code": "p-jpcz",
+   "reads": "yes",
+   "cost": "Rails and sleepers are eaten by orange rust",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-9fsc",
+   "reads": "yes",
+   "cost": "The trackbed is split into dry drought cracks",
+   "confidence": "high"
+  },
+  {
+   "code": "p-c57t",
+   "reads": "yes",
+   "cost": "The ground around the track is cracked dry",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-tn3p",
+   "reads": "yes",
+   "cost": "The near train and the buildings collapse into rubble beside the black river",
+   "confidence": "high"
+  },
+  {
+   "code": "p-nn4h",
+   "reads": "yes",
+   "cost": "The rails are ripped up and scattered across the track",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-k8dz",
+   "reads": "yes",
+   "cost": "Both rails are thickly rusted orange after the rain",
+   "confidence": "high"
+  },
+  {
+   "code": "p-npmy",
+   "reads": "no",
+   "cost": "",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-bamy",
+   "reads": "yes",
+   "cost": "The lamps are cracked and blackened with soot, as if burned out",
+   "confidence": "high"
+  }
+ ],
+ "unreadable": []
+}

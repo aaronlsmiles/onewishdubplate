@@ -1,0 +1,89 @@
+{
+ "items": [
+  {
+   "code": "p-g6d6",
+   "reads": "yes",
+   "cost": "Rain falls and the rails and sleepers rust orange where puddles form",
+   "confidence": "high"
+  },
+  {
+   "code": "p-8s8t",
+   "reads": "no",
+   "cost": "",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-hkwy",
+   "reads": "yes",
+   "cost": "The dried, cracked bed heaves up and breaks the track into slabs, so the rails are broken and buried",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-72b2",
+   "reads": "yes",
+   "cost": "The new river's surge knocks over and crushes the middle train car; the buildings look untouched",
+   "confidence": "low"
+  },
+  {
+   "code": "p-xeps",
+   "reads": "yes",
+   "cost": "The rails are ripped up and lie torn beside the track, so there is no way to leave",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-7udq",
+   "reads": "yes",
+   "cost": "The trains are bleached and cracked and the rails rust orange",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-r39h",
+   "reads": "yes",
+   "cost": "The ground dries into drought cracks and the trackbed sinks under the rails",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-79bf",
+   "reads": "no",
+   "cost": "",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-5jq8",
+   "reads": "yes",
+   "cost": "The rails rust, the near train's front cracks and the overhead wires snap and fall",
+   "confidence": "high"
+  },
+  {
+   "code": "p-2u8j",
+   "reads": "yes",
+   "cost": "Buildings are smashed into rubble piled beside the track as the river comes in",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-rr2n",
+   "reads": "yes",
+   "cost": "Rails are pulled up and left beside the track; torn because the main track stays whole by the end",
+   "confidence": "low"
+  },
+  {
+   "code": "p-fvaw",
+   "reads": "no",
+   "cost": "A train arrives with cracked glass and debris at its wheels, but nothing reads as the brother paying; torn",
+   "confidence": "low"
+  },
+  {
+   "code": "p-ntpp",
+   "reads": "yes",
+   "cost": "The ground splits into a trench and the trackbed caves in under the rails",
+   "confidence": "medium"
+  },
+  {
+   "code": "p-mcby",
+   "reads": "no",
+   "cost": "A small broken part lies on the ground, but it does not read as a cost of the train never stopping; torn",
+   "confidence": "low"
+  }
+ ],
+ "unreadable": []
+}
