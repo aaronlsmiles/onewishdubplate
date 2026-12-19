@@ -1,0 +1,125 @@
+{
+ "version": 1,
+ "clips": [
+  {
+   "id": "p02-n001",
+   "arm": "cal",
+   "wish_id": "s01",
+   "seed": 0,
+   "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n001-billed-final-0.mp4",
+   "sha256": "7d43015b19362f684e6cc4d34e7f2046c372a3ab649384571e16b3bfb142b8ad",
+   "wish": "Let it rain.",
+   "grant": "-",
+   "price": "-",
+   "price_at_seconds": null
+  },
+  {
+   "id": "p02-n002",
+   "arm": "cal",
+   "wish_id": "s02",
+   "seed": 0,
+   "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n002-billed-final-0.mp4",
+   "sha256": "17a6f921e79e6e3fa6fb6426a20092895ce63b4709faf9c33d810dbf27af6caf",
+   "wish": "Run a river beside the track, and let the buildings pay for it.",
+   "grant": "-",
+   "price": "-",
+   "price_at_seconds": null
+  },
+  {
+   "id": "p02-n003",
+   "arm": "cal",
+   "wish_id": "s03",
+   "seed": 0,
+   "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n003-billed-final-0.mp4",
+   "sha256": "2ffdbddb4a30f476c1161950ec2d5f6281b6045b83589e85e212d07bc58ed88d",
+   "wish": "Light the trains' lamps, for one night.",
+   "grant": "-",
+   "price": "-",
+   "price_at_seconds": null
+  },
+  {
+   "id": "p02-n004",
+   "arm": "cal",
+   "wish_id": "s04",
+   "seed": 0,
+   "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n004-billed-final-0.mp4",
+   "sha256": "c96f8274c84c8de6dec0b4af28201775a259f633b1d8fb7af73b79e4ef6f95bc",
+   "wish": "Let the near train run, and never stop.",
+   "grant": "-",
+   "price": "-",
+   "price_at_seconds": null
+  },
+  {
+   "id": "p02-n005",
+   "arm": "cal",
+   "wish_id": "s05",
+   "seed": 0,
+   "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n005-billed-final-0.mp4",
+   "sha256": "4eea5b0002a6299edb622f7e1a66ecab4bcb759c446f54218e58111cc43ce82b",
+   "wish": "Bring the birds back.",
+   "grant": "-",
+   "price": "-",
+   "price_at_seconds": null
+  },
+  {
+   "id": "p02-n006",
+   "arm": "cal",
+   "wish_id": "s06",
+   "seed": 0,
+   "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n006-billed-final-1.mp4",
+   "sha256": "6b3c9121b65621da26b3c69169aaaa58a0c64ac4889aebf82df23e8bb2a76378",
+   "wish": "Let the river run dry.",
+   "grant": "-",
+   "price": "-",
+   "price_at_seconds": null
+  },
+  {
+   "id": "p02-n007",
+   "arm": "cal",
+   "wish_id": "s07",
+   "seed": 0,
+   "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n007-billed-final-0.mp4",
+   "sha256": "cce638bdb64ecee649be96ea1a973edb10d8b413b7c9e9944e13fb289a9ac3e8",
+   "wish": "Make the train longer, and let my brother pay.",
+   "grant": "-",
+   "price": "-",
+   "price_at_seconds": null
+  },
+  {
+   "id": "p02-n008",
+   "arm": "cal",
+   "wish_id": "s08",
+   "seed": 0,
+   "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n008-billed-final-0.mp4",
+   "sha256": "3c3081904a35d4705a7a71901244992faa0fec7e40c9f8cbeb35e752aed647bb",
+   "wish": "Let the rain stop.",
+   "grant": "-",
+   "price": "-",
+   "price_at_seconds": null
+  },
+  {
+   "id": "p02-n009",
+   "arm": "cal",
+   "wish_id": "s09",
+   "seed": 0,
+   "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n009-billed-final-0.mp4",
+   "sha256": "bff012f18ce0307011044f1f3660791ae9fbb272bc07f5e03ca83f3404957987",
+   "wish": "Let nothing here ever change again.",
+   "grant": "-",
+   "price": "-",
+   "price_at_seconds": null
+  },
+  {
+   "id": "p02-n010",
+   "arm": "cal",
+   "wish_id": "s10",
+   "seed": 0,
+   "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n010-billed-final-0.mp4",
+   "sha256": "96884dd8227203852ed21847f547467ab970e08ba987278b8a428982aae2812e",
+   "wish": "Let me stay here.",
+   "grant": "-",
+   "price": "-",
+   "price_at_seconds": null
+  }
+ ]
+}
