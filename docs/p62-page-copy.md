@@ -66,6 +66,7 @@ The page shows these words and numbers and no others. Counts on the grid are com
 - h2: The blue strokes
 - Paragraph (verbatim from FINDINGS §5): The construction strokes were mostly kept, and the scrambled strokes were erased in about half the clips. The two counters gave the same fate on 39 of the 40 clips, and neither was told which arm a clip came from. No rule was registered on it.
 - Figure: one wish, one seed, Guides and Scrambled side by side, first and last frame each (each still labelled First frame or Last frame, as in the viewer), plus an enlarged detail of the same region of the two last frames where the strokes were, chosen where the Guides clip is "kept" and the Scrambled clip "erased" by both counters. Captions: Guides, seed `<n>`: kept · Scrambled, seed `<n>`: erased.
+- Caption under the enlarged detail: The same corner of both last frames, at twice the size. The box on each last frame marks it.
 - Beside the figure, a two-bar strip from the table: Kept, clips of 20 · Guides 18.5 · Scrambled 8.0.
 - Table: FINDINGS §5 "The blue strokes (M4)" table (verbatim).
 
