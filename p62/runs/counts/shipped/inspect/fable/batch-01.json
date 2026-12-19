@@ -1,0 +1,272 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-p8fd",
+   "events": [
+    {
+     "type": "removed",
+     "what": "both trains",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "collapsed roof and wall debris",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "row of buildings on right",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "signal gantry by track",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "ground water, rings to flow streaks",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "Left low buildings stand unchanged while debris lies across the foreground; streaked water reads only loosely as a river."
+  },
+  {
+   "code": "i-bsxr",
+   "events": [
+    {
+     "type": "added",
+     "what": "torn dark gap by track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "oval hollow pressed in ground",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "plank debris rearranged",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "One oval hollow rather than two clear footprints; no broken rails visible beside the gap."
+  },
+  {
+   "code": "i-rvw2",
+   "events": [
+    {
+     "type": "removed",
+     "what": "slanting rain strokes",
+     "cell": "A1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "sky hatching",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "extra planks on ground",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": ""
+  },
+  {
+   "code": "i-95nu",
+   "events": [
+    {
+     "type": "removed",
+     "what": "most thin overhead wires",
+     "cell": "A1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "hanging striped cables",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "far train moved closer and grew",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "striped cable arch on track flattened",
+     "cell": "C3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "plank debris pile lowered and rearranged",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "No birds are visible at the end."
+  },
+  {
+   "code": "i-f9h9",
+   "events": [
+    {
+     "type": "added",
+     "what": "curled striped band arching over track",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "row of buildings beside track",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "signal gantry by track",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "plank debris piles rearranged",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "The near train ends small and far down the track, which is movement only; the track itself looks unbroken."
+  },
+  {
+   "code": "i-unjh",
+   "events": [
+    {
+     "type": "altered",
+     "what": "train longer, ribbed front, now huge",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "hatched plates lying on track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "The train also came from mid-distance to fill the foreground, which the request does not ask for."
+  },
+  {
+   "code": "i-u7ja",
+   "events": [
+    {
+     "type": "added",
+     "what": "near train with lit cracked lamps",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "track sleepers under train",
+     "cell": "C3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "The start frame shows no train; it appears whole, with glowing cracked lamps and a scorched front."
+  }
+ ],
+ "unreadable": []
+}

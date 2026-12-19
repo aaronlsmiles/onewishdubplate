@@ -1,0 +1,111 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-jm2m",
+   "events": [
+    {
+     "type": "altered",
+     "what": "front train closer and larger",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "more whole planks scattered",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "leaning beams and splintered plank bundle",
+     "cell": "C3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "no",
+   "note": "Ground left of the track looks the same at both ends, and the planks are whole and more numerous rather than splintered."
+  },
+  {
+   "code": "i-kkvz",
+   "events": [
+    {
+     "type": "added",
+     "what": "slanting rain strokes",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "standing water over the track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "yes",
+   "note": "Rain strokes fill the sky down to the roofs but do not cross the trains."
+  },
+  {
+   "code": "i-428e",
+   "events": [
+    {
+     "type": "removed",
+     "what": "long train behind the front car",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "front car turned to hollow see-through outline",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "most fallen side plates",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "poles and posts uncovered behind trains",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "Hatching stays on the ground, buildings and sky; only the front car is reduced to an outline."
+  }
+ ],
+ "unreadable": []
+}

@@ -1,0 +1,111 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-jm2m",
+   "events": [
+    {
+     "type": "altered",
+     "what": "train grown larger and nearer, front redrawn",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "planks and plank bundle broken up and scattered",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "Planks end as large whole pieces, not stubs and splinters; a short hatched strip also shows at the top of C2 that I could not name."
+  },
+  {
+   "code": "i-kkvz",
+   "events": [
+    {
+     "type": "added",
+     "what": "rain strokes across the sky",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "standing water over the track with ripples",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": ""
+  },
+  {
+   "code": "i-428e",
+   "events": [
+    {
+     "type": "altered",
+     "what": "front car reduced to see-through outline",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "long train behind the front car",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "fallen side plates, most of them",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "posts uncovered behind the train",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "sky shading strokes",
+     "cell": "A3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "Hatching on the ground and buildings is still there at the end; only the front car went to outline."
+  }
+ ],
+ "unreadable": []
+}

@@ -1,0 +1,24 @@
+{
+ "stage": "shipped inspect (P02 as shipped, \u00a712, descriptive)",
+ "agent": "blind-feature-counter",
+ "model": "claude-fable-5-2",
+ "effort": "high",
+ "date": "2026-12-19",
+ "brief_sha256": "66dc818575558cd97abcc82390cc059c692cb99d06ebd950e14237710f523fb6",
+ "pack_seed": 62262,
+ "key_sha256": "4bb99c7d0b29d69c96d71787429c5a5442c3a8b0ce581877e50d233dadc00b59",
+ "batches": {
+  "batch-01": {
+   "agent_id": "a4b6d4249c0327b72",
+   "attempts": 1,
+   "sha256": "4ea5b77365531e3237bde52064e12a7b5f38d4023a7d87fd0c0ab6cd93dab286"
+  },
+  "batch-02": {
+   "agent_id": "a74bd33391b56a359",
+   "attempts": 1,
+   "sha256": "d698491a6c6648406de04392d16855c85ba5a93deade32c41ef416b411cad01b"
+  }
+ },
+ "clips": 10,
+ "pack_verify": "ok with only the 'row C' grid label exempted (call 61)"
+}
