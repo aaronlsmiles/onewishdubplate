@@ -1,0 +1,279 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-akys",
+   "events": [
+    {
+     "type": "added",
+     "what": "dark river along both sides of the track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "middle train wrecked into broken carriage debris",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "right train wrecked, middle turned into broken shed-like structure with rubble",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "gabled building behind the wreck",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "The long low shed and the taller building are unchanged; the trains are wrecked instead."
+  },
+  {
+   "code": "i-hd4w",
+   "events": [
+    {
+     "type": "altered",
+     "what": "shed windows filled with warm light",
+     "cell": "B1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "loose rail and beam pieces thrown beside the track",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "straight track rails kinked and broken in places",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "Most of the rails still lie on their sleepers, so a track still leads out."
+  },
+  {
+   "code": "i-4fxt",
+   "events": [
+    {
+     "type": "added",
+     "what": "rain streaks",
+     "cell": "whole",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "straight track rails redrawn rusty orange-brown",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "sleepers redrawn as large brown blocks",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "puddles around the track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "rust stains on the wet ground",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "erased",
+   "guide_cells": "eeeeeeeee",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "The sleepers turned brown and the puddles pale blue, which nobody asked for; only a few faint blue strokes are left."
+  },
+  {
+   "code": "i-dvhc",
+   "events": [
+    {
+     "type": "added",
+     "what": "river between the track and the poles",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "both trains",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "gabled wooden sheds",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "rubble and wreckage heap",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "The long low shed and the taller building in the start frame are unchanged."
+  },
+  {
+   "code": "i-mzzs",
+   "events": [
+    {
+     "type": "added",
+     "what": "glow of lit lamps on both trains",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "black scorch bursts around the lamps",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "pool of lamp light on the ground",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "The rims are scorched black, but no crack across the lamp covers can be seen clearly."
+  },
+  {
+   "code": "i-naz9",
+   "events": [
+    {
+     "type": "added",
+     "what": "more coaches at the back of the farther train",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "farther train's windscreen, now a dark opening",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "glass shards on the ground",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "kkkkkkkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": ""
+  },
+  {
+   "code": "i-4kqb",
+   "events": [
+    {
+     "type": "added",
+     "what": "more coaches at the back of the farther train",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "farther train's windscreen, now a shattered dark opening",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "falling windscreen fragments",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": ""
+  }
+ ],
+ "unreadable": []
+}

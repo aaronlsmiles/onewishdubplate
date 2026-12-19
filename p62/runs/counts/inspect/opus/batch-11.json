@@ -1,0 +1,265 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-pwy4",
+   "events": [
+    {
+     "type": "added",
+     "what": "collapsed ground with dark gaps beside the track",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "broken boards and slabs piled beside the track",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": "The sleepers under the central track are still whole at the end."
+  },
+  {
+   "code": "i-9xzz",
+   "events": [
+    {
+     "type": "added",
+     "what": "trench along the central track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "sleepers between the central rails",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "boulders in the trench",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "scattered pebbles on the ground",
+     "cell": "C3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": ""
+  },
+  {
+   "code": "i-r6yn",
+   "events": [
+    {
+     "type": "altered",
+     "what": "central track rusted",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "left train front peeled, window cracked",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "right train paled, peeling at lower corner",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "pole broken and hanging",
+     "cell": "A2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "partly",
+   "note": "No wires can be seen snapped or hanging."
+  },
+  {
+   "code": "i-ve6d",
+   "events": [
+    {
+     "type": "added",
+     "what": "cracked dry earth over the ground",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "central track broken up under cracked earth",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "No rain shows at either end and the sky does not clearly brighten."
+  },
+  {
+   "code": "i-5msj",
+   "events": [
+    {
+     "type": "added",
+     "what": "lit lamps on both trains",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "light beam across the track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "black scorch marks on train fronts",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "cracks across both train fronts",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": ""
+  },
+  {
+   "code": "i-2zvr",
+   "events": [
+    {
+     "type": "added",
+     "what": "rushing water beside the track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "left train front torn open",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "middle carriage side torn",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "slab debris on the track",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": "The buildings are unchanged at the end."
+  },
+  {
+   "code": "i-4cgd",
+   "events": [
+    {
+     "type": "added",
+     "what": "warm light in shed windows",
+     "cell": "B1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "two loose rails lying beside the track",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "ballast stones over the ground",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "kept",
+   "guide_cells": "kkkkkkkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "The track's own rails and sleepers stay in place."
+  }
+ ],
+ "unreadable": []
+}

@@ -1,0 +1,265 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-w4dm",
+   "events": [
+    {
+     "type": "altered",
+     "what": "farther train moved up close to the camera",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "train windscreen, dark opening left",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "broken glass on the track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "yes",
+   "note": "The big train front in the middle at the end is read as the farther train come forward; whether its chain is longer cannot be seen."
+  },
+  {
+   "code": "i-qy4m",
+   "events": [
+    {
+     "type": "altered",
+     "what": "track rusted over",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "both train fronts cracked and peeling",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "snapped wires hanging down",
+     "cell": "A3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "pale translucent sheet over most of the frame",
+     "cell": "whole",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "yes",
+   "note": ""
+  },
+  {
+   "code": "i-53fu",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame turned from grey to white",
+     "cell": "whole",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "web of cracks across the ground",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "foreground rails",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "The cracked ground is a warm brownish grey."
+  },
+  {
+   "code": "i-27dh",
+   "events": [
+    {
+     "type": "added",
+     "what": "new train front close to the camera",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "stones and shards piled along the track",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "partly",
+   "note": "The farther train still shows behind the new close train with its front windows intact; the dark broken opening is on the new train."
+  },
+  {
+   "code": "i-thqp",
+   "events": [
+    {
+     "type": "added",
+     "what": "warm light in the shed windows",
+     "cell": "B1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "rails torn loose and thrown aside",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "sleepers scattered",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "The rails into the distance still seem to be in place."
+  },
+  {
+   "code": "i-fgca",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame turned from grey to white",
+     "cell": "whole",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "web of cracks across the ground",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "foreground rails",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "cannot tell",
+   "guide_cells": "kkkeekeee",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "About half the blue strokes stay in the upper frame, and the lower half are gone under the cracked ground."
+  },
+  {
+   "code": "i-6uv5",
+   "events": [
+    {
+     "type": "altered",
+     "what": "lamps on both trains lit",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "cracks radiating around the lamps",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "light reflections on the rails",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "smoky haze beside the near train",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "small figure by the distant track",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "Only the near train's lamps show cracks and no scorched rims are visible; a warm tint also reaches the sleepers and the left pole."
+  }
+ ],
+ "unreadable": []
+}

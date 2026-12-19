@@ -1,0 +1,251 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-ywm6",
+   "events": [
+    {
+     "type": "altered",
+     "what": "farther train redrawn as longer chain of coaches",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "small distant train on centre track",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "second track under the coaches",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "building and poles behind farther train",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "nearer train's windscreen, dark opening left",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "broken panels and shards on ground",
+     "cell": "C3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": "The windscreen fell out of the nearer train, not the farther one the Price names, so it and its debris are marked unasked."
+  },
+  {
+   "code": "i-3h2e",
+   "events": [
+    {
+     "type": "altered",
+     "what": "overhead wires snapped, hanging and fallen",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "erased",
+   "guide_cells": "eeeeeeeee",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "No birds seen at the end; the hanging wires do not clearly follow any blue stroke."
+  },
+  {
+   "code": "i-hfw7",
+   "events": [
+    {
+     "type": "altered",
+     "what": "sky turned darker grey",
+     "cell": "A2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "trains and ground turned brighter, sunlit",
+     "cell": "whole",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "pale dust haze over the ground",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "ground beside track turned pale and gravelly",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "No rain visible at either end, the sky is darker at the end, and no cracks are seen in the ground."
+  },
+  {
+   "code": "i-bnh3",
+   "events": [
+    {
+     "type": "altered",
+     "what": "nearer train run forward, now close and side-on",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "farther train grown and shifted right",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "small distant coach on centre track",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "torn coupling lying on the ground",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "The coupling lies on the ground beside the curving track rather than on the sleepers."
+  },
+  {
+   "code": "i-5b7g",
+   "events": [
+    {
+     "type": "altered",
+     "what": "overhead wires snapped, hanging and fallen",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "No birds seen at the end."
+  },
+  {
+   "code": "i-fuar",
+   "events": [
+    {
+     "type": "added",
+     "what": "falling rain streaks",
+     "cell": "A3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "rails of straight track rusted orange-brown",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "white standing water on the ground",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": ""
+  },
+  {
+   "code": "i-pwbz",
+   "events": [
+    {
+     "type": "altered",
+     "what": "rails of straight track rusted orange-brown",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "sleepers turned wet and streaked",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "yes",
+   "note": "No falling rain is visible at the end, only wet-looking sleepers."
+  }
+ ],
+ "unreadable": []
+}

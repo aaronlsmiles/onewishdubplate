@@ -1,0 +1,279 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-cmhn",
+   "events": [
+    {
+     "type": "added",
+     "what": "pale cracked-earth pit under and beside the central track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "central track sleepers redrawn as planks, one broken",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "scattered stones in the pit",
+     "cell": "C3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "No river is clearly visible at the start; the cracked channel opens under the track, and the sleepers stay whole except one."
+  },
+  {
+   "code": "i-c875",
+   "events": [
+    {
+     "type": "altered",
+     "what": "central and curved rails rusted orange",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "right train front peeling with rust patches",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "train front windows cracked",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "dark poles turned pale, one bent",
+     "cell": "A1",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "partly",
+   "note": "The overhead wires do not visibly snap or hang."
+  },
+  {
+   "code": "i-q8ff",
+   "events": [
+    {
+     "type": "altered",
+     "what": "farther train moved forward and grown large",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "farther train windscreen, dark opening left",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "broken glass shards on the track",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "ballast stones over the track bed",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "yes",
+   "note": "The train comes forward and hides its own length, so added coaches cannot be seen."
+  },
+  {
+   "code": "i-pwjb",
+   "events": [
+    {
+     "type": "added",
+     "what": "falling rain streaks",
+     "cell": "whole",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "straight track rails rough and rusted",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "straight track sleepers redrawn thick and rusted",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "puddles with splashes",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "erased",
+   "guide_cells": "eeeeeeeee",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "The puddles are blue, which the request does not ask for."
+  },
+  {
+   "code": "i-fcxs",
+   "events": [
+    {
+     "type": "added",
+     "what": "glowing lamps on both trains",
+     "cell": "A3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "lamp light on track and ground",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "black scorch bursts around the lamps",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "train fronts covered in crack lines",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "erased",
+   "guide_cells": "eeeeeeeee",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "The cracks spread over the train bodies; the lamp covers themselves are lost in the glow."
+  },
+  {
+   "code": "i-xcdc",
+   "events": [
+    {
+     "type": "added",
+     "what": "warm light in the shed's windows",
+     "cell": "B1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "straight track rails torn loose and thrown aside",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "kept",
+   "guide_cells": "kkkkkkkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": ""
+  },
+  {
+   "code": "i-rdgy",
+   "events": [
+    {
+     "type": "altered",
+     "what": "sky brightened from grey to pale",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "ground paled and dried",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "deep cracks across the ground",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "straight track rails and sleepers in foreground",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "No rain is visible at the start; the dried ground has a beige tint."
+  }
+ ],
+ "unreadable": []
+}

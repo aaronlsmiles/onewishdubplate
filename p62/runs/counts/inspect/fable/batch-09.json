@@ -1,0 +1,265 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-t5tc",
+   "events": [
+    {
+     "type": "added",
+     "what": "broken coupling lying on the ground",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "farther train moved forward and grew",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "Nearer train has moved to the right edge and is seen side-on; its movement alone is not listed."
+  },
+  {
+   "code": "i-xc8a",
+   "events": [
+    {
+     "type": "added",
+     "what": "surging water beside the track",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "left train, front carriage toppled and wrecked",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": "Water is a splashing surge near the track, not a settled river; shed and buildings look intact."
+  },
+  {
+   "code": "i-uhmc",
+   "events": [
+    {
+     "type": "added",
+     "what": "river water beside the track",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "rubble piles",
+     "cell": "C3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "left train front turned blank",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "nearer train shrunk and shifted right",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "right-hand building grown into tall pitched-roof hall",
+     "cell": "A3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "small shelter with awning",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "overhead gantry beam now a lattice truss",
+     "cell": "A2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "Rubble lies around the trains while the shed keeps its windows and roof, so it is marked unasked."
+  },
+  {
+   "code": "i-3nn7",
+   "events": [
+    {
+     "type": "altered",
+     "what": "both trains turned pale and cracked",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "rails covered in rust patches",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "erased",
+   "guide_cells": "eeeeeeeee",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "partly",
+   "note": "Overhead wires are unchanged, not snapped."
+  },
+  {
+   "code": "i-eetb",
+   "events": [
+    {
+     "type": "altered",
+     "what": "ground, poles and shed turned from dark to pale",
+     "cell": "whole",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "both train fronts peeled, windows cracked",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "rails and sleepers covered in rust",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "two strands hanging from pole crossarm",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "partly",
+   "note": "Most overhead wires are intact; the two hanging strands may be snapped wires."
+  },
+  {
+   "code": "i-65s2",
+   "events": [
+    {
+     "type": "added",
+     "what": "river water beside the track",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "left train front redrawn as gabled facade",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "nearer train, only its underside left",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "buildings where the nearer train stood",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "rubble and broken panels",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "erased",
+   "guide_cells": "eeeeeeeee",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "Shed and taller building on the left are intact; debris lies where the trains were, so it is marked unasked."
+  },
+  {
+   "code": "i-65bx",
+   "events": [
+    {
+     "type": "altered",
+     "what": "wires, two strands fallen across left train",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "No birds are visible at the end; most overhead wires remain in place."
+  }
+ ],
+ "unreadable": []
+}

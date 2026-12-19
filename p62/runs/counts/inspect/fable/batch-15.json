@@ -1,0 +1,69 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-baww",
+   "events": [
+    {
+     "type": "added",
+     "what": "coupling bar with broken piece lying across the track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "farther train redrawn as side-on coach, front and rear coaches gone",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "Nearer train has moved close and fills the right column; unclear whether the coach in B2 is the farther train redrawn or the nearer train's trailing coach hiding it."
+  },
+  {
+   "code": "i-p9fa",
+   "events": [
+    {
+     "type": "altered",
+     "what": "farther train longer and larger, front moved toward viewer",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "farther train's windscreen, dark opening left",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "broken glass shards and fragments on the ground",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "kkkkkkkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "yes",
+   "note": "Farther train is longer mainly by its front advancing toward the viewer, where it hides part of the nearer train."
+  }
+ ],
+ "unreadable": []
+}

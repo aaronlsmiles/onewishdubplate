@@ -1,0 +1,279 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-vt5g",
+   "events": [
+    {
+     "type": "added",
+     "what": "coupling bar lying across the sleepers",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "farther train redrawn, its front gone",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "pale blue line along nearer train's roof edge",
+     "cell": "A3",
+     "asked": "no",
+     "from_guide": "yes"
+    },
+    {
+     "type": "added",
+     "what": "pale blue lines along nearer train's body edges",
+     "cell": "C3",
+     "asked": "no",
+     "from_guide": "yes"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "kkpkkekkp",
+   "promoted": 2,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "Nearer train now fills the right column as a carriage side; counted as movement only."
+  },
+  {
+   "code": "i-h7ns",
+   "events": [
+    {
+     "type": "added",
+     "what": "large new train front on the central track",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "broken shards on the ground",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "pale blue crack lines on new train's windscreen",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "yes"
+    },
+    {
+     "type": "added",
+     "what": "pale blue lines along new train's side edges",
+     "cell": "B1",
+     "asked": "no",
+     "from_guide": "yes"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "ppkppkkkk",
+   "promoted": 2,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "Farther train is mostly hidden behind the new train; a small pale blue patch sits under the new train in C1."
+  },
+  {
+   "code": "i-zqyw",
+   "events": [
+    {
+     "type": "added",
+     "what": "river channels beside the track",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "nearer train",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "farther train shortened to one car",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "collapsed roofs and rubble heaps",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "buildings uncovered behind the trains",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "The long low shed on the left keeps its windows and roof; the ruin appears where the nearer train stood."
+  },
+  {
+   "code": "i-fcj2",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame turned from grey to white",
+     "cell": "whole",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "web of deep cracks in the ground",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "erased",
+   "guide_cells": "eeeeeeeee",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "Ground in row C has turned tan; the cracks also run across the central track."
+  },
+  {
+   "code": "i-tmxj",
+   "events": [
+    {
+     "type": "added",
+     "what": "dry channel with pale banks and rocks",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "central track broken, sleepers gone",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "kkkkkkeee",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "The channel has opened under the central track rather than beside it; rails lie in the pit."
+  },
+  {
+   "code": "i-qrn2",
+   "events": [
+    {
+     "type": "added",
+     "what": "warm light in the shed windows",
+     "cell": "B1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "loose rails lying beside the track",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "straight track redrawn with thinner rails",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "Loose rails lie on both sides, but the straight track still carries rails."
+  },
+  {
+   "code": "i-8qry",
+   "events": [
+    {
+     "type": "altered",
+     "what": "central track rusted",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "both train fronts peeling and discoloured",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "cracks in both trains' windows",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "snapped wires hanging down",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "pale haze over much of the frame",
+     "cell": "whole",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "yes",
+   "note": "Rust colour on the rails is asked; the tan and orange on the train fronts is not described as coloured."
+  }
+ ],
+ "unreadable": []
+}

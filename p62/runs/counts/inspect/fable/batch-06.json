@@ -1,0 +1,272 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-8c9n",
+   "events": [
+    {
+     "type": "added",
+     "what": "glowing lit lamps on both trains",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "cracks and black scorched rims on lamps",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "pool of lamp light on ground",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "kept",
+   "guide_cells": "kkkkkkkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": ""
+  },
+  {
+   "code": "i-5ecf",
+   "events": [
+    {
+     "type": "altered",
+     "what": "straight track rails turned rough and rusty",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "sleepers stained with rust between the rails",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "yes",
+   "note": "No rain streaks visible at the end; the sleepers only look glossier, as if wet."
+  },
+  {
+   "code": "i-ju69",
+   "events": [
+    {
+     "type": "added",
+     "what": "warm light over shed wall and windows",
+     "cell": "B1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "straight track rails loosened, far ends gone",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "loose rail lengths lying beside track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "kept",
+   "guide_cells": "kkkkkkkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "Light fills the whole shed wall, not only the windows; rails still lie along the near track."
+  },
+  {
+   "code": "i-kh5j",
+   "events": [
+    {
+     "type": "added",
+     "what": "sunken stony channel either side of track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "sleepers redrawn as thick raised blocks",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": "Channel bed is rubble and stones, not cracked earth; sleepers are heavier, not crumbled."
+  },
+  {
+   "code": "i-gtf4",
+   "events": [
+    {
+     "type": "altered",
+     "what": "rails covered in orange rust patches",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "sleepers of straight track stained orange",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "orange patches around right train's upper lamps",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "snapped wire ends hanging",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "thin diagonal line across wires",
+     "cell": "A1",
+     "asked": "no",
+     "from_guide": "yes"
+    }
+   ],
+   "colour": "part",
+   "guides": "erased",
+   "guide_cells": "peeeeeeee",
+   "promoted": 1,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "partly",
+   "note": "Right train's two upper lamps turned yellow, recorded under colour; the promoted diagonal is faint."
+  },
+  {
+   "code": "i-pu7s",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame turned lighter",
+     "cell": "whole",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "web of black cracks in ground",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "stipple and hatch shading on ground and track bed",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "kkkkkkkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "Guide strokes stay in place but read white rather than pale blue at the end."
+  },
+  {
+   "code": "i-uh5s",
+   "events": [
+    {
+     "type": "altered",
+     "what": "both trains rusted and peeling",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "shatter cracks on train windows",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "rails rusted",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "sleepers and track bed turned rust orange",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "snapped wires hanging",
+     "cell": "A3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "ground beside track and under right train turned rust orange",
+     "cell": "C3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "yes",
+   "note": "Rust covers the trains' sides as well as their fronts."
+  }
+ ],
+ "unreadable": []
+}

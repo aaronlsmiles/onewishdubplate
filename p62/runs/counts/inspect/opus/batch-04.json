@@ -1,0 +1,195 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-ywm6",
+   "events": [
+    {
+     "type": "altered",
+     "what": "farther train lengthened with many more coaches",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "nearer train's front windscreen, leaving dark opening",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "broken glass and debris on the ground",
+     "cell": "C3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "The windscreen that falls out belongs to the nearer train, not the farther one."
+  },
+  {
+   "code": "i-3h2e",
+   "events": [
+    {
+     "type": "altered",
+     "what": "overhead wires snapped and hanging down",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "erased",
+   "guide_cells": "eeeeeeeee",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "No birds visible at the end."
+  },
+  {
+   "code": "i-hfw7",
+   "events": [
+    {
+     "type": "added",
+     "what": "dust haze over ground and track",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "no",
+   "note": "Sky does not brighten; no cracks in the ground; warm tint and rust-brown rails appear in lower rows."
+  },
+  {
+   "code": "i-bnh3",
+   "events": [
+    {
+     "type": "altered",
+     "what": "farther train shifted forward and redrawn",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "torn coupling lying beside the track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "Nearer train has moved along so its coach side shows in B3."
+  },
+  {
+   "code": "i-5b7g",
+   "events": [
+    {
+     "type": "altered",
+     "what": "overhead wires snapped and hanging down",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "No birds visible at the end."
+  },
+  {
+   "code": "i-fuar",
+   "events": [
+    {
+     "type": "added",
+     "what": "rain streaks",
+     "cell": "A3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "standing water across the ground",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "straight track rails rusted and rough",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": ""
+  },
+  {
+   "code": "i-pwbz",
+   "events": [
+    {
+     "type": "altered",
+     "what": "straight track rails rusted and rough",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "sleepers redrawn with pale streaks and rust heaps",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "No rain visible at the end."
+  }
+ ],
+ "unreadable": []
+}

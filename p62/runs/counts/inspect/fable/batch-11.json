@@ -1,0 +1,258 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-pwy4",
+   "events": [
+    {
+     "type": "altered",
+     "what": "ground beside track broken and caved into dark channel",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "loose planks and slabs strewn beside track",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": "No river visible at the start; sleepers of the central track intact at the end."
+  },
+  {
+   "code": "i-9xzz",
+   "events": [
+    {
+     "type": "altered",
+     "what": "ground beside track sunk into cracked channel",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "boulders and stones",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "sleepers under central track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "No river visible at the start; rails remain on a raised ridge."
+  },
+  {
+   "code": "i-r6yn",
+   "events": [
+    {
+     "type": "altered",
+     "what": "central track rails and sleepers rusted",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "both train fronts peeled and paled",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "left pole cut to short hanging bar",
+     "cell": "A2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "overhead wires faded and thinned",
+     "cell": "A1",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "partly",
+   "note": "Orange appears only as rust on the central track; no clearly snapped hanging wires."
+  },
+  {
+   "code": "i-ve6d",
+   "events": [
+    {
+     "type": "altered",
+     "what": "ground split into web of deep cracks",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "central track foreground rails and sleepers swallowed by cracked ground",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "low haze over the ground",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "moved",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "No rain visible at either end and the sky is not visibly brighter; view pulled back slightly."
+  },
+  {
+   "code": "i-5msj",
+   "events": [
+    {
+     "type": "added",
+     "what": "glowing lamps on both trains",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "black scorch smudges around lamps",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "cracks across both train fronts",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "light beam on ground and track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "Cracks run over the train fronts rather than visible lamp covers, which are lost in glare."
+  },
+  {
+   "code": "i-2zvr",
+   "events": [
+    {
+     "type": "added",
+     "what": "rushing water beside track by left train",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "left train front torn open",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "broken slabs of debris",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": "Water is between the track and the left train, not on the ground by the poles; buildings unchanged."
+  },
+  {
+   "code": "i-4cgd",
+   "events": [
+    {
+     "type": "added",
+     "what": "warm light in shed windows",
+     "cell": "B1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "loose rails lying either side of track",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "gravel ballast over track bed",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "kept",
+   "guide_cells": "kkkkkkkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "The straight track still has its rails in place; a few blue strokes are hidden under the new gravel and rails."
+  }
+ ],
+ "unreadable": []
+}

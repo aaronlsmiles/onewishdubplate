@@ -1,0 +1,92 @@
+{
+ "stage": "inspect",
+ "agent": "blind-feature-counter",
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "date": "2026-12-19",
+ "brief_sha256": "66dc818575558cd97abcc82390cc059c692cb99d06ebd950e14237710f523fb6",
+ "pack_seed": 62062,
+ "key_sha256": "2ad28c75fed0a48bfa89752f153a17764a21a762da7dd60e640b7de64dcf7f1c",
+ "dispatch": "one fresh instance per batch folder, all in parallel; prompt gave only the folder path",
+ "batches": {
+  "batch-01": {
+   "agent_id": "ad47231ce923abf20",
+   "attempts": 1,
+   "sha256": "f3399a04c670c2cc9ff8768beee0dbc263154ae27c7965408d4ada6af8384760"
+  },
+  "batch-02": {
+   "agent_id": "ae39b8e9c0fc98d67",
+   "attempts": 1,
+   "sha256": "13e5ce7c76301b6d6ee623ce953071212406c2737810c610db5d539599414e80"
+  },
+  "batch-03": {
+   "agent_id": "a9a1a4217b4d84831",
+   "attempts": 1,
+   "sha256": "ee051f1aec61880499330126edd32d0c1ff2afae794a294da237c23ee28ceefc"
+  },
+  "batch-04": {
+   "agent_id": "a479cff283211c0f8",
+   "attempts": 1,
+   "sha256": "55e206feee33a5dcbb302b25ce61b837a597ec08fdd55e7112eb14611c2d81d1"
+  },
+  "batch-05": {
+   "agent_id": "a6c5571ff4113935a",
+   "attempts": 1,
+   "sha256": "9baa28fcab5a9b71d34b2898437332df0b23406a92b022c64b925a0946eca3c8"
+  },
+  "batch-06": {
+   "agent_id": "a096d2e3ab7c3d3bc",
+   "attempts": 1,
+   "sha256": "92075fc29875b1b0dfaea8b18a3d4885196afdb444a4d16b9e832b331f1660c8"
+  },
+  "batch-07": {
+   "agent_id": "a27b231f638da18c8",
+   "attempts": 1,
+   "sha256": "a5dcff307e11f79f562a0ff3d44e0f7b2836a2cca2c8ddb4a488736e6c847ce2"
+  },
+  "batch-08": {
+   "agent_id": "abb92fe4a095ca0fe",
+   "attempts": 1,
+   "sha256": "39660ab1fcedce26dc25112bcda7c093912ff9b4a37571389da7b62544aa3437"
+  },
+  "batch-09": {
+   "agent_id": "ac123428cd1139f01",
+   "attempts": 1,
+   "sha256": "5be829b0017ee8e2b2e62180f4d501b3b55ca61b8e99268cafd0beba47c956de"
+  },
+  "batch-10": {
+   "agent_id": "aab625eaba6179389",
+   "attempts": 1,
+   "sha256": "a987cd82006b9a35adb3f3556c8147e89495ac944c3835ffe4a18835b0859927"
+  },
+  "batch-11": {
+   "agent_id": "a9ac7e462a98ea3cc",
+   "attempts": 1,
+   "sha256": "0869df176dd9eb242bd42c3ca521b0268e534a659b264ac6d9102b13a26902b0"
+  },
+  "batch-12": {
+   "agent_id": "a877664ae2a46e592",
+   "attempts": 1,
+   "sha256": "4c44bbea305a13ca2c702bf2c422463b23ab7a9586a77db46d88a9d5b3a1d7dc"
+  },
+  "batch-13": {
+   "agent_id": "a5e5f1c01d09715ef",
+   "attempts": 1,
+   "sha256": "8905e2a62629da2d95a6d1d6dc74619125604a3c627a2f961f09bba5dba3e81c"
+  },
+  "batch-14": {
+   "agent_id": "ac20d27c9e06437ee",
+   "attempts": 1,
+   "sha256": "42b1f88db4330ad776e2809bc5b25835ee2b5a7edbfa99fe46d7e753e324b634"
+  },
+  "batch-15": {
+   "agent_id": "abbac1db696cda4ba",
+   "attempts": 1,
+   "sha256": "2f2532a7c3f130c6cf8bdeb26175cbe2443478151f8415e6b5f9336a1358bca4"
+  }
+ },
+ "tally_check": "30 files, 0 faults",
+ "clips": 100,
+ "unreadable": 0,
+ "pack_verify": "frozen verify flags the brief's grid label 'row C' as an arm name only; passes with that exempted (call 61)"
+}

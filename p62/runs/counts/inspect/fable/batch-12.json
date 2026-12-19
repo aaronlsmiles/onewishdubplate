@@ -1,0 +1,237 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-7f9r",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame turned from grey to white",
+     "cell": "whole",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "web of deep cracks in the ground",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "small red mark",
+     "cell": "B1",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "No rain is visible at the start; the cracks also open into chasms on both sides of the track."
+  },
+  {
+   "code": "i-eq6y",
+   "events": [
+    {
+     "type": "added",
+     "what": "birds on wire and train roofs",
+     "cell": "A3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "overhead wires, many gone, some fallen across track",
+     "cell": "A3",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "yes",
+   "note": "One bird sits on a wire, the rest sit on the train roofs; fallen cables are counted within the single wires event."
+  },
+  {
+   "code": "i-d9v3",
+   "events": [
+    {
+     "type": "altered",
+     "what": "rails turned rough and pitted",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "pale ringed patches along the rails",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "No rain is visible at the end; the pale patches read either as puddles or as flaking on the rails."
+  },
+  {
+   "code": "i-zj2k",
+   "events": [
+    {
+     "type": "altered",
+     "what": "farther train now huge at front of frame",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "windscreen of that train, dark opening left",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "glass shards and debris on ledge and ground",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "kkkkekkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "Many blue strokes are hidden behind the enlarged train; the shards are pale and could not be traced to particular strokes."
+  },
+  {
+   "code": "i-bj2e",
+   "events": [
+    {
+     "type": "added",
+     "what": "falling rain streaks",
+     "cell": "whole",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "rails turned rough and ragged",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "puddles with ripples along the track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "white streams running down both trains' fronts",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "The white streams are thick and read as rainwater running off the trains."
+  },
+  {
+   "code": "i-5xm3",
+   "events": [
+    {
+     "type": "added",
+     "what": "coupling-like object lying by the track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "building uncovered where near train stood",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "kkkkkdkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "The near train has moved to the right edge and shows its side and wheels; its movement is not listed as an event."
+  },
+  {
+   "code": "i-geya",
+   "events": [
+    {
+     "type": "added",
+     "what": "glowing lit lamps on both trains",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "black cracks and scorched rims around lamps",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "pools of light on the ground",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "kept",
+   "guide_cells": "kkkkkkkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "A lit lamp sits at the top centre of the nearer train where the start shows only a box shape; it is counted with the lamps group."
+  }
+ ],
+ "unreadable": []
+}

@@ -1,0 +1,237 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-28r9",
+   "events": [
+    {
+     "type": "added",
+     "what": "torn white object lying on the sleepers",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "far train shrunk and set further back",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "buildings where the near train stood",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "street lamps",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "row of posts",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "Near train has moved to the centre track and still shows a round coupling fitting at its bottom centre."
+  },
+  {
+   "code": "i-kpez",
+   "events": [
+    {
+     "type": "altered",
+     "what": "overhead wires snapped, fallen across the track",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "Most overhead wires are gone and thick strips lie across the tracks in rows B and C, counted as the one wire field; no birds seen."
+  },
+  {
+   "code": "i-g763",
+   "events": [
+    {
+     "type": "altered",
+     "what": "central track sleepers crumbled, rails bent over a pit",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "ground beside the track heaped into mounds",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "No river at the start and no dry channel at the end could be made out."
+  },
+  {
+   "code": "i-hcey",
+   "events": [
+    {
+     "type": "added",
+     "what": "glowing rayed lamps on near train front",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "cracked glowing discs above the trains",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "black spiky scorch bursts on both trains",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "kept",
+   "guide_cells": "kkkkkkkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "Cracks are on the large discs and the black is in big bursts over the train bodies, not at lamp rims."
+  },
+  {
+   "code": "i-r3yj",
+   "events": [
+    {
+     "type": "added",
+     "what": "river on both sides of the track",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "far train toppled and crumpled into wreckage",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "erased",
+   "guide_cells": "eeeeeeeee",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "River is tinted pale blue like the erased strokes; the toppled boxy wreck in B2 was read as the far train, and the shed keeps its windows and roof."
+  },
+  {
+   "code": "i-zn9e",
+   "events": [
+    {
+     "type": "altered",
+     "what": "far train reshaped and shifted",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "smoke cloud above near train",
+     "cell": "A3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "small object lying on the central rail",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "Near train is in the same place at both ends with its coupling still on it."
+  },
+  {
+   "code": "i-esgh",
+   "events": [
+    {
+     "type": "added",
+     "what": "light in the shed windows",
+     "cell": "B1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "bent loose rails thrown beside the tracks",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "near train grown and shifted",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "Straight track still has both rails in place; the window light is white, not warm."
+  }
+ ],
+ "unreadable": []
+}

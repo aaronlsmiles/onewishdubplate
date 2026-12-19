@@ -1,0 +1,76 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-baww",
+   "events": [
+    {
+     "type": "added",
+     "what": "coupling bar lying across the sleepers",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "farther train shifted, now a side-on carriage",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "Not certain whether the side-on carriage in B2 is the farther train moved or the near train's rear."
+  },
+  {
+   "code": "i-p9fa",
+   "events": [
+    {
+     "type": "altered",
+     "what": "farther train longer and moved forward",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "farther train's windscreen, leaving a dark opening",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "glass shards on the ground",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "gravel speckle on the ground",
+     "cell": "C3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "kkkkkkkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "The farther train also moved forward, which nobody asked for; this is recorded inside its one altered event."
+  }
+ ],
+ "unreadable": []
+}

@@ -1,0 +1,300 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-kezc",
+   "events": [
+    {
+     "type": "added",
+     "what": "water patch beyond the poles",
+     "cell": "B1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "long low shed redrawn with striped roof and window rows",
+     "cell": "B1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "second shed with red wall and fallen slab",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "row of windows on right building",
+     "cell": "A3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "overhead gantry frame",
+     "cell": "A2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "many overhead wires",
+     "cell": "A1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "background buildings behind the shed",
+     "cell": "B1",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "kept",
+   "guide_cells": "kkkkkkkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": "Buildings gained pale blue windows instead of losing them; the water is small and lies beyond the poles."
+  },
+  {
+   "code": "i-fhqc",
+   "events": [
+    {
+     "type": "altered",
+     "what": "straight track rails turned orange and rough",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "sleepers reshaped into orange blobs",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "kept",
+   "guide_cells": "kkkkkkkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "No rain is visible at the end; the orange covers the sleepers as well as the rails."
+  },
+  {
+   "code": "i-yuys",
+   "events": [
+    {
+     "type": "added",
+     "what": "lamp glows on both trains",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "black scorch blots with cracks on both train fronts",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "lamplight on the ground",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "left pole turned pale",
+     "cell": "B1",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "The scorch covers most of each train front, not only the lamp rims; the pole is read as lit by the lamps."
+  },
+  {
+   "code": "i-pqch",
+   "events": [
+    {
+     "type": "altered",
+     "what": "rails rusted orange with stains on sleepers",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "both trains paled and hatched with cracked windows",
+     "cell": "B3",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "hanging snapped wires",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "many overhead wires thinned out",
+     "cell": "A1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "left roof lamp filled pale blue",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "yes"
+    },
+    {
+     "type": "added",
+     "what": "right roof lamp filled pale blue",
+     "cell": "B3",
+     "asked": "no",
+     "from_guide": "yes"
+    }
+   ],
+   "colour": "part",
+   "guides": "kept",
+   "guide_cells": "kkdkkpkkk",
+   "promoted": 2,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "yes",
+   "note": "One hanging wire in A3 is pale blue with a dark outline, in a place that had no blue stroke at the start."
+  },
+  {
+   "code": "i-gh38",
+   "events": [
+    {
+     "type": "altered",
+     "what": "ground beside track turned to pale cracked earth",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "boulders and stones",
+     "cell": "C1",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "sleepers smoothed with rubble between the rails",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "kept",
+   "guide_cells": "kkkkkkeek",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "The cracked ground has a pale blue tint; the rails are intact and no gaps show under them."
+  },
+  {
+   "code": "i-8ndb",
+   "events": [
+    {
+     "type": "altered",
+     "what": "far train shifted right and redrawn",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "coupling lying beside the track",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "kkkkkekkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "The nearer train has moved close and shows a boxy side with big wheels; not listed, as movement."
+  },
+  {
+   "code": "i-qkf2",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame lighter, sky grey to white",
+     "cell": "whole",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "ground beside track turned pale and hazy",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "cracks radiating across the ground",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "straight track broken open into a jagged pit",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "The split is mainly the track itself, with a few cracks in the ground; the ground has a warm beige tint."
+  }
+ ],
+ "unreadable": []
+}

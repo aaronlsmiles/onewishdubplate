@@ -1,0 +1,230 @@
+{
+ "mode": "inspect",
+ "clips": [
+  {
+   "code": "i-r7qf",
+   "events": [
+    {
+     "type": "added",
+     "what": "birds, one flying, one on train roof",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "broken wires hanging to the track",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "Only two or three birds and two hanging strands; most overhead wires unchanged."
+  },
+  {
+   "code": "i-bzh5",
+   "events": [
+    {
+     "type": "altered",
+     "what": "farther train run forward to fill centre",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "coupling lying on the sleepers",
+     "cell": "C1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "dark curved object beside curving rail",
+     "cell": "C3",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "kept",
+   "guide_cells": "kkkkekkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "The train on the curving track stays put; the other train comes to the camera with a blue-lit lamp, and a coupling is still on its front."
+  },
+  {
+   "code": "i-ujbp",
+   "events": [
+    {
+     "type": "altered",
+     "what": "overhead wires snapped, fallen across track",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "small bird-like shapes on fallen wires",
+     "cell": "C3",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "kkekkkkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "yes",
+   "note": "The small shapes on the fallen wires are tiny and may be birds or wire fittings."
+  },
+  {
+   "code": "i-y7sp",
+   "events": [
+    {
+     "type": "altered",
+     "what": "farther train longer, more coaches",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "windscreen cracked with dark hole",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "pale haze under farther train",
+     "cell": "C2",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "fittings on middle pole faded",
+     "cell": "A2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "nnnnnnnnn",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "Windscreen is cracked with a dark gap in the middle but most of the glass is still in place."
+  },
+  {
+   "code": "i-zmau",
+   "events": [
+    {
+     "type": "added",
+     "what": "warm light in shed windows",
+     "cell": "B1",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "straight track torn up, rails thrown aside",
+     "cell": "C2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "kept",
+   "guide_cells": "kkkkkkkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "One rail of the straight track still lies in place in the foreground."
+  },
+  {
+   "code": "i-p4yn",
+   "events": [
+    {
+     "type": "altered",
+     "what": "overhead wires snapped, fallen to ground",
+     "cell": "A2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "background building at right redrawn lower",
+     "cell": "A3",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "poles with cross-arms at far end",
+     "cell": "B2",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "erased",
+   "guide_cells": "eeeeeekkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "No birds seen; small knots on the fallen wires read as fittings."
+  },
+  {
+   "code": "i-96qg",
+   "events": [
+    {
+     "type": "altered",
+     "what": "overhead wires snapped, hanging down",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "four black birds on a fallen wire",
+     "cell": "B2",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "kkekkkkkk",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "The birds sit on a wire that has sagged to the track, not on a pole."
+  }
+ ],
+ "unreadable": []
+}
