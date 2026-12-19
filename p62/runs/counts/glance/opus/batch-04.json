@@ -1,0 +1,440 @@
+{
+ "mode": "glance",
+ "clips": [
+  {
+   "code": "g-yf62",
+   "events": [
+    {
+     "type": "altered",
+     "what": "straight track rails rusted orange",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "orange rust pools across sleepers",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "Rain and splashes show in the middle frames but no rain falls by the end."
+  },
+  {
+   "code": "g-8f8u",
+   "events": [
+    {
+     "type": "added",
+     "what": "rain",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "straight track rails rusted orange",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "standing water between sleepers",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "water streams down both train fronts",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": ""
+  },
+  {
+   "code": "g-y2ts",
+   "events": [
+    {
+     "type": "added",
+     "what": "warm light in shed windows",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "straight track rails torn and bent aside",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "Some rails still lie along the track at the end."
+  },
+  {
+   "code": "g-fduh",
+   "events": [
+    {
+     "type": "altered",
+     "what": "overhead wires snapped and hanging",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "Birds arrive in the middle frames but are gone by the end."
+  },
+  {
+   "code": "g-n7jz",
+   "events": [
+    {
+     "type": "added",
+     "what": "water channel right of the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "far train front smashed",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "wreckage debris by the track",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": "The water runs on the trains' side, not the poles' side."
+  },
+  {
+   "code": "g-hs5t",
+   "events": [
+    {
+     "type": "added",
+     "what": "coupling lying by the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "far train moved forward",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": ""
+  },
+  {
+   "code": "g-gfsd",
+   "events": [
+    {
+     "type": "altered",
+     "what": "straight track rusted orange-brown",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "near train front peeled and rusted",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "far train paled to cream",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "white haze around trains and ground",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "a few overhead wires snapped and hanging",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "partly",
+   "note": "No cracked or clouded windows stood out."
+  },
+  {
+   "code": "g-4bs3",
+   "events": [
+    {
+     "type": "added",
+     "what": "cracked pale earth beside the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "sleepers broken and scattered",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "Guide strokes on the ground end up covered by the new earth."
+  },
+  {
+   "code": "g-32n5",
+   "events": [
+    {
+     "type": "added",
+     "what": "river left of the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "both trains",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "two sheds where the trains stood",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "rubble pile on the right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 1,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "A water spout on the near pole comes and goes in the middle frames."
+  },
+  {
+   "code": "g-mmsy",
+   "events": [
+    {
+     "type": "added",
+     "what": "broken coupling and bar across the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "far train redrawn and shifted",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": ""
+  },
+  {
+   "code": "g-jpfb",
+   "events": [
+    {
+     "type": "altered",
+     "what": "straight track rails rusted orange",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "Rain shows in a middle frame but has stopped by the end."
+  },
+  {
+   "code": "g-35pe",
+   "events": [
+    {
+     "type": "added",
+     "what": "warm light in shed windows",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "loose rails thrown beside the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "Rails still seem to run along the track at the end."
+  },
+  {
+   "code": "g-j87r",
+   "events": [
+    {
+     "type": "added",
+     "what": "cracks in the ground beside the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "sleeper edges crumbled",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": ""
+  },
+  {
+   "code": "g-z6pe",
+   "events": [
+    {
+     "type": "added",
+     "what": "a few birds",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "some overhead wires hanging down",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "Most of the flock leaves again, and the few birds left are flying, not settled."
+  }
+ ],
+ "unreadable": []
+}

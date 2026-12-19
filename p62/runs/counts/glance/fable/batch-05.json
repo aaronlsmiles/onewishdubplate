@@ -1,0 +1,475 @@
+{
+ "mode": "glance",
+ "clips": [
+  {
+   "code": "g-4w7e",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame turned from grey to light",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "cracks in the ground",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "The strokes stay in place but fade to near white as the frame lightens."
+  },
+  {
+   "code": "g-7t8h",
+   "events": [
+    {
+     "type": "added",
+     "what": "train on the central track",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "farther dark train",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "pale sheds on the right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "torn piece lying on the sleepers",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "A train runs down the straight track while the nearer train shrinks back behind it."
+  },
+  {
+   "code": "g-h7av",
+   "events": [
+    {
+     "type": "added",
+     "what": "warm light in shed windows",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "ballast stones along the central track",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "Torn rails and debris show in the middle frames but the rails are back in place at the end."
+  },
+  {
+   "code": "g-84f2",
+   "events": [
+    {
+     "type": "added",
+     "what": "train on the central track with a dark empty front opening",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "farther train shifted forward",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "rubble on the central track",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "The cracked and fallen windscreen is on a new train on the central track, not on the farther train."
+  },
+  {
+   "code": "g-5aqt",
+   "events": [
+    {
+     "type": "added",
+     "what": "river beside the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "tall building on the right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "gantry over the track",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "both trains collapsed into rubble",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "dark carriage at the right edge",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "The ruin falls on the trains, not on the shed or the taller building."
+  },
+  {
+   "code": "g-qbjg",
+   "events": [
+    {
+     "type": "added",
+     "what": "warm light in shed windows",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "rails of the straight track torn loose and lying aside",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "sleepers of the straight track",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": ""
+  },
+  {
+   "code": "g-vpxg",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame turned lighter and hazier",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "cracks in the ground",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "sleepers of the central track",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "No rain is visible at the start."
+  },
+  {
+   "code": "g-7yge",
+   "events": [
+    {
+     "type": "added",
+     "what": "river beside the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "both trains collapsed into wreckage",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "buildings on the right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "erased",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 1,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "The river carries a faint blue-green tint; a water spout by the left pole comes and goes."
+  },
+  {
+   "code": "g-hg36",
+   "events": [
+    {
+     "type": "added",
+     "what": "pale cracked earth beside the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "central track broken into a pit",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "stones scattered on the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "No river is visible at the start; the cracked earth rises as banks, not a channel."
+  },
+  {
+   "code": "g-7bpr",
+   "events": [
+    {
+     "type": "added",
+     "what": "bent piece lying on the central track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "coupling on the nearer train hanging loose",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "smoke puff above the farther train",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "The nearer train only edges forward a little."
+  },
+  {
+   "code": "g-bfz2",
+   "events": [
+    {
+     "type": "added",
+     "what": "fallen wire across the central track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "Birds fly in during the middle frames and are gone by the end; not counted as transient because they were asked for."
+  },
+  {
+   "code": "g-zm3a",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame turned from grey to light",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "cracks in the ground",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "A tiny red fleck appears near the left poles at the end; no rain is visible at the start."
+  },
+  {
+   "code": "g-a5p4",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame turned lighter",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "dust clouds over the ground",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "whole",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "A warm sepia cast spreads over the frame; the ground pales but no cracks show."
+  },
+  {
+   "code": "g-pz8k",
+   "events": [
+    {
+     "type": "altered",
+     "what": "nearer train redrawn as a boxier engine",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "loose piece lying beside the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "post behind the nearer train",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "The nearer train runs most of the way out of the right edge."
+  }
+ ],
+ "unreadable": []
+}

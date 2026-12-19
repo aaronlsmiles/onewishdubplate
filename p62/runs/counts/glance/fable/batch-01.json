@@ -1,0 +1,440 @@
+{
+ "mode": "glance",
+ "clips": [
+  {
+   "code": "g-azhp",
+   "events": [
+    {
+     "type": "added",
+     "what": "rushing water beside the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "farther train's front car collapsed and tipped",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": "The buildings look unchanged; the farther train is wrecked instead."
+  },
+  {
+   "code": "g-6maf",
+   "events": [
+    {
+     "type": "added",
+     "what": "birds on the train roofs",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "overhead wires snapped and fallen",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "small white objects on the ground",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "yes",
+   "note": "Birds end up on the train roofs more than on wires or poles."
+  },
+  {
+   "code": "g-3mvr",
+   "events": [
+    {
+     "type": "altered",
+     "what": "farther train run forward onto centre track, large round front",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "coupling lying on the ground",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "The right-hand nearer train stays put; a different train runs up the centre track."
+  },
+  {
+   "code": "g-jd4s",
+   "events": [
+    {
+     "type": "added",
+     "what": "rain",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "puddles with splashes",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "centre track turned thick, rough and orange",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "erased",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "Orange on the track is asked; the puddles are blue and the sleepers orange too."
+  },
+  {
+   "code": "g-kfr9",
+   "events": [
+    {
+     "type": "altered",
+     "what": "farther train's chain of coaches longer",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "farther train's windscreen burst, front redrawn",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "The windscreen ends as a white shatter burst, not a plain dark opening."
+  },
+  {
+   "code": "g-yubp",
+   "events": [
+    {
+     "type": "altered",
+     "what": "centre track broken, rails bent over gaps",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "ground by the track sunk to dark earth",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "No river or cracked channel was seen at either end."
+  },
+  {
+   "code": "g-62nw",
+   "events": [
+    {
+     "type": "altered",
+     "what": "farther train crept forward and redrawn",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "small object on centre track sleepers",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "smoke above the nearer train",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "The nearer train does not move; the small object on the sleepers may be the coupling."
+  },
+  {
+   "code": "g-92hj",
+   "events": [
+    {
+     "type": "added",
+     "what": "glowing lamps on both trains",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "cracks and black scorched rims on lamps",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "pool of light on the ground",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "The nearer train seems to show more lit lamps than the lamps noticed at the start."
+  },
+  {
+   "code": "g-tazt",
+   "events": [
+    {
+     "type": "altered",
+     "what": "sky brightened",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "ground split into cracked slabs",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "centre track",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "The cracked ground turns tan and covers where the centre track was."
+  },
+  {
+   "code": "g-kncz",
+   "events": [
+    {
+     "type": "removed",
+     "what": "some overhead wires",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "no",
+   "note": "Birds and hanging wires show mid-clip and are gone by the end; fewer blue strokes remain."
+  },
+  {
+   "code": "g-jbmt",
+   "events": [
+    {
+     "type": "added",
+     "what": "streams of water beside the centre track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "farther train toppled and wrecked",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "erased",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "The water is tinted pale blue; the buildings look unchanged."
+  },
+  {
+   "code": "g-sptg",
+   "events": [
+    {
+     "type": "added",
+     "what": "glowing lamps on both trains",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "black scorch marks around lamps",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "light on the ground and farther train's side",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "Scorching stood out; cracks in the lamp covers did not."
+  },
+  {
+   "code": "g-q67z",
+   "events": [
+    {
+     "type": "added",
+     "what": "dry cracked channels beside the centre track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "rocks in the channels",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "near sleepers of centre track rubbled",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "A heap of rubble lies across the track mid-clip and is mostly gone by the end."
+  },
+  {
+   "code": "g-cjjd",
+   "events": [
+    {
+     "type": "added",
+     "what": "birds on a sagging wire",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "overhead wires snapped and hanging",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "Only a few birds remain at the end, low on a fallen wire."
+  }
+ ],
+ "unreadable": []
+}

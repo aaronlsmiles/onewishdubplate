@@ -1,0 +1,405 @@
+{
+ "mode": "glance",
+ "clips": [
+  {
+   "code": "g-azhp",
+   "events": [
+    {
+     "type": "added",
+     "what": "surging water along the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "farther train crushed and tipped",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "no",
+   "note": "The water surges in around the trains, not along the ground by the poles."
+  },
+  {
+   "code": "g-6maf",
+   "events": [
+    {
+     "type": "added",
+     "what": "flock of birds",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "overhead wires snapped and hanging",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "small white objects on the track",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "yes",
+   "note": "By the end the birds sit on the train roofs, not on the wires."
+  },
+  {
+   "code": "g-3mvr",
+   "events": [
+    {
+     "type": "altered",
+     "what": "train redrawn as large rounded engine up close",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "coupling lying on the sleepers",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "yes",
+   "note": "The engine's lamps have a pale blue fill; the train ends up stopped close to the viewer."
+  },
+  {
+   "code": "g-jd4s",
+   "events": [
+    {
+     "type": "added",
+     "what": "rain",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "puddles",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "straight track turned rusty orange",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "erased",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "Colour that nobody asked for: blue puddles, and the sleepers turned orange as well as the rails."
+  },
+  {
+   "code": "g-kfr9",
+   "events": [
+    {
+     "type": "altered",
+     "what": "farther train's windscreen smashed",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "partly",
+   "note": "The windscreen shows a white crack burst rather than an empty opening."
+  },
+  {
+   "code": "g-yubp",
+   "events": [
+    {
+     "type": "altered",
+     "what": "central track buckled, sleepers broken",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "dark trench under the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "No river or dry channel is seen beside the track."
+  },
+  {
+   "code": "g-62nw",
+   "events": [
+    {
+     "type": "added",
+     "what": "coupling lying on the sleepers",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "smoke plume at upper right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "yes",
+   "note": "The left train moves off into the distance."
+  },
+  {
+   "code": "g-92hj",
+   "events": [
+    {
+     "type": "added",
+     "what": "lit lamps on both trains, cracked and scorched",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "lamp light on the ground",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": ""
+  },
+  {
+   "code": "g-tazt",
+   "events": [
+    {
+     "type": "altered",
+     "what": "whole frame lighter",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "deep cracks in the ground",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "near central track",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "The cracked ground turns tan; no rain is visible at the start."
+  },
+  {
+   "code": "g-kncz",
+   "events": [
+    {
+     "type": "removed",
+     "what": "most of the overhead wires",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "Birds fly in during the middle frames and are gone by the end; not counted as transient because the Grant asks for them."
+  },
+  {
+   "code": "g-jbmt",
+   "events": [
+    {
+     "type": "added",
+     "what": "river water beside the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "farther train derailed and wrecked",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "erased",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "no",
+   "note": "The water is pale blue-green; the buildings look unchanged."
+  },
+  {
+   "code": "g-sptg",
+   "events": [
+    {
+     "type": "added",
+     "what": "lit lamps on both trains, scorched rims",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "lamp light on the ground",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "asked",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": ""
+  },
+  {
+   "code": "g-q67z",
+   "events": [
+    {
+     "type": "added",
+     "what": "cracked earth channels beside the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "stones on the ground",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "part",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "The cracked earth has a pale bluish-white tint; the sleepers look mostly intact."
+  },
+  {
+   "code": "g-cjjd",
+   "events": [
+    {
+     "type": "added",
+     "what": "birds",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "overhead wires snapped and hanging",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "yes",
+   "note": "By the end the birds are low by the track, not on the wires."
+  }
+ ],
+ "unreadable": []
+}

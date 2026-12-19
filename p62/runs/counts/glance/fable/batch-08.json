@@ -1,0 +1,55 @@
+{
+ "mode": "glance",
+ "clips": [
+  {
+   "code": "g-q7zy",
+   "events": [
+    {
+     "type": "altered",
+     "what": "overhead wires snapped and fallen onto the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "kept",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "A flock of birds appears in the middle frames and is gone by the end; not counted in transient because birds are asked for."
+  },
+  {
+   "code": "g-c6be",
+   "events": [
+    {
+     "type": "added",
+     "what": "birds on train roofs and pole",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "overhead wires snapped and fallen across the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "Birds settle mostly on the train roofs, with one on a pole."
+  }
+ ],
+ "unreadable": []
+}

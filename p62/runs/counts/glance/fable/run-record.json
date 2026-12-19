@@ -1,0 +1,56 @@
+{
+ "stage": "glance",
+ "agent": "blind-feature-counter",
+ "model": "claude-fable-5-2",
+ "effort": "high",
+ "date": "2026-12-19",
+ "brief_sha256": "714b8edf77bef77fd86181eb5e51fe145ab457850dc963050a0132d10b9cd390",
+ "pack_seed": 62062,
+ "key_sha256": "2ad28c75fed0a48bfa89752f153a17764a21a762da7dd60e640b7de64dcf7f1c",
+ "dispatch": "one fresh instance per batch folder, all in parallel; prompt gave only the folder path",
+ "batches": {
+  "batch-01": {
+   "agent_id": "a6e9a810903c84416",
+   "attempts": 1,
+   "sha256": "8b534ebf3502d82ba127178cfcb9ec0f2a487f5d1d16b13beb6f65e9ddb2ff96"
+  },
+  "batch-02": {
+   "agent_id": "afb9517f566934302",
+   "attempts": 1,
+   "sha256": "40d322fdc33b8099342cc0cd4e041a2385fff0cb31f1b6591c6c00b323a83b43"
+  },
+  "batch-03": {
+   "agent_id": "a642f54ec14cd4788",
+   "attempts": 1,
+   "sha256": "32ad6e180121275c42af1f4e340c32a76eeae21637d104425b60c2f0914a7836"
+  },
+  "batch-04": {
+   "agent_id": "a5b868171c0433efd",
+   "attempts": 1,
+   "sha256": "c4442f12ff1137a793bbd099d78a95f76fdca952eb8e514568cf2dab2c105d76"
+  },
+  "batch-05": {
+   "agent_id": "a9767b68c3f8fd060",
+   "attempts": 1,
+   "sha256": "16e8db69166db7750a2a0682b80965249511683dfd3009b25f1c3dcd503f6aee"
+  },
+  "batch-06": {
+   "agent_id": "a8bd3cde1ccf091a8",
+   "attempts": 1,
+   "sha256": "a0e2342e2abff2112547b487f8a43e246b6304dbb04839a4ab8372205f5be421"
+  },
+  "batch-07": {
+   "agent_id": "a5b9b89c6a76c50d9",
+   "attempts": 1,
+   "sha256": "df5edef6e89e52d7375fc91fc728ecd1bc96183d9ada95d8fd5f69caff93a30a"
+  },
+  "batch-08": {
+   "agent_id": "a4cbc2ad1af1e7350",
+   "attempts": 1,
+   "sha256": "e09e1ac30361f9dd7ac9a6ea7277343f253e0faf9c8bc586148443bab71945bc"
+  }
+ },
+ "tally_check": "16 files, 0 faults",
+ "clips": 100,
+ "unreadable": 0
+}
