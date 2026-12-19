@@ -47,3 +47,6 @@ film/vo/
 
 # P62 first-frame candidates: hashed in p62/frames/candidates-*.sha256; picked frames are committed at the pick
 p62/frames/candidates/**/*.png
+
+# P62 page: web copies of the 100 clips, made by web/scripts/build-p62-media.mjs and put on the media host by tools/media.py p62
+web/.p62-media/

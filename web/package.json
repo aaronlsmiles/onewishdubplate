@@ -18,7 +18,9 @@
     "e2e:worst": "playwright test -c playwright.worst.config.ts",
     "build:e2e": "OWD_WRANGLER_CONFIG=wrangler.e2e.jsonc PUBLIC_OWD_STAGE=local astro build",
     "e2e:room": "playwright test -c playwright.room.config.ts",
-    "world": "node scripts/build-world.mjs"
+    "world": "node scripts/build-world.mjs",
+    "p62": "node scripts/build-p62.mjs",
+    "p62:media": "node scripts/build-p62-media.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.4.0",
