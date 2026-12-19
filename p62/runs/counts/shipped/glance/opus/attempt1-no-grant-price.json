@@ -1,0 +1,314 @@
+{
+ "mode": "glance",
+ "clips": [
+  {
+   "code": "g-3qjt",
+   "events": [
+    {
+     "type": "added",
+     "what": "flood water over ground and track",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "dense diagonal hatching across sky",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 2,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are given as '-'; heavy black rain streaks and a water spout come and go mid-clip."
+  },
+  {
+   "code": "g-q24s",
+   "events": [
+    {
+     "type": "added",
+     "what": "pit in ground before train",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "round hole at left",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "debris planks rearranged",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 3,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are given as '-'; rain streaks, spikes and a small white figure come and go."
+  },
+  {
+   "code": "g-gq3m",
+   "events": [
+    {
+     "type": "removed",
+     "what": "knotted rail bundle at right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "scattered planks across ground",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "left debris pile flattened",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 1,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are given as '-'; a white cracked ground slab comes and goes."
+  },
+  {
+   "code": "g-2vna",
+   "events": [
+    {
+     "type": "added",
+     "what": "two bent poles at right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "rail arch collapsed into pile",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 1,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are given as '-'; a flock of birds comes and goes."
+  },
+  {
+   "code": "g-4rw4",
+   "events": [
+    {
+     "type": "added",
+     "what": "train with cracked dripping lamps",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are given as '-'."
+  },
+  {
+   "code": "g-a7tt",
+   "events": [
+    {
+     "type": "altered",
+     "what": "train redrawn as different locomotive",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "plank debris under train front",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 2,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are given as '-'; cracked dark lamps and a dark figure come and go."
+  },
+  {
+   "code": "g-x8wy",
+   "events": [
+    {
+     "type": "added",
+     "what": "knotted rail arch at right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "left debris pile",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 1,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are given as '-'; the train runs off into the distance and sparks come and go."
+  },
+  {
+   "code": "g-zjzh",
+   "events": [
+    {
+     "type": "removed",
+     "what": "diagonal sky hatching",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "overhead wires and poles redrawn",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "lattice gantry at left",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 2,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are given as '-'; a dark crescent shape and a slanted roof come and go."
+  },
+  {
+   "code": "g-rgdj",
+   "events": [
+    {
+     "type": "removed",
+     "what": "both trains",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "buildings at right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "broken slab debris",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "flood water and ripples",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 1,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are given as '-'; a streaming river with a bank comes and goes."
+  },
+  {
+   "code": "g-3gby",
+   "events": [
+    {
+     "type": "removed",
+     "what": "train, bar a few outline fragments",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "plank debris before train",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 1,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are given as '-'; flying debris comes and goes."
+  }
+ ],
+ "unreadable": []
+}

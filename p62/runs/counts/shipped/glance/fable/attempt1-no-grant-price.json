@@ -1,0 +1,363 @@
+{
+ "mode": "glance",
+ "clips": [
+  {
+   "code": "g-3qjt",
+   "events": [
+    {
+     "type": "added",
+     "what": "rain strokes across the sky",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "standing water with ripple rings",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 2,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are blank; a white splash plume and heavy black streaks come and go."
+  },
+  {
+   "code": "g-q24s",
+   "events": [
+    {
+     "type": "added",
+     "what": "pit in the ground before the train",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "ring on the ground, lower left",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "plank debris rearranged",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 1,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are blank; a small white splash shows in the second frame only."
+  },
+  {
+   "code": "g-gq3m",
+   "events": [
+    {
+     "type": "removed",
+     "what": "rope coil on the track",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "plank debris scattered",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "train moved nearer",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 1,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are blank; the ground turns white and cracked in the middle frames, then back."
+  },
+  {
+   "code": "g-2vna",
+   "events": [
+    {
+     "type": "altered",
+     "what": "rope arch collapsed into a coil",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "two leaning poles on the right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "sagging overhead wires",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "train moved nearer",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 1,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are blank; a flock of birds comes and is gone by the end."
+  },
+  {
+   "code": "g-4rw4",
+   "events": [
+    {
+     "type": "added",
+     "what": "train with black smeared front",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "broken track on the right now intact",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are blank; the lamp glare in the second frame is counted with the train."
+  },
+  {
+   "code": "g-a7tt",
+   "events": [
+    {
+     "type": "altered",
+     "what": "train grown close and redrawn",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "two leaning poles on the right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "rope coil on the track",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "plank debris on the ground",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 1,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are blank; a dark shape beside the train front comes and goes."
+  },
+  {
+   "code": "g-x8wy",
+   "events": [
+    {
+     "type": "altered",
+     "what": "train moved far off and small",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "rope arch on the track",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "poles on the right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "rubble on the left",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are blank; spray at the train's wheels in the second frame is counted with the train."
+  },
+  {
+   "code": "g-zjzh",
+   "events": [
+    {
+     "type": "removed",
+     "what": "dark hatching in the sky",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "overhead wires and gantry arms",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 2,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are blank; a slab above the train and a black round shape at top left come and go."
+  },
+  {
+   "code": "g-rgdj",
+   "events": [
+    {
+     "type": "removed",
+     "what": "two trains",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "ripple rings on the water",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "heap of broken slabs",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "buildings on the right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "collapsed trench on the right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 1,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are blank; a hatched bank across the foreground comes and goes."
+  },
+  {
+   "code": "g-3gby",
+   "events": [
+    {
+     "type": "altered",
+     "what": "train faded to a faint outline",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "plank debris in the foreground",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 1,
+   "camera": "still",
+   "grant_shown": "cannot tell",
+   "price_shown": "cannot tell",
+   "note": "Grant and Price are blank; flying fragments show in the fourth frame only."
+  }
+ ],
+ "unreadable": []
+}

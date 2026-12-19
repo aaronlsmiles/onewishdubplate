@@ -9,9 +9,9 @@
    "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n001-billed-final-0.mp4",
    "sha256": "7d43015b19362f684e6cc4d34e7f2046c372a3ab649384571e16b3bfb142b8ad",
    "wish": "Let it rain.",
-   "grant": "-",
-   "price": "-",
-   "price_at_seconds": null
+   "grant": "Rain falls over the railway yard, fine ink strokes slanting down from the grey sky across the trains, the wires and the low roofs.",
+   "price": "The rain does not stop. It keeps falling, and its water gathers between the rails, rising over the sleepers until the track's line runs into standing water.",
+   "price_at_seconds": 1
   },
   {
    "id": "p02-n002",
@@ -21,9 +21,9 @@
    "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n002-billed-final-0.mp4",
    "sha256": "17a6f921e79e6e3fa6fb6426a20092895ce63b4709faf9c33d810dbf27af6caf",
    "wish": "Run a river beside the track, and let the buildings pay for it.",
-   "grant": "-",
-   "price": "-",
-   "price_at_seconds": null
+   "grant": "A broad river runs along the left side of the track, between the rails and the low buildings, its current flowing toward the vanishing point under the wires.",
+   "price": "The low buildings beside the new river give way: walls crack, roofs sag and slide, window frames break loose and wash into the current, leaving only broken foundations on the bank.",
+   "price_at_seconds": 2
   },
   {
    "id": "p02-n003",
@@ -33,9 +33,9 @@
    "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n003-billed-final-0.mp4",
    "sha256": "2ffdbddb4a30f476c1161950ec2d5f6281b6045b83589e85e212d07bc58ed88d",
    "wish": "Light the trains' lamps, for one night.",
-   "grant": "-",
-   "price": "-",
-   "price_at_seconds": null
+   "grant": "The train's lamps come on and burn through the rain-dark yard for one night: the round headlamps and the windows glow white, and their beams run along the rails.",
+   "price": "The lamps burn too hot for their own housings: both headlamp lenses crack, and the train's front panel scorches black around them.",
+   "price_at_seconds": 1
   },
   {
    "id": "p02-n004",
@@ -45,9 +45,9 @@
    "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n004-billed-final-0.mp4",
    "sha256": "c96f8274c84c8de6dec0b4af28201775a259f633b1d8fb7af73b79e4ef6f95bc",
    "wish": "Let the near train run, and never stop.",
-   "grant": "-",
-   "price": "-",
-   "price_at_seconds": null
+   "grant": "The near locomotive comes alive and runs along its track, wheels turning, rolling on without stopping.",
+   "price": "The train's endless running grinds the rails beneath it to nothing: the steel is scraped thin and bright and then snaps, and the broken rail ends curl up off the sleepers behind it.",
+   "price_at_seconds": 2
   },
   {
    "id": "p02-n005",
@@ -57,9 +57,9 @@
    "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n005-billed-final-0.mp4",
    "sha256": "4eea5b0002a6299edb622f7e1a66ecab4bcb759c446f54218e58111cc43ce82b",
    "wish": "Bring the birds back.",
-   "grant": "-",
-   "price": "-",
-   "price_at_seconds": null
+   "grant": "The birds come back: a flock of small ink-line birds sweeps in through the slanting rain over the railway yard and settles in rows along the overhead wires and the tops of the tall poles.",
+   "price": "The returning birds crowd the overhead wires until the lines cannot hold them: the wires sag, snap, and fall, their broken ends hanging slack over the track, and the birds have nowhere left to perch.",
+   "price_at_seconds": 2
   },
   {
    "id": "p02-n006",
@@ -69,9 +69,9 @@
    "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n006-billed-final-1.mp4",
    "sha256": "6b3c9121b65621da26b3c69169aaaa58a0c64ac4889aebf82df23e8bb2a76378",
    "wish": "Let the river run dry.",
-   "grant": "-",
-   "price": "-",
-   "price_at_seconds": null
+   "grant": "The river runs dry. Along the left of the track, between the rails and the low buildings, the pale ground where the river ran drains. It lightens and cracks into a long, shallow, dry channel bed.",
+   "price": "The dryness does not stop at the riverbed. The scattered wooden planks and sleepers on the near track dry out too: they split along the grain, splinter and crumble. Only broken stubs and splinters are left where they lay.",
+   "price_at_seconds": 1
   },
   {
    "id": "p02-n007",
@@ -81,9 +81,9 @@
    "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n007-billed-final-0.mp4",
    "sha256": "cce638bdb64ecee649be96ea1a973edb10d8b413b7c9e9944e13fb289a9ac3e8",
    "wish": "Make the train longer, and let my brother pay.",
-   "grant": "-",
-   "price": "-",
-   "price_at_seconds": null
+   "grant": "The train at the far end of the track grows longer: new carriages extend behind it, one after another, back along the rails toward the vanishing point under the wires.",
+   "price": "The train pays for its own length. Its front car is stripped: the front windows crack and fall out, and the hatched side plates peel away and drop onto the track, leaving a bare, empty ribbed frame at the head of the long train.",
+   "price_at_seconds": 1
   },
   {
    "id": "p02-n008",
@@ -93,9 +93,9 @@
    "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n008-billed-final-0.mp4",
    "sha256": "3c3081904a35d4705a7a71901244992faa0fec7e40c9f8cbeb35e752aed647bb",
    "wish": "Let the rain stop.",
-   "grant": "-",
-   "price": "-",
-   "price_at_seconds": null
+   "grant": "The rain stops. The slanting ink strokes thin out and cease, and the air over the yard, the wires and the stripped train clears.",
+   "price": "The stopped rain takes its sky with it. The grey hatching it fell from peels away in strips and is emptied, leaving blank bare paper above the wires.",
+   "price_at_seconds": 1
   },
   {
    "id": "p02-n009",
@@ -105,9 +105,9 @@
    "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n009-billed-final-0.mp4",
    "sha256": "bff012f18ce0307011044f1f3660791ae9fbb272bc07f5e03ca83f3404957987",
    "wish": "Let nothing here ever change again.",
-   "grant": "-",
-   "price": "-",
-   "price_at_seconds": null
+   "grant": "Everything in the railway yard is held still for good. The stripped ribbed front car, the long train behind it, the fallen side plates, the poles, the overhead wires and the low buildings lock rigid in their lines and never move or change again.",
+   "price": "The yard is held, but it pays with its own ink. The hatching that gives it depth burns away from the ground, the train, the plates and the buildings, leaving only bare outlines on empty paper.",
+   "price_at_seconds": 2
   },
   {
    "id": "p02-n010",
@@ -117,9 +117,10 @@
    "path": "/Users/aaron/projects/studio/prototypes/onewishdubplate/world/clips/n010-billed-final-0.mp4",
    "sha256": "96884dd8227203852ed21847f547467ab970e08ba987278b8a428982aae2812e",
    "wish": "Let me stay here.",
-   "grant": "-",
-   "price": "-",
-   "price_at_seconds": null
+   "grant": "The wisher stays here: two footprints press into the pale ground of the yard beside the track, planted and holding, the mark of someone who does not leave.",
+   "price": "The way out of here is taken: the rails leading away from the footprints crack and break apart, the sleepers split, and a torn gap opens in the track so it no longer runs anywhere.",
+   "price_at_seconds": 2
   }
- ]
+ ],
+ "note": "P02's ten shipped clips; grant and price are the arbiter's own text from world/world.json (node n001..n010), added 19 Dec after a first glance pack was built without them (call 63)."
 }
