@@ -204,7 +204,7 @@ describe('the words are the copy deck\'s', () => {
     expect(items).toEqual(LEARNED.items.map((i) => ({ lead: i.lead, body: i.body })));
   });
   test('the head, the grid and the viewer', () => {
-    for (const s of [HEAD.title, HEAD.description, HEAD.navLabel, GRID.line, GRID.firstFrameRow, GRID.play, GRID.totalsSeed, GRID.totalsBoth, GRID.replay, VIEWER.first, VIEWER.last, VIEWER.opus, VIEWER.fable, VIEWER.none, VIEWER.hint, LEARNED.figure.caption]) expect(DECK, s).toContain(s);
+    for (const s of [HEAD.title, HEAD.description, HEAD.navLabel, GRID.line, GRID.firstFrameRow, GRID.play, GRID.totalsSeed, GRID.totalsBoth, GRID.replay, VIEWER.first, VIEWER.last, VIEWER.opus, VIEWER.fable, VIEWER.none, VIEWER.hint, LEARNED.figure.caption, BLUE.detailCaption]) expect(DECK, s).toContain(s);
     for (const l of LOOKS) { expect(DECK).toContain(l.name); expect(DECK).toContain(l.first); }
     expect(GRID.clipFailed).toBe("The clip didn't load.");
     expect(GRID.retry).toBe('Try again');
@@ -276,7 +276,7 @@ describe('the page', () => {
     const row = /<div class="lat-prow">[\s\S]*?<div class="lat-looks"/.exec(html)![0];
     expect(row).toContain('data-step="-1"');
     expect(row).toContain('data-step="1"');
-    expect(row).toContain('data-seed-switch');
+    expect(row).toContain('data-seed-switch data-pending');
     expect(html).not.toContain('<select');
     expect(html).not.toContain('lat-thumb');
     const looks = /<div class="lat-looks"[\s\S]*?<div class="lat-pstage"/.exec(html)![0];
@@ -303,6 +303,10 @@ describe('the page', () => {
     const blue = /<section class="lat-blue"[\s\S]*?<\/section>/.exec(html)![0];
     expect(blue.match(new RegExp(`>${VIEWER.first}<`, 'g'))).toHaveLength(2);
     expect(blue.match(new RegExp(`>${VIEWER.last}<`, 'g'))).toHaveLength(2);
+    expect(blue.match(new RegExp(`<figcaption>${BLUE.detailCaption}</figcaption>`, 'g'))).toHaveLength(2);
+    // Each name caption closes the figure that holds its pair, ahead of that figure's detail.
+    expect(blue).toMatch(/<\/div><figcaption>Guides, seed 1: kept<\/figcaption><\/figure><figure class="lat-bdet">/);
+    expect(blue).toMatch(/<\/div><figcaption>Scrambled, seed 1: erased<\/figcaption><\/figure><figure class="lat-bdet">/);
     expect(blue.match(/class="lat-bdetail" src="\/p62\/detail\/[CN]-s05-s1-last\.webp"/g)).toHaveLength(2);
     expect(blue.match(/class="lat-bbox"/g)).toHaveLength(2);
     expect(blue).toContain(BLUE.strip);

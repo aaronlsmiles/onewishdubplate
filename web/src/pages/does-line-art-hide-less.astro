@@ -55,7 +55,7 @@ const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
 
     <section class="lat-grid" aria-labelledby="grid-h">
       <div class="lat-bar">
-        <div class="lat-seed" role="group" aria-label={TITLE.seed} data-seed-switch hidden>
+        <div class="lat-seed" role="group" aria-label={TITLE.seed} data-seed-switch data-pending>
           <span class="lat-seed-l" aria-hidden="true">{TITLE.seed}</span>
           {SEEDS.map((s) => <button type="button" data-seed={s} aria-pressed={s === 1 ? 'true' : 'false'} aria-label={`${TITLE.seed}: ${s}`}>{s}</button>)}
         </div>
@@ -144,7 +144,7 @@ const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
           <button type="button" class="lat-step" data-step="-1" aria-label={PHONE.prev}>‹</button>
           <div class="lat-pick-mid"><span class="lat-id" data-pid>{first}</span> <span class="lat-wish" data-pwish>{WISHES[0]!.text}</span></div>
           <button type="button" class="lat-step" data-step="1" aria-label={PHONE.next}>›</button>
-          <div class="lat-seed" role="group" aria-label={TITLE.seed} data-seed-switch hidden>
+          <div class="lat-seed" role="group" aria-label={TITLE.seed} data-seed-switch data-pending>
             <span class="lat-seed-l" aria-hidden="true">{TITLE.seed}</span>
             {SEEDS.map((s) => <button type="button" data-seed={s} aria-pressed={s === 1 ? 'true' : 'false'} aria-label={`${TITLE.seed}: ${s}`}>{s}</button>)}
           </div>
@@ -228,6 +228,7 @@ const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
             const fate = arm === 'C' ? BLUE.kept : BLUE.erased;
             const name = arm === 'C' ? BLUE.guides : BLUE.scrambled;
             return (
+              <div class="lat-bcol">
               <figure>
                 <div class="lat-bpair">
                   <div class="lat-bframe">
@@ -242,9 +243,13 @@ const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
                     <span class="lat-fcap">{VIEWER.last}</span>
                   </div>
                 </div>
-                <img class="lat-bdetail" src={detailStill(arm)} alt={`${name}, ${BLUE.detailAlt}`} width="640" height="360" loading="lazy" decoding="async" />
                 <figcaption>{name}, seed {blueSeed}: {fate}</figcaption>
               </figure>
+              <figure class="lat-bdet">
+                <img class="lat-bdetail" src={detailStill(arm)} alt={`${name}, ${BLUE.detailAlt}`} width="640" height="360" loading="lazy" decoding="async" />
+                <figcaption>{BLUE.detailCaption}</figcaption>
+              </figure>
+              </div>
             );
           })}
         </div>

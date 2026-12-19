@@ -43,6 +43,8 @@ function pins(r: Resolved, frame: Frame): HTMLElement {
   return wrap;
 }
 
+const FRAME_SIZES = '(min-width: 1100px) 380px, 100vw';
+
 function frameFigure(r: Resolved, frame: Frame): HTMLElement {
   const fig = h('figure', 'lat-frame');
   const box = h('div', 'lat-fimg');
@@ -50,7 +52,7 @@ function frameFigure(r: Resolved, frame: Frame): HTMLElement {
   const url = frame === 'first' ? (w: 384 | 768) => firstStill(r, w) : (w: 384 | 768) => lastStill(r, w);
   img.src = url(768);
   img.srcset = srcset(url);
-  img.sizes = '(min-width: 1100px) 380px, 100vw';
+  img.sizes = FRAME_SIZES;
   img.alt = '';
   img.width = 768; img.height = 432;
   box.append(img, pins(r, frame));
@@ -175,6 +177,22 @@ function showInDialog(a: Address) {
   vbody.append(detail(r, false));
   vbody.scrollTop = 0;
   if (!dialog.open) dialog.showModal();
+  warmNeighbours(a);
+}
+
+/** The stills of the four neighbours (another look, another wish), so an arrow key shows its frames at once. */
+function warmNeighbours(a: Address) {
+  for (const [dl, dw] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) {
+    const to = move(a, dl, dw);
+    if (formatAddress(to) === formatAddress(a)) continue;
+    const n = resolve(to);
+    for (const url of [(w: 384 | 768) => firstStill(n, w), (w: 384 | 768) => lastStill(n, w)]) {
+      const img = new Image();
+      img.sizes = FRAME_SIZES;
+      img.srcset = srcset(url);
+      img.src = url(768);
+    }
+  }
 }
 
 function open(a: Address, from?: HTMLElement | null) {
@@ -198,7 +216,9 @@ if (dialog && typeof dialog.showModal === 'function') {
   dialog.addEventListener('pointerdown', (ev) => { downOutside = outside(ev); });
   dialog.addEventListener('click', (ev) => { if (downOutside && outside(ev)) dialog.close(); downOutside = false; });
   dialog.addEventListener('close', () => {
-    emptyDialog();
+    // The dialog fades out over 160 ms: pause the clip now, but keep the content until the fade is done, or the box collapses while it fades.
+    dialog.querySelector('video')?.pause();
+    setTimeout(() => { if (!dialog.open) emptyDialog(); }, reduced.matches ? 0 : 180);
     writeHash(null);
     const cell = opened ? cellOf(opened) : null;
     (cell ?? returnTo)?.focus();
@@ -248,7 +268,7 @@ window.addEventListener('hashchange', () => { if (location.hash !== (opened ? `#
 const seedWraps = [...document.querySelectorAll<HTMLElement>('[data-seed-switch]')];
 const strip = document.querySelector<HTMLElement>('[data-strip]');
 const stripLines: string[] = JSON.parse(strip?.dataset.lines ?? '[]');
-const seedButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-seed]')];
+const seedButtons = [...document.querySelectorAll<HTMLButtonElement>('button[data-seed]')];
 
 /** The second seed's stills are not fetched until it is asked for. */
 function hydrate(s: Seed) {
@@ -276,9 +296,47 @@ function setSeed(s: Seed, user: boolean) {
   if (user) { phone = { ...phone, seed: s }; renderPhone(); if (PHONE_Q.matches && location.hash) writeHash(phone); }
 }
 
+/** Seed 2's visible stills, fetched and decoded, so the first switch fades onto pictures and not onto empty boxes. */
+let seed2Ready = false;
+async function readySeed2(ms: number) {
+  hydrate(2);
+  const vh = innerHeight;
+  const pending: Promise<unknown>[] = [];
+  for (const img of document.querySelectorAll<HTMLImageElement>('.lat-l.s2 img')) {
+    const r = img.getBoundingClientRect();
+    if (r.width > 0 && r.bottom > 0 && r.top < vh) pending.push(img.decode().catch(() => undefined));
+  }
+  if (PHONE_Q.matches) {
+    for (const b of plooks) {
+      const img = new Image();
+      img.src = lastStill({ wish: phone.wish, look: b.dataset.look as LookId, seed: 2 }, 384);
+      pending.push(img.decode().catch(() => undefined));
+    }
+  }
+  await Promise.race([Promise.all(pending), new Promise((r) => setTimeout(r, ms))]);
+  seed2Ready = true;
+}
+
+let flips = 0;
 if (seedWraps.length) {
-  for (const w of seedWraps) w.hidden = false;
-  for (const b of seedButtons) b.addEventListener('click', () => { const s = Number(b.dataset.seed) as Seed; if (s !== seed) setSeed(s, true); });
+  for (const w of seedWraps) w.removeAttribute('data-pending');
+  for (const b of seedButtons) {
+    const s = Number(b.dataset.seed) as Seed;
+    if (s === 2) {
+      const warm = () => hydrate(2);
+      for (const ev of ['pointerenter', 'focusin', 'touchstart'] as const) b.addEventListener(ev, warm, { once: true, passive: true });
+    }
+    b.addEventListener('click', async () => {
+      const mine = (flips += 1); // a later click wins over one still waiting on pictures
+      if (s === 2 && !seed2Ready) await readySeed2(250);
+      if (mine === flips && s !== seed) setSeed(s, true);
+    });
+  }
+  const idle = () => {
+    const ric = (window as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+    if (ric) ric(() => hydrate(2), { timeout: 2000 }); else setTimeout(() => hydrate(2), 2000);
+  };
+  if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
 }
 
 // ---- Play the row ---------------------------------------------------------------------------------------------------------------
@@ -339,7 +397,8 @@ async function playRow(tr: HTMLTableRowElement, button: HTMLButtonElement) {
   let left = live.length;
   const settle = () => { left -= 1; if (left <= 0 && playing.get(tr)?.token === token && !failed) { button.textContent = GRID.play; button.removeAttribute('data-playing'); } };
   if (!live.length) { button.textContent = GRID.play; button.removeAttribute('data-playing'); return; }
-  for (const v of live) { v.addEventListener('ended', settle, { once: true }); v.currentTime = 0; void v.play().catch(() => settle()); }
+  // The clips stay hidden until the whole row can play, so no cell shows a grey box while its neighbours load.
+  for (const v of live) { v.addEventListener('ended', settle, { once: true }); v.currentTime = 0; v.dataset.live = ''; void v.play().catch(() => settle()); }
 }
 
 for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-play]')) {

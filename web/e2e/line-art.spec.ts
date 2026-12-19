@@ -222,7 +222,7 @@ test.describe('the one-wish view (phone)', () => {
     await expect(page.locator('[data-look="Hp"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-pstage] video')).toHaveAttribute('src', /Hp\/s07-seed6207\.mp4$/);
     await page.getByRole('button', { name: 'Seed: 2' }).click();
-    expect(new URL(page.url()).hash).toBe('#s07-Hp-2');
+    await expect.poll(() => new URL(page.url()).hash).toBe('#s07-Hp-2');
     await expect(page.locator('[data-pstage] video')).toHaveAttribute('src', /Hp\/s07-seed6307\.mp4$/);
     await page.locator('[data-step="1"]').click();
     await expect(page.locator('[data-pid]')).toHaveText('s08');
@@ -512,3 +512,127 @@ test('the blue strokes figure: labelled stills, an outlined window, an enlarged 
     expect(a!.width).toBeGreaterThan(300);
   }
 });
+
+test('the viewer keeps its box while it fades out, and its height does not change from one clip to the next', async ({ page }) => {
+  test.skip(isPhone(page), 'the viewer is the wide view');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(PAGE);
+  await cell(page, 's03-Hd-1').click();
+  const dlg = viewer(page);
+  await expect(dlg).toBeVisible();
+  const height = () => dlg.evaluate((d) => (d as HTMLElement).offsetHeight);
+  await expect.poll(() => dlg.evaluate((d) => getComputedStyle(d).opacity)).toBe('1');
+  const open = await height();
+  for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) {
+    await page.keyboard.press(key);
+    await expect(dlg.locator('video')).toHaveCount(1);
+    expect(await height()).toBe(open);
+  }
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(60);
+  // Mid-fade: the box is still whole and still holds its clip and frames.
+  expect(await height()).toBe(open);
+  expect(await dlg.locator('[data-vbody] .lat-detail').count()).toBe(1);
+  expect(await dlg.locator('video').evaluate((v) => (v as HTMLVideoElement).paused)).toBe(true);
+  await expect(dlg).toBeHidden();
+  await expect.poll(() => dlg.locator('[data-vbody] > *').count()).toBe(0);
+});
+
+test('the backdrop is instant under reduced motion and fades otherwise', async ({ page }) => {
+  test.skip(isPhone(page), 'the viewer is the wide view');
+  await page.goto(PAGE);
+  await cell(page, 's01-L-1').click();
+  const t = () => viewer(page).evaluate((d) => { d.getBoundingClientRect(); return getComputedStyle(d, '::backdrop').transitionDuration; });
+  expect(await t()).toBe('0s');
+  await page.keyboard.press('Escape');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await cell(page, 's01-L-1').click();
+  expect(await t()).toBe('0.2s, 0.2s, 0.2s');
+});
+
+test('the picker row is the same height for every wish', async ({ page }) => {
+  test.skip(!isPhone(page), 'the picker is the phone view');
+  await page.goto(PAGE);
+  const row = page.locator('.lat-prow');
+  const heights = new Set<number>();
+  const mid = new Set<number>();
+  for (let i = 0; i < 10; i += 1) {
+    heights.add(Math.round((await row.boundingBox())!.height * 10) / 10);
+    mid.add(Math.round((await page.locator('.lat-pick-mid').boundingBox())!.height * 10) / 10);
+    if (i < 9) await page.locator('[data-step="1"]').click();
+  }
+  await expect(page.locator('[data-pid]')).toHaveText('s10');
+  expect([...heights]).toHaveLength(1);
+  expect([...mid]).toHaveLength(1);
+});
+
+test('the script running moves nothing at the top of the grid', async ({ page }) => {
+  const top = () => page.evaluate(() => {
+    const at = (s: string) => Math.round((document.querySelector(s)?.getBoundingClientRect().top ?? NaN) * 10) / 10;
+    return window.innerWidth < 960 ? { looks: at('.lat-looks'), prow: at('.lat-prow') } : { h2: at('#grid-h'), bar: at('.lat-bar') };
+  });
+  await page.route('**/_astro/**/*.js', (r) => r.abort());
+  await page.goto(PAGE);
+  await expect(page.locator('html')).toHaveAttribute('data-js', '');
+  const before = await top();
+  await page.unroute('**/_astro/**/*.js');
+  await page.reload();
+  await expect(page.locator('[data-seed-switch]:visible').first()).toBeVisible();
+  await expect.poll(() => page.locator('[data-seed-switch][data-pending]').count()).toBe(0);
+  expect(await top()).toEqual(before);
+});
+
+test('Play the row keeps the width of its button', async ({ page }) => {
+  test.skip(isPhone(page), 'the row is the wide view');
+  await page.goto(PAGE);
+  const btn = page.locator('tr[data-wish="s04"] [data-play]');
+  const w = async () => Math.round((await btn.boundingBox())!.width * 10) / 10;
+  const before = await w();
+  await btn.click();
+  await expect(btn).toHaveText(GRID.stop);
+  expect(await w()).toBe(before);
+});
+
+test('a row stays on its stills until every clip is ready, and then shows them in the same moment', async ({ page }) => {
+  test.skip(isPhone(page), 'the row is the wide view');
+  await page.goto(PAGE);
+  const row = page.locator('tr[data-wish="s05"]');
+  await row.locator('[data-play]').click();
+  const videos = row.locator('.lat-l.s1 video');
+  await expect(videos).toHaveCount(ARMS.length);
+  await expect.poll(() => videos.evaluateAll((vs) => vs.every((v) => v.hasAttribute('data-live')))).toBe(true);
+  expect(await videos.evaluateAll((vs) => vs.map((v) => getComputedStyle(v).visibility))).toEqual(ARMS.map(() => 'visible'));
+  expect(await videos.first().evaluate((v) => getComputedStyle(v).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+});
+
+test('the first switch to seed 2 fades onto pictures that are already decoded', async ({ page }) => {
+  test.skip(isPhone(page), 'the grid is the wide view');
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => new MutationObserver(() => {
+      if (document.documentElement.dataset.seed !== '2') return;
+      const vh = innerHeight;
+      const shown = [...document.querySelectorAll<HTMLImageElement>('.lat-l.s2 img')].filter((i) => { const r = i.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < vh; });
+      (window as unknown as { __flip: unknown }).__flip = { n: shown.length, loaded: shown.filter((i) => i.complete && i.naturalWidth > 1).length };
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-seed'] }));
+  });
+  await page.goto(PAGE);
+  await page.getByRole('button', { name: 'Seed: 2' }).first().hover();
+  await expect.poll(() => page.locator('.lat-l.s2 img[data-src]').count()).toBe(0);
+  await page.getByRole('button', { name: 'Seed: 2' }).first().click();
+  await expect(page.locator('html')).toHaveAttribute('data-seed', '2');
+  const flip = await page.evaluate(() => (window as unknown as { __flip: { n: number; loaded: number } }).__flip);
+  expect(flip.n).toBeGreaterThan(0);
+  expect(flip.loaded).toBe(flip.n);
+});
+
+for (const seed of [1, 2]) {
+  test(`every picture on the page has loaded after scrolling it, seed ${seed}`, async ({ page }) => {
+    await page.goto(`${PAGE}${seed === 2 ? '?seed=2' : ''}`);
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 300) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); }
+      window.scrollTo(0, 0);
+    });
+    await expect.poll(() => page.evaluate(() => [...document.images].filter((i) => i.offsetParent && !(i.complete && i.naturalWidth > 0)).map((i) => i.currentSrc || i.src)), { timeout: 10_000 }).toEqual([]);
+    expect(await page.evaluate(() => document.images.length)).toBeGreaterThan(20);
+  });
+}

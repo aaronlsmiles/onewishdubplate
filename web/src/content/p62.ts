@@ -83,6 +83,7 @@ export const BLUE = {
   erased: 'erased',
   strip: 'Kept, clips of 20',
   detailAlt: 'enlarged detail of the same region of the last frame',
+  detailCaption: 'The same corner of both last frames, at twice the size. The box on each last frame marks it.',
 } as const;
 
 export interface Learned { lead: string; body: string }
