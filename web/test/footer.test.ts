@@ -36,7 +36,9 @@ describe('the replay page footer', () => {
     expect(links(foot)).toContainEqual(['https://github.com/aaronlsmiles/onewishdubplate', 'Code: MIT']);
     expect(links(foot)).toContainEqual(['https://media.studionephele.com/onewishdubplate/films/v1/film-16x9.mp4', 'Watch the film']);
   });
-  it('has exactly those three links', () => {
-    expect(links(foot)).toHaveLength(3);
+  it('has exactly those links: the licence, the code, the film and the line art test (the top bar\'s link is hidden on a phone)', () => {
+    expect(links(foot)).toHaveLength(4);
+    expect(links(foot)).toContainEqual(['/does-line-art-hide-less', 'Line art test']);
+    expect(foot).not.toContain('aria-current');
   });
 });

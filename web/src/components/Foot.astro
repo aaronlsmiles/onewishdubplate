@@ -1,8 +1,14 @@
 ---
-/** The credits and licences, last on the page under a hairline on the page's column. The lines are the page's: pass them in. */
+/**
+ * The credits and licences, last on the page under a hairline on the page's column. The lines are the page's: pass them in.
+ * The link to the line art test is here as well as in the top bar because the top bar's links are hidden on a phone.
+ */
+interface Props { here?: 'line-art' }
+const { here } = Astro.props;
 ---
 <footer class="foot" aria-label="Credits and licences">
   <div class="foot-in">
     <slot />
+    <p class="foot-nav"><a class="foot-link" href="/does-line-art-hide-less" aria-current={here === 'line-art' ? 'page' : undefined}>Line art test</a></p>
   </div>
 </footer>

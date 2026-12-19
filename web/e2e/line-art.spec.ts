@@ -112,7 +112,7 @@ test.describe('the viewer (wide)', () => {
     await page.goto(PAGE);
     await cell(page, 's03-Hd-1').click();
     await expect(viewer(page)).toBeVisible();
-    await expect(viewer(page).locator('h2')).toHaveText("Light the trains' lamps, for one night. · Painted · seed 1");
+    await expect(viewer(page).locator('[data-vtitle]')).toHaveText("Light the trains' lamps, for one night. · Painted · seed 1");
     expect(new URL(page.url()).hash).toBe('#s03-Hd-1');
     await expect(viewer(page).locator('video')).toHaveAttribute('src', /onewishdubplate\/p62\/clips\/Hd\/s03-seed6203\.mp4$/);
     await expect(viewer(page).locator('.lat-list h3')).toHaveText(['Claude Opus 5.5 counted', 'Claude Fable 5.2 counted']);
@@ -151,7 +151,7 @@ test.describe('the viewer (wide)', () => {
     await expect(viewer(page)).toBeVisible();
     const at = () => new URL(page.url()).hash;
     // The dialog takes the key from its own controls: move focus to the heading's neighbour, not the video.
-    await viewer(page).locator('h2').evaluate((h) => { (h as HTMLElement).tabIndex = -1; (h as HTMLElement).focus(); });
+    await viewer(page).locator('[data-vtitle]').evaluate((h) => { (h as HTMLElement).tabIndex = -1; (h as HTMLElement).focus(); });
     await page.keyboard.press('ArrowRight'); expect(at()).toBe('#s02-Hp-1');
     await page.keyboard.press('ArrowDown'); expect(at()).toBe('#s03-Hp-1');
     await page.keyboard.press('ArrowLeft'); expect(at()).toBe('#s03-Hd-1');
@@ -160,7 +160,7 @@ test.describe('the viewer (wide)', () => {
     expect(at()).toBe('#s02-L-1');
     for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowUp');
     expect(at()).toBe('#s01-L-1');
-    await expect(viewer(page).locator('h2')).toContainText('Line art');
+    await expect(viewer(page).locator('[data-vtitle]')).toContainText('Line art');
     // A move changes what is shown, not the number of dialogs.
     await expect(page.locator('dialog[open]')).toHaveCount(1);
   });
@@ -188,7 +188,7 @@ test.describe('the viewer (wide)', () => {
     await cell(page, 's05-P02').click();
     const link = viewer(page).locator('a.lat-replay');
     await expect(link).toHaveAttribute('href', /^\/\?w=n005$/);
-    await expect(viewer(page).locator('h2')).toContainText('P02 as shipped');
+    await expect(viewer(page).locator('[data-vtitle]')).toContainText('P02 as shipped');
   });
 
   test('a clip that does not load says so in one line, and Try again asks for it again', async ({ page }) => {
@@ -214,7 +214,7 @@ test.describe('the one-wish view (phone)', () => {
     await page.goto(PAGE);
     await expect(page.locator('.lat-phone')).toBeVisible();
     await expect(page.locator('[data-pstage] video')).toHaveCount(1);
-    await page.locator('[data-psel]').selectOption('s07');
+    for (let i = 0; i < 6; i++) await page.locator('[data-step="1"]').click();
     await expect(page.locator('[data-pid]')).toHaveText('s07');
     expect(new URL(page.url()).hash).toBe('#s07-L-1');
     await page.locator('[data-look="Hp"]').click();
@@ -226,7 +226,8 @@ test.describe('the one-wish view (phone)', () => {
     await expect(page.locator('[data-pstage] video')).toHaveAttribute('src', /Hp\/s07-seed6307\.mp4$/);
     await page.locator('[data-step="1"]').click();
     await expect(page.locator('[data-pid]')).toHaveText('s08');
-    await page.locator('[data-psel]').selectOption('s10');
+    for (let i = 0; i < 2; i++) await page.locator('[data-step="1"]').click();
+    await expect(page.locator('[data-pid]')).toHaveText('s10');
     await expect(page.locator('[data-step="1"]')).toBeDisabled();
     // The shipped column is one of the six looks.
     await page.locator('[data-look="P02"]').click();
@@ -289,9 +290,10 @@ test.describe('the plain-words layer on this page', () => {
     const order = await page.evaluate(() => {
       const q = (s: string) => document.querySelector(s)!;
       const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-      const notes = [...document.querySelectorAll('.pw-note')];
+      const n = (id: string) => document.querySelector(`.pw-note[data-note="${id}"]`)!;
+      const notes = [n('seed'), n('top'), n('verdict'), n('blue')];
       return [
-        before(notes[0]!, q('.lat-seed')),
+        before(notes[0]!, q('.lat-bar')) || before(notes[0]!, q('.lat-prow')),
         before(notes[1]!, q('.lat-scroll')) || before(notes[1]!, q('.lat-phone')),
         before(notes[2]!, q('[data-verdict-first]')),
         before(notes[3]!, q('[data-blue-figure]')),
@@ -309,7 +311,204 @@ test.describe('the plain-words layer on this page', () => {
   test('"What we learned" is on the page with the layer off', async ({ page }) => {
     await page.goto(PAGE);
     await expect(page.getByRole('heading', { name: 'What we learned' })).toBeVisible();
-    await expect(page.locator('.lat-items > li')).toHaveCount(7);
+    await expect(page.locator('.lat-items li')).toHaveCount(7);
     await expect(page.locator('.sw-bar').first()).toBeVisible();
   });
+});
+
+// ---- The critique round: the seed bar, the sticky phone row, the figure and the tables --------------------------------------------------
+
+const STRIP = [
+  'Line art 6.5 · Painted 15.5 · Photographic 5.5 · Guides 7 · Scrambled 8.5',
+  'Line art 5 · Painted 5.5 · Photographic 4.5 · Guides 8 · Scrambled 4',
+];
+
+test('the seed bar sticks at the top of the grid while it is in view, and its totals follow the switch', async ({ page }) => {
+  test.skip(isPhone(page), 'the seed bar is the wide view; the phone has its own sticky row');
+  await page.goto(PAGE);
+  const bar = page.locator('.lat-bar');
+  const strip = page.locator('[data-strip]');
+  await expect(strip).toHaveAttribute('aria-live', 'polite');
+  if ((page.viewportSize()?.width ?? 0) >= 1100) {
+    await expect(strip).toHaveText(STRIP[0]!);
+    await page.getByRole('button', { name: 'Seed: 2' }).click();
+    await expect(strip).toHaveText(STRIP[1]!);
+    await page.getByRole('button', { name: 'Seed: 1' }).click();
+    await expect(strip).toHaveText(STRIP[0]!);
+  }
+  await page.locator('tr[data-wish="s06"]').scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 300));
+  expect((await bar.boundingBox())!.y).toBeLessThanOrEqual(1);
+  expect(await bar.evaluate((e) => getComputedStyle(e).position)).toBe('sticky');
+  expect(await bar.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+  await expect(bar.getByRole('button', { name: 'Seed: 2' })).toBeVisible();
+  // Past the grid it lets go.
+  await page.locator('.lat-said').scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 1400));
+  await expect(bar).not.toBeInViewport();
+});
+
+test('the totals row names the seed and follows the switch', async ({ page }) => {
+  test.skip(isPhone(page), 'the table is the wide view');
+  await page.goto(PAGE);
+  const label = page.locator('tfoot .lat-sum:not(.lat-both) th .lat-stack');
+  await expect(label.locator('.s1')).toHaveText('Unasked, seed 1');
+  await page.getByRole('button', { name: 'Seed: 2' }).click();
+  await expect(label.locator('.s2')).toHaveText('Unasked, seed 2');
+  await expect(label.locator('.s1')).toBeHidden();
+});
+
+test('"What we learned ↓" in the title row goes to the section', async ({ page }) => {
+  await page.goto(PAGE);
+  await page.getByRole('link', { name: 'What we learned ↓' }).click();
+  expect(new URL(page.url()).hash).toBe('#learned');
+  await expect(page.locator('#learned')).toBeInViewport();
+});
+
+test('the footer reaches the line art test from the replay, and marks it current on its own page', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('footer').getByRole('link', { name: 'Line art test' }).click();
+  await expect(page).toHaveURL(/\/does-line-art-hide-less$/);
+  await expect(page.locator('footer').getByRole('link', { name: 'Line art test' })).toHaveAttribute('aria-current', 'page');
+});
+
+test.describe('the viewer at 1100 and up', () => {
+  test.beforeEach(({ page }) => { test.skip((page.viewportSize()?.width ?? 0) < 1100, 'the two-column viewer is 1100 and up'); });
+
+  test('the two lists sit in the right column from the top, beside the clip, with the frames under the clip', async ({ page }) => {
+    await page.goto(`${PAGE}#s03-Hd-1`);
+    await expect(viewer(page)).toBeVisible();
+    const box = async (sel: string) => (await viewer(page).locator(sel).first().boundingBox())!;
+    const clip = await box('.lat-vid video');
+    const lists = await box('.lat-lists');
+    const frames = await box('.lat-frames');
+    expect(lists.x).toBeGreaterThanOrEqual(clip.x + clip.width);
+    expect(Math.abs(lists.y - clip.y)).toBeLessThanOrEqual(2);
+    expect(frames.y).toBeGreaterThanOrEqual(clip.y + clip.height);
+    expect(frames.x + frames.width).toBeLessThanOrEqual(lists.x + 1);
+    // Nothing is cut off on a 900 px window.
+    const body = viewer(page).locator('[data-vbody]');
+    expect(await body.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+  });
+});
+
+test.describe('the one-wish view, sticky row and looks', () => {
+  test.beforeEach(({ page }) => { test.skip(!isPhone(page), 'the one-wish view is below 960 px'); });
+
+  test('the wish and seed row stays at the top as the page scrolls, with no picker', async ({ page }) => {
+    await page.goto(PAGE);
+    await expect(page.locator('select')).toHaveCount(0);
+    await page.evaluate(() => window.scrollTo(0, document.querySelector('.lat-looks')!.getBoundingClientRect().top + scrollY + 200));
+    const row = page.locator('.lat-prow');
+    expect((await row.boundingBox())!.y).toBeLessThanOrEqual(1);
+    await expect(row.getByRole('button', { name: 'Seed: 2' })).toBeVisible();
+    await row.locator('[data-step="1"]').click();
+    await expect(row.locator('[data-pid]')).toHaveText('s02');
+    for (const b of await page.locator('.lat-prow button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+  });
+
+  test('each of the six looks carries its last frame and count, follows the wish and the seed, and is 44 px tall at least', async ({ page }) => {
+    await page.goto(PAGE);
+    const looks = page.locator('.lat-looks button');
+    await expect(looks).toHaveCount(6);
+    for (const b of await looks.all()) {
+      expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await expect(b.locator('img')).toBeVisible();
+      await expect(b.locator('.lat-lcount')).toHaveText(/^\d(\.5)? unasked$/);
+    }
+    // Two rows of three at 390.
+    if ((page.viewportSize()?.width ?? 0) === 390) {
+      const ys = await Promise.all((await looks.all()).map(async (b) => Math.round((await b.boundingBox())!.y)));
+      expect(new Set(ys).size).toBe(2);
+    }
+    await expect(looks.nth(1).locator('img')).toHaveAttribute('src', /\/p62\/Hd\/s01-s1-last-384\.webp$/);
+    await expect(looks.nth(1).locator('.lat-lcount')).toHaveText('0 unasked');
+    await page.locator('[data-step="1"]').click();
+    await expect(looks.nth(1).locator('img')).toHaveAttribute('src', /\/p62\/Hd\/s02-s1-last-384\.webp$/);
+    await expect(looks.nth(1).locator('.lat-lcount')).toHaveText('3.5 unasked');
+    await page.getByRole('button', { name: 'Seed: 2' }).click();
+    await expect(looks.nth(1).locator('img')).toHaveAttribute('src', /\/p62\/Hd\/s02-s2-last-384\.webp$/);
+    await looks.nth(5).click();
+    await expect(page.locator('[data-pstage] a.lat-replay')).toHaveAttribute('href', '/?w=n002');
+    // The first frame is shown once, pinned under the clip, not also as a thumbnail above it.
+    await expect(page.locator('[data-pstage] .lat-frame')).toHaveCount(2);
+    await expect(page.locator('[data-pstage] .lat-thumb')).toHaveCount(0);
+  });
+
+  test('in "What we learned" the seed-swing figure comes straight after item 2', async ({ page }) => {
+    await page.goto(PAGE);
+    const y = (sel: string) => page.locator(sel).first().evaluate((e) => e.getBoundingClientRect().top + scrollY);
+    const two = await page.locator('.lat-items li').nth(1).evaluate((e) => e.getBoundingClientRect().bottom + scrollY);
+    const fig = await y('.lat-swing');
+    const three = await page.locator('.lat-items li').nth(2).evaluate((e) => e.getBoundingClientRect().top + scrollY);
+    expect(fig).toBeGreaterThanOrEqual(two);
+    expect(fig).toBeLessThan(three);
+  });
+});
+
+test.describe('the verdict tables restack at 640 and below', () => {
+  test('each row is a block: the comparison, then label and value pairs; nothing scrolls sideways', async ({ page }) => {
+    await page.goto(PAGE);
+    await page.locator('.lat-m2 summary').click();
+    const narrow = (page.viewportSize()?.width ?? 0) <= 640;
+    const tables = page.locator('.lat-said table.verdict');
+    for (let i = 0; i < 2; i++) {
+      const td = tables.nth(i).locator('tbody td').first();
+      expect(await td.evaluate((e) => getComputedStyle(e).display)).toBe(narrow ? 'grid' : 'table-cell');
+      if (narrow) {
+        expect(await td.evaluate((e) => getComputedStyle(e, '::before').content)).toMatch(/Verdict|Mean of counters|Fable alone|Opus alone/);
+        expect(await tables.nth(i).locator('tbody tr').first().evaluate((e) => getComputedStyle(e).display)).toBe('block');
+        const wrap = tables.nth(i).locator('xpath=ancestor::div[contains(@class,"lat-tbl")]');
+        expect(await wrap.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+      }
+    }
+  });
+});
+
+test('nothing visible is set below 12 px, and prose has a line cap', async ({ page }) => {
+  await page.goto(PAGE);
+  await page.locator('.lat-m2 summary').click();
+  const small = await page.evaluate(() => {
+    const out: string[] = [];
+    const walker = document.createTreeWalker(document.querySelector('main')!, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const e = n.parentElement!;
+      if (!n.textContent!.trim() || e.closest('.sr-only, script, style') || e.offsetParent === null) continue;
+      const px = parseFloat(getComputedStyle(e).fontSize);
+      if (px < 12) out.push(`${px}px ${e.tagName}.${e.className}: ${n.textContent!.trim().slice(0, 30)}`);
+    }
+    return out;
+  });
+  expect(small).toEqual([]);
+  const uncapped = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.lat-page p, .lat-page li')]
+    .filter((e) => e.offsetParent !== null && getComputedStyle(e).maxWidth === 'none' && !e.closest('.pw-band, [data-plain-band]'))
+    .map((e) => `${e.tagName}.${e.className}`));
+  expect(uncapped).toEqual([]);
+});
+
+test('the blue strokes figure: labelled stills, an outlined window, an enlarged detail, and the bars', async ({ page }) => {
+  await page.goto(PAGE);
+  const fig = page.locator('[data-blue-figure]');
+  await fig.scrollIntoViewIfNeeded();
+  await expect(fig.getByText('First frame', { exact: true })).toHaveCount(2);
+  await expect(fig.getByText('Last frame', { exact: true })).toHaveCount(2);
+  const details = fig.locator('img.lat-bdetail');
+  await expect(details).toHaveCount(2);
+  await page.evaluate(() => Promise.all([...document.querySelectorAll<HTMLImageElement>('.lat-bdetail')].map((i) => i.decode())));
+  for (const d of await details.all()) expect(await d.evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBe(640);
+  // The outline sits inside its still, and the detail is larger than the window it shows.
+  const win = (await fig.locator('.lat-bwin').first().boundingBox())!;
+  const box = (await fig.locator('.lat-bbox').first().boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(win.x);
+  expect(box.x + box.width).toBeLessThanOrEqual(win.x + win.width + 1);
+  expect(box.y + box.height).toBeLessThanOrEqual(win.y + win.height + 1);
+  expect((await details.first().boundingBox())!.width).toBeGreaterThanOrEqual(box.width * 1.9);
+  await expect(fig.getByText('Kept, clips of 20')).toBeVisible();
+  await expect(fig.locator('.sw-v')).toHaveText(['18.5', '8.0']);
+  if (isPhone(page)) {
+    const pair = fig.locator('.lat-bpair').first();
+    const [a, b] = await Promise.all((await pair.locator('.lat-bframe').all()).map((f) => f.boundingBox()));
+    expect(b!.y).toBeGreaterThan(a!.y + a!.height - 1);
+    expect(a!.width).toBeGreaterThan(300);
+  }
 });

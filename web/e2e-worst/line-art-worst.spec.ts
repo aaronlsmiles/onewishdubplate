@@ -48,10 +48,10 @@ test('the 500-character wish is cut to one line in the grid, whole in its toolti
   await page.locator('a.lat-l[data-clip="s01-L-1"]').click();
   await expect(viewer(page)).toBeVisible();
   const box = (await viewer(page).boundingBox())!;
-  const title = (await viewer(page).locator('h2').boundingBox())!;
+  const title = (await viewer(page).locator('[data-vtitle]').boundingBox())!;
   expect(title.x + title.width).toBeLessThanOrEqual(box.x + box.width + 1);
   expect(title.y + title.height).toBeLessThanOrEqual(box.y + box.height);
-  await expect(viewer(page).locator('h2')).toContainText(WORST.longWish);
+  await expect(viewer(page).locator('[data-vtitle]')).toContainText(WORST.longWish);
 });
 
 test('on a phone the long wish and the unbroken one wrap inside the view', async ({ page }) => {
@@ -59,23 +59,27 @@ test('on a phone the long wish and the unbroken one wrap inside the view', async
   await page.goto(`${PAGE}#s01-L-1`);
   await expect(page.locator('[data-pwish]')).toBeVisible();
   for (const id of ['s01', 's02']) {
-    await page.locator('[data-psel]').selectOption(id);
-    const r = (await page.locator('.lat-pick-mid').boundingBox())!;
+    if (id === 's02') await page.locator('[data-step="1"]').click();
+    await expect(page.locator('[data-pid]')).toHaveText(id);
+    const r = (await page.locator('.lat-prow').boundingBox())!;
     expect(r.x + r.width).toBeLessThanOrEqual(320);
+    for (const el of await page.locator('.lat-prow > *:visible').all()) { const b = (await el.boundingBox())!; expect(b.x + b.width).toBeLessThanOrEqual(320); }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     const head = (await page.locator('.lat-phead').boundingBox())!;
     expect(head.x + head.width).toBeLessThanOrEqual(320);
   }
 });
 
-test('a clip with 14 events in one ninth: every pin is drawn, inside its frame, and none lies on another', async ({ page }) => {
+for (const width of [1440, 390] as const) test(`a clip with 14 events in one ninth: every pin is drawn, inside its frame, and none lies on another (${width})`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 });
   await page.goto(`${PAGE}#${WORST.crowded}`);
-  await expect(viewer(page)).toBeVisible();
-  const lists = viewer(page).locator('.lat-list');
+  const view = width >= 960 ? viewer(page) : page.locator('[data-pstage]');
+  await expect(view.locator('.lat-lists')).toBeVisible();
+  const lists = view.locator('.lat-list');
   await expect(lists).toHaveCount(2);
   for (let i = 0; i < 2; i++) await expect(lists.nth(i).locator('li')).toHaveCount(WORST.crowdedCount);
   // Each frame carries the pins of the events on it (added: last, removed: first, altered: both).
-  for (const [i, frame] of (await viewer(page).locator('.lat-frames figure').all()).entries()) {
+  for (const [i, frame] of (await view.locator('.lat-frames figure').all()).entries()) {
     const f = (await frame.locator('.pins').boundingBox())!;
     const pins = await frame.locator('.pin').all();
     expect(pins.length, `frame ${i}`).toBeGreaterThan(0);
@@ -93,8 +97,7 @@ test('a clip with 14 events in one ninth: every pin is drawn, inside its frame, 
     }
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-  const body = (await viewer(page).locator('[data-vbody]').evaluate((e) => e.scrollWidth - e.clientWidth));
-  expect(body).toBeLessThanOrEqual(0);
+  if (width >= 960) expect(await viewer(page).locator('[data-vbody]').evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
 });
 
 test('a clip that will not load says "The clip didn\'t load." once, with Try again, in the viewer', async ({ page }) => {

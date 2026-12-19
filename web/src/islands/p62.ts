@@ -116,13 +116,6 @@ function replayLink(r: Resolved): HTMLElement | null {
 
 function detail(r: Resolved, inline: boolean): HTMLElement {
   const d = h('div', 'lat-detail');
-  if (inline) {
-    const thumb = h('figure', 'lat-thumb');
-    const img = h('img');
-    img.src = firstStill(r, 384); img.srcset = srcset((w) => firstStill(r, w)); img.sizes = '120px'; img.alt = ''; img.width = 384; img.height = 216;
-    thumb.append(img, h('figcaption', '', VIEWER.first));
-    d.append(thumb);
-  }
   d.append(video(r, { autoplay: !inline }));
   if (inline) {
     const n = h('p', 'lat-count', countText(clipM1(r.wish, r.look, r.seed), GRID.unasked));
@@ -130,11 +123,9 @@ function detail(r: Resolved, inline: boolean): HTMLElement {
   }
   const link = replayLink(r);
   if (link) d.append(link);
-  const body = h('div', 'lat-dw');
   const frames = h('div', 'lat-frames');
   frames.append(frameFigure(r, 'first'), frameFigure(r, 'last'));
-  body.append(frames, lists(r));
-  d.append(body);
+  d.append(frames, lists(r));
   return d;
 }
 
@@ -254,7 +245,9 @@ window.addEventListener('hashchange', () => { if (location.hash !== (opened ? `#
 
 // ---- The seed switch ------------------------------------------------------------------------------------------------------------
 
-const seedWrap = document.querySelector<HTMLElement>('[data-seed-switch]');
+const seedWraps = [...document.querySelectorAll<HTMLElement>('[data-seed-switch]')];
+const strip = document.querySelector<HTMLElement>('[data-strip]');
+const stripLines: string[] = JSON.parse(strip?.dataset.lines ?? '[]');
 const seedButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-seed]')];
 
 /** The second seed's stills are not fetched until it is asked for. */
@@ -272,6 +265,7 @@ function setSeed(s: Seed, user: boolean) {
   root.dataset.seed = String(s);
   for (const b of seedButtons) b.setAttribute('aria-pressed', String(Number(b.dataset.seed) === s));
   hydrate(s);
+  if (strip && stripLines[s - 1]) strip.textContent = stripLines[s - 1]!;
   stopAllRows();
   try {
     const u = new URL(location.href);
@@ -282,8 +276,8 @@ function setSeed(s: Seed, user: boolean) {
   if (user) { phone = { ...phone, seed: s }; renderPhone(); if (PHONE_Q.matches && location.hash) writeHash(phone); }
 }
 
-if (seedWrap) {
-  seedWrap.hidden = false;
+if (seedWraps.length) {
+  for (const w of seedWraps) w.hidden = false;
   for (const b of seedButtons) b.addEventListener('click', () => { const s = Number(b.dataset.seed) as Seed; if (s !== seed) setSeed(s, true); });
 }
 
@@ -371,7 +365,6 @@ document.addEventListener('keydown', (ev) => {
 // ---- Below 960 px: one wish at a time -------------------------------------------------------------------------------------------
 
 const pstage = document.querySelector<HTMLElement>('[data-pstage]');
-const psel = document.querySelector<HTMLSelectElement>('[data-psel]');
 const pid = document.querySelector<HTMLElement>('[data-pid]');
 const pwish = document.querySelector<HTMLElement>('[data-pwish]');
 const plooks = [...document.querySelectorAll<HTMLButtonElement>('[data-look]')];
@@ -381,8 +374,15 @@ function renderPhone() {
   const r = resolve({ ...phone, seed });
   if (pid) pid.textContent = phone.wish;
   if (pwish) { pwish.textContent = wishText(phone.wish); pwish.title = wishText(phone.wish); }
-  if (psel) psel.value = phone.wish;
-  for (const b of plooks) b.setAttribute('aria-pressed', String(b.dataset.look === phone.look));
+  for (const b of plooks) {
+    const look = b.dataset.look as LookId;
+    b.setAttribute('aria-pressed', String(look === phone.look));
+    const img = b.querySelector('img');
+    const next = lastStill({ wish: phone.wish, look, seed }, 384);
+    if (img && !img.src.endsWith(next)) img.src = next;
+    const n = b.querySelector('.lat-lcount');
+    if (n) n.textContent = countText(clipM1(phone.wish, look, seed), GRID.unasked);
+  }
   const v = pstage.querySelector('video');
   if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
   const head = h('h3', 'lat-phead', titleOf(r));
@@ -406,7 +406,6 @@ if (pstage) {
     const i = Math.min(WISHES.length - 1, Math.max(0, WISHES.findIndex((w) => w.id === phone.wish) + Number(b.dataset.step)));
     setPhone({ wish: WISHES[i]!.id });
   }));
-  psel?.addEventListener('change', () => setPhone({ wish: psel.value }));
   for (const b of plooks) b.addEventListener('click', () => setPhone({ look: b.dataset.look as LookId }));
   PHONE_Q.addEventListener('change', () => { if (PHONE_Q.matches) { if (opened) phone = { ...opened, seed }; renderPhone(); } else { const v = pstage.querySelector('video'); v?.pause(); if (opened && location.hash) showInDialog({ ...opened, seed }); } });
 }
@@ -416,6 +415,7 @@ if (pstage) {
 root.dataset.seed = String(seed);
 for (const b of seedButtons) b.setAttribute('aria-pressed', String(Number(b.dataset.seed) === seed));
 hydrate(seed);
+if (strip && stripLines[seed - 1]) strip.textContent = stripLines[seed - 1]!;
 phone = { ...phone, seed };
 const first = parseAddress(location.hash);
 if (first && (first.seed !== seed && first.look !== SHIPPED)) setSeed(first.seed, false);

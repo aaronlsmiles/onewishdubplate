@@ -6,7 +6,7 @@ import PlainWords from '../components/PlainWords.astro';
 import '../styles/p62.css';
 import { BLUE, FOOT, GRID, HEAD, LEARNED, LOOKS, PHONE, SAID, TITLE, VIEWER } from '../content/p62';
 import {
-  ARMS, SEEDS, SHIPPED, WISHES, armSum, clipKey, clipM1, countText, figure, firstStill, inline, lastStill, p62, resolve, seedSum, shippedSum, srcset, titleOf,
+  ARMS, SEEDS, SHIPPED, WISHES, armSum, clipKey, clipM1, countText, detailBox, detailStill, figure, firstStill, inline, lastStill, p62, resolve, seedSum, shippedSum, srcset, titleOf,
   type Seed,
 } from '../lib/p62';
 
@@ -25,6 +25,12 @@ const swing = [
   { label: LEARNED.figure.gap, value: Number(F.floor.text.match(/the largest on M1 is ([\d.]+)/)![1]) },
 ];
 const swingMax = Math.max(...swing.map((b) => b.value));
+/** The totals strip beside the seed switch, one line per seed, in look order; the island puts the chosen seed's line into the live region. */
+const strips = SEEDS.map((s) => arms.map((l) => `${l.name} ${figure(seedSum(l.id as (typeof ARMS)[number], s))}`).join(' · '));
+const first = WISHES[0]!.id;
+const box = detailBox();
+const keptScale = 20;
+const kept = [{ name: BLUE.guides, value: F.m4[1]![1]! }, { name: BLUE.scrambled, value: F.m4[2]![1]! }];
 const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 ---
 <Base title={HEAD.title} description={HEAD.description}>
@@ -37,12 +43,9 @@ const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
       <div class="title-text">
         <h1>{TITLE.h1}</h1>
         <p class="finding" set:html={`${inline(F.lead)} ${inline(F.tail)}`} />
-        <div class="invite" data-slot="invite"><PlainWords part="invite" page="line-art" /></div>
-      </div>
-      <div class="lat-seed-wrap">
-        <div class="lat-seed" role="group" aria-label={TITLE.seed} data-seed-switch hidden>
-          <span class="lat-seed-l" aria-hidden="true">{TITLE.seed}</span>
-          {SEEDS.map((s) => <button type="button" data-seed={s} aria-pressed={s === 1 ? 'true' : 'false'} aria-label={`${TITLE.seed}: ${s}`}>{s}</button>)}
+        <div class="lat-invites">
+          <div class="invite" data-slot="invite"><PlainWords part="invite" page="line-art" /></div>
+          <a class="lat-jump" href="#learned">{TITLE.learned}</a>
         </div>
       </div>
     </div>
@@ -51,6 +54,13 @@ const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
     </script>
 
     <section class="lat-grid" aria-labelledby="grid-h">
+      <div class="lat-bar">
+        <div class="lat-seed" role="group" aria-label={TITLE.seed} data-seed-switch hidden>
+          <span class="lat-seed-l" aria-hidden="true">{TITLE.seed}</span>
+          {SEEDS.map((s) => <button type="button" data-seed={s} aria-pressed={s === 1 ? 'true' : 'false'} aria-label={`${TITLE.seed}: ${s}`}>{s}</button>)}
+        </div>
+        <p class="lat-strip" aria-live="polite" data-strip data-lines={JSON.stringify(strips)}>{strips[0]}</p>
+      </div>
       <h2 id="grid-h">{GRID.h2}</h2>
       <p class="lat-line">{GRID.line}</p>
 
@@ -114,7 +124,7 @@ const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
           </tbody>
           <tfoot>
             <tr class="lat-sum">
-              <th scope="row">{GRID.totalsSeed}</th>
+              <th scope="row"><span class="lat-stack">{SEEDS.map((s) => <span class={`s${s}`}>{GRID.totalsSeed} {s}</span>)}</span></th>
               {ARMS.map((a) => <td><div class="lat-stack">{SEEDS.map((s) => <span class={`s${s}`}>{figure(seedSum(a, s))}</span>)}</div></td>)}
               <td class="lat-gap"></td>
               <td class="lat-ship">{figure(shippedSum())}</td>
@@ -130,28 +140,31 @@ const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
       </div>
 
       <section class="lat-phone" aria-label={PHONE.label} data-phone>
-        <div class="lat-pick">
+        <div class="lat-prow">
           <button type="button" class="lat-step" data-step="-1" aria-label={PHONE.prev}>‹</button>
-          <div class="lat-pick-mid"><span class="lat-id" data-pid>{WISHES[0]!.id}</span> <span class="lat-wish" data-pwish>{WISHES[0]!.text}</span></div>
+          <div class="lat-pick-mid"><span class="lat-id" data-pid>{first}</span> <span class="lat-wish" data-pwish>{WISHES[0]!.text}</span></div>
           <button type="button" class="lat-step" data-step="1" aria-label={PHONE.next}>›</button>
+          <div class="lat-seed" role="group" aria-label={TITLE.seed} data-seed-switch hidden>
+            <span class="lat-seed-l" aria-hidden="true">{TITLE.seed}</span>
+            {SEEDS.map((s) => <button type="button" data-seed={s} aria-pressed={s === 1 ? 'true' : 'false'} aria-label={`${TITLE.seed}: ${s}`}>{s}</button>)}
+          </div>
         </div>
-        <label class="sr-only" for="lat-sel">{PHONE.wish}</label>
-        <select id="lat-sel" class="lat-select" data-psel>
-          {WISHES.map((w) => <option value={w.id}>{`${w.id} · ${w.text.length > 60 ? `${w.text.slice(0, 57)}…` : w.text}`}</option>)}
-        </select>
         <div class="lat-looks" role="group" aria-label={PHONE.look}>
-          {LOOKS.map((l) => <button type="button" data-look={l.id} aria-pressed={l.id === 'L' ? 'true' : 'false'}>{l.phone}</button>)}
+          {LOOKS.map((l) => (
+            <button type="button" data-look={l.id} aria-pressed={l.id === 'L' ? 'true' : 'false'}>
+              <img src={lastStill({ wish: first, look: l.id, seed: 1 }, 384)} alt="" width="384" height="216" decoding="async" />
+              <span class="lat-lname">{l.phone}</span>
+              <span class="lat-lcount">{countText(clipM1(first, l.id, 1), GRID.unasked)}</span>
+            </button>
+          ))}
         </div>
         <div class="lat-pstage" data-pstage>
-          <h3 class="lat-phead">{titleOf({ wish: WISHES[0]!.id, look: 'L', seed: 1 })}</h3>
-          <div class="lat-pfirst">
-            <img src={firstStill({ wish: WISHES[0]!.id, look: 'L' }, 384)} alt="" width="384" height="216" />
-          </div>
-          <img class="lat-plast" src={lastStill({ wish: WISHES[0]!.id, look: 'L', seed: 1 }, 768)} alt="" width="768" height="432" />
+          <h3 class="lat-phead">{titleOf({ wish: first, look: 'L', seed: 1 })}</h3>
+          <img class="lat-plast" src={lastStill({ wish: first, look: 'L', seed: 1 }, 768)} alt="" width="768" height="432" />
         </div>
         <table class="lat-ptot">
           <caption class="sr-only">{GRID.totalsSeed}</caption>
-          <thead><tr><td></td><th scope="col">{GRID.totalsSeed}</th><th scope="col">{GRID.totalsBoth}</th></tr></thead>
+          <thead><tr><td></td><th scope="col"><span class="lat-stack">{SEEDS.map((s) => <span class={`s${s}`}>{GRID.totalsSeed} {s}</span>)}</span></th><th scope="col">{GRID.totalsBoth}</th></tr></thead>
           <tbody>
             {arms.map((l) => (
               <tr>
@@ -167,7 +180,6 @@ const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
 
     <section class="lat-said" aria-labelledby="said-h">
       <h2 id="said-h">{SAID.h2}</h2>
-      <p class="lat-rule" set:html={inline(F.rule)} />
       <p class="lat-legend" set:html={inline(F.cellLegend)} />
 
       <p id="m1-floors" class="lat-floors" data-verdict-first set:html={inline(F.m1Floors)} />
@@ -184,11 +196,13 @@ const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
         <div class="lat-tbl" role="region" aria-labelledby="m2-floors" tabindex="0">
           <table class="verdict">
             <thead><tr>{F.m2[0]!.map((c) => <th scope="col" set:html={inline(c)} />)}</tr></thead>
-            <tbody>{F.m2.slice(1).map((row) => <tr>{row.map((c, i) => (i === 0 ? <th scope="row" set:html={inline(c)} /> : <td set:html={inline(c)} />))}</tr>)}</tbody>
+            <tbody>{F.m2.slice(1).map((row) => <tr>{row.map((c, i) => (i === 0 ? <th scope="row" set:html={inline(c)} /> : <td data-label={F.m2[0]![i]} set:html={inline(c)} />))}</tr>)}</tbody>
           </table>
         </div>
         <p class="lat-note" set:html={inline(F.counterDependent)} />
       </details>
+
+      <p class="lat-rule" set:html={inline(F.rule)} />
 
       <h3>{F.a.heading}</h3>
       <ul class="lat-list-plain">{F.a.bullets.map((b) => <li set:html={inline(b.replace(/^- /, ''))} />)}</ul>
@@ -207,21 +221,44 @@ const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
     <section class="lat-blue" aria-labelledby="blue-h">
       <h2 id="blue-h">{BLUE.h2}</h2>
       <p set:html={inline(F.blueStrokes)} />
-      <div class="lat-bfig" data-blue-figure>
-        {(['C', 'N'] as const).map((arm) => {
-          const r = resolve({ wish: blueWish, look: arm, seed: blueSeed });
-          const fate = arm === 'C' ? BLUE.kept : BLUE.erased;
-          const name = arm === 'C' ? BLUE.guides : BLUE.scrambled;
-          return (
-            <figure>
-              <div class="lat-bpair">
-                <img src={firstStill(r, 384)} srcset={srcset((w) => firstStill(r, w))} sizes="(min-width: 960px) 280px, 45vw" alt={`${name}, ${VIEWER.first.toLowerCase()}`} width="384" height="216" loading="lazy" decoding="async" />
-                <img src={lastStill(r, 384)} srcset={srcset((w) => lastStill(r, w))} sizes="(min-width: 960px) 280px, 45vw" alt={`${name}, ${VIEWER.last.toLowerCase()}`} width="384" height="216" loading="lazy" decoding="async" />
-              </div>
-              <figcaption>{name}, seed {blueSeed}: {fate}</figcaption>
-            </figure>
-          );
-        })}
+      <div class="lat-bwrap" data-blue-figure>
+        <div class="lat-bfig">
+          {(['C', 'N'] as const).map((arm) => {
+            const r = resolve({ wish: blueWish, look: arm, seed: blueSeed });
+            const fate = arm === 'C' ? BLUE.kept : BLUE.erased;
+            const name = arm === 'C' ? BLUE.guides : BLUE.scrambled;
+            return (
+              <figure>
+                <div class="lat-bpair">
+                  <div class="lat-bframe">
+                    <img src={firstStill(r, 384)} srcset={srcset((w) => firstStill(r, w))} sizes="(min-width: 960px) 280px, 100vw" alt={`${name}, ${VIEWER.first.toLowerCase()}`} width="384" height="216" loading="lazy" decoding="async" />
+                    <span class="lat-fcap">{VIEWER.first}</span>
+                  </div>
+                  <div class="lat-bframe">
+                    <div class="lat-bwin">
+                      <img src={lastStill(r, 384)} srcset={srcset((w) => lastStill(r, w))} sizes="(min-width: 960px) 280px, 100vw" alt={`${name}, ${VIEWER.last.toLowerCase()}`} width="384" height="216" loading="lazy" decoding="async" />
+                      <span class="lat-bbox" style={`left:${box.left};top:${box.top};width:${box.width};height:${box.height}`} aria-hidden="true"></span>
+                    </div>
+                    <span class="lat-fcap">{VIEWER.last}</span>
+                  </div>
+                </div>
+                <img class="lat-bdetail" src={detailStill(arm)} alt={`${name}, ${BLUE.detailAlt}`} width="640" height="360" loading="lazy" decoding="async" />
+                <figcaption>{name}, seed {blueSeed}: {fate}</figcaption>
+              </figure>
+            );
+          })}
+        </div>
+        <figure class="lat-bstrip">
+          <p class="lat-bstrip-l">{BLUE.strip}</p>
+          <ul>
+            {kept.map((k) => (
+              <li>
+                <span class="sw-l">{k.name}</span>
+                <span class="sw-row"><span class="sw-bar" style={`--w:${(Number(k.value) / keptScale) * 100}%`}></span><b class="sw-v">{k.value}</b></span>
+              </li>
+            ))}
+          </ul>
+        </figure>
       </div>
       <div class="lat-tbl lat-tbl--small" role="region" aria-label={BLUE.h2} tabindex="0">
         <table class="verdict">
@@ -231,11 +268,11 @@ const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
       </div>
     </section>
 
-    <section class="lat-learned" aria-labelledby="learned-h">
+    <section class="lat-learned" id="learned" aria-labelledby="learned-h">
       <h2 id="learned-h">{LEARNED.h2}</h2>
       <div class="lat-learned-in">
-        <ol class="lat-items">
-          {LEARNED.items.map((it) => <li><strong>{it.lead}</strong> {it.body}</li>)}
+        <ol class="lat-items lat-items-a">
+          {LEARNED.items.slice(0, 2).map((it) => <li><strong>{it.lead}</strong> {it.body}</li>)}
         </ol>
         <figure class="lat-swing">
           <ul>
@@ -248,11 +285,14 @@ const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
           </ul>
           <figcaption>{LEARNED.figure.caption}</figcaption>
         </figure>
+        <ol class="lat-items lat-items-b" start="3">
+          {LEARNED.items.slice(2).map((it) => <li><strong>{it.lead}</strong> {it.body}</li>)}
+        </ol>
       </div>
     </section>
   </main>
 
-  <Foot>
+  <Foot here="line-art">
     <p>{FOOT.frames[0]}<a href={FOOT.licence}>{FOOT.frames[1]}</a>{FOOT.frames[2]}</p>
     <p>{FOOT.tools}</p>
     <p><a class="foot-link" href={FOOT.findingsHref}>{FOOT.findings}</a></p>
@@ -262,7 +302,7 @@ const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
 
   <dialog class="lat-viewer" data-viewer aria-labelledby="lat-vt">
     <div class="lat-vbar">
-      <h2 id="lat-vt" data-vtitle></h2>
+      <p id="lat-vt" class="lat-vtitle" data-vtitle></p>
       <button type="button" data-vclose>{VIEWER.close}</button>
     </div>
     <div class="lat-vbody" data-vbody></div>

@@ -5,20 +5,28 @@
 .lat-page h3 { font-size: 14px; font-weight: 600; line-height: 1.4; margin-top: 24px; }
 .lat-page > section { margin-top: 40px; }
 .lat-page section > h2 + p { margin-top: 4px; }
-.lat-line, .lat-legend, .lat-rule { color: var(--muted); max-width: 80ch; }
-.lat-page p { max-width: 80ch; }
-.lat-page .finding { max-width: 80ch; }
+.lat-line, .lat-legend, .lat-rule { color: var(--muted); }
+.lat-page :is(p, li) { max-width: 68ch; }
+.lat-page :is(h1, h2, h3, p, li, figcaption) { text-wrap: pretty; }
 
 /* The seed switch: a two-option segmented control, 32 px, square, the theme toggle's 1 px border. */
 .lat-page .title-text { flex: 1 1 520px; }
-.lat-seed-wrap { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: min(100%, 360px); }
-.lat-seed-wrap .pw-note { margin-top: 0; }
-.lat-seed { display: inline-flex; align-items: stretch; border: 1px solid var(--control); height: var(--control-h); }
+.lat-invites { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; }
+.invite:has(> :not([hidden])) + .lat-jump { margin-left: 20px; }
+.lat-jump { display: inline-flex; align-items: center; min-height: var(--control-h); }
+.lat-seed { display: inline-flex; align-items: stretch; border: 1px solid var(--control); height: var(--control-h); flex: none; }
 .lat-seed-l { display: inline-flex; align-items: center; padding: 0 12px; color: var(--muted); font-weight: 600; }
 .lat-seed button { min-width: var(--control-h); border: 0; border-left: 1px solid var(--control); padding: 0 12px; font-weight: 600; }
 .lat-seed button[aria-pressed="true"] { background: var(--text); color: var(--ground); }
 @media (hover: hover) and (pointer: fine) { .lat-seed button[aria-pressed="true"]:hover { background: var(--muted); } }
-@media (max-width: 640px) { .lat-seed button { min-width: 44px; } .lat-seed-wrap { align-items: flex-start; max-width: none; width: 100%; } }
+
+/* The seed bar sticks to the top of the window while the grid is in view, so the switch and the totals it moves are on screen together. */
+.lat-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px 24px; padding: 8px 0; background: var(--ground); border-bottom: 1px solid var(--rule); }
+.lat-strip { display: none; margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (min-width: 1100px) { .lat-strip { display: block; } }
+html:not([data-js]) .lat-bar { display: none; }
+@media (max-width: 959px) { html[data-js] .lat-bar { display: none; } }
+.lat-bar + h2 { margin-top: 16px; }
 
 /* One cell holds both seeds' layers, one on the other; the seed picks which shows (set on <html> before first paint). */
 .lat-stack { display: grid; }
@@ -77,21 +85,23 @@ html:not([data-js]) .lat-scroll { overflow-x: auto; }
 }
 
 /* ---- One wish at a time, below 960 px ---- */
-.lat-pick { display: flex; align-items: center; gap: 8px; }
-.lat-pick-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.lat-pick-mid .lat-wish { -webkit-line-clamp: 3; }
+.lat-prow { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; background: var(--ground); border-bottom: 1px solid var(--rule); }
+.lat-pick-mid { flex: 1 1 96px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lat-pick-mid .lat-wish { -webkit-line-clamp: 2; }
 .lat-step { min-width: 44px; min-height: 44px; padding: 0; font-size: 24px; line-height: 1; }
 .lat-step:disabled { opacity: .4; cursor: default; }
-.lat-select { display: block; width: 100%; min-height: 44px; margin-top: 8px; padding: 0 8px; font: inherit; color: var(--text); background: var(--ground); border: 1px solid var(--control); }
-.lat-looks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-.lat-looks button { min-height: 44px; padding: 0 4px; font-weight: 600; }
+.lat-prow .lat-seed { height: 44px; }
+.lat-prow .lat-seed-l { display: none; }
+.lat-prow .lat-seed button { min-width: 44px; }
+.lat-looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.lat-looks button { display: grid; align-content: start; gap: 4px; min-height: 44px; padding: 4px; text-align: left; }
+.lat-looks img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--surface); object-fit: cover; }
+.lat-lname { font-size: 14px; font-weight: 600; line-height: 1.25; }
+.lat-lcount { font-size: 12px; font-variant-numeric: tabular-nums; }
 .lat-looks button[aria-pressed="true"] { background: var(--text); color: var(--ground); border-color: var(--text); }
 .lat-pstage { margin-top: 16px; }
 .lat-phead { margin: 0 0 8px; font-size: 16px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
-.lat-thumb { width: 33.333%; margin: 0 0 8px; }
-.lat-thumb img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--surface); }
-.lat-thumb figcaption, .lat-frame figcaption { margin-top: 4px; font-size: 12px; color: var(--muted); }
-.lat-pfirst { display: none; }
+.lat-frame figcaption { margin-top: 4px; font-size: 12px; color: var(--muted); }
 .lat-plast { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
 .lat-count { margin-top: 8px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .lat-ptot { width: 100%; margin-top: 24px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -101,24 +111,28 @@ html:not([data-js]) .lat-scroll { overflow-x: auto; }
 .lat-ptot tbody th { font-weight: 600; }
 
 /* ---- The viewer's content (the dialog's and the one-wish view's) ---- */
-.lat-detail { display: block; }
+.lat-detail { display: grid; gap: var(--gap); }
 .lat-vid { max-width: 960px; }
 /* In the dialog the clip is sized so the frames and both lists are in view below it on an ordinary window. */
-.lat-viewer .lat-vid { width: min(100%, 960px, max(480px, calc((100svh - 480px) * 16 / 9))); }
+.lat-viewer .lat-vid, .lat-viewer .lat-frames { width: min(100%, 960px, max(480px, calc((100svh - 480px) * 16 / 9))); }
 .lat-vid video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--surface); }
-.lat-dw { margin-top: var(--gap); display: grid; gap: var(--gap); }
 .lat-frames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-content: start; }
 .lat-frame { margin: 0; }
 .lat-fimg { position: relative; }
 .lat-fimg > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--surface); }
-@media (min-width: 1100px) { .lat-dw { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); } }
+/* In the dialog the two lists sit in the right column from the top, level with the clip, and the frames go under the clip. */
+@media (min-width: 1100px) {
+  .lat-viewer .lat-detail { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; column-gap: 24px; }
+  .lat-viewer .lat-detail > :not(.lat-lists) { grid-column: 1; }
+  .lat-viewer .lat-detail > .lat-lists { grid-column: 2; grid-row: 1 / span 3; }
+}
 @media (max-width: 959px) { .lat-frames { grid-template-columns: minmax(0, 1fr); } }
 .lat-lists { display: grid; gap: var(--gap); align-content: start; }
 .lat-list h3 { margin: 0 0 4px; }
 .lat-list ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .ev { font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
 .ev-n { font-variant-numeric: tabular-nums; font-weight: 600; }
-.ev-n small { font-size: 11px; font-weight: 600; margin-right: 1px; }
+.ev-n small { font-size: 12px; font-weight: 600; margin-right: 1px; }
 .ev-a { color: var(--muted); font-size: 12px; white-space: nowrap; }
 .ev-none { color: var(--muted); }
 
@@ -126,8 +140,8 @@ html:not([data-js]) .lat-scroll { overflow-x: auto; }
 .pins { position: absolute; inset: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); pointer-events: none; }
 .pin-cell { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 2px; }
 .pin-whole { position: absolute; top: 2px; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
-.pin { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 3px; border-radius: 50%; font-size: 11px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; box-sizing: border-box; }
-.pin small { font-size: 9px; font-weight: 600; margin-right: 1px; }
+.pin { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 50%; font-size: 12px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; box-sizing: border-box; }
+.pin small { font-size: 12px; font-weight: 600; margin-right: 1px; }
 .pin--unasked { background: var(--text); color: var(--ground); border: 2px solid var(--ground); }
 .pin--asked { background: color-mix(in srgb, var(--ground) 82%, transparent); color: var(--text); border: 2px solid var(--text); }
 
@@ -141,7 +155,7 @@ html:not([data-js]) .lat-scroll { overflow-x: auto; }
 .lat-viewer[open]::backdrop { background: rgb(28 25 21 / 0.72); transition: background-color 200ms var(--ease-out), overlay 200ms allow-discrete, display 200ms allow-discrete; }
 @starting-style { .lat-viewer[open]::backdrop { background: rgb(28 25 21 / 0); } }
 .lat-vbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.lat-vbar h2 { font-size: 16px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; min-width: 0; }
+.lat-vtitle { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; min-width: 0; }
 .lat-vbody { overflow: auto; min-height: 0; overscroll-behavior: contain; }
 .lat-vhint { font-size: 12px; color: var(--muted); }
 html:has(.lat-viewer[open]) { overflow: hidden; }
@@ -157,6 +171,17 @@ table.verdict thead th { border-top: 0; border-bottom: 1px solid var(--border); 
 table.verdict tbody th { font-weight: 400; }
 .lat-tbl--small table.verdict { min-width: 0; }
 .lat-tbl--small table.verdict td, .lat-tbl--small table.verdict thead th:not(:first-child) { text-align: right; padding-right: 4px; }
+/* At 640 px and below each row of the two verdict tables restacks as a block: the comparison as its title, then each column's name and value. */
+@media (max-width: 640px) {
+  .lat-tbl:not(.lat-tbl--small) { overflow: visible; }
+  .lat-tbl:not(.lat-tbl--small) table.verdict { min-width: 0; }
+  .lat-tbl:not(.lat-tbl--small) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lat-tbl:not(.lat-tbl--small) tr { display: block; padding: 12px 0; border-top: 1px solid var(--rule); }
+  .lat-tbl:not(.lat-tbl--small) tbody th, .lat-tbl:not(.lat-tbl--small) td { display: block; border-top: 0; padding: 0; }
+  .lat-tbl:not(.lat-tbl--small) tbody th { font-weight: 600; margin-bottom: 6px; }
+  .lat-tbl:not(.lat-tbl--small) td { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 8px; padding: 3px 0; }
+  .lat-tbl:not(.lat-tbl--small) td::before { content: attr(data-label); color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.6; }
+}
 .lat-m2 { margin-top: 24px; }
 .lat-m2 summary { min-height: var(--control-h); display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; list-style: none; }
 .lat-m2 summary::-webkit-details-marker { display: none; }
@@ -167,17 +192,31 @@ table.verdict tbody th { font-weight: 400; }
 .lat-said h3:first-of-type { margin-top: 32px; }
 
 /* ---- The blue strokes ---- */
-.lat-bfig { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin-top: var(--gap); max-width: 920px; }
-.lat-bfig figure { margin: 0; }
+.lat-bwrap { display: grid; gap: 24px; margin-top: var(--gap); }
+@media (min-width: 1100px) { .lat-bwrap { grid-template-columns: minmax(0, 1fr) 240px; align-items: start; gap: 40px; } }
+.lat-bfig { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+.lat-bfig figure, .lat-bstrip { margin: 0; }
 .lat-bpair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lat-bframe { margin: 0; }
+.lat-bwin { position: relative; }
+.lat-bbox { position: absolute; border: 2px solid var(--text); box-shadow: 0 0 0 1px var(--ground); pointer-events: none; }
+.lat-fcap { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.lat-bdetail { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin-top: 12px; background: var(--surface); outline: 2px solid var(--text); outline-offset: -2px; }
 .lat-bfig figcaption { margin-top: 6px; font-size: 14px; font-weight: 600; }
-@media (max-width: 959px) { .lat-bfig { grid-template-columns: minmax(0, 1fr); } }
-@media (min-width: 960px) { .lat-bfig { max-width: none; } }
+.lat-bstrip-l { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
+.lat-bstrip ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+@media (max-width: 959px) { .lat-bfig { grid-template-columns: minmax(0, 1fr); } .lat-bpair { grid-template-columns: minmax(0, 1fr); } }
 .lat-blue .lat-tbl { margin-top: var(--gap); }
 
 /* ---- What we learned ---- */
 .lat-learned-in { display: grid; gap: 32px; margin-top: var(--gap); }
-@media (min-width: 1100px) { .lat-learned-in { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 48px; align-items: start; } .lat-swing { position: sticky; top: 24px; } }
+/* Two lists with the figure between them in the source: on a phone the figure follows item 2; wide, the lists share the left column and the figure sticks on the right. */
+@media (min-width: 1100px) {
+  .lat-learned-in { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); column-gap: 48px; row-gap: 16px; align-items: start; }
+  .lat-items-a { grid-column: 1; grid-row: 1; }
+  .lat-items-b { grid-column: 1; grid-row: 2; }
+  .lat-swing { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 24px; }
+}
 .lat-items { margin: 0; padding-left: 24px; display: grid; gap: 16px; font-size: 16px; line-height: 1.55; max-width: 68ch; }
 .lat-items strong { font-weight: 600; }
 .lat-swing { margin: 0; }
@@ -195,3 +234,4 @@ table.verdict tbody th { font-weight: 400; }
 .lat-grid > .pw-note, .lat-said > .pw-note, .lat-blue > .pw-note { margin-top: var(--gap); }
 .lat-said > .pw-note { margin-bottom: 8px; }
 .lat-blue .pw-note { margin-bottom: 8px; }
+.lat-phone > .pw-note { margin-bottom: 8px; }

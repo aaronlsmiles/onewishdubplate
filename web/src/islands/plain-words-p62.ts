@@ -6,7 +6,8 @@ const before = (sel: string): Place | null => { const e = document.querySelector
 const visible = (sel: string): boolean => { const e = document.querySelector<HTMLElement>(sel); return !!e && getComputedStyle(e).display !== 'none'; };
 
 const PLACE: Record<P62NoteId, () => Place | null> = {
-  seed: () => before('.lat-seed'),
+  // The seed bar sticks, so the note goes above it and scrolls away with the section's head; on a phone the sticky row is the switch.
+  seed: () => before(visible('.lat-bar') ? '.lat-bar' : '.lat-prow'),
   // Below 960 px the grid is the one-wish view, and its first frame is what the note is about.
   top: () => before(visible('.lat-scroll') ? '.lat-scroll' : '.lat-phone'),
   verdict: () => before('[data-verdict-first]'),

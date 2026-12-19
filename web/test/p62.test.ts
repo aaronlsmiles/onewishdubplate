@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, test } from 'vitest';
 import Page from '../src/pages/does-line-art-hide-less.astro';
-import { FOOT, GRID, HEAD, LEARNED, LOOKS, P62_CHAPTERS, P62_NOTES, P62_UI, VIEWER, type LookId } from '../src/content/p62';
+import { BLUE, FOOT, GRID, HEAD, LEARNED, LOOKS, P62_CHAPTERS, P62_NOTES, P62_UI, TITLE, VIEWER, type LookId } from '../src/content/p62';
 import {
-  ARMS, WISHES, armSum, clipM1, figure, formatAddress, m1Of, ninth, onFrame, p62, parseAddress, seedSum, shippedSum, titleOf,
+  ARMS, WISHES, armSum, clipM1, countText, figure, formatAddress, m1Of, ninth, onFrame, p62, parseAddress, seedSum, shippedSum, titleOf,
 } from '../src/lib/p62';
 
 const src = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
@@ -76,7 +76,9 @@ describe('every record line on the page is a line of FINDINGS', () => {
   });
   test('the rule, the legend, the floors lines and the paragraphs', () => {
     has(`**The rule.** ${F.rule}`);
-    for (const s of [F.cellLegend, F.m1Floors, F.m2Floors, F.counterDependent, F.a.after, F.separable.text, F.floor.text, F.blueStrokes]) expect(lines.has(s), s.slice(0, 50)).toBe(true);
+    for (const s of [F.cellLegend, F.m1Floors, F.m2Floors, F.counterDependent, F.a.after, F.separable.text, F.floor.text]) expect(lines.has(s), s.slice(0, 50)).toBe(true);
+    has(F.blueStrokes);
+    expect(DECK).toContain(F.blueStrokes.replace('The construction', 'Paragraph (verbatim from FINDINGS §5): The construction'));
   });
   test('the tables, row for row', () => {
     for (const t of [F.m1, F.m2, F.m4, F.armSums]) for (const r of t) expect(lines.has(row(r)), row(r)).toBe(true);
@@ -244,14 +246,89 @@ describe('the page', () => {
     const links = [...html.matchAll(/class="lat-replay" href="([^"]+)"/g)].map((m) => m[1]);
     expect(links).toEqual(WISHES.map((_, i) => `/?w=n${String(i + 1).padStart(3, '0')}`));
   });
-  test('the footer: the credits and three links', () => {
+  test('the footer: the credits and the links', () => {
     const foot = /<footer[\s\S]*?<\/footer>/.exec(html)![0];
     expect(html.match(/<footer\b/g)).toHaveLength(1);
     expect(text(foot)).toContain(FOOT.frames.join(''));
     expect(text(foot)).toContain(FOOT.tools);
     const links = [...foot.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], text(m[2]!)]);
-    expect(links).toEqual([[FOOT.licence, 'CC BY 4.0'], [FOOT.findingsHref, 'The findings'], [FOOT.registrationHref, 'The registration'], [FOOT.codeHref, 'Code: MIT']]);
+    expect(links).toEqual([[FOOT.licence, 'CC BY 4.0'], [FOOT.findingsHref, 'The findings'], [FOOT.registrationHref, 'The registration'], [FOOT.codeHref, 'Code: MIT'], ['/does-line-art-hide-less', FOOT.lineArt]]);
+    expect(foot).toContain('aria-current="page"');
   });
+  test('the title row links to "What we learned" and the seed bar opens the grid', () => {
+    expect(html).toContain(`<a class="lat-jump" href="#learned">${TITLE.learned}</a>`);
+    expect(html).toContain('<section class="lat-learned" id="learned"');
+    expect(html.indexOf('class="lat-bar"')).toBeGreaterThan(html.indexOf('class="lat-grid"'));
+    expect(html.indexOf('class="lat-bar"')).toBeLessThan(html.indexOf('id="grid-h"'));
+    expect(html.indexOf('class="lat-seed-wrap"')).toBe(-1);
+  });
+  test('the totals strip names each look and its total for each seed, as the totals row does', () => {
+    // FINDINGS §3: the first and second seed's M1 sums, in look order
+    const lines = JSON.parse(/data-lines="([^"]+)"/.exec(html)![1]!.replace(/&quot;/g, '"').replace(/&#39;/g, "'"));
+    expect(lines).toEqual([
+      'Line art 6.5 · Painted 15.5 · Photographic 5.5 · Guides 7 · Scrambled 8.5',
+      'Line art 5 · Painted 5.5 · Photographic 4.5 · Guides 8 · Scrambled 4',
+    ]);
+    expect(html).toContain('aria-live="polite" data-strip');
+    for (const s of [1, 2]) expect(html).toContain(`<span class="s${s}">${GRID.totalsSeed} ${s}</span>`);
+  });
+  test('the one-wish view: a sticky row with the wish and the seed, six looks that carry a still and a count, no picker', () => {
+    const row = /<div class="lat-prow">[\s\S]*?<div class="lat-looks"/.exec(html)![0];
+    expect(row).toContain('data-step="-1"');
+    expect(row).toContain('data-step="1"');
+    expect(row).toContain('data-seed-switch');
+    expect(html).not.toContain('<select');
+    expect(html).not.toContain('lat-thumb');
+    const looks = /<div class="lat-looks"[\s\S]*?<div class="lat-pstage"/.exec(html)![0];
+    expect(looks.match(/<button\b/g)).toHaveLength(6);
+    expect(looks.match(/<img\b/g)).toHaveLength(6);
+    expect(looks.match(/class="lat-lcount"/g)).toHaveLength(6);
+    expect(looks).toContain(`>${countText(clipM1('s01', 'L', 1), GRID.unasked)}<`);
+  });
+  test('What the test said, in order: the legend, the floors line, the M1 table, the M2 details, the rule, the subsections', () => {
+    const at = (s: string) => { const i = html.indexOf(s); expect(i, s).toBeGreaterThan(-1); return i; };
+    const order = [at('class="lat-legend"'), at('id="m1-floors"'), at('<table class="verdict">'), at('<details class="lat-m2">'), at('class="lat-rule"'), at(`<h3>${F.a.heading}</h3>`)];
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+  test('both verdict tables label every value cell, for the restacked view', () => {
+    const tables = [...html.matchAll(/<table class="verdict">([\s\S]*?)<\/table>/g)].map((m) => m[1]!);
+    expect(tables).toHaveLength(3);
+    for (const t of tables.slice(0, 2)) {
+      const cells = t.match(/<td\b[^>]*>/g)!;
+      expect(cells.length).toBe(8 * 4);
+      expect(cells.every((c) => c.includes('data-label='))).toBe(true);
+    }
+  });
+  test('the blue strokes figure: labelled stills, an enlarged detail of each last frame, and the two bars from the table', () => {
+    const blue = /<section class="lat-blue"[\s\S]*?<\/section>/.exec(html)![0];
+    expect(blue.match(new RegExp(`>${VIEWER.first}<`, 'g'))).toHaveLength(2);
+    expect(blue.match(new RegExp(`>${VIEWER.last}<`, 'g'))).toHaveLength(2);
+    expect(blue.match(/class="lat-bdetail" src="\/p62\/detail\/[CN]-s05-s1-last\.webp"/g)).toHaveLength(2);
+    expect(blue.match(/class="lat-bbox"/g)).toHaveLength(2);
+    expect(blue).toContain(BLUE.strip);
+    const bars = [...blue.matchAll(/<span class="sw-l">([^<]+)<\/span><span class="sw-row"><span class="sw-bar" style="--w:([\d.]+)%"><\/span><b class="sw-v">([^<]+)<\/b>/g)].map((m) => [m[1], Number(m[2]), m[3]]);
+    expect(bars).toEqual([[BLUE.guides, 92.5, F.m4[1]![1]], [BLUE.scrambled, 40, F.m4[2]![1]]]);
+    expect(F.m4[1]![1]).toBe('18.5');
+    expect(F.m4[2]![1]).toBe('8.0');
+  });
+  test('"What we learned": items 1 and 2, the figure, then items 3 to 7', () => {
+    const learned = /<section class="lat-learned"[\s\S]*?<\/section>/.exec(html)![0];
+    const a = learned.indexOf('lat-items-a'), fig = learned.indexOf('<figure class="lat-swing"'), b = learned.indexOf('lat-items-b');
+    expect([a, fig, b].every((n) => n > 0) && a < fig && fig < b).toBe(true);
+    expect(learned).toContain('<ol class="lat-items lat-items-b" start="3">');
+    expect(learned.match(/<li><strong>/g)).toHaveLength(7);
+  });
+  test('no heading is empty, and the viewer\'s title is not a heading', () => {
+    expect([...html.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/g)].filter((m) => !m[2]!.replace(/<[^>]+>/g, '').trim())).toEqual([]);
+    expect(html).toContain('<p id="lat-vt" class="lat-vtitle" data-vtitle>');
+  });
+  test('nothing on the page is set below 12 px, and prose and headings use the pretty wrap', () => {
+    const css = src('../src/styles/p62.css');
+    expect([...css.matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1])).filter((n) => n < 12)).toEqual([]);
+    expect(css).toMatch(/\.lat-page :is\(p, li\) \{ max-width: 68ch; \}/);
+    expect(css).toMatch(/text-wrap: pretty/);
+  });
+
   test('the viewer\'s title and the address', () => {
     expect(titleOf({ wish: 's04', look: 'C', seed: 2 })).toBe('Let the near train run, and never stop. · Guides · seed 2');
     expect(titleOf({ wish: 's04', look: 'P02', seed: 2 })).toBe('Let the near train run, and never stop. · P02 as shipped');
