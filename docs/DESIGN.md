@@ -176,12 +176,12 @@ Set on 19 Dec 2026 by the P62 Phase 7 controller. The page sits on this design s
 
 ### The idea
 
-**On this page, the seed becomes the switch.** The result turned on the seed: the painted look's two seeds differed by 10 unasked things, more than any two looks did. The one live thing is the Seed 1 / Seed 2 switch in the title row. It swaps every still and every count on the grid, and the totals row under it, so the reader rolls the dice and watches the counts move more along a column than across a row. The totals row keeps a second line, "Both seeds", which does not move: that is what the verdicts were run on.
+**On this page, the seed becomes the switch.** The result turned on the seed: the painted look's two seeds differed by 10 unasked things, more than any two looks did. The one live thing is the Seed 1 / Seed 2 switch in the seed bar, which sticks at the top of the grid while the grid is in view, beside that seed's five totals, so cause and effect are on screen together (critique, 19 Dec). It swaps every still and every count on the grid, and the totals row under it, so the reader rolls the dice and watches the counts move more along a column than across a row. The totals row keeps a second line, "Both seeds", which does not move: that is what the verdicts were run on.
 
 ### Blocks, in reading order
 
 1. **Top bar:** the replay's, with one new link, "Line art test", after "Replay" (current on this page). The replay's own bar gets the same link; nothing else on the replay changes.
-2. **Title row:** h1, the finding line, the plain-words invite, and on the right the seed switch: a two-option segmented control (32 px, square, 1 px `--control` border as the theme toggle; the chosen option filled near-black on paper, paper on ink in dark). `aria-pressed` on each option. The choice is held in the URL (`?seed=2`; 1 is the default and is not written).
+2. **Title row:** h1, the finding line, the plain-words invite and a "What we learned ↓" link. **The seed bar** opens the grid section and sticks (top 0, on the ground colour) while the grid is in view: the seed switch, a two-option segmented control (32 px, square, 1 px `--control` border as the theme toggle; the chosen option filled near-black on paper, paper on ink in dark). `aria-pressed` on each option. The choice is held in the URL (`?seed=2`; 1 is the default and is not written).
 3. **The grid** (h2 and its line). A real `<table>` with a caption for screen readers:
    - **Columns:** a row-label column (200 px at 1440), the five looks at equal width, then a 16 px gap and the "P02 as shipped" column at the same width on the `--surface` step, so the shipped column reads as beside the test, not in it.
    - **Head:** two rows. The look's name (14/600) and its first-frame words (12, `--muted`, two lines at most). Then the **first-frame row**: each look's own first frame as a 16:9 still, the variable the test changes, set once at the top. The shipped column's first-frame cell shows "chained" in muted text.
@@ -203,8 +203,10 @@ Set on 19 Dec 2026 by the P62 Phase 7 controller. The page sits on this design s
 
 - **1100 and wider:** the grid as above, across the 1208 column. All sections full column width except "What we learned".
 - **960 to 1099:** the same grid; the row label narrows to 160 px and the wish words to one line.
-- **Below 960: one wish at a time.** The table becomes a single-wish view: a wish picker (‹ and › buttons, 44 px, around the wish id and its words; the `select` of all ten under it) and a look switcher (a segmented control of six: Line art, Painted, Photo, Guides, Scrambled, P02; at 390 it wraps to two rows of three, 44 px targets). One clip large, with its count, its first frame above it at a third of the width, and the viewer's content (frames with pins, both lists) inline under it, no dialog. The seed switch stays in the title row. The totals row becomes a small five-row table under the clip.
-- **At 390:** page margin 16; the viewer content stacks; no sideways scroll at 390, 360 or 320, layer on or off.
+- **Below 960: one wish at a time.** The table becomes a single-wish view: a sticky row with the wish picker (‹ and › buttons, 44 px, around the wish id and its words) and the seed switch, then a look switcher of six buttons (Line art, Painted, Photo, Guides, Scrambled, P02; two rows of three at 390), each carrying its look's last-frame thumbnail and count, so the looks can be compared at a glance. One clip large, with its count, and the viewer's content (frames with pins, both lists) inline under it, no dialog. The seed switch stays in the title row. The totals row becomes a small five-row table under the clip.
+- **Verdict tables at 640 and below:** each row restacks as a block (the comparison as its title, then label and value pairs from `data-label`), both tables.
+- **Prose** is capped at about 68 characters a line at every width; nothing on the page is set below 12 px; headings and paragraphs use `text-wrap: pretty`.
+- **At 390:** page margin 16; in "What we learned" the seed-swing figure sits straight after item 2; the viewer content stacks; no sideways scroll at 390, 360 or 320, layer on or off.
 
 ### Tokens, gold and motion
 

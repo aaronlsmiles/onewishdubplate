@@ -18,9 +18,11 @@ The page shows these words and numbers and no others. Counts on the grid are com
 - h1: Does Line Art Hide Less?
 - Finding line (verbatim from FINDINGS §1): **Not shown at ten wishes.** So this run, at ten wishes and two seeds, could not tell the arms apart. It does not mean the arms are the same, and nothing here says the medium makes no difference.
 - The invite (shared words): New to this? Read it in plain words
-- Seed switch, its label: Seed · options "1" and "2"; accessible name "Seed: 1" / "Seed: 2".
+- A link beside the invite: What we learned ↓ (to the section).
 
 ## The grid
+
+- **The seed bar** (sticky at the top of the grid while the grid is in view; on phones, beside the wish picker): the switch, label "Seed", options "1" and "2" (accessible names "Seed: 1" / "Seed: 2"), and beside it at 1100 and up, that seed's five totals in look order, "Line art 6.5 · Painted 15.5 · …" (computed, as the totals row). The totals strip is a polite live region.
 
 - Section heading (h2): Ten wishes, five first frames
 - Line under it: Each clip is the same wish, asked once in words, rendered by Runway's Gen-4.5 from a different first frame. The number is unasked things added or removed on inspection, the mean of two blind counters.
@@ -36,7 +38,7 @@ The page shows these words and numbers and no others. Counts on the grid are com
 - Row labels: the wish id (s01…s10) and the wish's words, as in `p62/runs/swap-run/clips.json`.
 - Cell count: `<n> unasked` (n to one decimal only when it is a half: "1.5 unasked", "0 unasked", "2 unasked").
 - Per-row action: Play the row (while playing: Stop). Accessible name: "Play the row: <wish words>".
-- Totals row label: Unasked, this seed. Second line: Both seeds (the arm's M1 sum, FINDINGS §5).
+- Totals row label: Unasked, seed 1 (or 2, following the switch). Second line: Both seeds (the arm's M1 sum, FINDINGS §5).
 - Shipped cell: its count in the same form, and the link "Open in the replay →" to `/?w=<node>`.
 - Shipped totals: 12 over ten clips (FINDINGS §8).
 
@@ -63,7 +65,8 @@ The page shows these words and numbers and no others. Counts on the grid are com
 
 - h2: The blue strokes
 - Paragraph (verbatim from FINDINGS §5): The construction strokes were mostly kept, and the scrambled strokes were erased in about half the clips. The two counters gave the same fate on 39 of the 40 clips, and neither was told which arm a clip came from. No rule was registered on it.
-- Figure: one wish, one seed, Guides and Scrambled side by side, first and last frame each, chosen where the Guides clip is "kept" and the Scrambled clip "erased" by both counters. Captions: Guides, seed `<n>`: kept · Scrambled, seed `<n>`: erased.
+- Figure: one wish, one seed, Guides and Scrambled side by side, first and last frame each (each still labelled First frame or Last frame, as in the viewer), plus an enlarged detail of the same region of the two last frames where the strokes were, chosen where the Guides clip is "kept" and the Scrambled clip "erased" by both counters. Captions: Guides, seed `<n>`: kept · Scrambled, seed `<n>`: erased.
+- Beside the figure, a two-bar strip from the table: Kept, clips of 20 · Guides 18.5 · Scrambled 8.0.
 - Table: FINDINGS §5 "The blue strokes (M4)" table (verbatim).
 
 ## What we learned
@@ -73,7 +76,7 @@ The page shows these words and numbers and no others. Counts on the grid are com
 
 1. **The test couldn't tell the looks apart.** I asked whether a line drawing lets the video model slip in more changes nobody asked for than a painted or a photo-like picture does. With ten wishes, it didn't show. That isn't the same as "no difference". It means the test was too small to see one.
 
-2. **The dice mattered more than the look.** Every clip was made twice, with two "seeds". A seed is the model's roll of the dice: the same picture and the same words, rolled again. For the painted look, the two rolls differed by 10 unasked changes in all. No two looks were more than 4.75 apart.
+2. **The dice mattered more than the look.** Every clip was made twice, with two "seeds". A seed is the model's roll of the dice: the same picture and the same words, rolled again. For the painted look, the two rolls differed by 10 unasked changes in all. No two looks the test compared were more than 4.75 apart.
 
 3. **The guide lines stayed, and the jumbled ones went.** Under one drawing I put pale blue guide lines, the kind an artist sketches first. Under another, the same lines jumbled up. The model kept the real guides in nearly every clip. It wiped the jumbled ones away in 11 of 20.
 
@@ -85,7 +88,7 @@ The page shows these words and numbers and no others. Counts on the grid are com
 
 7. **A person saw fewer changes.** I counted 20 of the clips myself, without knowing which look was which. Looking closely, I found 5 unasked changes where the two counters found 16. Twenty clips can't say who is right.
 
-- Figure beside the items (the seed swing): three bars on one scale, in ink, each with its figure: "Painted, seed 1: 15.5"; "Painted, seed 2: 5.5"; "Largest gap between two looks: 4.75". Caption: Unasked added or removed things, summed over the ten wishes, mean of the two counters. (FINDINGS §3 and §4.)
+- Figure beside the items (the seed swing): three bars on one scale, in ink, each with its figure: "Painted, seed 1: 15.5"; "Painted, seed 2: 5.5"; "Largest gap between two compared looks: 4.75". Caption: Unasked added or removed things, summed over the ten wishes, mean of the two counters. (FINDINGS §3 and §4.)
 
 ## Plain-words layer
 
@@ -117,13 +120,13 @@ Next: Why the dice won →
 
 Each clip was made twice, with two "seeds". Same picture, same words, a new roll of the dice.
 
-Flip the switch at the top from 1 to 2 and watch the totals. For the painted look, they drop from 15.5 to 5.5. That swing is bigger than the gap between any two looks.
+Flip the Seed switch above the grid from 1 to 2 and watch the totals. For the painted look, they drop from 15.5 to 5.5. That swing is bigger than the gap between any two looks the test compared.
 
 So the test can't say which look hides more. The dice were louder than the looks.
 
 ### Pinned notes
 
-- **The seed switch:** This switch rolls the dice again. Same pictures, same words, a new seed. Watch the totals at the bottom move.
+- **The seed switch:** This switch rolls the dice again. Same pictures, same words, a new seed. Watch the totals beside it move.
 - **The grid's top row:** These are the five starting pictures. Only this picture changes from column to column.
 - **The verdict table:** This is the test's own judge, written down before any clip was made. "Does not meet" means it didn't show with ten wishes.
 - **The blue strokes figure:** Pale blue lines are under both drawings. On the left they are real guides. On the right they are jumbled.
