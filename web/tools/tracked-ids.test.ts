@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { trackedIdHits } from './tracked-ids.ts';
+import { ALLOW_FILE, readHistoryExclude, trackedIdHits } from './tracked-ids.ts';
 
 const ENV = {
   CLOUDFLARE_ACCOUNT_ID: '0123456789abcdef0123456789abcdef',
@@ -207,5 +207,43 @@ describe('tracked-ids.ts on the command line', () => {
     expect(cli([repo()], {}).status).toBe(1);
     expect(cli([]).status).toBe(2);
     expect(cli([repo(), repo(), repo()]).status).toBe(2);
+  });
+});
+
+describe('the hub history exception', () => {
+  const hub = (path: string, historyExclude: string[]) => [{ label: 'hub', path, historyExclude }];
+  const removedLater = () => {
+    const dir = repo({ 'drafts/a.md': `account ${ENV.CLOUDFLARE_ACCOUNT_ID}\n`, 'b.md': 'fine\n' });
+    commit(dir);
+    git(dir, 'rm', '-q', 'drafts/a.md');
+    commit(dir);
+    return dir;
+  };
+  it('skips a listed path in old commits', () => {
+    expect(trackedIdHits(ENV, hub(removedLater(), ['drafts/a.md']))).toEqual([]);
+  });
+  it('still finds the id in history when the list names another path', () => {
+    expect(trackedIdHits(ENV, hub(removedLater(), ['drafts/other.md']))).toEqual(['hub']);
+  });
+  it('still finds a listed path that is back in the working tree or the index', () => {
+    const dir = removedLater();
+    mkdirSync(join(dir, 'drafts'), { recursive: true });
+    writeFileSync(join(dir, 'drafts', 'a.md'), `account ${ENV.CLOUDFLARE_ACCOUNT_ID}\n`);
+    git(dir, 'add', 'drafts/a.md');
+    expect(trackedIdHits(ENV, hub(dir, ['drafts/a.md']))).toEqual(['hub']);
+  });
+  it('still finds an id in another file of the same old commit', () => {
+    const dir = repo({ 'drafts/a.md': `account ${ENV.CLOUDFLARE_ACCOUNT_ID}\n`, 'drafts/c.md': `d1 ${ENV.OWD_D1_ID}\n` });
+    commit(dir);
+    git(dir, 'rm', '-q', '-r', 'drafts');
+    commit(dir);
+    expect(trackedIdHits(ENV, hub(dir, ['drafts/a.md']))).toEqual(['hub']);
+  });
+  it('reads the list from the hub, ignoring comments and blank lines', () => {
+    const dir = repo();
+    mkdirSync(join(dir, 'tools'), { recursive: true });
+    writeFileSync(join(dir, ALLOW_FILE), '# why\n\ndrafts/a.md  # dated\n');
+    expect(readHistoryExclude(dir)).toEqual(['drafts/a.md']);
+    expect(readHistoryExclude(repo())).toEqual([]);
   });
 });

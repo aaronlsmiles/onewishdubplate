@@ -6,6 +6,8 @@
 // reaches argv or the output: git grep reads the patterns from stdin, and a hit is reported by repo label only.
 // Usage: node tools/tracked-ids.ts <site repo> [<hub repo>]   exit 0 clean, 1 a hit or a failed search, 2 usage
 import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { identifierValues } from './ids.ts';
 import { isMain } from './is-main.ts';
 
@@ -24,8 +26,9 @@ function gitEnv(): NodeJS.ProcessEnv {
 
 /** One fixed-string, case-insensitive git grep (binary files read as text, -a) with the values on stdin; true on a hit.
  *  `where` is [] for the working tree's tracked files, ['--cached'] for the index, or commits. */
-function grepHit(path: string, label: string, values: string[], where: string[], what: string): boolean {
-  const r = spawnSync('git', ['-C', path, '-c', 'grep.fallbackToNoIndex=false', 'grep', '-F', '-i', '-a', '-z', '-l', '--no-color', '-f', '-', ...where], {
+function grepHit(path: string, label: string, values: string[], where: string[], what: string, exclude: readonly string[] = []): boolean {
+  const spec = exclude.length ? ['--', '.', ...exclude.map((x) => `:(exclude,literal)${x}`)] : [];
+  const r = spawnSync('git', ['-C', path, '-c', 'grep.fallbackToNoIndex=false', 'grep', '-F', '-i', '-a', '-z', '-l', '--no-color', '-f', '-', ...where, ...spec], {
     input: `${values.join('\n')}\n`, env: gitEnv(), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
   });
   if (r.status === 0) return r.stdout.length > 0;
@@ -64,21 +67,31 @@ function messages(path: string, label: string): string {
  *  index, any commit's tree, a commit message, note or tag message, a ref name, or an author or committer (security
  *  review 2, rounds 3 and 4, C.9). Untracked
  *  files are not searched. */
-function repoHasHit(path: string, label: string, values: string[], batch: number): boolean {
+function repoHasHit(path: string, label: string, values: string[], batch: number, historyExclude: readonly string[] = []): boolean {
   if (grepHit(path, label, values, [], 'tracked files')) return true;
   if (grepHit(path, label, values, ['--cached'], 'index')) return true;
   const lower = messages(path, label).toLowerCase();
   if (values.some((v) => lower.includes(v.toLowerCase()))) return true;
   const revs = allCommits(path, label);
-  for (let i = 0; i < revs.length; i += batch) if (grepHit(path, label, values, revs.slice(i, i + batch), 'history')) return true;
+  for (let i = 0; i < revs.length; i += batch) if (grepHit(path, label, values, revs.slice(i, i + batch), 'history', historyExclude)) return true;
   return false;
 }
 
 /** The labels of the repos that hold an identifier. Throws when there is nothing to look for. */
-export function trackedIdHits(env: Record<string, string | undefined>, repos: { label: string; path: string }[], batch = REV_BATCH): string[] {
+export function trackedIdHits(env: Record<string, string | undefined>, repos: { label: string; path: string; historyExclude?: readonly string[] }[], batch = REV_BATCH): string[] {
   const values = identifierValues(env, { team: false });
   if (!values.length) throw new Error('no identifier in the environment to look for (run under op run)');
-  return repos.filter((r) => repoHasHit(r.path, r.label, values, batch)).map((r) => r.label);
+  return repos.filter((r) => repoHasHit(r.path, r.label, values, batch, r.historyExclude)).map((r) => r.label);
+}
+
+/** The hub's history exceptions: exact paths, one a line (`#` starts a comment), read from the hub's own
+ *  ALLOW_FILE so the private hub's paths never sit in this public repo. Only commits' trees skip them: the working tree,
+ *  the index and every message are still searched, so a path that comes back into the tree is caught again. */
+export const ALLOW_FILE = 'tools/onewishdubplate-tracked-ids-allow.txt';
+export function readHistoryExclude(hubPath: string): string[] {
+  const file = join(hubPath, ALLOW_FILE);
+  if (!existsSync(file)) return [];
+  return readFileSync(file, 'utf8').split('\n').map((l) => l.replace(/#.*/, '').trim()).filter(Boolean);
 }
 
 if (isMain(import.meta.url)) {
@@ -88,7 +101,7 @@ if (isMain(import.meta.url)) {
     process.exit(2);
   }
   try {
-    const hits = trackedIdHits(process.env, paths.map((path, i) => ({ label: LABELS[i], path })));
+    const hits = trackedIdHits(process.env, paths.map((path, i) => ({ label: LABELS[i], path, historyExclude: LABELS[i] === 'hub' ? readHistoryExclude(path) : [] })));
     for (const label of hits) console.error(`an identifier is in a tracked file, the index or the history (files or messages) of ${label}`);
     if (hits.length) process.exit(1);
     console.log(`tracked files, index, history and messages clean of identifiers: ${paths.map((_, i) => LABELS[i]).join(', ')}`);
