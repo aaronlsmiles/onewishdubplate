@@ -33,6 +33,16 @@ TRUNK = F["trunk"]
 
 # The rounds of Gate P that counted, in order: round 1b ("P"), then round 2 ("P (last)"). "P (1st sitting)" was voided.
 SCORED_P = [k for k, r in G.items() if k.startswith("P") and "author" in r]
+# The dated P62 addendum at the end of "What it suggests" is held against P62's FINDINGS, through p62/thesis_facts.py.
+import sys  # noqa: E402
+sys.path.insert(0, str(ROOT / "p62"))
+import thesis_facts as p62  # noqa: E402
+
+
+def p62f(name):
+    return (p62.fact(name), f"p62/FINDINGS.md ({name})")
+
+
 BILL_TS = (ROOT / "web" / "src" / "lib" / "bill.ts").read_text()
 LANE_CAPTIONS = set(re.search(r"LANE_CAPTION[^=]*=\s*\{\s*wished:\s*'([^']+)',\s*billed:\s*'([^']+)'", BILL_TS).groups())
 WISH_TEXTS = {n["wish"]["text"] for n in W["nodes"]}
@@ -100,6 +110,11 @@ CLAIMS = [
      {"clips": (C["clips"], "lanes with a final"),
       "per": (C["clips_per_wish"], "lanes with a final, on every node"),
       "each": (round(CR["total"] / C["clips"]), "round(total credits / clips)")}),
+    ("P62 addendum: the run", rf"this essay's {g('w')} wishes, rendered from {g('f')} first frames at {g('s')} seeds: {g('c')} clips, each counted by {g('k')} blind counters",
+     {"w": p62f("wishes_word"), "f": p62f("frames"), "s": p62f("seeds"), "c": p62f("clips"), "k": p62f("counters")}),
+    ("P62 addendum: the answer", rf"The answer is not shown at {g('w')} wishes", {"w": p62f("verdict_wishes")}),
+    ("P62 addendum: the swing", rf"the painted look's count changed by {g('d')} between its {g('s')} seeds, and no two looks the test compared were more than (?P<gap>\d+(?:\.\d+)?) apart",
+     {"d": p62f("hd_swing"), "s": p62f("seeds"), "gap": p62f("largest_gap")}),
 ]
 
 # Words, not figures: contexts whose counts are rhetoric or names. Each must match at least once (no stale entries); every number
@@ -121,6 +136,9 @@ WHITELIST = [
     (r"Three things would test the idea harder", "rhetoric: 'three things' (the list that follows is two, then a third)"),
     (r"a second witness to argue with the first", "future work, as words"),
     (r"The third is a video model that takes a first and a last frame", "future work, as words"),
+    (r"\*\*Added 19 December 2026\.\*\*", "the addendum's date"),
+    (r"no two looks the test compared", "any pair of looks, not a count"),
+    (r"from five first frames", "'first' is the clip's start; 'five' is held by the P62 addendum's run claim"),
 ]
 
 
@@ -212,6 +230,13 @@ class ThesisFiguresTest(unittest.TestCase):
         # "In one test it put a price on a carriage instead of the buildings the wish had named": Gate P (last), n002
         self.assertIn("carriage, not the buildings", G["P (last)"]["result"])
         self.assertEqual(facts.node(W, "n002")["arbiter"]["fields"]["paid_by"], "the buildings")
+
+    def test_the_p62_addendum_ends_the_essay_and_links_the_page(self):
+        start = THESIS.index("**Added 19 December 2026.**")
+        self.assertLess(THESIS.rindex("## "), start, "the addendum sits at the end of the last section, What it suggests")
+        self.assertEqual(THESIS.rindex("## "), THESIS.index("## What it suggests"))
+        self.assertIn(p62.PAGE_URL, THESIS[start:])
+        self.assertTrue((ROOT / "p62" / "THESIS.md").exists())
 
     def test_the_trunk_is_the_first_world(self):
         first = W["branches"][0]
