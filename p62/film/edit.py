@@ -86,9 +86,13 @@ def crop_expr(x, dur_scale=1.0):
     return f"if(lt(t,{x[0][0]}),{x[0][1]},{e})"
 
 
-def geometry(b):
-    """9:16 page window for a beat: crop (x, y, w, h) out of the 1920x1080 capture, and where its 1080-wide scaled window sits."""
-    c = b["crop"]
+def geometry(b, caps):
+    """9:16 page window for a beat: crop (x, y, w, h) out of its capture, and where its 1080-wide scaled window sits.
+    crop.fig frames the capture's recorded figure box instead (capture_pages.py saves it as "fig"), with crop.pad px around it."""
+    c = dict(b["crop"])
+    if c.get("fig"):
+        fx, fy, fw, fh = caps[b.get("capture") or b["freeze"]]["fig"]
+        c.update(w=fw + 2 * c["pad"], x=fx - c["pad"], y=fy - c["pad"])
     w = c["w"]
     win_h = c.get("win_h", min(1200, round(1080 * 1080 / w)) if w > 1080 else 1200)
     win_h = win_h // 2 * 2
@@ -112,9 +116,16 @@ def picture(b, aspect, caps, d):
         c = caps[b["capture"]]
         ins = ["-ss", c["t0"], "-t", c["length"], "-i", CAP / f"{b['capture']}.webm"]
         pre = f"[1:v]fps={FPS}"
+    if aspect == "16x9" and b.get("punch"):
+        # A 1:1 cut out of a higher-resolution capture, so the figure fills the frame without being scaled up.
+        fx, fy, fw, fh = c["fig"]
+        W, H = c["size"]
+        x = min(max(fx + fw // 2 - 960, 0), W - 1920)
+        y = min(max(fy - b["punch"]["above"], 0), H - 1080)
+        return ins, (f"{pre},crop=1920:1080:{x}:{y},tpad=stop_mode=clone:stop_duration={L},trim=duration={L},setpts=PTS-STARTPTS,format=yuv420p[p]")
     if aspect == "16x9":
         return ins, f"{pre},scale=1920:1080:flags=lanczos,tpad=stop_mode=clone:stop_duration={L},trim=duration={L},setpts=PTS-STARTPTS,format=yuv420p[p]"
-    g = geometry(b)
+    g = geometry(b, caps)
     cx = crop_expr(g["x"])
     return ins, (f"{pre},crop={g['w']}:{g['h']}:x='{cx}':y={g['y']},scale=1080:{g['win_h']}:flags=lanczos,"
                  f"tpad=stop_mode=clone:stop_duration={L},trim=duration={L},setpts=PTS-STARTPTS,format=yuv420p[p]")
@@ -141,7 +152,7 @@ def build_segment(i, b, aspect, caps, edl, d):
         overlays.render([(gp.name, overlays.ground(aspect, edl["label"]))], d)
         cmd += ["-loop", "1", "-framerate", FPS, "-t", L, "-i", gp]
         cmd += ins
-        g = geometry(b)
+        g = geometry(b, caps)
         fc.append(f"[0:v][p]overlay=0:{g['win_y']}[o]")
         last = "o"
         if b.get("title"):

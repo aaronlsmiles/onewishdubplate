@@ -176,11 +176,14 @@ def b06(d):
 
 
 def b07(d):
-    d.jump("#learned-h", 40)
+    # Captured at 3840x2160 with the page zoomed 3 (the same 1280 px layout), so the edit can cut a 1:1 punch-in on the figure.
+    d.jump("#learned-h", 90)
+    b = d.page.locator(".lat-swing").bounding_box()
+    d.meta["fig"] = [round(b["x"]), round(b["y"]), round(b["width"]), round(b["height"])]
 
     def act():
         d.hold(0.3)
-        d.park(1000, 330)
+        d.park(b["x"] + b["width"] * 0.3, b["y"] + b["height"] + 200)
         for k in range(3):
             d.glide(*d.center(".lat-swing .sw-row", k, 0.55), 0.9)
             d.hold(1.7)
@@ -205,24 +208,27 @@ def b09(d):
 
 
 def b10(d):
-    d.jump("#learned-h", 24)
+    # The bookend to b01: the same framing, the seed flipped there and back.
+    d.jump(".lat-bar", 74)
 
     def act():
-        d.park(1330, 600)
-        d.glide(*d.center(".lat-items li", 0, 0.06, 0.5), 1.0)
-        d.hold(0.4)
-        d.glide(*d.center(".lat-items li", 6, 0.06, 0.5), 3.8)
-        d.hold(0.4)
+        d.park(*d.center(".lat-heads th:nth-of-type(3) .lat-look"))
+        d.hold(0.3)
+        d.click('.lat-bar [data-seed-switch] button:has-text("2")', 0.8)
+        d.hold(1.3)
+        d.click('.lat-bar [data-seed-switch] button:has-text("1")', 0.6)
+        d.hold(1.6)
     return act
 
 
+HIRES = {"b07": ({"width": 3840, "height": 2160}, 3.0)}
 SHOTS = [("b01", b01), ("b02", b02), ("b03", b03), ("b04", b04), ("b05", b05), ("b06", b06), ("b07", b07), ("b09", b09), ("b10", b10)]
 
 
 def shot(browser, url, name, setup, meta):
-    ctx = browser.new_context(viewport=VIEW, record_video_dir=str(OUT / "_raw"),
-                              record_video_size=VIEW)
-    ctx.add_init_script(INIT_JS)
+    view, zoom = HIRES.get(name, (VIEW, 1.5))
+    ctx = browser.new_context(viewport=view, record_video_dir=str(OUT / "_raw"), record_video_size=view)
+    ctx.add_init_script(INIT_JS.replace("zoom: 1.5", f"zoom: {zoom}"))
     page = ctx.new_page()
     born = time.time()
     page.goto(url, wait_until="networkidle")
@@ -231,6 +237,7 @@ def shot(browser, url, name, setup, meta):
     page.wait_for_timeout(1500)
     page.mouse.move(1250, 600)
     d = Driver(page)
+    d.meta = {}
     act = setup(d)
     d.hold(0.8)
     t0 = time.time() - born
@@ -241,7 +248,7 @@ def shot(browser, url, name, setup, meta):
     vid = page.video.path()
     ctx.close()
     os.replace(vid, OUT / f"{name}.webm")
-    meta[name] = {"t0": round(t0, 2), "length": round(t1 - t0, 2)}
+    meta[name] = {"t0": round(t0, 2), "length": round(t1 - t0, 2), "size": [view["width"], view["height"]], **d.meta}
     print(f"{name}: t0 {t0:.2f}s, {t1 - t0:.1f}s of action")
 
 

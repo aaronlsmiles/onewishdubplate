@@ -102,10 +102,12 @@
    "capture": "b07",
    "caption": "The painted look’s two rolls differed by 10 unasked changes. No two looks it compared were more than 4.75 apart.",
    "crop": {
-    "w": 650,
-    "x": 1270,
-    "y": 20,
-    "win_h": 560
+    "fig": true,
+    "pad": 50,
+    "win_h": 700
+   },
+   "punch": {
+    "above": 140
    }
   },
   {
@@ -114,10 +116,12 @@
    "freeze": "b07",
    "caption": "The dice mattered more than the look.",
    "crop": {
-    "w": 650,
-    "x": 1270,
-    "y": 20,
-    "win_h": 560
+    "fig": true,
+    "pad": 50,
+    "win_h": 700
+   },
+   "punch": {
+    "above": 140
    }
   },
   {
@@ -149,7 +153,7 @@
    "capture": "b10",
    "caption": "So before you trust a gap between two clips, roll the dice twice.",
    "crop": {
-    "w": 1210,
+    "w": 972,
     "x": 40
    }
   }
