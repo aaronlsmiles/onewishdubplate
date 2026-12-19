@@ -8,6 +8,7 @@
 //   <arm>/first-<w>.webp                 the look's first frame, cut from its first clip. All twenty clips of a look start from one picture: each clip's own
 //                                        frame 0 differs from it by a constant tone shift and nothing else (checked, mean difference within 0.2 across the arm's 20),
 //                                        so one file stands for them, in the grid's head row and in the viewer
+//   detail/<arm>-<wish>-s<seed>-last.webp   the blue strokes figure's enlarged window (src/data/p62.json blue.region) of the Guides and Scrambled last frames, at twice the frame's pixels
 //   P02/<wish>-first-<w>.webp, -last-<w>.webp   the ten shipped clips the counters saw (chained: each starts where the last ended, so each has its own)
 // Clips -> .p62-media/<arm>/<wish>-seed<seed>.mp4 (gitignored): 960x540 H.264, faststart, no audio. tools/media.py p62 puts them on the media host.
 //
@@ -77,6 +78,17 @@ if (doStills) {
     const tmpFirst = resolve(tmp, 'sfirst.png');
     if (SIZES.some((w) => !fresh(`${stem}-first-${w}.webp`))) { firstFrame(c.path, tmpFirst); webps(tmpFirst, `${stem}-first`); }
     webps(lastFrame(c.path, resolve(tmp, 'slast.png')), `${stem}-last`);
+  }
+  const { blue } = JSON.parse(readFileSync(resolve(web, 'src/data/p62.json'), 'utf8'));
+  const { x, y, w, h } = blue.region;
+  for (const arm of ['C', 'N']) {
+    const out = resolve(pub, 'detail', `${arm}-${blue.wish}-s${blue.seed}-last.webp`);
+    if (fresh(out)) continue;
+    mkdirSync(dirname(out), { recursive: true });
+    const crop = resolve(tmp, 'detail.png');
+    const run = (blue.seed === 1 ? 6200 : 6300) + Number(blue.wish.slice(1));
+    sh('ffmpeg', ['-v', 'error', '-y', '-i', resolve(p62, 'runs/clips', arm, `${blue.wish}-seed${run}-last.png`), '-vf', `crop=${w}:${h}:${x}:${y},scale=${w * 2}:${h * 2}:flags=lanczos`, crop]);
+    sh('cwebp', ['-quiet', '-q', '75', '-preset', 'drawing', '-m', '6', crop, '-o', out]);
   }
   console.log(`stills: ${clips.length + seen.size + shipped.length * 2} frames at ${SIZES.join(' and ')} px in public/p62`);
 }

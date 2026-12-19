@@ -97,7 +97,8 @@ function findings() {
     b: { heading: 'B. The constructed register', bullets: bullets(lines, '### B. The constructed register', '### The one separable') },
     separable: { heading: 'The one separable comparison (description)', text: nextAfter('### The one separable comparison (description)') },
     floor: { heading: 'The noise floor', text: para(lines, 'On M1 the painted arm sets the floor.') },
-    blueStrokes: para(lines, 'The construction strokes were mostly kept'),
+    // The paragraph's first three sentences; its last (the promotions Fable listed) is a count the page does not explain.
+    blueStrokes: para(lines, 'The construction strokes were mostly kept').replace(/(No rule was registered on it\.).*$/, '$1'),
     m4: table(lines, '**The blue strokes (M4).**'),
     armSums: table(lines, '| | L | Hd | Hp | C | N |'),
   };
@@ -105,7 +106,9 @@ function findings() {
 
 /** The figure's wish and seed. Picked by eye from the clips where both counters give C "kept" and N "erased": s05's birds add nothing blue of their own
  *  (s01's rain and s02's river do), N's last frame holds no blue at all and C's holds 9,214 of its 16,930. The fates below are checked, so a changed record stops the build. */
-const BLUE_PICK = { wish: 's05', seed: 1 };
+/** The enlarged detail's window, in the 1280x720 frame: the 320x180 window with the most blue in both first frames (C 3,280 px, N 2,588) among those where C's last
+ *  frame keeps at least 60% of its blue (2,015) and N's holds 15% or less (0). scripts/p62-blue-region.py finds it; the detail is cut from this window. */
+const BLUE_PICK = { wish: 's05', seed: 1, region: { x: 180, y: 400, w: 320, h: 180, of: [1280, 720] } };
 
 function bluePick() {
   const m4 = json(resolve(p62, 'runs/findings/m4-and-sample.json')).m4_clips;

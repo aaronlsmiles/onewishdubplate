@@ -11,7 +11,7 @@ export interface Shipped { wish: string; node: string; file: string; events: Rec
 export interface P62 {
   arms: LookId[]; wishes: { id: string; text: string }[];
   clips: Record<string, Clip>; shipped: Record<string, Shipped>;
-  blue: { wish: string; seed: 1 | 2; c: { fable: string; opus: string }; n: { fable: string; opus: string } };
+  blue: { wish: string; seed: 1 | 2; region: { x: number; y: number; w: number; h: number; of: [number, number] }; c: { fable: string; opus: string }; n: { fable: string; opus: string } };
   findings: Findings;
 }
 export interface Findings {
@@ -122,3 +122,11 @@ export function inline(s: string): string {
   return esc.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 }
 export const bare = (s: string): string => s.replace(/\*\*/g, '');
+
+/** The blue strokes figure's enlarged window of a last frame, and where that window sits in the frame (percentages, for the outline). */
+export const detailStill = (arm: 'C' | 'N'): string => `/p62/detail/${arm}-${p62.blue.wish}-s${p62.blue.seed}-last.webp`;
+export const detailBox = (): { left: string; top: string; width: string; height: string } => {
+  const { x, y, w, h, of } = p62.blue.region;
+  const pct = (n: number, d: number) => `${((n / d) * 100).toFixed(3)}%`;
+  return { left: pct(x, of[0]), top: pct(y, of[1]), width: pct(w, of[0]), height: pct(h, of[1]) };
+};

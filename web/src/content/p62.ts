@@ -15,6 +15,7 @@ export const TITLE = {
   h1: 'Does Line Art Hide Less?',
   invite: 'New to this? Read it in plain words',
   seed: 'Seed',
+  learned: 'What we learned ↓',
 } as const;
 
 export type LookId = 'L' | 'Hd' | 'Hp' | 'C' | 'N' | 'P02';
@@ -39,7 +40,7 @@ export const GRID = {
   unasked: 'unasked',
   play: 'Play the row',
   stop: 'Stop',
-  totalsSeed: 'Unasked, this seed',
+  totalsSeed: 'Unasked, seed',
   totalsBoth: 'Both seeds',
   shippedTotal: 'over ten clips',
   replay: 'Open in the replay →',
@@ -62,7 +63,6 @@ export const VIEWER = {
 
 export const PHONE = {
   label: 'One wish at a time',
-  wish: 'Wish',
   prev: 'Previous wish',
   next: 'Next wish',
   look: 'Look',
@@ -81,6 +81,8 @@ export const BLUE = {
   scrambled: 'Scrambled',
   kept: 'kept',
   erased: 'erased',
+  strip: 'Kept, clips of 20',
+  detailAlt: 'enlarged detail of the same region of the last frame',
 } as const;
 
 export interface Learned { lead: string; body: string }
@@ -89,7 +91,7 @@ export const LEARNED = {
   h2: 'What we learned',
   items: [
     { lead: "The test couldn't tell the looks apart.", body: 'I asked whether a line drawing lets the video model slip in more changes nobody asked for than a painted or a photo-like picture does. With ten wishes, it didn\'t show. That isn\'t the same as "no difference". It means the test was too small to see one.' },
-    { lead: 'The dice mattered more than the look.', body: 'Every clip was made twice, with two "seeds". A seed is the model\'s roll of the dice: the same picture and the same words, rolled again. For the painted look, the two rolls differed by 10 unasked changes in all. No two looks were more than 4.75 apart.' },
+    { lead: 'The dice mattered more than the look.', body: 'Every clip was made twice, with two "seeds". A seed is the model\'s roll of the dice: the same picture and the same words, rolled again. For the painted look, the two rolls differed by 10 unasked changes in all. No two looks the test compared were more than 4.75 apart.' },
     { lead: 'The guide lines stayed, and the jumbled ones went.', body: 'Under one drawing I put pale blue guide lines, the kind an artist sketches first. Under another, the same lines jumbled up. The model kept the real guides in nearly every clip. It wiped the jumbled ones away in 11 of 20.' },
     { lead: 'One surprise ran the other way.', body: 'At a quick look, the painted pictures showed more unasked changes than the line drawing. The test wasn\'t set up to judge that, so it is only a description.' },
     { lead: "Two rolls weren't enough.", body: 'The noise from the dice was bigger than the gaps I was looking for. Two rolls for each look couldn\'t see past it.' },
@@ -98,7 +100,7 @@ export const LEARNED = {
   ] as readonly Learned[],
   figure: {
     caption: 'Unasked added or removed things, summed over the ten wishes, mean of the two counters.',
-    gap: 'Largest gap between two looks',
+    gap: 'Largest gap between two compared looks',
   },
 } as const;
 
@@ -111,6 +113,7 @@ export const FOOT = {
   registration: 'The registration',
   registrationHref: 'https://github.com/aaronlsmiles/onewishdubplate/blob/p62-registered/p62/PREREGISTRATION.md',
   code: 'Code: MIT',
+  lineArt: 'Line art test',
   codeHref: 'https://github.com/aaronlsmiles/onewishdubplate',
 } as const;
 
@@ -148,14 +151,14 @@ export const P62_CHAPTERS: readonly Chapter[] = [
     title: 'Why the dice won',
     band: [
       'Each clip was made twice, with two "seeds". Same picture, same words, a new roll of the dice.',
-      'Flip the switch at the top from 1 to 2 and watch the totals. For the painted look, they drop from 15.5 to 5.5. That swing is bigger than the gap between any two looks.',
+      'Flip the Seed switch above the grid from 1 to 2 and watch the totals. For the painted look, they drop from 15.5 to 5.5. That swing is bigger than the gap between any two looks the test compared.',
       "So the test can't say which look hides more. The dice were louder than the looks.",
     ],
   },
 ];
 
 export const P62_NOTES = {
-  seed: ['This switch rolls the dice again. Same pictures, same words, a new seed. Watch the totals at the bottom move.'],
+  seed: ['This switch rolls the dice again. Same pictures, same words, a new seed. Watch the totals beside it move.'],
   top: ['These are the five starting pictures. Only this picture changes from column to column.'],
   verdict: ['This is the test\'s own judge, written down before any clip was made. "Does not meet" means it didn\'t show with ten wishes.'],
   blue: ['Pale blue lines are under both drawings. On the left they are real guides. On the right they are jumbled.'],
