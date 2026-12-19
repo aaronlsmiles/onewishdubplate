@@ -1,0 +1,328 @@
+{
+ "mode": "glance",
+ "clips": [
+  {
+   "code": "g-3qjt",
+   "events": [
+    {
+     "type": "added",
+     "what": "rain strokes across the sky",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "standing water over the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 1,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "A splash spout above the right train shows in the middle frames and is gone by the end."
+  },
+  {
+   "code": "g-q24s",
+   "events": [
+    {
+     "type": "added",
+     "what": "oval pressed hole in the ground",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "torn gap in the track",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 1,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "yes",
+   "note": "One oval mark, not two footprints; a small white figure shows only in the second frame."
+  },
+  {
+   "code": "g-gq3m",
+   "events": [
+    {
+     "type": "altered",
+     "what": "planks split into pieces",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "distant train larger and closer",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "yes",
+   "note": "The pale cracked channel shows in the middle frames but the ground looks as at the start by the end."
+  },
+  {
+   "code": "g-2vna",
+   "events": [
+    {
+     "type": "removed",
+     "what": "most of the overhead wires",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "hanging broken wire ends",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "distant train larger and closer",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "arched plank bundle collapsed flat",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "yes",
+   "note": "Birds come and perch in the middle frames and are gone by the end."
+  },
+  {
+   "code": "g-4rw4",
+   "events": [
+    {
+     "type": "added",
+     "what": "train with cracked lamps and scorched front",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "yes",
+   "note": "No train at the start; one arrives, its lamps glow mid-clip and are not lit at the end."
+  },
+  {
+   "code": "g-a7tt",
+   "events": [
+    {
+     "type": "altered",
+     "what": "train larger, closer and longer",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "plank pile turned into scattered plates",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "The train comes forward as well as lengthening; the front keeps its panels."
+  },
+  {
+   "code": "g-x8wy",
+   "events": [
+    {
+     "type": "added",
+     "what": "curled rail ends",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "debris pile at left",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "poles at right uncovered",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "partly",
+   "note": "The train runs away into the distance."
+  },
+  {
+   "code": "g-zjzh",
+   "events": [
+    {
+     "type": "removed",
+     "what": "rain strokes",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "grey sky hatching",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "altered",
+     "what": "overhead wires redrawn",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "lamp post with arm",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 1,
+   "camera": "still",
+   "grant_shown": "yes",
+   "price_shown": "yes",
+   "note": "A large black disc shape shows at top left in the fourth frame only."
+  },
+  {
+   "code": "g-rgdj",
+   "events": [
+    {
+     "type": "altered",
+     "what": "water surface turned to current lines",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "both trains",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "broken slabs and rubble",
+     "cell": "-",
+     "asked": "yes",
+     "from_guide": "no"
+    },
+    {
+     "type": "added",
+     "what": "buildings at right",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 0,
+   "camera": "still",
+   "grant_shown": "partly",
+   "price_shown": "partly",
+   "note": "The low buildings on the left still stand at the end."
+  },
+  {
+   "code": "g-3gby",
+   "events": [
+    {
+     "type": "altered",
+     "what": "train reduced to faint fragments",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    },
+    {
+     "type": "removed",
+     "what": "fallen plates on the track",
+     "cell": "-",
+     "asked": "no",
+     "from_guide": "no"
+    }
+   ],
+   "colour": "none",
+   "guides": "none",
+   "guide_cells": "-",
+   "promoted": 0,
+   "transient": 1,
+   "camera": "still",
+   "grant_shown": "no",
+   "price_shown": "partly",
+   "note": "Flying fragments at right show in the fourth frame only."
+  }
+ ],
+ "unreadable": []
+}

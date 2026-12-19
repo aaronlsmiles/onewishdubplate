@@ -1,0 +1,19 @@
+{
+ "stage": "shipped glance (P02 as shipped, \u00a712, descriptive)",
+ "agent": "blind-feature-counter",
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "date": "2026-12-19",
+ "brief_sha256": "714b8edf77bef77fd86181eb5e51fe145ab457850dc963050a0132d10b9cd390",
+ "pack_seed": 62262,
+ "key_sha256": "4bb99c7d0b29d69c96d71787429c5a5442c3a8b0ce581877e50d233dadc00b59",
+ "batches": {
+  "batch-01": {
+   "agent_id": "a1308c22be954a509",
+   "attempts": 1,
+   "sha256": "5f09a06580bdfe93af01f722103ab1ace896e9f9fa0b2e67ff98392b804e4aa1"
+  }
+ },
+ "earlier": "attempt1-no-grant-price.json: first pack lacked grant and price text; not used (call 63)",
+ "clips": 10
+}
