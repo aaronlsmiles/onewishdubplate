@@ -35,8 +35,9 @@ html:not([data-js]) .lat-bar { display: none; }
 
 /* One cell holds both seeds' layers, one on the other; the seed picks which shows (set on <html> before first paint). */
 .lat-stack { display: grid; }
-.lat-stack > * { grid-area: 1 / 1; transition: opacity 120ms var(--ease), visibility 0s linear 0s; }
-html:not([data-seed="2"]) .lat-stack > .s2, html[data-seed="2"] .lat-stack > .s1 { opacity: 0; visibility: hidden; transition: opacity 120ms var(--ease), visibility 0s linear 120ms; }
+/* A hard cut, not a fade: the switch is flipped back and forth to compare, and a fade smears the change. */
+.lat-stack > * { grid-area: 1 / 1; }
+html:not([data-seed="2"]) .lat-stack > .s2, html[data-seed="2"] .lat-stack > .s1 { visibility: hidden; }
 
 /* ---- The grid ---- */
 .lat-scroll { margin-top: var(--gap); }

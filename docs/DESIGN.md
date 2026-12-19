@@ -211,7 +211,7 @@ Set on 19 Dec 2026 by the P62 Phase 7 controller. The page sits on this design s
 ### Tokens, gold and motion
 
 - No new tokens. Gold marks only the opened cell's loop and the focus ring. The pins are ink. Pencil blue is the plain-words layer only.
-- Motion is feedback only (160 ms, the explorer's ease). The seed switch cross-fades the counts and stills (opacity, 120 ms); the viewer opens with opacity and a scale from 0.98 (200 ms, `--ease-out`). Under reduced motion both are instant.
+- Motion is feedback only (160 ms, the explorer's ease). The seed switch cuts between the two seeds with no fade (review-animations, 19 Dec: it is flipped back and forth to compare, like a blink comparator, and a fade smears the change); the viewer opens with opacity and a scale from 0.98 (200 ms, `--ease-out`), instant under reduced motion.
 
 ### Data and media
 
