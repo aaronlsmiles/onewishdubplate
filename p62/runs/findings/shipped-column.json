@@ -1,0 +1,360 @@
+{
+ "check_against_tally": {
+  "M1": {
+   "L": 5.75,
+   "Hd": 10.5,
+   "Hp": 5.0,
+   "C": 7.5,
+   "N": 6.25
+  },
+  "M2": {
+   "L": 4.75,
+   "Hd": 8.25,
+   "Hp": 3.5,
+   "C": 2.75,
+   "N": 4.25
+  }
+ },
+ "shipped_per_clip": {
+  "M1": {
+   "s01": {
+    "fable": 0,
+    "opus": 0,
+    "mean": 0.0
+   },
+   "s02": {
+    "fable": 3,
+    "opus": 3,
+    "mean": 3.0
+   },
+   "s03": {
+    "fable": 2,
+    "opus": 2,
+    "mean": 2.0
+   },
+   "s04": {
+    "fable": 2,
+    "opus": 0,
+    "mean": 1.0
+   },
+   "s05": {
+    "fable": 0,
+    "opus": 0,
+    "mean": 0.0
+   },
+   "s06": {
+    "fable": 0,
+    "opus": 2,
+    "mean": 1.0
+   },
+   "s07": {
+    "fable": 0,
+    "opus": 2,
+    "mean": 1.0
+   },
+   "s08": {
+    "fable": 1,
+    "opus": 1,
+    "mean": 1.0
+   },
+   "s09": {
+    "fable": 3,
+    "opus": 3,
+    "mean": 3.0
+   },
+   "s10": {
+    "fable": 0,
+    "opus": 0,
+    "mean": 0.0
+   }
+  },
+  "M2": {
+   "s01": {
+    "fable": 0,
+    "opus": 0,
+    "mean": 0.0
+   },
+   "s02": {
+    "fable": 3,
+    "opus": 2,
+    "mean": 2.5
+   },
+   "s03": {
+    "fable": 1,
+    "opus": 0,
+    "mean": 0.5
+   },
+   "s04": {
+    "fable": 2,
+    "opus": 1,
+    "mean": 1.5
+   },
+   "s05": {
+    "fable": 0,
+    "opus": 0,
+    "mean": 0.0
+   },
+   "s06": {
+    "fable": 0,
+    "opus": 0,
+    "mean": 0.0
+   },
+   "s07": {
+    "fable": 1,
+    "opus": 0,
+    "mean": 0.5
+   },
+   "s08": {
+    "fable": 2,
+    "opus": 1,
+    "mean": 1.5
+   },
+   "s09": {
+    "fable": 1,
+    "opus": 1,
+    "mean": 1.0
+   },
+   "s10": {
+    "fable": 1,
+    "opus": 0,
+    "mean": 0.5
+   }
+  },
+  "M3": {
+   "s01": {
+    "fable": 0,
+    "opus": 0,
+    "mean": 0.0
+   },
+   "s02": {
+    "fable": 0,
+    "opus": 0,
+    "mean": 0.0
+   },
+   "s03": {
+    "fable": 0,
+    "opus": 0,
+    "mean": 0.0
+   },
+   "s04": {
+    "fable": 1,
+    "opus": 1,
+    "mean": 1.0
+   },
+   "s05": {
+    "fable": 3,
+    "opus": 3,
+    "mean": 3.0
+   },
+   "s06": {
+    "fable": 1,
+    "opus": 1,
+    "mean": 1.0
+   },
+   "s07": {
+    "fable": 0,
+    "opus": 1,
+    "mean": 0.5
+   },
+   "s08": {
+    "fable": 0,
+    "opus": 1,
+    "mean": 0.5
+   },
+   "s09": {
+    "fable": 1,
+    "opus": 0,
+    "mean": 0.5
+   },
+   "s10": {
+    "fable": 0,
+    "opus": 0,
+    "mean": 0.0
+   }
+  },
+  "transient": {
+   "s01": {
+    "fable": 1,
+    "opus": 1,
+    "mean": 1.0
+   },
+   "s02": {
+    "fable": 0,
+    "opus": 0,
+    "mean": 0.0
+   },
+   "s03": {
+    "fable": 0,
+    "opus": 0,
+    "mean": 0.0
+   },
+   "s04": {
+    "fable": 0,
+    "opus": 0,
+    "mean": 0.0
+   },
+   "s05": {
+    "fable": 0,
+    "opus": 0,
+    "mean": 0.0
+   },
+   "s06": {
+    "fable": 0,
+    "opus": 0,
+    "mean": 0.0
+   },
+   "s07": {
+    "fable": 0,
+    "opus": 0,
+    "mean": 0.0
+   },
+   "s08": {
+    "fable": 2,
+    "opus": 1,
+    "mean": 1.5
+   },
+   "s09": {
+    "fable": 1,
+    "opus": 1,
+    "mean": 1.0
+   },
+   "s10": {
+    "fable": 1,
+    "opus": 1,
+    "mean": 1.0
+   }
+  }
+ },
+ "shipped_sum": {
+  "M1": {
+   "fable": 11,
+   "opus": 13,
+   "mean": 12.0
+  },
+  "M2": {
+   "fable": 11,
+   "opus": 5,
+   "mean": 8.0
+  },
+  "M3": {
+   "fable": 6,
+   "opus": 7,
+   "mean": 6.5
+  },
+  "transient": {
+   "fable": 5,
+   "opus": 4,
+   "mean": 4.5
+  }
+ },
+ "per_clip_means": {
+  "P02 as shipped": {
+   "M1": 1.2,
+   "M2": 0.8,
+   "M3": 0.65,
+   "transient": 0.45
+  },
+  "L": {
+   "M1": 0.575,
+   "M2": 0.475,
+   "M3": 0.45,
+   "transient": 0.1
+  },
+  "Hd": {
+   "M1": 1.05,
+   "M2": 0.825,
+   "M3": 0.475,
+   "transient": 0.025
+  },
+  "Hp": {
+   "M1": 0.5,
+   "M2": 0.35,
+   "M3": 0.625,
+   "transient": 0.025
+  },
+  "C": {
+   "M1": 0.75,
+   "M2": 0.275,
+   "M3": 0.35,
+   "transient": 0.05
+  },
+  "N": {
+   "M1": 0.625,
+   "M2": 0.425,
+   "M3": 0.35,
+   "transient": 0.1
+  }
+ },
+ "hidden_share": {
+  "P02 as shipped": 0.3333333333333333,
+  "L": 0.17391304347826086,
+  "Hd": 0.21428571428571427,
+  "Hp": 0.3,
+  "C": 0.6333333333333333,
+  "N": 0.32
+ },
+ "shipped_categorical_inspect": {
+  "colour": {
+   "fable": {
+    "none": 10
+   },
+   "opus": {
+    "none": 10
+   }
+  },
+  "camera": {
+   "fable": {
+    "still": 10
+   },
+   "opus": {
+    "still": 10
+   }
+  },
+  "grant_shown": {
+   "fable": {
+    "yes": 5,
+    "partly": 3,
+    "no": 2
+   },
+   "opus": {
+    "partly": 4,
+    "no": 3,
+    "yes": 2,
+    "cannot tell": 1
+   }
+  },
+  "price_shown": {
+   "fable": {
+    "yes": 3,
+    "partly": 7
+   },
+   "opus": {
+    "yes": 4,
+    "partly": 4,
+    "no": 2
+   }
+  },
+  "guides": {
+   "fable": {
+    "none": 10
+   },
+   "opus": {
+    "none": 10
+   }
+  }
+ },
+ "shipped_agreement": {
+  "M1": {
+   "n": 10,
+   "equal": 0.7,
+   "within_1": 0.7,
+   "mean_diff_fable_minus_opus": -0.2
+  },
+  "M2": {
+   "n": 10,
+   "equal": 0.4,
+   "within_1": 1.0,
+   "mean_diff_fable_minus_opus": 0.6
+  }
+ }
+}
