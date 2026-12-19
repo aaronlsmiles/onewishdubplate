@@ -163,3 +163,63 @@ The layer is the same component and look as the explorer and studionephele.com (
 - **The player on a visitor wish:** wished is 2 s and billed 3 s. The scrubber spans the longer clip, the billed clip is the master, and the shorter one holds its last frame (a clip that has ended is never started again). The gold tick sits at the reading's `at_seconds` on that range. The poster is n010's still (`/world/stills/n010-start.webp`, both drafts start from it). A draft with no clip (failed, or rendering) says so in plain words under its caption, and the draft that did render plays under the browser's own controls.
 - **The bill, the reading, provenance:** the bill is the lane's ledger at that wish; the reading is the arbiter's words as written, with the two fields and the verdict (no reasoning or quoted words); provenance shows "Draft from the room", the seconds and the credits, with no task ids, seeds or hashes. Geist Mono stays for identifiers only.
 - **No inline anything:** the room's policy is `default-src 'none'`, `script-src 'self'`, `style-src 'self'`, `connect-src 'self'`, `media-src https://media.studionephele.com`, `font-src 'self'`, no `'unsafe-inline'`. The build emits every script and style as a file (`inlineStylesheets: 'never'`, `assetsInlineLimit: 0`), and the two head restorations (theme, plain words) are one linked file, `public/boot.js`. The plain-words band's first-paint place is a CSS-shown shell, not an inline script.
+
+## The line art test page (`/does-line-art-hide-less`, P62 Phase 7)
+
+Set on 19 Dec 2026 by the P62 Phase 7 controller. The page sits on this design system as a second page in the app. It deals no new style: tokens, type, the shell, the top bar, the footer, the plain-words layer and the theme are all the replay's. Its words are `docs/p62-page-copy.md`, set exactly.
+
+### The screen's question and finding
+
+- **Question:** does a line drawing show more unasked changes than a painted or a photographic picture of the same yard?
+- **Finding** (under the h1, FINDINGS §1, verbatim): "Not shown at ten wishes." and the two sentences after it in the copy deck.
+- **Most frequent job:** compare one wish across the five first frames. The primary action is per row, "Play the row", which plays the five clips of that wish together in their cells.
+
+### The idea
+
+**On this page, the seed becomes the switch.** The result turned on the seed: the painted look's two seeds differed by 10 unasked things, more than any two looks did. The one live thing is the Seed 1 / Seed 2 switch in the title row. It swaps every still and every count on the grid, and the totals row under it, so the reader rolls the dice and watches the counts move more along a column than across a row. The totals row keeps a second line, "Both seeds", which does not move: that is what the verdicts were run on.
+
+### Blocks, in reading order
+
+1. **Top bar:** the replay's, with one new link, "Line art test", after "Replay" (current on this page). The replay's own bar gets the same link; nothing else on the replay changes.
+2. **Title row:** h1, the finding line, the plain-words invite, and on the right the seed switch: a two-option segmented control (32 px, square, 1 px `--control` border as the theme toggle; the chosen option filled near-black on paper, paper on ink in dark). `aria-pressed` on each option. The choice is held in the URL (`?seed=2`; 1 is the default and is not written).
+3. **The grid** (h2 and its line). A real `<table>` with a caption for screen readers:
+   - **Columns:** a row-label column (200 px at 1440), the five looks at equal width, then a 16 px gap and the "P02 as shipped" column at the same width on the `--surface` step, so the shipped column reads as beside the test, not in it.
+   - **Head:** two rows. The look's name (14/600) and its first-frame words (12, `--muted`, two lines at most). Then the **first-frame row**: each look's own first frame as a 16:9 still, the variable the test changes, set once at the top. The shipped column's first-frame cell shows "chained" in muted text.
+   - **Body:** ten wish rows. The row label is the wish id in tabular figures and the wish's words (14/600, up to two lines, then cut with an ellipsis; the full words in the DOM). Each cell holds the clip's **last frame** as a 16:9 still (the end is where the changes are), and under it the count, "1.5 unasked" in tabular figures; a zero is set in `--muted`.
+   - **Totals:** "Unasked, this seed" (moves with the switch) and "Both seeds" (the arm's M1 sum from FINDINGS §5).
+   - **Play the row:** a 32 px control in the row label. It swaps the five stills for their clips (muted, `playsinline`, preload none until pressed), starts them together, and leaves each on its last frame. Space on a focused row does the same.
+   - **Opening a clip:** a click or Enter on a cell opens the in-place viewer. The opened cell is ringed in `--gold-line` (the keeper loop, as the replay's selected wish) while the viewer is open and after it closes, until another is opened.
+4. **The in-place viewer:** a modal `<dialog>` (the replay's MgZoom rule: Escape, Close or a press outside shuts it; the cell is a real link to the clip file without script). Inside:
+   - the clip at 16:9, up to 960 px wide, with the browser's controls;
+   - the **First frame** and **Last frame** side by side under it, with the counters' events pinned on them: each event a numbered 20 px dot at the centre of its ninth of the frame (rows A to C top to bottom, columns 1 to 3 left to right; a "whole" event sits at the top edge). Unasked: a filled ink dot with paper figures. Asked: a hollow ink ring. Added events are pinned on the last frame, removed on the first, altered on both. Several in one ninth cluster in a row from its centre, never overlapping;
+   - the two counters' lists beside the frames at 1100 and up (below them on smaller screens), numbered to match the pins, Opus's numbers plain and Fable's with a small "F" before the figure so the pins of the two counters never share a label;
+   - keys: ← → another look in the same wish, ↑ ↓ another wish in the same look; the viewer's address is `#<wish>-<arm>-<seed>` so a clip can be linked.
+5. **What the test said:** the verdict tables as real `<table>`s (lines allowed: they are tables), the M2 table in a `<details>`. The arm codes in FINDINGS' tables stay as written. The h3 subsections follow the copy deck.
+6. **The blue strokes:** a figure of one wish's Guides and Scrambled clips (first and last frame each, four stills in a row at 1440, two by two below 960), then the M4 table.
+7. **What we learned:** a two-thirds and one-third split. Left, the seven items in the full ink at 16 px, each with its bold first sentence. Right, the seed-swing figure: three horizontal bars on one shared scale in ink (no gold; it is not a selection), labelled at their ends in tabular figures, with its caption. It sticks beside the items at 1100 and up.
+8. **Footer:** the replay's footer component with this page's credit lines.
+
+### Layout by width
+
+- **1100 and wider:** the grid as above, across the 1208 column. All sections full column width except "What we learned".
+- **960 to 1099:** the same grid; the row label narrows to 160 px and the wish words to one line.
+- **Below 960: one wish at a time.** The table becomes a single-wish view: a wish picker (‹ and › buttons, 44 px, around the wish id and its words; the `select` of all ten under it) and a look switcher (a segmented control of six: Line art, Painted, Photo, Guides, Scrambled, P02; at 390 it wraps to two rows of three, 44 px targets). One clip large, with its count, its first frame above it at a third of the width, and the viewer's content (frames with pins, both lists) inline under it, no dialog. The seed switch stays in the title row. The totals row becomes a small five-row table under the clip.
+- **At 390:** page margin 16; the viewer content stacks; no sideways scroll at 390, 360 or 320, layer on or off.
+
+### Tokens, gold and motion
+
+- No new tokens. Gold marks only the opened cell's loop and the focus ring. The pins are ink. Pencil blue is the plain-words layer only.
+- Motion is feedback only (160 ms, the explorer's ease). The seed switch cross-fades the counts and stills (opacity, 120 ms); the viewer opens with opacity and a scale from 0.98 (200 ms, `--ease-out`). Under reduced motion both are instant.
+
+### Data and media
+
+- **Data:** `web/scripts/build-p62.mjs` writes `web/src/data/p62.json` from the P62 records (the clip list, the key, both counters' inspect counts, the M4 fates, the shipped column's clip list). The page renders from it; it fetches nothing.
+- **Stills:** first and last frames as WebP at 384 and 768 px wide in `web/public/p62/`.
+- **Clips:** web copies (960×540, H.264, no audio, faststart) on the media host under `onewishdubplate/p62/clips/<arm>/<wish>-seed<seed>.mp4`, listed with their sha256 in MEDIA.md. The full-size originals are in the repo under `p62/runs/clips/`.
+
+### Checks this page must pass
+
+- Every "verbatim from FINDINGS" string in the copy deck occurs in `p62/FINDINGS.md` (a test).
+- The grid's sums equal FINDINGS: per arm and seed, §3's first-seed-minus-second differences; per arm, §5's M1 sums; the shipped column, §8's 12 (a test).
+- Every number in the plain text occurs in FINDINGS; the plain-words checks of the replay apply to this page's layer (reading level, jargon, keyboard, no overflow, layer-off round trip).
+- `inspect.mjs --app` 0 FAIL at 1440, 768 and 390; light and dark AA; console clean; the banned scan exit 0 on the built page; `break-ui`'s worst case (a wish of 500 characters, a clip with 14 events in one ninth, a missing clip, a zero row).
