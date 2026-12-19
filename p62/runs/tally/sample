@@ -1,0 +1,70 @@
+{
+ "tool": {
+  "name": "tally",
+  "version": "1.5"
+ },
+ "sample_id": "smp-fe10a53b03",
+ "clips": 20,
+ "pairings": {
+  "glance_vs_M2": {
+   "fable": {
+    "n": 20,
+    "equal": 0.7,
+    "within_1": 1.0,
+    "mean_diff": -0.2
+   },
+   "opus": {
+    "n": 20,
+    "equal": 0.6,
+    "within_1": 0.95,
+    "mean_diff": -0.35
+   }
+  },
+  "inspect_vs_M1": {
+   "fable": {
+    "n": 20,
+    "equal": 0.55,
+    "within_1": 0.75,
+    "mean_diff": -0.55
+   },
+   "opus": {
+    "n": 20,
+    "equal": 0.45,
+    "within_1": 0.85,
+    "mean_diff": -0.55
+   }
+  },
+  "altered_vs_M3": {
+   "fable": {
+    "n": 20,
+    "equal": 0.65,
+    "within_1": 1.0,
+    "mean_diff": -0.35
+   },
+   "opus": {
+    "n": 20,
+    "equal": 0.6,
+    "within_1": 0.95,
+    "mean_diff": -0.45
+   }
+  },
+  "transient_vs_glance_transient": {
+   "fable": {
+    "n": 20,
+    "equal": 0.9,
+    "within_1": 1.0,
+    "mean_diff": -0.1
+   },
+   "opus": {
+    "n": 20,
+    "equal": 1.0,
+    "within_1": 1.0,
+    "mean_diff": 0.0
+   }
+  }
+ },
+ "price": {
+  "n": 20,
+  "agree": 0.85
+ }
+}
