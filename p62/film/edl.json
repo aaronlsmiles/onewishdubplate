@@ -107,7 +107,8 @@
     "win_h": 700
    },
    "punch": {
-    "above": 140
+    "above": 140,
+    "paper": "0xe0e2df"
    }
   },
   {
@@ -121,7 +122,8 @@
     "win_h": 700
    },
    "punch": {
-    "above": 140
+    "above": 140,
+    "paper": "0xe0e2df"
    }
   },
   {

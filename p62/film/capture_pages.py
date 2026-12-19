@@ -178,6 +178,8 @@ def b06(d):
 def b07(d):
     # Captured at 3840x2160 with the page zoomed 3 (the same 1280 px layout), so the edit can cut a 1:1 punch-in on the figure.
     d.jump("#learned-h", 90)
+    # The list beside the figure is made invisible (its space stays), so the punch-in holds the figure on paper with no half-cut words.
+    d.page.add_style_tag(content=".lat-items { visibility: hidden; }")
     b = d.page.locator(".lat-swing").bounding_box()
     d.meta["fig"] = [round(b["x"]), round(b["y"]), round(b["width"]), round(b["height"])]
 

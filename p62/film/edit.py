@@ -117,12 +117,15 @@ def picture(b, aspect, caps, d):
         ins = ["-ss", c["t0"], "-t", c["length"], "-i", CAP / f"{b['capture']}.webm"]
         pre = f"[1:v]fps={FPS}"
     if aspect == "16x9" and b.get("punch"):
-        # A 1:1 cut out of a higher-resolution capture, so the figure fills the frame without being scaled up.
+        # A 1:1 cut out of a higher-resolution capture, so the figure fills the frame without being scaled up. Centred on the figure; where
+        # that runs past the capture's right edge (the page's own margin), the window is filled out with the page's paper colour.
         fx, fy, fw, fh = c["fig"]
         W, H = c["size"]
-        x = min(max(fx + fw // 2 - 960, 0), W - 1920)
+        x = max(fx + fw // 2 - 960, 0)
+        w = min(1920, W - x)
         y = min(max(fy - b["punch"]["above"], 0), H - 1080)
-        return ins, (f"{pre},crop=1920:1080:{x}:{y},tpad=stop_mode=clone:stop_duration={L},trim=duration={L},setpts=PTS-STARTPTS,format=yuv420p[p]")
+        padf = f",pad=1920:1080:0:0:color={b['punch']['paper']}" if w < 1920 else ""
+        return ins, (f"{pre},crop={w}:1080:{x}:{y}{padf},tpad=stop_mode=clone:stop_duration={L},trim=duration={L},setpts=PTS-STARTPTS,format=yuv420p[p]")
     if aspect == "16x9":
         return ins, f"{pre},scale=1920:1080:flags=lanczos,tpad=stop_mode=clone:stop_duration={L},trim=duration={L},setpts=PTS-STARTPTS,format=yuv420p[p]"
     g = geometry(b, caps)
