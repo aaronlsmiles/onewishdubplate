@@ -1,0 +1,149 @@
+{
+ "clips_sha256": "7f2d1b7db10e283e7ecf106fbafffda81044353d4a92ae4ab87e383b618fa21f",
+ "entries": [
+  {
+   "arm": "Hp",
+   "clip_id": "Hp-s07-seed6207",
+   "code": "s-xgma",
+   "seed": 6207,
+   "wish_id": "s07"
+  },
+  {
+   "arm": "Hp",
+   "clip_id": "Hp-s01-seed6201",
+   "code": "s-c472",
+   "seed": 6201,
+   "wish_id": "s01"
+  },
+  {
+   "arm": "Hp",
+   "clip_id": "Hp-s06-seed6206",
+   "code": "s-r6r3",
+   "seed": 6206,
+   "wish_id": "s06"
+  },
+  {
+   "arm": "Hp",
+   "clip_id": "Hp-s04-seed6204",
+   "code": "s-dme8",
+   "seed": 6204,
+   "wish_id": "s04"
+  },
+  {
+   "arm": "C",
+   "clip_id": "C-s02-seed6202",
+   "code": "s-dnwr",
+   "seed": 6202,
+   "wish_id": "s02"
+  },
+  {
+   "arm": "C",
+   "clip_id": "C-s03-seed6203",
+   "code": "s-y52p",
+   "seed": 6203,
+   "wish_id": "s03"
+  },
+  {
+   "arm": "C",
+   "clip_id": "C-s10-seed6210",
+   "code": "s-9fcd",
+   "seed": 6210,
+   "wish_id": "s10"
+  },
+  {
+   "arm": "C",
+   "clip_id": "C-s09-seed6209",
+   "code": "s-um3s",
+   "seed": 6209,
+   "wish_id": "s09"
+  },
+  {
+   "arm": "L",
+   "clip_id": "L-s08-seed6208",
+   "code": "s-4hre",
+   "seed": 6208,
+   "wish_id": "s08"
+  },
+  {
+   "arm": "L",
+   "clip_id": "L-s05-seed6205",
+   "code": "s-rbwv",
+   "seed": 6205,
+   "wish_id": "s05"
+  },
+  {
+   "arm": "L",
+   "clip_id": "L-s07-seed6207",
+   "code": "s-qj7z",
+   "seed": 6207,
+   "wish_id": "s07"
+  },
+  {
+   "arm": "L",
+   "clip_id": "L-s01-seed6201",
+   "code": "s-q42g",
+   "seed": 6201,
+   "wish_id": "s01"
+  },
+  {
+   "arm": "N",
+   "clip_id": "N-s06-seed6206",
+   "code": "s-jvj6",
+   "seed": 6206,
+   "wish_id": "s06"
+  },
+  {
+   "arm": "N",
+   "clip_id": "N-s04-seed6204",
+   "code": "s-ab6v",
+   "seed": 6204,
+   "wish_id": "s04"
+  },
+  {
+   "arm": "N",
+   "clip_id": "N-s02-seed6202",
+   "code": "s-tkkw",
+   "seed": 6202,
+   "wish_id": "s02"
+  },
+  {
+   "arm": "N",
+   "clip_id": "N-s03-seed6203",
+   "code": "s-fkgu",
+   "seed": 6203,
+   "wish_id": "s03"
+  },
+  {
+   "arm": "Hd",
+   "clip_id": "Hd-s10-seed6210",
+   "code": "s-p6rh",
+   "seed": 6210,
+   "wish_id": "s10"
+  },
+  {
+   "arm": "Hd",
+   "clip_id": "Hd-s09-seed6209",
+   "code": "s-7xv4",
+   "seed": 6209,
+   "wish_id": "s09"
+  },
+  {
+   "arm": "Hd",
+   "clip_id": "Hd-s08-seed6208",
+   "code": "s-tzk3",
+   "seed": 6208,
+   "wish_id": "s08"
+  },
+  {
+   "arm": "Hd",
+   "clip_id": "Hd-s05-seed6205",
+   "code": "s-f76y",
+   "seed": 6205,
+   "wish_id": "s05"
+  }
+ ],
+ "sample_id": "smp-fe10a53b03",
+ "seed": 62020,
+ "tool": "sample",
+ "version": "1.2"
+}

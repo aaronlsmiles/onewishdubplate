@@ -1,0 +1,169 @@
+{
+ "batch_sizes": {
+  "glance": 14,
+  "inspect": 7,
+  "price": 14
+ },
+ "clips_sha256": "8e0604f41fbf8789a9e1a1c7173b0ca1b56103f483e17596567ffa941a88744e",
+ "seed": 62262,
+ "stages": {
+  "glance": [
+   {
+    "batch": 1,
+    "clip_id": "p02-n001",
+    "code": "g-3qjt"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n010",
+    "code": "g-q24s"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n006",
+    "code": "g-gq3m"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n005",
+    "code": "g-2vna"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n003",
+    "code": "g-4rw4"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n007",
+    "code": "g-a7tt"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n004",
+    "code": "g-x8wy"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n008",
+    "code": "g-zjzh"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n002",
+    "code": "g-rgdj"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n009",
+    "code": "g-3gby"
+   }
+  ],
+  "inspect": [
+   {
+    "batch": 1,
+    "clip_id": "p02-n002",
+    "code": "i-p8fd"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n010",
+    "code": "i-bsxr"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n008",
+    "code": "i-rvw2"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n005",
+    "code": "i-95nu"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n004",
+    "code": "i-f9h9"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n007",
+    "code": "i-unjh"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n003",
+    "code": "i-u7ja"
+   },
+   {
+    "batch": 2,
+    "clip_id": "p02-n006",
+    "code": "i-jm2m"
+   },
+   {
+    "batch": 2,
+    "clip_id": "p02-n001",
+    "code": "i-kkvz"
+   },
+   {
+    "batch": 2,
+    "clip_id": "p02-n009",
+    "code": "i-428e"
+   }
+  ],
+  "price": [
+   {
+    "batch": 1,
+    "clip_id": "p02-n001",
+    "code": "p-9a5k"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n007",
+    "code": "p-jefu"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n009",
+    "code": "p-9q2z"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n003",
+    "code": "p-z82t"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n002",
+    "code": "p-qaaf"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n006",
+    "code": "p-8x7a"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n008",
+    "code": "p-53zb"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n010",
+    "code": "p-knc4"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n005",
+    "code": "p-fxeh"
+   },
+   {
+    "batch": 1,
+    "clip_id": "p02-n004",
+    "code": "p-ujgn"
+   }
+  ]
+ },
+ "tool": "pack",
+ "version": "1.0"
+}

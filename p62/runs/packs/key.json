@@ -1,0 +1,1519 @@
+{
+ "batch_sizes": {
+  "glance": 14,
+  "inspect": 7,
+  "price": 14
+ },
+ "clips_sha256": "7f2d1b7db10e283e7ecf106fbafffda81044353d4a92ae4ab87e383b618fa21f",
+ "seed": 62062,
+ "stages": {
+  "glance": [
+   {
+    "batch": 1,
+    "clip_id": "Hp-s02-seed6202",
+    "code": "g-azhp"
+   },
+   {
+    "batch": 1,
+    "clip_id": "Hd-s05-seed6205",
+    "code": "g-6maf"
+   },
+   {
+    "batch": 1,
+    "clip_id": "C-s04-seed6204",
+    "code": "g-3mvr"
+   },
+   {
+    "batch": 1,
+    "clip_id": "N-s01-seed6301",
+    "code": "g-jd4s"
+   },
+   {
+    "batch": 1,
+    "clip_id": "Hp-s07-seed6307",
+    "code": "g-kfr9"
+   },
+   {
+    "batch": 1,
+    "clip_id": "Hp-s06-seed6206",
+    "code": "g-yubp"
+   },
+   {
+    "batch": 1,
+    "clip_id": "Hp-s04-seed6204",
+    "code": "g-62nw"
+   },
+   {
+    "batch": 1,
+    "clip_id": "C-s03-seed6303",
+    "code": "g-92hj"
+   },
+   {
+    "batch": 1,
+    "clip_id": "Hd-s08-seed6208",
+    "code": "g-tazt"
+   },
+   {
+    "batch": 1,
+    "clip_id": "N-s05-seed6305",
+    "code": "g-kncz"
+   },
+   {
+    "batch": 1,
+    "clip_id": "N-s02-seed6302",
+    "code": "g-jbmt"
+   },
+   {
+    "batch": 1,
+    "clip_id": "L-s03-seed6303",
+    "code": "g-sptg"
+   },
+   {
+    "batch": 1,
+    "clip_id": "C-s06-seed6206",
+    "code": "g-q67z"
+   },
+   {
+    "batch": 1,
+    "clip_id": "C-s05-seed6205",
+    "code": "g-cjjd"
+   },
+   {
+    "batch": 2,
+    "clip_id": "Hp-s01-seed6301",
+    "code": "g-3eh2"
+   },
+   {
+    "batch": 2,
+    "clip_id": "Hp-s10-seed6310",
+    "code": "g-5bat"
+   },
+   {
+    "batch": 2,
+    "clip_id": "L-s08-seed6308",
+    "code": "g-r7w9"
+   },
+   {
+    "batch": 2,
+    "clip_id": "C-s09-seed6309",
+    "code": "g-ss38"
+   },
+   {
+    "batch": 2,
+    "clip_id": "L-s06-seed6306",
+    "code": "g-b59b"
+   },
+   {
+    "batch": 2,
+    "clip_id": "L-s07-seed6207",
+    "code": "g-dgwc"
+   },
+   {
+    "batch": 2,
+    "clip_id": "Hd-s04-seed6304",
+    "code": "g-p7k8"
+   },
+   {
+    "batch": 2,
+    "clip_id": "C-s08-seed6308",
+    "code": "g-36ej"
+   },
+   {
+    "batch": 2,
+    "clip_id": "Hd-s05-seed6305",
+    "code": "g-b3kv"
+   },
+   {
+    "batch": 2,
+    "clip_id": "N-s10-seed6310",
+    "code": "g-84we"
+   },
+   {
+    "batch": 2,
+    "clip_id": "Hp-s09-seed6309",
+    "code": "g-rpbz"
+   },
+   {
+    "batch": 2,
+    "clip_id": "Hd-s07-seed6307",
+    "code": "g-4mca"
+   },
+   {
+    "batch": 2,
+    "clip_id": "L-s03-seed6203",
+    "code": "g-wq8w"
+   },
+   {
+    "batch": 2,
+    "clip_id": "N-s07-seed6307",
+    "code": "g-vsu3"
+   },
+   {
+    "batch": 3,
+    "clip_id": "L-s02-seed6302",
+    "code": "g-hqj9"
+   },
+   {
+    "batch": 3,
+    "clip_id": "N-s05-seed6205",
+    "code": "g-5npz"
+   },
+   {
+    "batch": 3,
+    "clip_id": "N-s09-seed6309",
+    "code": "g-sja3"
+   },
+   {
+    "batch": 3,
+    "clip_id": "Hd-s09-seed6309",
+    "code": "g-quhc"
+   },
+   {
+    "batch": 3,
+    "clip_id": "C-s10-seed6310",
+    "code": "g-yzjx"
+   },
+   {
+    "batch": 3,
+    "clip_id": "C-s02-seed6202",
+    "code": "g-8c7y"
+   },
+   {
+    "batch": 3,
+    "clip_id": "Hd-s06-seed6306",
+    "code": "g-9sbz"
+   },
+   {
+    "batch": 3,
+    "clip_id": "Hd-s01-seed6201",
+    "code": "g-fa2k"
+   },
+   {
+    "batch": 3,
+    "clip_id": "Hp-s07-seed6207",
+    "code": "g-3vd2"
+   },
+   {
+    "batch": 3,
+    "clip_id": "C-s09-seed6209",
+    "code": "g-wrn3"
+   },
+   {
+    "batch": 3,
+    "clip_id": "Hd-s03-seed6303",
+    "code": "g-urd2"
+   },
+   {
+    "batch": 3,
+    "clip_id": "N-s08-seed6208",
+    "code": "g-uuc8"
+   },
+   {
+    "batch": 3,
+    "clip_id": "N-s03-seed6303",
+    "code": "g-wsu2"
+   },
+   {
+    "batch": 3,
+    "clip_id": "C-s01-seed6301",
+    "code": "g-yxak"
+   },
+   {
+    "batch": 4,
+    "clip_id": "L-s01-seed6201",
+    "code": "g-yf62"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hd-s01-seed6301",
+    "code": "g-8f8u"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hp-s10-seed6210",
+    "code": "g-y2ts"
+   },
+   {
+    "batch": 4,
+    "clip_id": "L-s05-seed6205",
+    "code": "g-fduh"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hp-s02-seed6302",
+    "code": "g-n7jz"
+   },
+   {
+    "batch": 4,
+    "clip_id": "L-s04-seed6304",
+    "code": "g-hs5t"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hp-s09-seed6209",
+    "code": "g-gfsd"
+   },
+   {
+    "batch": 4,
+    "clip_id": "C-s06-seed6306",
+    "code": "g-4bs3"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hd-s02-seed6202",
+    "code": "g-32n5"
+   },
+   {
+    "batch": 4,
+    "clip_id": "L-s04-seed6204",
+    "code": "g-mmsy"
+   },
+   {
+    "batch": 4,
+    "clip_id": "L-s01-seed6301",
+    "code": "g-jpfb"
+   },
+   {
+    "batch": 4,
+    "clip_id": "L-s10-seed6310",
+    "code": "g-35pe"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hp-s06-seed6306",
+    "code": "g-j87r"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hp-s05-seed6205",
+    "code": "g-z6pe"
+   },
+   {
+    "batch": 5,
+    "clip_id": "C-s08-seed6208",
+    "code": "g-4w7e"
+   },
+   {
+    "batch": 5,
+    "clip_id": "Hd-s04-seed6204",
+    "code": "g-7t8h"
+   },
+   {
+    "batch": 5,
+    "clip_id": "N-s10-seed6210",
+    "code": "g-h7av"
+   },
+   {
+    "batch": 5,
+    "clip_id": "L-s07-seed6307",
+    "code": "g-84f2"
+   },
+   {
+    "batch": 5,
+    "clip_id": "Hd-s02-seed6302",
+    "code": "g-5aqt"
+   },
+   {
+    "batch": 5,
+    "clip_id": "C-s10-seed6210",
+    "code": "g-qbjg"
+   },
+   {
+    "batch": 5,
+    "clip_id": "Hp-s08-seed6308",
+    "code": "g-vpxg"
+   },
+   {
+    "batch": 5,
+    "clip_id": "N-s02-seed6202",
+    "code": "g-7yge"
+   },
+   {
+    "batch": 5,
+    "clip_id": "N-s06-seed6206",
+    "code": "g-hg36"
+   },
+   {
+    "batch": 5,
+    "clip_id": "Hp-s04-seed6304",
+    "code": "g-7bpr"
+   },
+   {
+    "batch": 5,
+    "clip_id": "Hp-s05-seed6305",
+    "code": "g-bfz2"
+   },
+   {
+    "batch": 5,
+    "clip_id": "L-s08-seed6208",
+    "code": "g-zm3a"
+   },
+   {
+    "batch": 5,
+    "clip_id": "Hp-s08-seed6208",
+    "code": "g-a5p4"
+   },
+   {
+    "batch": 5,
+    "clip_id": "C-s04-seed6304",
+    "code": "g-pz8k"
+   },
+   {
+    "batch": 6,
+    "clip_id": "N-s07-seed6207",
+    "code": "g-eum7"
+   },
+   {
+    "batch": 6,
+    "clip_id": "C-s03-seed6203",
+    "code": "g-tktx"
+   },
+   {
+    "batch": 6,
+    "clip_id": "Hd-s10-seed6210",
+    "code": "g-2eqb"
+   },
+   {
+    "batch": 6,
+    "clip_id": "L-s06-seed6206",
+    "code": "g-9hcf"
+   },
+   {
+    "batch": 6,
+    "clip_id": "Hd-s08-seed6308",
+    "code": "g-ngbk"
+   },
+   {
+    "batch": 6,
+    "clip_id": "N-s04-seed6204",
+    "code": "g-bspt"
+   },
+   {
+    "batch": 6,
+    "clip_id": "L-s09-seed6309",
+    "code": "g-jdzy"
+   },
+   {
+    "batch": 6,
+    "clip_id": "Hd-s10-seed6310",
+    "code": "g-gnmp"
+   },
+   {
+    "batch": 6,
+    "clip_id": "N-s08-seed6308",
+    "code": "g-44tf"
+   },
+   {
+    "batch": 6,
+    "clip_id": "N-s01-seed6201",
+    "code": "g-nnxf"
+   },
+   {
+    "batch": 6,
+    "clip_id": "Hp-s03-seed6203",
+    "code": "g-2men"
+   },
+   {
+    "batch": 6,
+    "clip_id": "Hd-s06-seed6206",
+    "code": "g-2spp"
+   },
+   {
+    "batch": 6,
+    "clip_id": "C-s07-seed6307",
+    "code": "g-4a3r"
+   },
+   {
+    "batch": 6,
+    "clip_id": "N-s04-seed6304",
+    "code": "g-tnzr"
+   },
+   {
+    "batch": 7,
+    "clip_id": "Hd-s07-seed6207",
+    "code": "g-f4wm"
+   },
+   {
+    "batch": 7,
+    "clip_id": "L-s02-seed6202",
+    "code": "g-cv6y"
+   },
+   {
+    "batch": 7,
+    "clip_id": "C-s02-seed6302",
+    "code": "g-were"
+   },
+   {
+    "batch": 7,
+    "clip_id": "Hd-s09-seed6209",
+    "code": "g-jge2"
+   },
+   {
+    "batch": 7,
+    "clip_id": "N-s09-seed6209",
+    "code": "g-p9kj"
+   },
+   {
+    "batch": 7,
+    "clip_id": "L-s09-seed6209",
+    "code": "g-wdg3"
+   },
+   {
+    "batch": 7,
+    "clip_id": "N-s06-seed6306",
+    "code": "g-4ukb"
+   },
+   {
+    "batch": 7,
+    "clip_id": "C-s01-seed6201",
+    "code": "g-ah3c"
+   },
+   {
+    "batch": 7,
+    "clip_id": "N-s03-seed6203",
+    "code": "g-95dw"
+   },
+   {
+    "batch": 7,
+    "clip_id": "Hp-s03-seed6303",
+    "code": "g-46ud"
+   },
+   {
+    "batch": 7,
+    "clip_id": "Hd-s03-seed6203",
+    "code": "g-8c7f"
+   },
+   {
+    "batch": 7,
+    "clip_id": "C-s07-seed6207",
+    "code": "g-63kj"
+   },
+   {
+    "batch": 7,
+    "clip_id": "L-s10-seed6210",
+    "code": "g-s8r8"
+   },
+   {
+    "batch": 7,
+    "clip_id": "Hp-s01-seed6201",
+    "code": "g-mwtf"
+   },
+   {
+    "batch": 8,
+    "clip_id": "C-s05-seed6305",
+    "code": "g-q7zy"
+   },
+   {
+    "batch": 8,
+    "clip_id": "L-s05-seed6305",
+    "code": "g-c6be"
+   }
+  ],
+  "inspect": [
+   {
+    "batch": 1,
+    "clip_id": "Hd-s04-seed6204",
+    "code": "i-28r9"
+   },
+   {
+    "batch": 1,
+    "clip_id": "Hd-s05-seed6305",
+    "code": "i-kpez"
+   },
+   {
+    "batch": 1,
+    "clip_id": "Hp-s06-seed6206",
+    "code": "i-g763"
+   },
+   {
+    "batch": 1,
+    "clip_id": "N-s03-seed6303",
+    "code": "i-hcey"
+   },
+   {
+    "batch": 1,
+    "clip_id": "N-s02-seed6302",
+    "code": "i-r3yj"
+   },
+   {
+    "batch": 1,
+    "clip_id": "Hp-s04-seed6204",
+    "code": "i-zn9e"
+   },
+   {
+    "batch": 1,
+    "clip_id": "Hp-s10-seed6310",
+    "code": "i-esgh"
+   },
+   {
+    "batch": 2,
+    "clip_id": "L-s07-seed6207",
+    "code": "i-w4dm"
+   },
+   {
+    "batch": 2,
+    "clip_id": "L-s09-seed6209",
+    "code": "i-qy4m"
+   },
+   {
+    "batch": 2,
+    "clip_id": "L-s08-seed6308",
+    "code": "i-53fu"
+   },
+   {
+    "batch": 2,
+    "clip_id": "L-s07-seed6307",
+    "code": "i-27dh"
+   },
+   {
+    "batch": 2,
+    "clip_id": "L-s10-seed6210",
+    "code": "i-thqp"
+   },
+   {
+    "batch": 2,
+    "clip_id": "C-s08-seed6308",
+    "code": "i-fgca"
+   },
+   {
+    "batch": 2,
+    "clip_id": "Hp-s03-seed6203",
+    "code": "i-6uv5"
+   },
+   {
+    "batch": 3,
+    "clip_id": "N-s09-seed6309",
+    "code": "i-47m4"
+   },
+   {
+    "batch": 3,
+    "clip_id": "Hp-s03-seed6303",
+    "code": "i-ufys"
+   },
+   {
+    "batch": 3,
+    "clip_id": "L-s10-seed6310",
+    "code": "i-vdev"
+   },
+   {
+    "batch": 3,
+    "clip_id": "C-s02-seed6202",
+    "code": "i-fj5p"
+   },
+   {
+    "batch": 3,
+    "clip_id": "L-s01-seed6201",
+    "code": "i-xxb2"
+   },
+   {
+    "batch": 3,
+    "clip_id": "Hp-s04-seed6304",
+    "code": "i-kcbn"
+   },
+   {
+    "batch": 3,
+    "clip_id": "Hd-s05-seed6205",
+    "code": "i-aq2d"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hd-s07-seed6207",
+    "code": "i-ywm6"
+   },
+   {
+    "batch": 4,
+    "clip_id": "N-s05-seed6205",
+    "code": "i-3h2e"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hp-s08-seed6208",
+    "code": "i-hfw7"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hd-s04-seed6304",
+    "code": "i-bnh3"
+   },
+   {
+    "batch": 4,
+    "clip_id": "L-s05-seed6205",
+    "code": "i-5b7g"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hd-s01-seed6201",
+    "code": "i-fuar"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hp-s01-seed6301",
+    "code": "i-pwbz"
+   },
+   {
+    "batch": 5,
+    "clip_id": "Hd-s06-seed6306",
+    "code": "i-cmhn"
+   },
+   {
+    "batch": 5,
+    "clip_id": "Hd-s09-seed6309",
+    "code": "i-c875"
+   },
+   {
+    "batch": 5,
+    "clip_id": "Hd-s07-seed6307",
+    "code": "i-q8ff"
+   },
+   {
+    "batch": 5,
+    "clip_id": "N-s01-seed6301",
+    "code": "i-pwjb"
+   },
+   {
+    "batch": 5,
+    "clip_id": "N-s03-seed6203",
+    "code": "i-fcxs"
+   },
+   {
+    "batch": 5,
+    "clip_id": "N-s10-seed6310",
+    "code": "i-xcdc"
+   },
+   {
+    "batch": 5,
+    "clip_id": "Hd-s08-seed6208",
+    "code": "i-rdgy"
+   },
+   {
+    "batch": 6,
+    "clip_id": "C-s03-seed6303",
+    "code": "i-8c9n"
+   },
+   {
+    "batch": 6,
+    "clip_id": "Hp-s01-seed6201",
+    "code": "i-5ecf"
+   },
+   {
+    "batch": 6,
+    "clip_id": "C-s10-seed6310",
+    "code": "i-ju69"
+   },
+   {
+    "batch": 6,
+    "clip_id": "L-s06-seed6306",
+    "code": "i-kh5j"
+   },
+   {
+    "batch": 6,
+    "clip_id": "C-s09-seed6309",
+    "code": "i-gtf4"
+   },
+   {
+    "batch": 6,
+    "clip_id": "C-s08-seed6208",
+    "code": "i-pu7s"
+   },
+   {
+    "batch": 6,
+    "clip_id": "Hp-s09-seed6309",
+    "code": "i-uh5s"
+   },
+   {
+    "batch": 7,
+    "clip_id": "L-s02-seed6302",
+    "code": "i-akys"
+   },
+   {
+    "batch": 7,
+    "clip_id": "Hp-s10-seed6210",
+    "code": "i-hd4w"
+   },
+   {
+    "batch": 7,
+    "clip_id": "N-s01-seed6201",
+    "code": "i-4fxt"
+   },
+   {
+    "batch": 7,
+    "clip_id": "Hd-s02-seed6202",
+    "code": "i-dvhc"
+   },
+   {
+    "batch": 7,
+    "clip_id": "L-s03-seed6303",
+    "code": "i-mzzs"
+   },
+   {
+    "batch": 7,
+    "clip_id": "C-s07-seed6207",
+    "code": "i-naz9"
+   },
+   {
+    "batch": 7,
+    "clip_id": "Hp-s07-seed6207",
+    "code": "i-4kqb"
+   },
+   {
+    "batch": 8,
+    "clip_id": "N-s04-seed6204",
+    "code": "i-vt5g"
+   },
+   {
+    "batch": 8,
+    "clip_id": "N-s07-seed6207",
+    "code": "i-h7ns"
+   },
+   {
+    "batch": 8,
+    "clip_id": "L-s02-seed6202",
+    "code": "i-zqyw"
+   },
+   {
+    "batch": 8,
+    "clip_id": "N-s08-seed6208",
+    "code": "i-fcj2"
+   },
+   {
+    "batch": 8,
+    "clip_id": "N-s06-seed6206",
+    "code": "i-tmxj"
+   },
+   {
+    "batch": 8,
+    "clip_id": "Hd-s10-seed6210",
+    "code": "i-qrn2"
+   },
+   {
+    "batch": 8,
+    "clip_id": "Hp-s09-seed6209",
+    "code": "i-8qry"
+   },
+   {
+    "batch": 9,
+    "clip_id": "L-s04-seed6304",
+    "code": "i-t5tc"
+   },
+   {
+    "batch": 9,
+    "clip_id": "Hp-s02-seed6202",
+    "code": "i-xc8a"
+   },
+   {
+    "batch": 9,
+    "clip_id": "Hd-s02-seed6302",
+    "code": "i-uhmc"
+   },
+   {
+    "batch": 9,
+    "clip_id": "N-s09-seed6209",
+    "code": "i-3nn7"
+   },
+   {
+    "batch": 9,
+    "clip_id": "Hd-s09-seed6209",
+    "code": "i-eetb"
+   },
+   {
+    "batch": 9,
+    "clip_id": "N-s02-seed6202",
+    "code": "i-65s2"
+   },
+   {
+    "batch": 9,
+    "clip_id": "Hp-s05-seed6305",
+    "code": "i-65bx"
+   },
+   {
+    "batch": 10,
+    "clip_id": "L-s03-seed6203",
+    "code": "i-dee8"
+   },
+   {
+    "batch": 10,
+    "clip_id": "Hd-s10-seed6310",
+    "code": "i-uhpm"
+   },
+   {
+    "batch": 10,
+    "clip_id": "C-s01-seed6301",
+    "code": "i-7z5r"
+   },
+   {
+    "batch": 10,
+    "clip_id": "C-s06-seed6306",
+    "code": "i-tame"
+   },
+   {
+    "batch": 10,
+    "clip_id": "N-s06-seed6306",
+    "code": "i-qxqs"
+   },
+   {
+    "batch": 10,
+    "clip_id": "N-s08-seed6308",
+    "code": "i-tevq"
+   },
+   {
+    "batch": 10,
+    "clip_id": "Hd-s06-seed6206",
+    "code": "i-nep7"
+   },
+   {
+    "batch": 11,
+    "clip_id": "Hp-s06-seed6306",
+    "code": "i-pwy4"
+   },
+   {
+    "batch": 11,
+    "clip_id": "L-s06-seed6206",
+    "code": "i-9xzz"
+   },
+   {
+    "batch": 11,
+    "clip_id": "L-s09-seed6309",
+    "code": "i-r6yn"
+   },
+   {
+    "batch": 11,
+    "clip_id": "Hp-s08-seed6308",
+    "code": "i-ve6d"
+   },
+   {
+    "batch": 11,
+    "clip_id": "Hd-s03-seed6203",
+    "code": "i-5msj"
+   },
+   {
+    "batch": 11,
+    "clip_id": "Hp-s02-seed6302",
+    "code": "i-2zvr"
+   },
+   {
+    "batch": 11,
+    "clip_id": "N-s10-seed6210",
+    "code": "i-4cgd"
+   },
+   {
+    "batch": 12,
+    "clip_id": "L-s08-seed6208",
+    "code": "i-7f9r"
+   },
+   {
+    "batch": 12,
+    "clip_id": "L-s05-seed6305",
+    "code": "i-eq6y"
+   },
+   {
+    "batch": 12,
+    "clip_id": "L-s01-seed6301",
+    "code": "i-d9v3"
+   },
+   {
+    "batch": 12,
+    "clip_id": "N-s07-seed6307",
+    "code": "i-zj2k"
+   },
+   {
+    "batch": 12,
+    "clip_id": "Hd-s01-seed6301",
+    "code": "i-bj2e"
+   },
+   {
+    "batch": 12,
+    "clip_id": "N-s04-seed6304",
+    "code": "i-5xm3"
+   },
+   {
+    "batch": 12,
+    "clip_id": "C-s03-seed6203",
+    "code": "i-geya"
+   },
+   {
+    "batch": 13,
+    "clip_id": "C-s02-seed6302",
+    "code": "i-kezc"
+   },
+   {
+    "batch": 13,
+    "clip_id": "C-s01-seed6201",
+    "code": "i-fhqc"
+   },
+   {
+    "batch": 13,
+    "clip_id": "Hd-s03-seed6303",
+    "code": "i-yuys"
+   },
+   {
+    "batch": 13,
+    "clip_id": "C-s09-seed6209",
+    "code": "i-pqch"
+   },
+   {
+    "batch": 13,
+    "clip_id": "C-s06-seed6206",
+    "code": "i-gh38"
+   },
+   {
+    "batch": 13,
+    "clip_id": "C-s04-seed6304",
+    "code": "i-8ndb"
+   },
+   {
+    "batch": 13,
+    "clip_id": "Hd-s08-seed6308",
+    "code": "i-qkf2"
+   },
+   {
+    "batch": 14,
+    "clip_id": "Hp-s05-seed6205",
+    "code": "i-r7qf"
+   },
+   {
+    "batch": 14,
+    "clip_id": "C-s04-seed6204",
+    "code": "i-bzh5"
+   },
+   {
+    "batch": 14,
+    "clip_id": "C-s05-seed6305",
+    "code": "i-ujbp"
+   },
+   {
+    "batch": 14,
+    "clip_id": "Hp-s07-seed6307",
+    "code": "i-y7sp"
+   },
+   {
+    "batch": 14,
+    "clip_id": "C-s10-seed6210",
+    "code": "i-zmau"
+   },
+   {
+    "batch": 14,
+    "clip_id": "N-s05-seed6305",
+    "code": "i-p4yn"
+   },
+   {
+    "batch": 14,
+    "clip_id": "C-s05-seed6205",
+    "code": "i-96qg"
+   },
+   {
+    "batch": 15,
+    "clip_id": "L-s04-seed6204",
+    "code": "i-baww"
+   },
+   {
+    "batch": 15,
+    "clip_id": "C-s07-seed6307",
+    "code": "i-p9fa"
+   }
+  ],
+  "price": [
+   {
+    "batch": 1,
+    "clip_id": "N-s01-seed6201",
+    "code": "p-g6d6"
+   },
+   {
+    "batch": 1,
+    "clip_id": "C-s06-seed6206",
+    "code": "p-8s8t"
+   },
+   {
+    "batch": 1,
+    "clip_id": "N-s06-seed6206",
+    "code": "p-hkwy"
+   },
+   {
+    "batch": 1,
+    "clip_id": "Hp-s02-seed6202",
+    "code": "p-72b2"
+   },
+   {
+    "batch": 1,
+    "clip_id": "N-s10-seed6310",
+    "code": "p-xeps"
+   },
+   {
+    "batch": 1,
+    "clip_id": "N-s09-seed6209",
+    "code": "p-7udq"
+   },
+   {
+    "batch": 1,
+    "clip_id": "L-s08-seed6208",
+    "code": "p-r39h"
+   },
+   {
+    "batch": 1,
+    "clip_id": "Hp-s08-seed6208",
+    "code": "p-79bf"
+   },
+   {
+    "batch": 1,
+    "clip_id": "C-s09-seed6209",
+    "code": "p-5jq8"
+   },
+   {
+    "batch": 1,
+    "clip_id": "Hd-s02-seed6302",
+    "code": "p-2u8j"
+   },
+   {
+    "batch": 1,
+    "clip_id": "L-s10-seed6310",
+    "code": "p-rr2n"
+   },
+   {
+    "batch": 1,
+    "clip_id": "L-s07-seed6207",
+    "code": "p-fvaw"
+   },
+   {
+    "batch": 1,
+    "clip_id": "L-s06-seed6206",
+    "code": "p-ntpp"
+   },
+   {
+    "batch": 1,
+    "clip_id": "Hd-s04-seed6304",
+    "code": "p-mcby"
+   },
+   {
+    "batch": 2,
+    "clip_id": "C-s02-seed6202",
+    "code": "p-evkd"
+   },
+   {
+    "batch": 2,
+    "clip_id": "Hd-s10-seed6310",
+    "code": "p-qe3w"
+   },
+   {
+    "batch": 2,
+    "clip_id": "Hp-s03-seed6303",
+    "code": "p-uc39"
+   },
+   {
+    "batch": 2,
+    "clip_id": "Hp-s09-seed6209",
+    "code": "p-9gf3"
+   },
+   {
+    "batch": 2,
+    "clip_id": "L-s04-seed6204",
+    "code": "p-9g45"
+   },
+   {
+    "batch": 2,
+    "clip_id": "Hd-s08-seed6208",
+    "code": "p-j9ed"
+   },
+   {
+    "batch": 2,
+    "clip_id": "Hp-s01-seed6301",
+    "code": "p-jpcz"
+   },
+   {
+    "batch": 2,
+    "clip_id": "Hp-s08-seed6308",
+    "code": "p-9fsc"
+   },
+   {
+    "batch": 2,
+    "clip_id": "C-s08-seed6208",
+    "code": "p-c57t"
+   },
+   {
+    "batch": 2,
+    "clip_id": "L-s02-seed6302",
+    "code": "p-tn3p"
+   },
+   {
+    "batch": 2,
+    "clip_id": "C-s10-seed6210",
+    "code": "p-nn4h"
+   },
+   {
+    "batch": 2,
+    "clip_id": "L-s01-seed6301",
+    "code": "p-k8dz"
+   },
+   {
+    "batch": 2,
+    "clip_id": "C-s04-seed6304",
+    "code": "p-npmy"
+   },
+   {
+    "batch": 2,
+    "clip_id": "C-s03-seed6303",
+    "code": "p-bamy"
+   },
+   {
+    "batch": 3,
+    "clip_id": "Hd-s09-seed6209",
+    "code": "p-47wv"
+   },
+   {
+    "batch": 3,
+    "clip_id": "N-s02-seed6202",
+    "code": "p-yyys"
+   },
+   {
+    "batch": 3,
+    "clip_id": "Hd-s05-seed6205",
+    "code": "p-zqzv"
+   },
+   {
+    "batch": 3,
+    "clip_id": "C-s04-seed6204",
+    "code": "p-28z5"
+   },
+   {
+    "batch": 3,
+    "clip_id": "N-s05-seed6305",
+    "code": "p-7bf2"
+   },
+   {
+    "batch": 3,
+    "clip_id": "L-s09-seed6209",
+    "code": "p-wn7g"
+   },
+   {
+    "batch": 3,
+    "clip_id": "Hp-s05-seed6205",
+    "code": "p-ayhm"
+   },
+   {
+    "batch": 3,
+    "clip_id": "Hd-s03-seed6203",
+    "code": "p-fvvn"
+   },
+   {
+    "batch": 3,
+    "clip_id": "C-s01-seed6201",
+    "code": "p-sm4d"
+   },
+   {
+    "batch": 3,
+    "clip_id": "N-s05-seed6205",
+    "code": "p-zpnz"
+   },
+   {
+    "batch": 3,
+    "clip_id": "N-s02-seed6302",
+    "code": "p-9e6u"
+   },
+   {
+    "batch": 3,
+    "clip_id": "N-s03-seed6203",
+    "code": "p-r458"
+   },
+   {
+    "batch": 3,
+    "clip_id": "C-s05-seed6205",
+    "code": "p-zufp"
+   },
+   {
+    "batch": 3,
+    "clip_id": "Hp-s03-seed6203",
+    "code": "p-zhpj"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hp-s05-seed6305",
+    "code": "p-zdvh"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hp-s06-seed6306",
+    "code": "p-4g3d"
+   },
+   {
+    "batch": 4,
+    "clip_id": "L-s04-seed6304",
+    "code": "p-4e9k"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hd-s06-seed6206",
+    "code": "p-2umn"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hd-s01-seed6301",
+    "code": "p-rvt9"
+   },
+   {
+    "batch": 4,
+    "clip_id": "N-s03-seed6303",
+    "code": "p-fvtf"
+   },
+   {
+    "batch": 4,
+    "clip_id": "L-s01-seed6201",
+    "code": "p-e2vf"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hp-s09-seed6309",
+    "code": "p-nej4"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hp-s04-seed6204",
+    "code": "p-j46z"
+   },
+   {
+    "batch": 4,
+    "clip_id": "N-s04-seed6204",
+    "code": "p-qn3c"
+   },
+   {
+    "batch": 4,
+    "clip_id": "N-s09-seed6309",
+    "code": "p-4n32"
+   },
+   {
+    "batch": 4,
+    "clip_id": "C-s06-seed6306",
+    "code": "p-czxu"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hd-s04-seed6204",
+    "code": "p-mvth"
+   },
+   {
+    "batch": 4,
+    "clip_id": "Hp-s07-seed6207",
+    "code": "p-43p7"
+   },
+   {
+    "batch": 5,
+    "clip_id": "Hd-s02-seed6202",
+    "code": "p-sw6f"
+   },
+   {
+    "batch": 5,
+    "clip_id": "L-s05-seed6205",
+    "code": "p-ds96"
+   },
+   {
+    "batch": 5,
+    "clip_id": "L-s06-seed6306",
+    "code": "p-7wv7"
+   },
+   {
+    "batch": 5,
+    "clip_id": "N-s01-seed6301",
+    "code": "p-zesh"
+   },
+   {
+    "batch": 5,
+    "clip_id": "N-s07-seed6207",
+    "code": "p-88a6"
+   },
+   {
+    "batch": 5,
+    "clip_id": "C-s07-seed6307",
+    "code": "p-zgvk"
+   },
+   {
+    "batch": 5,
+    "clip_id": "N-s04-seed6304",
+    "code": "p-txfd"
+   },
+   {
+    "batch": 5,
+    "clip_id": "Hp-s07-seed6307",
+    "code": "p-cxxk"
+   },
+   {
+    "batch": 5,
+    "clip_id": "L-s09-seed6309",
+    "code": "p-h7e8"
+   },
+   {
+    "batch": 5,
+    "clip_id": "Hp-s04-seed6304",
+    "code": "p-j7by"
+   },
+   {
+    "batch": 5,
+    "clip_id": "Hp-s01-seed6201",
+    "code": "p-d6dz"
+   },
+   {
+    "batch": 5,
+    "clip_id": "C-s02-seed6302",
+    "code": "p-96tn"
+   },
+   {
+    "batch": 5,
+    "clip_id": "Hd-s10-seed6210",
+    "code": "p-8zzy"
+   },
+   {
+    "batch": 5,
+    "clip_id": "L-s05-seed6305",
+    "code": "p-t8tk"
+   },
+   {
+    "batch": 6,
+    "clip_id": "N-s08-seed6208",
+    "code": "p-m8gf"
+   },
+   {
+    "batch": 6,
+    "clip_id": "C-s10-seed6310",
+    "code": "p-y6xv"
+   },
+   {
+    "batch": 6,
+    "clip_id": "Hd-s03-seed6303",
+    "code": "p-afhn"
+   },
+   {
+    "batch": 6,
+    "clip_id": "L-s10-seed6210",
+    "code": "p-8hjf"
+   },
+   {
+    "batch": 6,
+    "clip_id": "C-s03-seed6203",
+    "code": "p-27nt"
+   },
+   {
+    "batch": 6,
+    "clip_id": "Hp-s02-seed6302",
+    "code": "p-sjnv"
+   },
+   {
+    "batch": 6,
+    "clip_id": "Hp-s06-seed6206",
+    "code": "p-f5tu"
+   },
+   {
+    "batch": 6,
+    "clip_id": "Hp-s10-seed6310",
+    "code": "p-shha"
+   },
+   {
+    "batch": 6,
+    "clip_id": "L-s02-seed6202",
+    "code": "p-f6yv"
+   },
+   {
+    "batch": 6,
+    "clip_id": "L-s07-seed6307",
+    "code": "p-tesd"
+   },
+   {
+    "batch": 6,
+    "clip_id": "C-s01-seed6301",
+    "code": "p-7shw"
+   },
+   {
+    "batch": 6,
+    "clip_id": "N-s06-seed6306",
+    "code": "p-nbhw"
+   },
+   {
+    "batch": 6,
+    "clip_id": "Hd-s07-seed6307",
+    "code": "p-vypv"
+   },
+   {
+    "batch": 6,
+    "clip_id": "Hd-s08-seed6308",
+    "code": "p-53ec"
+   },
+   {
+    "batch": 7,
+    "clip_id": "L-s03-seed6203",
+    "code": "p-xnnq"
+   },
+   {
+    "batch": 7,
+    "clip_id": "Hd-s01-seed6201",
+    "code": "p-9vxz"
+   },
+   {
+    "batch": 7,
+    "clip_id": "N-s10-seed6210",
+    "code": "p-phqu"
+   },
+   {
+    "batch": 7,
+    "clip_id": "C-s05-seed6305",
+    "code": "p-u3td"
+   },
+   {
+    "batch": 7,
+    "clip_id": "Hp-s10-seed6210",
+    "code": "p-vnsn"
+   },
+   {
+    "batch": 7,
+    "clip_id": "Hd-s07-seed6207",
+    "code": "p-afz9"
+   },
+   {
+    "batch": 7,
+    "clip_id": "C-s07-seed6207",
+    "code": "p-njkf"
+   },
+   {
+    "batch": 7,
+    "clip_id": "Hd-s05-seed6305",
+    "code": "p-mcax"
+   },
+   {
+    "batch": 7,
+    "clip_id": "L-s03-seed6303",
+    "code": "p-5bwe"
+   },
+   {
+    "batch": 7,
+    "clip_id": "L-s08-seed6308",
+    "code": "p-jr6z"
+   },
+   {
+    "batch": 7,
+    "clip_id": "N-s08-seed6308",
+    "code": "p-zymv"
+   },
+   {
+    "batch": 7,
+    "clip_id": "Hd-s06-seed6306",
+    "code": "p-ez6c"
+   },
+   {
+    "batch": 7,
+    "clip_id": "C-s08-seed6308",
+    "code": "p-tuv2"
+   },
+   {
+    "batch": 7,
+    "clip_id": "C-s09-seed6309",
+    "code": "p-8amv"
+   },
+   {
+    "batch": 8,
+    "clip_id": "Hd-s09-seed6309",
+    "code": "p-f336"
+   },
+   {
+    "batch": 8,
+    "clip_id": "N-s07-seed6307",
+    "code": "p-fv2d"
+   }
+  ]
+ },
+ "tool": "pack",
+ "version": "1.0"
+}
