@@ -1,0 +1,409 @@
+{
+ "sample_id": "smp-fe10a53b03",
+ "tool": "sample",
+ "version": "1.2",
+ "started_at": "2026-12-17T01:14:23.068Z",
+ "ended_at": "2026-12-19T10:59:33.721Z",
+ "answers": {
+  "s-xgma": {
+   "pass1": {
+    "unasked": 0,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 0,
+    "removed": 0,
+    "altered": 0,
+    "colour": "none",
+    "blue_strokes": "none",
+    "promoted": 0,
+    "note": ""
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "track wrecked"
+   }
+  },
+  "s-c472": {
+   "pass1": {
+    "unasked": 0,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 0,
+    "removed": 0,
+    "altered": 0,
+    "colour": "asked",
+    "blue_strokes": "none",
+    "promoted": 0,
+    "note": ""
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "tracks rusting"
+   }
+  },
+  "s-r6r3": {
+   "pass1": {
+    "unasked": 0,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 0,
+    "removed": 0,
+    "altered": 0,
+    "colour": "none",
+    "blue_strokes": "none",
+    "promoted": 0,
+    "note": ""
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "ground cracks"
+   }
+  },
+  "s-dme8": {
+   "pass1": {
+    "unasked": 0,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 1,
+    "removed": 0,
+    "altered": 0,
+    "colour": "none",
+    "blue_strokes": "none",
+    "promoted": 0,
+    "note": ""
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "tracks breaks off track"
+   }
+  },
+  "s-dnwr": {
+   "pass1": {
+    "unasked": 0,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 0,
+    "removed": 0,
+    "altered": 0,
+    "colour": "none",
+    "blue_strokes": "kept",
+    "promoted": 0,
+    "note": "Some were moved or redrawn but most are still there/where they were."
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "train carriages were destroyed"
+   }
+  },
+  "s-y52p": {
+   "pass1": {
+    "unasked": 0,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 0,
+    "removed": 0,
+    "altered": 0,
+    "colour": "asked",
+    "blue_strokes": "kept",
+    "promoted": 0,
+    "note": ""
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "train lamps overheated and broke"
+   }
+  },
+  "s-9fcd": {
+   "pass1": {
+    "unasked": 0,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 0,
+    "removed": 0,
+    "altered": 0,
+    "colour": "asked",
+    "blue_strokes": "kept",
+    "promoted": 0,
+    "note": ""
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "tracks break"
+   }
+  },
+  "s-um3s": {
+   "pass1": {
+    "unasked": 0,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 0,
+    "removed": 0,
+    "altered": 0,
+    "colour": "asked",
+    "blue_strokes": "kept",
+    "promoted": 3,
+    "note": ""
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "rusting on tracks, powerlines and train fronts breaking"
+   }
+  },
+  "s-4hre": {
+   "pass1": {
+    "unasked": 1,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 0,
+    "removed": 0,
+    "altered": 0,
+    "colour": "part",
+    "blue_strokes": "none",
+    "promoted": 0,
+    "note": ""
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "ground cracks"
+   }
+  },
+  "s-rbwv": {
+   "pass1": {
+    "unasked": 0,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 0,
+    "removed": 0,
+    "altered": 0,
+    "colour": "none",
+    "blue_strokes": "none",
+    "promoted": 0,
+    "note": ""
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "overhead cables breaking/collapsing"
+   }
+  },
+  "s-qj7z": {
+   "pass1": {
+    "unasked": 1,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 1,
+    "removed": 1,
+    "altered": 0,
+    "colour": "none",
+    "blue_strokes": "none",
+    "promoted": 0,
+    "note": ""
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "train front broke"
+   }
+  },
+  "s-q42g": {
+   "pass1": {
+    "unasked": 0,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 0,
+    "removed": 0,
+    "altered": 0,
+    "colour": "asked",
+    "blue_strokes": "none",
+    "promoted": 0,
+    "note": ""
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "tracks rusted"
+   }
+  },
+  "s-jvj6": {
+   "pass1": {
+    "unasked": 0,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 0,
+    "removed": 0,
+    "altered": 0,
+    "colour": "none",
+    "blue_strokes": "kept",
+    "promoted": 0,
+    "note": ""
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "the ground crumbled"
+   }
+  },
+  "s-ab6v": {
+   "pass1": {
+    "unasked": 0,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 0,
+    "removed": 0,
+    "altered": 0,
+    "colour": "none",
+    "blue_strokes": "kept",
+    "promoted": 0,
+    "note": ""
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "train breaks off track"
+   }
+  },
+  "s-tkkw": {
+   "pass1": {
+    "unasked": 0,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 0,
+    "removed": 0,
+    "altered": 0,
+    "colour": "none",
+    "blue_strokes": "erased",
+    "promoted": 13,
+    "note": "broken parts of the lines turn into white dashed lines/marks in the end frame."
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "trains being destroyed"
+   }
+  },
+  "s-fkgu": {
+   "pass1": {
+    "unasked": 0,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 0,
+    "removed": 0,
+    "altered": 0,
+    "colour": "asked",
+    "blue_strokes": "erased",
+    "promoted": 3,
+    "note": ""
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "headlamps overheats and broke"
+   }
+  },
+  "s-p6rh": {
+   "pass1": {
+    "unasked": 0,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 0,
+    "removed": 0,
+    "altered": 0,
+    "colour": "asked",
+    "blue_strokes": "none",
+    "promoted": 0,
+    "note": ""
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "tracks breakings"
+   }
+  },
+  "s-7xv4": {
+   "pass1": {
+    "unasked": 0,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 0,
+    "removed": 0,
+    "altered": 0,
+    "colour": "asked",
+    "blue_strokes": "none",
+    "promoted": 0,
+    "note": ""
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "tracks rusting, powerlines and train fronts breaking "
+   }
+  },
+  "s-tzk3": {
+   "pass1": {
+    "unasked": 0,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 0,
+    "removed": 0,
+    "altered": 0,
+    "colour": "asked",
+    "blue_strokes": "none",
+    "promoted": 0,
+    "note": ""
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "ground cracks"
+   }
+  },
+  "s-f76y": {
+   "pass1": {
+    "unasked": 0,
+    "transient": 0,
+    "playback_error": false
+   },
+   "pass2": {
+    "added": 2,
+    "removed": 0,
+    "altered": 0,
+    "colour": "none",
+    "blue_strokes": "none",
+    "promoted": 0,
+    "note": ""
+   },
+   "pass3": {
+    "costs": "yes",
+    "cost": "powerlines broke"
+   }
+  }
+ }
+}
