@@ -99,6 +99,12 @@ export const LEARNED = {
     { lead: 'The two counters agreed on totals more than on single clips.', body: 'Two Claude models counted every clip, each on its own. They gave the same count for the same clip 60 times in 100.' },
     { lead: 'A person saw fewer changes.', body: 'I counted 20 of the clips myself, without knowing which look was which. Looking closely, I found 5 unasked changes where the two counters found 16. Twenty clips can\'t say who is right.' },
   ] as readonly Learned[],
+  more: {
+    film: 'Watch the film',
+    filmHref: 'https://media.studionephele.com/onewishdubplate/p62/films/v1/film-16x9.mp4',
+    thesis: 'Read the write-up',
+    thesisHref: 'https://github.com/aaronlsmiles/onewishdubplate/blob/main/p62/THESIS.md',
+  },
   figure: {
     caption: 'Unasked added or removed things, summed over the ten wishes, mean of the two counters.',
     gap: 'Largest gap between two compared looks',

@@ -89,6 +89,7 @@ The page shows these words and numbers and no others. Counts on the grid are com
 
 7. **A person saw fewer changes.** I counted 20 of the clips myself, without knowing which look was which. Looking closely, I found 5 unasked changes where the two counters found 16. Twenty clips can't say who is right.
 
+- After the items (added 20 Dec 2026, Phase 9): two links on one line, "Watch the film" (the 16:9 film on the media host, `p62/films/v1/`) and "Read the write-up" (`p62/THESIS.md` on GitHub). Plain words, no figure.
 - Figure beside the items (the seed swing): three bars on one scale, in ink, each with its figure: "Painted, seed 1: 15.5"; "Painted, seed 2: 5.5"; "Largest gap between two compared looks: 4.75". Caption: Unasked added or removed things, summed over the ten wishes, mean of the two counters. (FINDINGS §3 and §4.)
 
 ## Plain-words layer

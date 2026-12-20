@@ -221,6 +221,7 @@ table.verdict tbody th { font-weight: 400; }
 
 /* ---- What we learned ---- */
 .lat-learned-in { display: grid; gap: 32px; margin-top: var(--gap); }
+.lat-more { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: var(--gap); }
 /* Two lists with the figure between them in the source: on a phone the figure follows item 2; wide, the lists share the left column and the figure sticks on the right. */
 @media (min-width: 1100px) {
   .lat-learned-in { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); column-gap: 48px; row-gap: 16px; align-items: start; }

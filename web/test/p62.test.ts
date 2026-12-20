@@ -209,6 +209,12 @@ describe('the words are the copy deck\'s', () => {
     expect(GRID.clipFailed).toBe("The clip didn't load.");
     expect(GRID.retry).toBe('Try again');
   });
+  test('the film and the write-up, after "What we learned"', () => {
+    expect(DECK).toContain(`"${LEARNED.more.film}"`);
+    expect(DECK).toContain(`"${LEARNED.more.thesis}"`);
+    expect(LEARNED.more.filmHref).toBe('https://media.studionephele.com/onewishdubplate/p62/films/v1/film-16x9.mp4');
+    expect(LEARNED.more.thesisHref).toBe('https://github.com/aaronlsmiles/onewishdubplate/blob/main/p62/THESIS.md');
+  });
   test('the footer', () => {
     const credit = FOOT.frames.join('');
     expect(DECK).toContain(credit.replace('Start frames: ', 'Start frames: '));
@@ -254,6 +260,12 @@ describe('the page', () => {
     const links = [...foot.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], text(m[2]!)]);
     expect(links).toEqual([[FOOT.licence, 'CC BY 4.0'], [FOOT.findingsHref, 'The findings'], [FOOT.registrationHref, 'The registration'], [FOOT.codeHref, 'Code: MIT'], ['/does-line-art-hide-less', FOOT.lineArt]]);
     expect(foot).toContain('aria-current="page"');
+  });
+  test('"What we learned" ends with the film and the write-up, after the items', () => {
+    const learned = /<section class="lat-learned"[\s\S]*?<\/section>/.exec(html)![0];
+    const links = [...learned.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], text(m[2]!)]);
+    expect(links).toEqual([[LEARNED.more.filmHref, LEARNED.more.film], [LEARNED.more.thesisHref, LEARNED.more.thesis]]);
+    expect(learned.indexOf(LEARNED.more.filmHref)).toBeGreaterThan(learned.lastIndexOf('</ol>'));
   });
   test('the title row links to "What we learned" and the seed bar opens the grid', () => {
     expect(html).toContain(`<a class="lat-jump" href="#learned">${TITLE.learned}</a>`);
