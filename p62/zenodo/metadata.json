@@ -1,0 +1,45 @@
+{
+ "upload_type": "publication",
+ "publication_type": "report",
+ "title": "Does Line Art Hide Less? A registered frame-swap test of unasked changes in generated video",
+ "creators": [
+  {
+   "name": "Smiles, Aaron",
+   "affiliation": "Studio Nephele",
+   "orcid": "0000-0003-2982-8226"
+  }
+ ],
+ "description": "<p>A registered test of one question: does a video model slip in more changes nobody asked for when the first frame is a plain line drawing than when it is painted or photographic? The same railway yard was made five ways (line art, painted, photographic, line art over pale blue construction strokes, and the same strokes scrambled). Ten wishes were rendered by Runway Gen-4.5 from every first frame at two seeds, 100 clips, and two blind counters, Claude Opus 5.5 and Claude Fable 5.2, listed each clip's changes.</p>\n<p><strong>The answer: not shown at ten wishes.</strong> Every registered verdict does not meet, and almost every comparison was not separable: the swing between two seeds of the same look was larger than any gap between looks. That is not \"no difference\"; the test could not tell the looks apart.</p>\n<p>The record holds the essay, the findings, the registration, a list of the 100 clips and the film fixed by sha256, and the study folder (frames, prompts, rubric, codes, counts, key, tally and scripts) at the public commit. The clips and the photographic first frame are Runway outputs, published and not licensed for reuse, so they stay in the repository and on the media host and are listed, not included. Text and data CC BY 4.0; code MIT.</p>",
+ "access_right": "open",
+ "license": "cc-by-4.0",
+ "publication_date": "2026-12-20",
+ "version": "1.0.0",
+ "language": "eng",
+ "keywords": [
+  "video generation",
+  "world models",
+  "line art",
+  "registered report",
+  "null result",
+  "seed variance",
+  "Runway Gen-4.5",
+  "evaluation"
+ ],
+ "related_identifiers": [
+  {
+   "identifier": "https://github.com/aaronlsmiles/onewishdubplate",
+   "relation": "isSupplementTo",
+   "resource_type": "software"
+  },
+  {
+   "identifier": "https://onewishdubplate.studionephele.com/does-line-art-hide-less",
+   "relation": "isDocumentedBy",
+   "resource_type": "other"
+  },
+  {
+   "identifier": "10.5281/zenodo.23072784",
+   "relation": "isDerivedFrom",
+   "resource_type": "dataset"
+  }
+ ]
+}
