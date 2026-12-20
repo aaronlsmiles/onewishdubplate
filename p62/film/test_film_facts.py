@@ -45,7 +45,7 @@ CLAIMS = [
     ("b06", rf"not shown at {g('w')} wishes\.", {"w": "verdict_wishes"}),
     ("b07", rf"The painted look's {g('s')} rolls differed by {g('d')} unasked changes\. No two looks it compared were more than {g('gap')} apart\.",
      {"s": "seeds", "d": "hd_swing", "gap": "largest_gap"}),
-    ("b09", rf"wiped the same lines, jumbled, from {g('e')} of {g('n')}\.", {"e": "erased_n", "n": "m4_of"}),
+    ("b09", rf"it wiped them away in {g('e')} of {g('n')}\.", {"e": "erased_n", "n": "m4_of"}),
 ]
 
 WHITELIST = [
@@ -93,7 +93,7 @@ class FilmFiguresTest(unittest.TestCase):
                 self.assertTrue(re.search(pattern, LINES[line]), why)
 
     def test_nearly_every_clip_is_most_of_twenty(self):
-        # b09 "kept pale blue guide lines in nearly every clip": FINDINGS §5 M4, C kept 18.5 of 20 (the page's own words)
+        # b09 "kept the pale blue guide lines in nearly every clip": FINDINGS §5 M4, C kept 18.5 of 20 (the page's own words)
         self.assertIn("in nearly every clip", LINES["b09"])
         self.assertGreaterEqual(tf.fact("kept_c") / tf.fact("m4_of"), 0.9)
 

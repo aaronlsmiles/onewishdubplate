@@ -22,7 +22,7 @@ SHOWN = {
     "b03": [("a hundred clips", "100 clips")],
     "b06": [("isn't no difference", 'isn\'t "no difference"')],
     "b07": [("differed by ten unasked", "differed by 10 unasked"), ("four point seven five", "4.75")],
-    "b09": [("from eleven of twenty", "from 11 of 20")],
+    "b09": [("in eleven of twenty", "in 11 of 20")],
 }
 
 

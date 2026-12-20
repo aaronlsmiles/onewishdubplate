@@ -195,17 +195,25 @@ def b07(d):
 def b09(d):
     d.jump("#blue-h", 24)
 
+    # Timed to the line (Aaron, 20 Dec): the cursor stays with the guides until the voice reaches "When the same lines were
+    # scrambled" (6.2 s into the read, 6.5 s into the beat after the 0.3 s lead), and never points at the Scrambled bar, which
+    # counts clips kept (8.0), not the 11 erased that the voice names.
     def act():
         d.hold(0.3)
         d.park(800, 640)
+        d.hold(1.3)
         d.glide(*d.center(".lat-bdetail", 0, 0.55, 0.5), 0.9)
-        d.hold(1.8)
-        d.glide(*d.center(".lat-bdetail", 1, 0.55, 0.5), 1.0)
-        d.hold(1.8)
-        d.glide(*d.center(".lat-bstrip .sw-row", 0, 0.7), 0.9)
-        d.hold(1.0)
-        d.glide(*d.center(".lat-bstrip .sw-row", 1, 0.5), 0.8)
-        d.hold(1.0)
+        d.hold(1.2)
+        # To the Guides bar the long way round, under both pictures and up the paper on the right, so the cursor never
+        # crosses the scrambled picture before its sentence.
+        below = d.center(".lat-bdetail", 0, 0.55, 1.0)[1] + 18
+        right = d.center(".lat-bstrip", 0, 0.92, 0.5)[0]
+        d.glide(d.center(".lat-bdetail", 0, 0.55, 0.5)[0], below, 0.35)
+        d.glide(right, below, 0.6)
+        d.glide(*d.center(".lat-bstrip .sw-row", 0, 0.7), 0.45)
+        d.hold(1.4)
+        d.glide(*d.center(".lat-bdetail", 1, 0.55, 0.5), 0.8)
+        d.hold(3.9)
     return act
 
 

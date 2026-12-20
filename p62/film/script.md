@@ -14,7 +14,7 @@ The "P02 as shipped" column stays out of frame: its counts belong to n010's supe
 | 6 | 40–50 s | "What the test said": the finding line and the M1 table, every row "does not meet". | The answer: not shown at ten wishes. That isn't no difference. The test couldn't tell the looks apart. *(caption: That isn't "no difference".)* |
 | 7 | 50–62 s | "What we learned", the seed-swing figure: painted seed 1 at 15.5, seed 2 at 5.5, the largest compared gap 4.75. | The painted look's two rolls differed by ten unasked changes. No two looks it compared were more than four point seven five apart. *(caption: … by 10 … more than 4.75 apart.)* |
 | 8 | 62–65 s | Hold on the figure. | The dice mattered more than the look. |
-| 9 | 65–76 s | The blue strokes section: the guides kept, the scrambled strokes erased, with the 2× detail. | One thing did show. The model kept pale blue guide lines in nearly every clip, and wiped the same lines, jumbled, from eleven of twenty. *(caption: … from 11 of 20.)* |
+| 9 | 65–76 s | The blue strokes section: the guides kept, the scrambled strokes erased, with the 2× detail. | One thing did show. The model kept the pale blue guide lines in nearly every clip. When the same lines were scrambled, it wiped them away in eleven of twenty. *(caption: … in 11 of 20.)* |
 | 10 | 76–84 s | The "What we learned" list, then the end card: title, the page's address, "Narration: Studio Nephele narrator (ElevenLabs)", "Clips: Runway Gen-4.5". | So before you trust a gap between two clips, roll the dice twice. |
 
 ## The figures, against FINDINGS
@@ -27,4 +27,4 @@ The "P02 as shipped" column stays out of frame: its counts belong to n010's supe
 | two rolls differed by ten | §3: Hd's seeds 15.5 and 5.5, moved by 10 |
 | no two looks it compared more than 4.75 apart | §3: the largest on M1 is 4.75 (call 66: among compared pairs only) |
 | guide lines kept in nearly every clip | §5 M4: kept in 18.5 of 20 (the page's own words, "nearly every clip") |
-| jumbled lines wiped from 11 of 20 | §5 M4: N erased 11.0 of 20 |
+| scrambled lines wiped away in 11 of 20 | §5 M4: N erased 11.0 of 20 |
