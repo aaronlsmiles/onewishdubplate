@@ -220,6 +220,8 @@ describe('the words are the copy deck\'s', () => {
     expect(DECK).toContain(credit.replace('Start frames: ', 'Start frames: '));
     expect(DECK).toContain(FOOT.tools);
     expect(FOOT.registrationHref).toContain('/p62-registered/');
+    expect(DECK).toContain(`${FOOT.record} (${FOOT.recordHref})`);
+    expect(FOOT.recordHref).toBe('https://doi.org/10.5281/zenodo.25434447');
   });
 });
 
@@ -258,7 +260,7 @@ describe('the page', () => {
     expect(text(foot)).toContain(FOOT.frames.join(''));
     expect(text(foot)).toContain(FOOT.tools);
     const links = [...foot.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], text(m[2]!)]);
-    expect(links).toEqual([[FOOT.licence, 'CC BY 4.0'], [FOOT.findingsHref, 'The findings'], [FOOT.registrationHref, 'The registration'], [FOOT.codeHref, 'Code: MIT'], ['/does-line-art-hide-less', FOOT.lineArt]]);
+    expect(links).toEqual([[FOOT.licence, 'CC BY 4.0'], [FOOT.findingsHref, 'The findings'], [FOOT.registrationHref, 'The registration'], [FOOT.recordHref, 'The record: doi:10.5281/zenodo.25434447'], [FOOT.codeHref, 'Code: MIT'], ['/does-line-art-hide-less', FOOT.lineArt]]);
     expect(foot).toContain('aria-current="page"');
   });
   test('"What we learned" ends with the film and the write-up, after the items', () => {

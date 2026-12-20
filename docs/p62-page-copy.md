@@ -137,4 +137,4 @@ So the test can't say which look hides more. The dice were louder than the looks
 
 - Start frames: Line art, Guides and Scrambled derive from StillDrawn est-line-2 (Aaron Smiles), CC BY 4.0, as does Painted, which was made on this machine. Photographic started from a Nano Banana 2.1 still made through Runway: published here and not licensed for reuse. (Summarised from PREREGISTRATION §15; "CC BY 4.0" links to the licence.)
 - Tools: Clips made with Runway Gen-4.5; counts by Claude Opus 5.5 and Claude Fable 5.2.
-- Links: The findings (FINDINGS.md on GitHub) · The registration (PREREGISTRATION.md at the tag `p62-registered`) · Code: MIT.
+- Links: The findings (FINDINGS.md on GitHub) · The registration (PREREGISTRATION.md at the tag `p62-registered`) · The record: doi:10.5281/zenodo.25434447 (https://doi.org/10.5281/zenodo.25434447), added 20 Dec 2026 · Code: MIT.

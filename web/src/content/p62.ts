@@ -119,6 +119,8 @@ export const FOOT = {
   findingsHref: 'https://github.com/aaronlsmiles/onewishdubplate/blob/main/p62/FINDINGS.md',
   registration: 'The registration',
   registrationHref: 'https://github.com/aaronlsmiles/onewishdubplate/blob/p62-registered/p62/PREREGISTRATION.md',
+  record: 'The record: doi:10.5281/zenodo.25434447',
+  recordHref: 'https://doi.org/10.5281/zenodo.25434447',
   code: 'Code: MIT',
   lineArt: 'Line art test',
   codeHref: 'https://github.com/aaronlsmiles/onewishdubplate',
