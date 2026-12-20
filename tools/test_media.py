@@ -440,5 +440,92 @@ class P62Clips(unittest.TestCase):
         self.assertEqual(first.count(media.P62_BEGIN), 1)
 
 
+class P62Film(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir, ignore_errors=True)
+        for n, _ in media.FILMS:
+            (self.dir / n).write_bytes(b"p62 " + n.encode() * 40)
+
+    def run_film(self, bucket, its=None):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            bad = media.cmd_films(its or media.p62_film_items(self.dir), client=bucket, fetch=bucket.fetch, prefix=media.P62_FILM_PREFIX)
+        return bad, out.getvalue().splitlines()
+
+    def test_the_seven_files_keyed_under_the_p62_films_prefix_from_p62_film_out(self):
+        its = media.p62_film_items(self.dir)
+        self.assertEqual(media.P62_FILM_PREFIX, "onewishdubplate/p62/films/v1/")
+        self.assertEqual(media.P62_FILM_OUT, media.ROOT / "p62" / "film" / "out")
+        self.assertEqual([i.key for i in its], ["onewishdubplate/p62/films/v1/" + n for n, _ in media.FILMS])
+        self.assertEqual({i.path.name: i.ctype for i in its}, dict(media.FILMS))
+        self.assertTrue(all(i.sha256 == hashlib.sha256(i.path.read_bytes()).hexdigest() for i in its))
+
+    def test_never_lands_on_p02s_own_films_or_the_clips(self):
+        keys = [i.key for i in media.p62_film_items(self.dir)]
+        self.assertFalse(any(k.startswith(media.FILMS_PREFIX) or k.startswith(media.P62_PREFIX) for k in keys))
+
+    def test_a_missing_or_empty_file_stops_and_names_it(self):
+        (self.dir / "loop.mp4").unlink()
+        (self.dir / "film.vtt").write_bytes(b"")
+        with self.assertRaises(SystemExit) as cm:
+            media.p62_film_items(self.dir)
+        self.assertIn("loop.mp4", str(cm.exception))
+        self.assertIn("film.vtt", str(cm.exception))
+
+    def test_uploads_then_checks_and_a_second_run_sends_nothing(self):
+        b = FakeBucket()
+        bad, lines = self.run_film(b)
+        self.assertEqual((bad, len(b.puts)), (0, 7))
+        self.assertTrue(all(l.startswith("PASS uploaded onewishdubplate/p62/films/v1/") for l in lines))
+        o = b.objects["onewishdubplate/p62/films/v1/film.srt"]
+        self.assertEqual((o["ContentType"], o["CacheControl"]), ("application/x-subrip; charset=utf-8", media.CACHE))
+        b.puts.clear()
+        self.assertEqual(self.run_film(b)[0], 0)
+        self.assertEqual(b.puts, [])
+
+    def test_a_changed_cut_stops_before_anything_is_sent(self):
+        b = FakeBucket()
+        self.run_film(b)
+        b.puts.clear()
+        (self.dir / "film-16x9.mp4").write_bytes(b"recut")
+        with self.assertRaises(SystemExit):
+            self.run_film(b)
+        self.assertEqual(b.puts, [])
+
+    def test_p02s_film_items_are_refused_under_the_p62_prefix(self):
+        with self.assertRaises(AssertionError):
+            self.run_film(FakeBucket(), media.film_items(self.dir))
+
+    def test_manifest_block_is_its_own_and_leaves_the_others_alone(self):
+        its = media.p62_film_items(self.dir)
+        block = media.p62_film_block(its)
+        self.assertTrue(block.startswith(media.P62_FILM_BEGIN + "\n## Line art test film on the media host\n"))
+        self.assertTrue(block.endswith(media.P62_FILM_END + "\n"))
+        self.assertEqual(block.count("\n| `onewishdubplate/p62/films/v1/"), 7)
+        self.assertIn("p62-film --manifest", block)
+        md = "# Media\n\n" + media.BEGIN + "\n## R2 mirror\n" + media.END + "\n"
+        films = media.films_block(media.film_items(self.dir))
+        both = media.with_films(md, films)
+        once = media.with_block(both, block, media.P62_FILM_BEGIN, media.P62_FILM_END)
+        self.assertEqual(media.with_block(once, block, media.P62_FILM_BEGIN, media.P62_FILM_END), once)
+        self.assertEqual(media.with_films(once, films), once)
+        self.assertLess(once.index(media.P62_FILM_END), once.index(media.BEGIN))
+        self.assertEqual(once.replace(block + "\n", "", 1), both)
+
+    def test_manifest_command_writes_and_dry_run_does_not(self):
+        its = media.p62_film_items(self.dir)
+        with mock.patch.object(media, "ROOT", self.dir):
+            with contextlib.redirect_stdout(io.StringIO()):
+                media.cmd_p62_film_manifest(its, dry=True)
+            self.assertFalse((self.dir / "MEDIA.md").exists())
+            with contextlib.redirect_stdout(io.StringIO()):
+                media.cmd_p62_film_manifest(its)
+                first = (self.dir / "MEDIA.md").read_text()
+                media.cmd_p62_film_manifest(its)
+            self.assertEqual((self.dir / "MEDIA.md").read_text(), first)
+        self.assertEqual(first.count(media.P62_FILM_BEGIN), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
