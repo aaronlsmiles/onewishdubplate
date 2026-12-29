@@ -75,9 +75,9 @@ The page shows these words and numbers and no others. Counts on the grid are com
 - h2: What we learned
 - Items (plain text). Each is a bold first sentence and a short paragraph:
 
-1. **The test couldn't tell the looks apart.** I asked whether a line drawing lets the video model slip in more changes nobody asked for than a painted or a photo-like picture does. With ten wishes, it didn't show. That isn't the same as "no difference". It means the test was too small to see one.
+1. **The test couldn't tell the looks apart.** I asked whether a line drawing lets the video model slip in more changes nobody asked for than a painted or a photo-like picture does. With ten wishes, it didn't show. That isn't the same as "no difference". It means the test was too small to tell either way.
 
-2. **The dice mattered more than the look.** Every clip was made twice, with two "seeds". A seed is the model's roll of the dice: the same picture and the same words, rolled again. For the painted look, the two rolls differed by 10 unasked changes in all. No two looks the test compared were more than 4.75 apart.
+2. **One look swung a lot between rolls.** Every clip was made twice, with two "seeds". A seed is the model's roll of the dice: the same picture and the same words, rolled again. For the painted look, the two rolls differed by 10 unasked changes in all. Against the line drawing, the painted look had 9 more unasked changes at one roll and half a change more at the other.
 
 3. **The guide lines stayed, and the jumbled ones went.** Under one drawing I put pale blue guide lines, the kind an artist sketches first. Under another, the same lines jumbled up. The model kept the real guides in nearly every clip. It wiped the jumbled ones away in 11 of 20.
 
@@ -87,7 +87,7 @@ The page shows these words and numbers and no others. Counts on the grid are com
 
 6. **The two counters agreed on totals more than on single clips.** Two Claude models counted every clip, each on its own. They gave the same count for the same clip 60 times in 100.
 
-7. **A person saw fewer changes.** I counted 20 of the clips myself, without knowing which look was which. Looking closely, I found 5 unasked changes where the two counters found 16. Twenty clips can't say who is right.
+7. **A person saw fewer changes.** I counted 20 of the clips myself, without knowing which look was which. Leaving the blue strokes aside, I found 5 unasked changes where the two counters found 14. Twenty clips can't say who is right.
 
 - After the items (added 20 Dec 2026, Phase 9): two links on one line, "Watch the film" (the 16:9 film on the media host, `p62/films/v1/`) and "Read the write-up" (`p62/THESIS.md` on GitHub). Plain words, no figure.
 - Figure beside the items (the seed swing): three bars on one scale, in ink, each with its figure: "Painted, seed 1: 15.5"; "Painted, seed 2: 5.5"; "Largest gap between two compared looks: 4.75". Caption: Unasked added or removed things, summed over the ten wishes, mean of the two counters. (FINDINGS §3 and §4.)
@@ -116,15 +116,15 @@ Tap a clip to open it. Dots on the frame show where the counters saw a change. A
 
 The last column is the film from One Wish Dubplate itself. It isn't part of the test. Those wishes were made one after another, so each starts where the last one ended.
 
-Next: Why the dice won →
+Next: Why it couldn't tell →
 
-### In plain words · 3 of 3: Why the dice won
+### In plain words · 3 of 3: Why it couldn't tell
 
 Each clip was made twice, with two "seeds". Same picture, same words, a new roll of the dice.
 
-Flip the Seed switch above the grid from 1 to 2 and watch the totals. For the painted look, they drop from 15.5 to 5.5. That swing is bigger than the gap between any two looks the test compared.
+Flip the Seed switch above the grid from 1 to 2 and watch the totals. For the painted look, they drop from 15.5 to 5.5. At one roll it had 9 more than the line drawing. At the other, half a change more.
 
-So the test can't say which look hides more. The dice were louder than the looks.
+So the test can't say which look hides more. Two rolls of each weren't enough.
 
 ### Pinned notes
 

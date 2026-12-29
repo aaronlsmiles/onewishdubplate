@@ -38,7 +38,9 @@ The floor comes from the two seeds of each arm: the summed difference between fi
 | M1, first seed minus second, summed | 1.5 | 10.0 | 1.0 | −1.0 | 4.5 | 7.071 | Hd |
 | M2, first seed minus second, summed | 3.5 | 3.5 | 1.0 | −1.5 | −0.5 | 2.475 | L (Hd's swing is the same size) |
 
-On M1 the painted arm sets the floor. Its first-seed clips summed to 15.5 unasked events and its second-seed clips to 5.5: the same frame and prompts at a different seed moved the count by 10. No gap between two arms came near that (the largest on M1 is 4.75). The floor is also more than half of the largest arm sum (Hd, 10.5), so every M1 comparison is "not separable" whatever its gap, including C against N, which does not involve Hd.
+On M1 the painted arm sets the floor. Its first-seed clips summed to 15.5 unasked events and its second-seed clips to 5.5: the same frame and prompts at a different seed moved the count by 10. No gap between two compared arms came near that (the largest on M1 is 4.75; painted and photographic, not a registered pair, are 5.5 apart). The floor is also more than half of the largest arm sum (Hd, 10.5), so every M1 comparison is "not separable" whatever its gap, including C against N, which does not involve Hd.
+
+*Corrected 28 December 2026: this said no gap between two arms came near that; the sentence is true of the compared pairs only.*
 
 The stricter floor (each wish's difference made absolute first) is 7.071 for M1 and 3.889 for M2. No comparison would have met under it either.
 
@@ -75,6 +77,8 @@ Each cell reads: wishes of 10 where the first-named arm is higher; summed gap; s
 **Counter-dependent** is tally's label for M2 L above C, L above Hd, L above Hp and L above N. In all four the verdict "does not meet" is the same for both counters and their mean. What differs is separability: Opus alone can separate them and Fable alone cannot.
 
 **No comparison reached 7 of 10 wishes,** in either direction, for the mean or for either counter. The highest is 6 (Hd above L on M1, Opus alone). So every "does not meet" fails on direction, whatever the floor.
+
+*Corrected 28 December 2026: the sentence above holds for the pairs in the test's tables, not for every pair of arms.*
 
 ### A. Line art against the two detailed looks
 
@@ -193,6 +197,8 @@ The counters agree on the total and less on the clip: they give the same M1 on 6
 | | Opus | 1.00 | 1.00 | 0.00 |
 
 Aaron counted fewer than the counters. Over his 20 clips he gave 2 unasked things at a glance (both in L clips) against the counters' 7.5, 5 added or removed on inspection against 16, and no altered against 8. Twenty clips cannot say whether the counters over-count or a person under-counts.
+
+*Added 29 December 2026: the counters' 16 includes 2 blue-stroke events, which he did not enter as added or removed. Leaving the blue strokes aside, it is 5 against 14.*
 
 - **Price (M6).** Aaron marked "yes" on all 20. The price reader marked "yes" on 17 of the same 20. They agree on 17 of 20 (0.85). The three differences are two Hp clips and one L clip.
 - **Blue strokes.** His fate answer matches both counters on all 20 clips.

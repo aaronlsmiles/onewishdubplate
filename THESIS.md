@@ -2,7 +2,7 @@
 
 One Wish Dubplate grants wishes inside a single ink drawing of a railway yard, and nothing it grants is free. You type a wish. Claude, acting as the witness, reads it against four short laws, decides what it costs and writes both down. Then Runway's video model renders the wish twice from the same frame: once as if it were free, and once as it was paid for.
 
-The limits come first. The world holds 11 wishes: the ten I wrote, and one I made in the room. There is one drawing, one witness and one video model, so none of this shows how far the idea travels. And a price is only as inevitable as its words. The witness can argue that the rain's cost is the rain itself, but the video model still has to paint it. In one test it put a price on a carriage instead of the buildings the wish had named.
+The limits come first. The world holds 11 wishes: ten I approved, and one I made in the room. There is one drawing, one witness and one video model, so none of this shows how far the idea travels. And a price is only as inevitable as its words. The witness can argue that the rain's cost is the rain itself, but the video model still has to paint it. In a test, and again in the final clip, the price landed on the trains instead of the buildings the wish had named.
 
 ## What it explores
 
@@ -26,7 +26,7 @@ Finding that out cost more than the clips that stayed. The world records 3,060 r
 
 The unit of interaction in generated story may be the cost, not the prompt. A prompt asks for a picture. A wish with a price asks for a picture and a change that outlasts it. The ledger is the world's memory of those changes. That points to a different interface for world models. It keeps a written record of what each action took, shows that record beside what it decided, and starts every new generation from what is left.
 
-The room tries this with other people. Invited visitors make a wish against the same yard, read the witness's verdict and choose whether to take it. My own room wish, "I wish for a million dollars!", now sits on a branch of its own. The rain that never stopped washes the notes to blank pulp.
+The room is built for other people to try this. An invited visitor makes a wish against the same yard, reads the witness's verdict and chooses whether to take it. My own room wish, "I wish for a million dollars!", now sits on a branch of its own. The rain that never stopped washes the notes to blank pulp.
 
 Three things would test the idea harder: more drawings, and a second witness to argue with the first. The third is a video model that takes a first and a last frame, so the price lands on the thing the witness named. Until then, every wish was granted. And still, a world is mostly what you didn't ask for.
 

@@ -16,7 +16,7 @@ The noise is the finding. The painted look's first-seed clips summed to 15.5 una
 
 That matters to anyone who judges a video model from a handful of clips. A side-by-side of two styles, two prompts or two engines, one clip each, can show a gap that is only the seed. The counts here are small: the looks average 0.5 to 1.05 unasked changes a clip. At that size the registered simulation puts "not separable" at about a third of runs when every look averages one a clip, from count noise alone. Two clips a cell could not see past the dice.
 
-The instrument adds noise too. The two counters gave the same count on 60 clips in 100. When I counted 20 of the clips myself, blind to the look, I found 5 unasked changes on inspection where they found 16. Twenty clips can't say who is right, and Claude's glance is not a person's.
+The instrument adds noise too. The two counters gave the same count on 60 clips in 100. When I counted 20 of the clips myself, blind to the look, and leaving the blue strokes aside, I found 5 unasked changes on inspection where they found 14. Twenty clips can't say who is right, and Claude's glance is not a person's.
 
 Two descriptions came out, with no rule registered on either. At Claude's glance, the painted look showed more unasked changes than the line drawing, 8.25 against 4.75. It is the one separable comparison, and it runs the other way from my forecast. And the blue strokes went two ways. The construction strokes were kept in 18.5 of 20 clips; the scrambled ones were erased in 11. The two counters gave the same fate on 39 of the 40 clips, and neither was told which look a clip came from.
 
@@ -26,6 +26,6 @@ First, roll twice before you believe a gap. A comparison of looks, prompts or en
 
 Second, the next test should be bigger, not cleverer: a power check against this run's swing would say how many seeds and wishes it needs before a credit is spent.
 
-Third, the guides earn a question of their own. On StillDrawn's line measure, how far the ink drifts from the first frame, the drawing over its guides drifted less than the bare drawing on all 10 wishes. That measure had no registered rule and a wide spread, and the blue mask is not perfectly neutral: a hypothesis to register, not a result.
+Third, the guides earn a question of their own. On StillDrawn's line measure, how far the ink drifts from the first frame, the drawing over its guides drifted less than the bare drawing on all 10 wishes. The drawing over scrambled strokes also drifted less, on 8 of 10 (mean drift 2.21 bare, 1.22 guides, 1.38 scrambled, in pixels). That measure had no registered rule and a wide spread, and the blue mask is not perfectly neutral: a hypothesis to register, not a result.
 
 The limits are the run's: one scene, one model, ten wishes and two clips a cell; the painted and photographic looks are generated pictures, not a painting or a photograph. The photographic look also showed the wish granted in full least often, in 6.5 of 20 clips, so its low counts may partly be clips that did less. Within those limits the answer stands as asked. The side-by-side page, https://onewishdubplate.studionephele.com/does-line-art-hide-less, shows every clip at both seeds, with each counter's notes pinned where the changes fell.

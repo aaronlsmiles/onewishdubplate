@@ -69,7 +69,7 @@ def g(name):
 
 # (label, pattern over THESIS.md, {group: (value from the data, where it comes from)})
 CLAIMS = [
-    ("the world", rf"The world holds {g('wishes')} wishes: the {g('seed')} I wrote, and {g('visitor')} I made in the room",
+    ("the world", rf"The world holds {g('wishes')} wishes: {g('seed')} I approved, and {g('visitor')} I made in the room",
      {"wishes": (C["wishes"], "len(world nodes)"),
       "seed": (C["seed"], 'nodes with source "seed"'),
       "visitor": (C["visitor"], 'nodes with source "visitor"')}),
@@ -130,7 +130,7 @@ WHITELIST = [
     (r"marks the second the bill arrives", "'second' is the unit of time"),
     (r"still there three scenes later", "rhetoric: 'three scenes later' is not a figure"),
     (r"In the first test that counted", "the first round that counted (test_the_first_sitting_was_voided)"),
-    (r"In one test it put a price on a carriage", "'one test' is Gate P's last round (test_the_carriage_is_status)"),
+    (r"again in the final clip, the price landed on the trains", "no count: Gate P's last round and the shipped n002 (test_the_carriage_is_status)"),
     (r"A blind second rater", "a second rater, another model; not a count"),
     (r"for each one kept", "'one' is a pronoun"),
     (r"Three things would test the idea harder", "rhetoric: 'three things' (the list that follows is two, then a third)"),
@@ -227,7 +227,7 @@ class ThesisFiguresTest(unittest.TestCase):
         self.assertEqual(SCORED_P, ["P", "P (last)"])
 
     def test_the_carriage_is_status(self):
-        # "In one test it put a price on a carriage instead of the buildings the wish had named": Gate P (last), n002
+        # "In a test ... the price landed on the trains instead of the buildings the wish had named": Gate P (last), n002
         self.assertIn("carriage, not the buildings", G["P (last)"]["result"])
         self.assertEqual(facts.node(W, "n002")["arbiter"]["fields"]["paid_by"], "the buildings")
 

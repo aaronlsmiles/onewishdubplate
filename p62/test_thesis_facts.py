@@ -38,8 +38,8 @@ CLAIMS = [
     ("the simulation", rf"when every look averages {g('n')} a clip", {"n": "sim_arm_mean"}),
     ("two clips a cell", rf"{g('n')} clips a cell could not see past the dice", {"n": "cells"}),
     ("counter agreement", rf"gave the same count on {g('a')} clips in {g('b')}\.", {"a": "same_m1", "b": "same_m1_of"}),
-    ("Aaron's sample", rf"When I counted {g('n')} of the clips myself, blind to the look, I found {g('a')} unasked changes on inspection where they found {g('c')}\.",
-     {"n": "sample_clips", "a": "aaron_m1", "c": "counters_m1"}),
+    ("Aaron's sample", rf"When I counted {g('n')} of the clips myself, blind to the look, and leaving the blue strokes aside, I found {g('a')} unasked changes on inspection where they found {g('c')}\.",
+     {"n": "sample_clips", "a": "aaron_m1", "c": "counters_m1_no_blue"}),
     ("the sample's limit", rf"{g('n')} clips can't say who is right", {"n": "sample_words"}),
     ("the glance gap", rf"more unasked changes than the line drawing, {g('a')} against {g('b')}\.", {"a": "m2_hd", "b": "m2_l"}),
     ("one separable", rf"It is the {g('n')} separable comparison", {"n": "one_separable"}),
@@ -47,6 +47,8 @@ CLAIMS = [
      {"k": "kept_c", "n": "m4_of", "e": "erased_n"}),
     ("same fate", rf"same fate on {g('a')} of the {g('b')} clips", {"a": "fate_same", "b": "fate_of"}),
     ("line drift", rf"drifted less than the bare drawing on all {g('n')} wishes", {"n": "m5_of"}),
+    ("line drift, scrambled", rf"over scrambled strokes also drifted less, on {g('k')} of {g('n')} \(mean drift {g('l')} bare, {g('c')} guides, {g('s')} scrambled, in pixels\)\.",
+     {"k": "m5_n_below_l", "n": "m5_of", "l": "m5_l", "c": "m5_c", "s": "m5_n"}),
     ("the limits", rf"{g('sc')} scene, {g('mo')} model, {g('w')} wishes and {g('c')} clips a cell",
      {"sc": "limit_scene", "mo": "limit_model", "w": "limit_wishes", "c": "cells"}),
     ("the photographic look", rf"in {g('a')} of {g('n')} clips, so its low counts", {"a": "hp_grant", "n": "hp_grant_of"}),
@@ -128,6 +130,9 @@ class ThesisFiguresTest(unittest.TestCase):
     def test_all_ten_wishes_means_ten_of_ten(self):
         # "on all 10 wishes": FINDINGS §7 says C is lower than L on 10 of 10
         self.assertEqual(tf.fact("m5_c_below_l"), tf.fact("m5_of"))
+
+    def test_the_blue_strokes_come_off_the_counters(self):
+        self.assertEqual(tf.fact("counters_m1") - tf.fact("counters_m1_blue"), tf.fact("counters_m1_no_blue"))
 
     def test_the_swing_is_the_seed_difference(self):
         self.assertEqual(tf.fact("hd_seed1") - tf.fact("hd_seed2"), tf.fact("hd_swing"))

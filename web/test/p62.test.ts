@@ -123,8 +123,8 @@ describe('the plain text', () => {
     expect(F.m4[2]).toEqual(['N, scrambled', '8.0', '11.0', '1.0', '0']);
     expect(all).toContain(`the same count for the same clip 60 times in 100`);
     expect(FINDINGS).toContain('| M1 (inspection) | 0.60 |');
-    expect(all).toContain('I found 5 unasked changes where the two counters found 16');
-    expect(FINDINGS).toContain('5 added or removed on inspection against 16');
+    expect(all).toContain('Leaving the blue strokes aside, I found 5 unasked changes where the two counters found 14');
+    expect(FINDINGS).toContain('Leaving the blue strokes aside, it is 5 against 14.');
     expect(FINDINGS).toContain('Over his 20 clips');
   });
 

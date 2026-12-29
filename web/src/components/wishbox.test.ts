@@ -17,7 +17,7 @@ describe('the wishbox markup (what the page without script gets)', () => {
     expect(html).toMatch(/<label for="wb-paid">Who pays[\s\S]*Optional, up to 120 characters/);
     expect(html).toMatch(/<input[^>]*id="wb-paid"[^>]*maxlength="120"/);
     expect(html).toMatch(/<label for="wb-term">For how long[\s\S]*up to 120 characters/);
-    expect(html).toContain('Your wish and its reading appear on this page as ‘a visitor’. Your email is never shown or kept.');
+    expect(html).toContain('Your wish and its reading appear on this page as ‘a visitor’, and may later join the public replay. Your words go to Claude, and video prompts written from them go to Runway. Your email signs you in and is never shown; your wishes are stored under a scrambled fingerprint of it. To have a wish taken out of the room, write to hello@studionephele.com; one that has joined the public replay may not be fully removable.');
     expect(html).toContain('counts as one of today’s wishes whether or not you take it, and closing the page during a reading still counts it');
     expect(html).toContain('2 of 2 wishes left today');
     expect(html.indexOf('wb-consent')).toBeLessThan(html.indexOf('data-submit'));

@@ -125,7 +125,7 @@ test('the footer ends the page: the start frame\'s CC BY 4.0 credit (linked), th
   await expect(foot.getByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/4.0/');
   await expect(foot).toContainText('Clips made with Runway Gen-4.5; readings by Claude.');
   await expect(foot.getByRole('link', { name: 'Code: MIT' })).toHaveAttribute('href', 'https://github.com/aaronlsmiles/onewishdubplate');
-  await expect(foot.getByRole('link', { name: 'Watch the film' })).toHaveAttribute('href', 'https://media.studionephele.com/onewishdubplate/films/v1/film-16x9.mp4');
+  await expect(foot.getByRole('link', { name: 'Watch the film' })).toHaveAttribute('href', 'https://media.studionephele.com/onewishdubplate/films/v3/film-16x9.mp4');
   // Below everything the page shows, inside the column, and no sideways scroll for it.
   const box = await page.evaluate(() => {
     const f = document.querySelector('footer.foot')!.getBoundingClientRect();

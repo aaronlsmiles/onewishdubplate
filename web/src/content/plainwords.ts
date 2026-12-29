@@ -33,10 +33,10 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     title: 'What the price is',
     band: [
-      'Nothing here is free. The helper has to find the price in your own words, or in a wish already made. Ask for a river and say the buildings will pay, and the buildings fall into the river.',
+      'Nothing here is free. The helper has to find the price in your own words, or in a wish already made. Ask for a river and say the buildings will pay, and the bill says the buildings fall into the river. The video model broke up the trains instead.',
       'Some prices are paid once. Others stay on the bill, and they are paid again at every wish after. The page calls these "standing".',
       'Look at the ink lines that run past the small pictures. Each line is a price that is still being paid. The more lines run past a picture, the more that world still owes. By the last wish on the main line, six prices are still on the bill. Added up, they have been paid 17 times.',
-      'That is why rain keeps falling in later wishes. Nobody wished it away, so it is still on the bill.',
+      'That is why the rain is still on the bill in later wishes. On the main line, nobody has wished it away.',
       "The films come from a video model, and it makes mistakes. Sometimes it paints in things nobody asked for. In 1 wish out of 10, I couldn't tell the price from the wish.",
     ],
   },
