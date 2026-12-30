@@ -28,7 +28,7 @@ CLAIMS = [
     ("the counters", rf"{g('n')} blind counters, Claude Opus", {"n": "counters"}),
     ("the rule", rf"higher on at least {g('k')} of the {g('n')} wishes and the summed gap", {"k": "rule_k", "n": "rule_n"}),
     ("the floor", rf"the swing between {g('n')} seeds of the same look", {"n": "floor_seeds"}),
-    ("nothing reached the rule", rf"No comparison reached {g('k')} of {g('n')} wishes in either direction; the highest was {g('h')}\.",
+    ("nothing reached the rule", rf"No comparison in the test's tables reached {g('k')} of {g('n')} wishes in either direction; the highest was {g('h')}\.",
      {"k": "reached_k", "n": "reached_n", "h": "highest"}),
     ("the painted look's seeds", rf"first-seed clips summed to {g('a')} unasked changes, and its second-seed clips to {g('b')}\.",
      {"a": "hd_seed1", "b": "hd_seed2"}),

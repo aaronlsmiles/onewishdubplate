@@ -89,7 +89,7 @@ The page shows these words and numbers and no others. Counts on the grid are com
 
 7. **A person saw fewer changes.** I counted 20 of the clips myself, without knowing which look was which. Leaving the blue strokes aside, I found 5 unasked changes where the two counters found 14. Twenty clips can't say who is right.
 
-- After the items (added 20 Dec 2026, Phase 9): two links on one line, "Watch the film" (the 16:9 film on the media host, `p62/films/v1/`) and "Read the write-up" (`p62/THESIS.md` on GitHub). Plain words, no figure.
+- After the items (added 20 Dec 2026, Phase 9): two links on one line, "Watch the film" (the 16:9 film on the media host, `p62/films/v2/`) and "Read the write-up" (`p62/THESIS.md` on GitHub). Plain words, no figure.
 - Figure beside the items (the seed swing): three bars on one scale, in ink, each with its figure: "Painted, seed 1: 15.5"; "Painted, seed 2: 5.5"; "Largest gap between two compared looks: 4.75". Caption: Unasked added or removed things, summed over the ten wishes, mean of the two counters. (FINDINGS §3 and §4.)
 
 ## Plain-words layer
@@ -137,4 +137,4 @@ So the test can't say which look hides more. Two rolls of each weren't enough.
 
 - Start frames: Line art, Guides and Scrambled derive from StillDrawn est-line-2 (Aaron Smiles), CC BY 4.0, as does Painted, which was made on this machine. Photographic started from a Nano Banana 2.1 still made through Runway: published here and not licensed for reuse. (Summarised from PREREGISTRATION §15; "CC BY 4.0" links to the licence.)
 - Tools: Clips made with Runway Gen-4.5; counts by Claude Opus 5.5 and Claude Fable 5.2.
-- Links: The findings (FINDINGS.md on GitHub) · The registration (PREREGISTRATION.md at the tag `p62-registered`) · The record: doi:10.5281/zenodo.25434447 (https://doi.org/10.5281/zenodo.25434447), added 20 Dec 2026 · Code: MIT.
+- Links: The findings (FINDINGS.md on GitHub) · The registration (PREREGISTRATION.md at the tag `p62-registered`) · The record: doi:10.5281/zenodo.25781069 (https://doi.org/10.5281/zenodo.25781069), added 20 Dec 2026 · Code: MIT.

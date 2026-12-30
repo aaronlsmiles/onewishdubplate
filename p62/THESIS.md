@@ -8,11 +8,11 @@ One Wish Dubplate grants wishes inside one ink drawing of a railway yard. I susp
 
 Two blind counters, Claude Opus 5.5 and Claude Fable 5.2, listed what each clip added, removed or altered between its first frame and its last, and marked each change asked or not asked. The rule was registered before a clip was made. One look is above another when it is higher on at least 7 of the 10 wishes and the summed gap is larger than the noise floor, the swing between two seeds of the same look.
 
-No comparison got there. Every registered hypothesis does not meet: line art above the painted look, line art above the photographic look, the guides giving fewer unasked changes than the scrambled strokes, and each further cell of the guides question. No comparison reached 7 of 10 wishes in either direction; the highest was 6. Almost every comparison was also "not separable": beside counts this small, the noise was too large for the rule to tell two looks apart.
+No comparison got there. Every registered hypothesis does not meet: line art above the painted look, line art above the photographic look, the guides giving fewer unasked changes than the scrambled strokes, and each further cell of the guides question. No comparison in the test's tables reached 7 of 10 wishes in either direction; the highest was 6. Almost every comparison was also "not separable": beside counts this small, the noise was too large for the rule to tell two looks apart.
 
 ## Why it matters
 
-The noise is the finding. The painted look's first-seed clips summed to 15.5 unasked changes, and its second-seed clips to 5.5. The same frame and words at another seed moved the count by 10. No two looks the test compared were more than 4.75 apart. The roll of the dice mattered more than the look.
+The noise is the finding. The painted look's first-seed clips summed to 15.5 unasked changes, and its second-seed clips to 5.5. The same frame and words at another seed moved the count by 10. No two looks the test compared were more than 4.75 apart. The test was too small to say which matters more, the roll of the dice or the look.
 
 That matters to anyone who judges a video model from a handful of clips. A side-by-side of two styles, two prompts or two engines, one clip each, can show a gap that is only the seed. The counts here are small: the looks average 0.5 to 1.05 unasked changes a clip. At that size the registered simulation puts "not separable" at about a third of runs when every look averages one a clip, from count noise alone. Two clips a cell could not see past the dice.
 

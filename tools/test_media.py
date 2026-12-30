@@ -455,9 +455,9 @@ class P62Film(unittest.TestCase):
 
     def test_the_seven_files_keyed_under_the_p62_films_prefix_from_p62_film_out(self):
         its = media.p62_film_items(self.dir)
-        self.assertEqual(media.P62_FILM_PREFIX, "onewishdubplate/p62/films/v1/")
+        self.assertEqual(media.P62_FILM_PREFIX, "onewishdubplate/p62/films/v2/")
         self.assertEqual(media.P62_FILM_OUT, media.ROOT / "p62" / "film" / "out")
-        self.assertEqual([i.key for i in its], ["onewishdubplate/p62/films/v1/" + n for n, _ in media.FILMS])
+        self.assertEqual([i.key for i in its], ["onewishdubplate/p62/films/v2/" + n for n, _ in media.FILMS])
         self.assertEqual({i.path.name: i.ctype for i in its}, dict(media.FILMS))
         self.assertTrue(all(i.sha256 == hashlib.sha256(i.path.read_bytes()).hexdigest() for i in its))
 
@@ -477,8 +477,8 @@ class P62Film(unittest.TestCase):
         b = FakeBucket()
         bad, lines = self.run_film(b)
         self.assertEqual((bad, len(b.puts)), (0, 7))
-        self.assertTrue(all(l.startswith("PASS uploaded onewishdubplate/p62/films/v1/") for l in lines))
-        o = b.objects["onewishdubplate/p62/films/v1/film.srt"]
+        self.assertTrue(all(l.startswith("PASS uploaded onewishdubplate/p62/films/v2/") for l in lines))
+        o = b.objects["onewishdubplate/p62/films/v2/film.srt"]
         self.assertEqual((o["ContentType"], o["CacheControl"]), ("application/x-subrip; charset=utf-8", media.CACHE))
         b.puts.clear()
         self.assertEqual(self.run_film(b)[0], 0)
@@ -502,7 +502,7 @@ class P62Film(unittest.TestCase):
         block = media.p62_film_block(its)
         self.assertTrue(block.startswith(media.P62_FILM_BEGIN + "\n## Line art test film on the media host\n"))
         self.assertTrue(block.endswith(media.P62_FILM_END + "\n"))
-        self.assertEqual(block.count("\n| `onewishdubplate/p62/films/v1/"), 7)
+        self.assertEqual(block.count("\n| `onewishdubplate/p62/films/v2/"), 7)
         self.assertIn("p62-film --manifest", block)
         md = "# Media\n\n" + media.BEGIN + "\n## R2 mirror\n" + media.END + "\n"
         films = media.films_block(media.film_items(self.dir))

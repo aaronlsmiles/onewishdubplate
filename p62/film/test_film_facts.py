@@ -51,7 +51,6 @@ CLAIMS = [
 WHITELIST = [
     ("b03", r"every one rendered", "'one' is a pronoun"),
     ("b07", r"No two looks it compared", "any pair of looks, not a count"),
-    ("b09", r"One thing did show", "'one' is a pronoun"),
     ("b10", r"a gap between two clips", "a hypothetical pair, not a figure"),
     ("b10", r"roll the dice twice", "the advice, not a count"),
 ]

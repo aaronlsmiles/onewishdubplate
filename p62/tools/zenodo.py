@@ -6,6 +6,8 @@
     op run --env-file=<zenodo env> -- python3 p62/tools/zenodo.py check
     op run --env-file=<zenodo env> -- python3 p62/tools/zenodo.py publish
 
+    op run --env-file=<zenodo env> -- python3 p62/tools/zenodo.py newversion   # a draft from the published record, its old files taken off
+
 The draft's id and reserved DOI are kept in p62/zenodo/deposit.json, so the README can carry the DOI before anything is
 published. `upload` refuses a file whose md5 on Zenodo differs from the local one; `publish` runs `check` first and refuses
 unless every local file is on the draft with the same md5 and nothing else is.
@@ -61,6 +63,22 @@ def cmd_draft():
     print(f"draft {s['id']}, reserved DOI {s['doi']}")
 
 
+def cmd_newversion():
+    s = state()
+    if "published" not in s:
+        sys.exit("the recorded draft is not published yet: finish it first")
+    d = call("POST", f"{API}/{s['id']}/actions/newversion")
+    new = call("GET", d["links"]["latest_draft"])
+    if new["id"] == s["id"] or new.get("submitted"):
+        sys.exit("STOP: Zenodo gave no new draft")
+    for f in new.get("files", []):
+        call("DELETE", f"{API}/{new['id']}/files/{f['id']}")
+    n = {"id": new["id"], "doi": new["metadata"]["prereserve_doi"]["doi"], "bucket": new["links"]["bucket"], "files": {},
+         "previous": s.get("previous", []) + [s["published"]]}
+    STATE.write_text(json.dumps(n, indent=1) + "\n")
+    print(f"draft {n['id']}, reserved DOI {n['doi']}, after {s['doi']}")
+
+
 def cmd_upload(paths):
     s = state()
     for a in paths:
@@ -113,6 +131,8 @@ if __name__ == "__main__":
     cmd, rest = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
     if cmd == "draft":
         cmd_draft()
+    elif cmd == "newversion":
+        cmd_newversion()
     elif cmd == "upload" and rest:
         cmd_upload(rest)
     elif cmd == "meta":
