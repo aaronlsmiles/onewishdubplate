@@ -2,12 +2,58 @@
  "id": 25781069,
  "doi": "10.5281/zenodo.25781069",
  "bucket": "https://zenodo.org/api/files/bc29d986-0a1c-4629-a200-4309b534acea",
- "files": {},
+ "files": {
+  "README.md": {
+   "path": "/private/tmp/claude-501/s/512164245726/scratchpad/zen62/new/README.md",
+   "bytes": 4350,
+   "md5": "e04f15926bcf68d84e54a96080fbe367"
+  },
+  "THESIS.md": {
+   "path": "/private/tmp/claude-501/s/512164245726/scratchpad/zen62/new/THESIS.md",
+   "bytes": 5019,
+   "md5": "cb6806ce9f772bc28b318322926499dc"
+  },
+  "FINDINGS.md": {
+   "path": "/private/tmp/claude-501/s/512164245726/scratchpad/zen62/new/FINDINGS.md",
+   "bytes": 24574,
+   "md5": "c055512d58225c2d633270d8a8153b25"
+  },
+  "PREREGISTRATION.md": {
+   "path": "/private/tmp/claude-501/s/512164245726/scratchpad/zen62/new/PREREGISTRATION.md",
+   "bytes": 38043,
+   "md5": "dc1cbb48b69fee6b691faba7738a4ea2"
+  },
+  "clips.csv": {
+   "path": "/private/tmp/claude-501/s/512164245726/scratchpad/zen62/new/clips.csv",
+   "bytes": 27488,
+   "md5": "de821c337a2c83d52135719068b4621f"
+  },
+  "EXCLUDED.csv": {
+   "path": "/private/tmp/claude-501/s/512164245726/scratchpad/zen62/new/EXCLUDED.csv",
+   "bytes": 39469,
+   "md5": "b8e5865a38ed592bcf7f5c40a3900045"
+  },
+  "SOURCE.txt": {
+   "path": "/private/tmp/claude-501/s/512164245726/scratchpad/zen62/new/SOURCE.txt",
+   "bytes": 231,
+   "md5": "00e062a10ace0a377407a460329d3f72"
+  },
+  "p62.zip": {
+   "path": "/private/tmp/claude-501/s/512164245726/scratchpad/zen62/new/p62.zip",
+   "bytes": 21676779,
+   "md5": "a57c7e27791b828218b782aa3e607968"
+  }
+ },
  "previous": [
   {
    "doi": "10.5281/zenodo.25434447",
    "record": "https://zenodo.org/record/25434447",
    "date": "2026-12-20"
   }
- ]
+ ],
+ "published": {
+  "doi": "10.5281/zenodo.25781069",
+  "record": "https://zenodo.org/record/25781069",
+  "date": "2026-12-30"
+ }
 }
